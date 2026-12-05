@@ -23,6 +23,7 @@ const effect = tokens.effect ?? {}
 const overlay = tokens.overlay ?? {} // 반투명 오버레이 (모드별 alpha)
 const z = tokens.z ?? {} // z-index 레이어 순서 (정수, rem 변환 안 함) → z-* 유틸
 const typography = tokens.typography ?? {}
+const fontSize = Object.fromEntries(Object.entries(tokens.fontSize ?? {}).filter(([k]) => !k.startsWith('//')))
 // 타이포 공유 하위값 primitive — 45개 typo 토큰이 이름으로 참조(color 의 primitive→semantic 과 동일).
 // weight/lineHeight/letterSpacing 는 몇 개의 공유값이라 primitive 로 빼고, size 는 tier 로 공유한다.
 const fontWeight = tokens.fontWeight ?? {}
@@ -53,16 +54,28 @@ const errors = []
 const HEX = /^#[0-9a-fA-F]{6}$/
 // 다크 반사 = 위치 기반(스케일 배열에서 대칭 위치): 10↔900·50↔800…300↔500.
 // 스케일이 비대칭이라 산술을 못 쓴다. 스케일이 홀수(현재 11개)면 가운데 스텝(400)은 자기 자신에 매핑돼
-// 다크=라이트 로 고정된다 — 다크가 아직 디자인 미확정이라 허용한다(대비 미달은 아래 대비 검증이 잡는다).
+// 다크=라이트 로 같다(대비 미달은 아래 대비 검증이 잡는다).
 const mirror = (s) => scale[scale.length - 1 - scale.indexOf(s)]
 const hues = Object.keys(primitive)
 
 // ── 1) 색상 구조 검증 ──
+// 팔레트 칸은 hex 이거나, 다른 팔레트의 같은 색 칸을 가리키는 참조('blue.500')다 — 같은 색 값을 두 번 적지 않기 위해서다.
+// 참조는 한 단계만(가리킨 칸은 hex 여야 한다). 칸 자체는 남는다 — 모든 팔레트가 10 ~ 900 을 다 가져야 다크 반사가 짝을 찾는다.
+const PRIMITIVE_REF = /^([a-z]+)\.(\d+)$/
+const primitiveHex = (hue, s) => {
+    const v = primitive[hue]?.[String(s)]
+    const m = PRIMITIVE_REF.exec(v ?? '')
+    return m ? primitive[m[1]]?.[m[2]] : v
+}
 for (const hue of hues) {
     for (const s of scale) {
         const v = primitive[hue][String(s)]
+        const ref = PRIMITIVE_REF.exec(v ?? '')
         if (!v) errors.push(`primitive.${hue}.${s} 누락`)
-        else if (!HEX.test(v)) errors.push(`primitive.${hue}.${s}="${v}" 는 #RRGGBB 형식 아님`)
+        else if (ref && !HEX.test(primitive[ref[1]]?.[ref[2]] ?? ''))
+            errors.push(`primitive.${hue}.${s}="${v}" — 가리킨 칸이 없거나 hex 가 아님(참조는 한 단계만)`)
+        else if (!ref && !HEX.test(v))
+            errors.push(`primitive.${hue}.${s}="${v}" 는 #RRGGBB 또는 'hue.단계' 참조여야 함`)
     }
 }
 // common: 스케일 밖 단일값(앵커) — hex 만 검증. semantic 의 각 테마 명시값에서 참조한다.
@@ -96,10 +109,10 @@ const parseRef = (ref) => {
 }
 for (const [name, val] of Object.entries(semantic)) {
     if (!val || typeof val !== 'object') {
-        errors.push(`semantic.${name} 는 {light,dark,mainpage} 객체여야 함`)
+        errors.push(`semantic.${name} 는 {light,dark} 객체여야 함`)
         continue
     }
-    for (const theme of ['light', 'dark', 'mainpage']) {
+    for (const theme of ['light', 'dark']) {
         if (typeof val[theme] !== 'string') errors.push(`semantic.${name}.${theme} 누락`)
         else parseRef(val[theme])
     }
@@ -208,8 +221,47 @@ for (const [k, v] of Object.entries(effect.shadow ?? {})) {
             if (!alphaHas(v.color[mode]))
                 errors.push(`effect.shadow.${k}.color.${mode}="${v.color[mode]}" — alpha 프리미티브 없음`)
 }
+// 글자 크기 — {mobile, tablet, pc} 숫자이거나, 같은 크기의 이름이다. 이름은 다른 단계('body-xl') 또는
+// 범용 크기(tokens.json fontSize 의 'fluid-m' 등). 같은 크기를 두 번 적지 않고, 크기 변수도 그 이름 하나만 만든다.
+const tierSizeOf = (tier) => {
+    const found = Object.entries(typography).find(([name, t]) => tierOf(name) === tier && typeof t.size === 'object')
+    return found?.[1].size
+}
+const namedSizeOf = (sizeName) => fontSize[sizeName] ?? tierSizeOf(sizeName)
+// 구간 크기 하나 — px 숫자, 또는 화면 폭에 따라 커지는 유동 크기 {min?, vw, max?}(min · max 는 px, vw 는 화면 폭 %).
+// 유동 크기 → min 만: max(min, vw) · max 만: min(vw, max) · 둘 다: clamp(min, vw, max). px 는 rem 으로 바꾼다.
+const isFluidSize = (v) => typeof v === 'object' && v !== null && typeof v.vw === 'number'
+const sizeCss = (v) => {
+    if (!isFluidSize(v)) return toRem(v)
+    const vw = `${v.vw}vw`
+    if (v.min !== undefined && v.max !== undefined) return `clamp(${toRem(v.min)}, ${vw}, ${toRem(v.max)})`
+    if (v.max !== undefined) return `min(${vw}, ${toRem(v.max)})`
+    if (v.min !== undefined) return `max(${toRem(v.min)}, ${vw})`
+    return vw
+}
+const sizeErrorOf = (v) => {
+    if (typeof v === 'number') return null
+    if (!isFluidSize(v)) return 'px 숫자 또는 {min?, vw, max?} 여야 함'
+    const extra = Object.keys(v).filter((key) => !['min', 'vw', 'max'].includes(key))
+    if (extra.length) return `유동 크기에 모르는 키(${extra.join(', ')})`
+    if (['min', 'max'].some((key) => v[key] !== undefined && typeof v[key] !== 'number')) return 'min · max 는 px 숫자'
+    return null
+}
+for (const [sizeName, v] of Object.entries(fontSize)) {
+    if (v?.mobile === undefined || v?.tablet === undefined || v?.pc === undefined)
+        errors.push(`fontSize.${sizeName}.{mobile,tablet,pc} 누락`)
+    for (const bp of ['mobile', 'tablet', 'pc']) {
+        const sizeError = v?.[bp] === undefined ? null : sizeErrorOf(v[bp])
+        if (sizeError) errors.push(`fontSize.${sizeName}.${bp} — ${sizeError}`)
+    }
+    if (Object.keys(typography).some((name) => tierOf(name) === sizeName))
+        errors.push(`fontSize.${sizeName} — typography 단계 이름과 겹침(변수 이름이 충돌한다)`)
+}
 for (const [name, t] of Object.entries(typography)) {
-    if (t.size?.mobile === undefined || t.size?.tablet === undefined || t.size?.pc === undefined)
+    if (typeof t.size === 'string') {
+        if (!namedSizeOf(t.size))
+            errors.push(`typography.${name}.size="${t.size}" — fontSize 이름도, 숫자 크기를 가진 단계도 아님`)
+    } else if (t.size?.mobile === undefined || t.size?.tablet === undefined || t.size?.pc === undefined)
         errors.push(`typography.${name}.size.{mobile,tablet,pc} 누락`)
     // weight/lineHeight/letterSpacing 는 primitive 맵의 키를 이름으로 참조해야 한다(없는 키면 빌드 실패).
     if (!(t.weight in fontWeight)) errors.push(`typography.${name}.weight="${t.weight}" — fontWeight 에 없는 키`)
@@ -223,7 +275,7 @@ for (const [name, t] of Object.entries(typography)) {
 const tierSize = {}
 for (const [name, t] of Object.entries(typography)) {
     const tier = tierOf(name)
-    const key = `${t.size?.mobile}/${t.size?.tablet}/${t.size?.pc}`
+    const key = typeof t.size === 'string' ? `=${t.size}` : JSON.stringify([t.size?.mobile, t.size?.tablet, t.size?.pc])
     if (tierSize[tier] === undefined) tierSize[tier] = key
     else if (tierSize[tier] !== key)
         errors.push(
@@ -232,27 +284,7 @@ for (const [name, t] of Object.entries(typography)) {
 }
 
 // breakpointHeight: stack(페이저 최소 높이) > landscape(모바일 가로) 관계가 깨지면 변형 구간이 뒤집힌다.
-for (const k of ['stack', 'landscape']) {
-    if (typeof breakpointHeight[k] !== 'number') errors.push(`breakpointHeight.${k} 누락 또는 숫자 아님`)
-}
-if (breakpointHeight.stack <= breakpointHeight.landscape)
-    errors.push(
-        `breakpointHeight.stack(${breakpointHeight.stack}) 은 landscape(${breakpointHeight.landscape}) 보다 커야 함`,
-    )
-
-// StackPager 의 JS 쪽 조건은 CSS 변형과 한 세트다 — 주석으로 부탁하지 않고 여기서 어긋나면 빌드를 세운다.
-const STACK_PAGER_SOURCE = 'src/components/custom/stack-pager.tsx'
-try {
-    const src = readFileSync(resolve(ROOT, STACK_PAGER_SOURCE), 'utf8')
-    const expected = `(min-width: ${breakpoint.md}px) and (min-height: ${breakpointHeight.stack}px)`
-    if (!src.includes(`STACK_PAGER_QUERY = '${expected}'`))
-        errors.push(
-            `${STACK_PAGER_SOURCE} 의 STACK_PAGER_QUERY 가 토큰과 다름 — 기대값 "${expected}" ` +
-                '(breakpoint.md · breakpointHeight.stack 과 한 세트)',
-        )
-} catch {
-    errors.push(`${STACK_PAGER_SOURCE} 를 읽을 수 없음 — STACK_PAGER_QUERY 동기화 검증 불가`)
-}
+if (typeof breakpointHeight.short !== 'number') errors.push('breakpointHeight.short 누락 또는 숫자 아님')
 
 // FormTabs 도 같은 이유로 JS 조건이 브레이크포인트와 한 세트다 —
 // xl 부터 가로 탭, md~xl 은 펼침 목록, md 미만은 고정 한 줄 + 항목 모달.
@@ -271,20 +303,6 @@ try {
     errors.push(`${FORM_TABS_SOURCE} 를 읽을 수 없음 — FormTabs 미디어쿼리 동기화 검증 불가`)
 }
 
-// 메인 3섹션도 같은 이유다 — 롤링(md 이상)과 모바일 목록 중 한 벌만 그리는 JS 조건이
-// max-md:hidden · md:hidden 과 어긋나면 두 벌이 함께 보이거나 둘 다 사라진다.
-const TECH_EVAL_SOURCE = 'src/components/custom/tech-eval-section.tsx'
-try {
-    const src = readFileSync(resolve(ROOT, TECH_EVAL_SOURCE), 'utf8')
-    const expected = `(min-width: ${breakpoint.md}px)`
-    if (!src.includes(`TECH_EVAL_DESKTOP_QUERY = '${expected}'`))
-        errors.push(
-            `${TECH_EVAL_SOURCE} 의 TECH_EVAL_DESKTOP_QUERY 가 토큰과 다름 — 기대값 "${expected}" (breakpoint.md 와 한 세트)`,
-        )
-} catch {
-    errors.push(`${TECH_EVAL_SOURCE} 를 읽을 수 없음 — TECH_EVAL_DESKTOP_QUERY 동기화 검증 불가`)
-}
-
 if (errors.length) {
     console.error('❌ tokens.json 검증 실패:\n' + errors.map((e) => '  - ' + e).join('\n'))
     process.exit(1)
@@ -295,7 +313,7 @@ if (errors.length) {
 // light 는 디자인 원본을 보존하고 별도 접근성 검수로 확인한다. disabled·장식 요소는 대비 예외다.
 const ENABLE_CONTRAST_CHECK = true
 const rawHex = (hue, step) =>
-    hue === 'common' ? common[step] : hue === 'extra' ? extra[step] : primitive[hue][String(step)]
+    hue === 'common' ? common[step] : hue === 'extra' ? extra[step] : primitiveHex(hue, step)
 const resolveHex = (name, mode) => {
     const val = semantic[name]
     const [hue, step] = parseRef(val[mode])
@@ -376,7 +394,11 @@ L.push('/* 자동 생성 파일 — tokens.json 에서 생성됨. 직접 수정 
 L.push(':root {', '  color-scheme: light;', '')
 for (const hue of hues) {
     L.push(`  /* raw ${hue} */`)
-    for (const s of scale) L.push(`  --raw-${hue}-${s}: ${primitive[hue][String(s)]};`)
+    for (const s of scale) {
+        const v = primitive[hue][String(s)]
+        const ref = PRIMITIVE_REF.exec(v)
+        L.push(`  --raw-${hue}-${s}: ${ref ? `var(--raw-${ref[1]}-${ref[2]})` : v};`)
+    }
 }
 // raw alpha 프리미티브 (white/black × 1~99%) → --raw-white-a5: rgba(255,255,255,0.05)
 const alphaRgb = {white: '255, 255, 255', black: '0, 0, 0'}
@@ -417,9 +439,9 @@ if (Object.keys(overlay).length) {
 }
 L.push('}', '')
 
-// 색상 .light — :root 의 라이트 값을 클래스로도 스코프할 수 있게 복제한다(다크/메인페이지처럼 중첩 미리보기 가능).
+// 색상 .light — :root 의 라이트 값을 클래스로도 스코프할 수 있게 복제한다(다크처럼 중첩 미리보기 가능).
 // raw 팔레트는 모드 무관이라 :root 에서 상속되므로 여기선 scale·purpose·overlay 만 재선언한다.
-L.push('/* 라이트(클래스 스코프 — .dark/.mainpage 처럼 중첩 강제용) */', '.light {', '  color-scheme: light;', '')
+L.push('/* 라이트(클래스 스코프 — .dark 처럼 중첩 강제용) */', '.light {', '  color-scheme: light;', '')
 L.push('  /* scale (라이트 = raw identity) */')
 for (const hue of hues) for (const s of scale) L.push(`  --ds-${hue}-${s}: var(--raw-${hue}-${s});`)
 L.push('', '  /* purpose */')
@@ -430,16 +452,8 @@ if (Object.keys(overlay).length) {
 }
 L.push('}', '')
 
-// 색상 .dark / .mainpage — tokens.json 에 각각 명시된 전체 시맨틱 세트를 그대로 생성한다.
-// light/dark 와 같은 방식으로 html 클래스로 적용된다(theme-provider 가 메인페이지 라우트에서 forcedTheme 으로 강제).
-const DARK_BASED_THEMES = [
-    {selector: '.dark', comment: '다크', pick: (v) => v.dark},
-    {
-        selector: '.mainpage',
-        comment: '메인페이지 스킨',
-        pick: (v) => v.mainpage,
-    },
-]
+// 색상 .dark — tokens.json 에 명시된 다크 시맨틱 세트를 그대로 생성한다(html 클래스로 적용, theme-provider).
+const DARK_BASED_THEMES = [{selector: '.dark', comment: '다크', pick: (v) => v.dark}]
 for (const theme of DARK_BASED_THEMES) {
     L.push(`/* ${theme.comment} */`, `${theme.selector} {`, '  color-scheme: dark;', '')
     L.push('  /* scale (다크 = 위치 반사: 50↔900·100↔800…400↔500) */')
@@ -679,16 +693,24 @@ if (typoNames.length) {
     //    변수 1/3. -tablet/-pc 는 각 구간 크기다. 앞 구간과 값이 같으면 변수를 참조해 리터럴 중복을 막는다.
     L.push(':root {')
     L.push('  /* font-size primitive → 기본(모바일) · -tablet · -pc, 굵기 무관·tier 공유 */')
+    // 범용 크기 이름(fontSize) — 여러 단계가 나눠 쓰는 크기.
+    const pushSize = (sizeName, size) => {
+        const [mobileCss, tabletCss, pcCss] = [size.mobile, size.tablet, size.pc].map(sizeCss)
+        L.push(`  --raw-font-size-${sizeName}: ${mobileCss};`)
+        const tablet = tabletCss === mobileCss ? `var(--raw-font-size-${sizeName})` : tabletCss
+        const pc = pcCss === tabletCss ? `var(--raw-font-size-${sizeName}-tablet)` : pcCss
+        L.push(`  --raw-font-size-${sizeName}-tablet: ${tablet};`)
+        L.push(`  --raw-font-size-${sizeName}-pc: ${pc};`)
+    }
+    for (const [sizeName, size] of Object.entries(fontSize)) pushSize(sizeName, size)
     const emittedTiers = new Set()
     for (const [name, t] of Object.entries(typography)) {
         const tier = tierOf(name)
         if (emittedTiers.has(tier)) continue
         emittedTiers.add(tier)
-        L.push(`  --raw-font-size-${tier}: ${toRem(t.size.mobile)};`)
-        const tablet = t.size.tablet === t.size.mobile ? `var(--raw-font-size-${tier})` : toRem(t.size.tablet)
-        const pc = t.size.pc === t.size.tablet ? `var(--raw-font-size-${tier}-tablet)` : toRem(t.size.pc)
-        L.push(`  --raw-font-size-${tier}-tablet: ${tablet};`)
-        L.push(`  --raw-font-size-${tier}-pc: ${pc};`)
+        // 이름으로 크기를 가리키는 단계는 자기 크기 변수를 만들지 않는다 — 클래스가 그 이름의 변수를 바로 쓴다.
+        if (typeof t.size === 'string') continue
+        pushSize(tier, t.size)
     }
     L.push('}', '')
 
@@ -697,7 +719,7 @@ if (typoNames.length) {
     L.push(`@layer utilities {`)
     L.push(`  /* typography → .typo-* (모바일 기본, ${typoTabletBp}px↑ 태블릿, ${typoPcBp}px↑ PC) */`)
     for (const [name, t] of Object.entries(typography)) {
-        const tier = tierOf(name)
+        const tier = typeof t.size === 'string' ? t.size : tierOf(name)
         L.push(`  .typo-${name} {`)
         L.push(`    font-size: var(--raw-font-size-${tier});`)
         L.push(`    font-weight: var(--raw-font-weight-${t.weight});`)
@@ -762,36 +784,19 @@ if (Object.keys(overlay).length) {
 }
 
 // 높이 기준 @custom-variant — 너비만 다루는 Tailwind 기본 브레이크포인트로 표현할 수 없는 축.
-// 값은 breakpoint.md 와 breakpointHeight 에서 조합하므로 임계값은 tokens.json 한 곳에서만 바꾼다.
+// 임계값은 tokens.json 의 breakpointHeight 한 곳에서만 바꾼다.
 if (Object.keys(breakpointHeight).length) {
-    const w = toRem(breakpoint.md)
-    const stack = toRem(breakpointHeight.stack)
-    const land = toRem(breakpointHeight.landscape)
-    const variant = (name, condition, note) =>
-        L.push(`/* ${note} */`, `@custom-variant ${name} {`, `  @media ${condition} {`, '    @slot;', '  }', '}')
-    L.push('/* 높이 기준 변형 (JSX 프리픽스) — 임계값은 tokens.json 의 breakpoint.md · breakpointHeight */')
-    variant(
-        'pager-on',
-        `(min-width: ${w}) and (min-height: ${stack})`,
-        '스택 페이저가 켜져 고정 레이어로 전환되는 화면',
+    const short = toRem(breakpointHeight.short)
+    L.push(
+        '/* 높이 기준 변형 (JSX 프리픽스) — 임계값은 tokens.json 의 breakpointHeight */',
+        `/* 세로 ${breakpointHeight.short}px 미만 — 밀도 한 단계 축소 */`,
+        '@custom-variant short {',
+        `  @media (height < ${short}) {`,
+        '    @slot;',
+        '  }',
+        '}',
+        '',
     )
-    variant(
-        'pager-off',
-        `(width < ${w}), (height < ${stack})`,
-        '페이저가 꺼져 자연 스크롤 + 스크롤 스냅으로 넘어가는 화면',
-    )
-    variant('short', `(height < ${stack})`, `세로 ${breakpointHeight.stack}px 미만 — 밀도 한 단계 축소`)
-    variant(
-        'landscape',
-        `(height < ${land})`,
-        `세로 ${breakpointHeight.landscape}px 미만(모바일 가로) — 밀도 두 단계 축소`,
-    )
-    variant(
-        'stack-fallback',
-        `(min-width: ${w}) and (${land} <= height < ${stack})`,
-        '페이저는 꺼졌지만 모바일도 아닌 띠 — 섹션이 최소 설계 높이를 유지해야 하는 구간',
-    )
-    L.push('')
 }
 
 // ── K-BIGx 보고서 인쇄본 전용(tokens.json kbigxPrint) ──
@@ -891,8 +896,59 @@ if (kbigxPrint) {
     L.push('}', '')
 }
 
+// ── 메인페이지 유리 배지 재질(tokens.json glass) — 메인 홈 ③ 데이터의 Badge glass 전용 ──
+// 색 · 그림자를 테마(light · dark)마다 --ds-glass-* 로 낸다 — 가장 가까운 .light/.dark 를 따르므로 가이드의 강제 테마
+// 미리보기 안에서도 맞다.
+//   색: 프리미티브 참조("gray.900" · "common.white") 또는 {"ref": 참조, "alpha": %} — 투명도는 color-mix 로 섞는다.
+//   그림자: 겹 배열 [{inset?, x, y, blur, spread, color}] — px → rem.
+// 유틸: bg-glass-* · text-glass-* (--color-glass-*), shadow-glass (--shadow-glass).
+const glass = tokens.glass
+if (glass) {
+    const glassColors = Object.entries(glass.color ?? {})
+    const glassShadows = Object.entries(glass.shadow ?? {})
+    const glassColorValue = (path, v) => {
+        if (v && typeof v === 'object') {
+            if (typeof v.alpha !== 'number' || v.alpha <= 0 || v.alpha >= 100 || !String(v.ref).includes('.')) {
+                errors.push(`glass.${path}: 투명도를 섞은 색은 {"ref": 참조, "alpha": 0~100 사이 %} 로 쓴다`)
+                return 'transparent'
+            }
+            return `color-mix(in srgb, ${rawVarRef(v.ref)} ${v.alpha}%, transparent)`
+        }
+        if (HEX.test(String(v)) || !String(v).includes('.')) {
+            errors.push(`glass.${path}: "${v}" — hex 대신 primitive · common · extra 를 참조한다`)
+            return String(v)
+        }
+        return rawVarRef(v)
+    }
+    const glassShadowValue = (path, layers) =>
+        (Array.isArray(layers) ? layers : [])
+            .map(
+                (l, i) =>
+                    `${l.inset ? 'inset ' : ''}${toRem(l.x ?? 0)} ${toRem(l.y ?? 0)} ${toRem(l.blur ?? 0)} ${toRem(l.spread ?? 0)} ${glassColorValue(`${path}[${i}]`, l.color)}`,
+            )
+            .join(', ')
+    const glassVars = (mode, prefix) => [
+        ...glassColors.map(
+            ([k, v]) => `  --ds-${prefix}-${k}: ${glassColorValue(`color.${k}.${mode}`, v[mode] ?? v.light)};`,
+        ),
+        ...glassShadows.map(
+            ([k, v]) => `  --ds-${prefix}-shadow-${k}: ${glassShadowValue(`shadow.${k}.${mode}`, v[mode] ?? v.light)};`,
+        ),
+    ]
+    const shadowUtilName = (k) => (k === 'default' ? 'glass' : `glass-${k}`)
+
+    L.push('/* 유리 배지 재질 — 라이트(tokens.json glass) */', ':root, .light {')
+    L.push(...glassVars('light', 'glass'))
+    L.push('}', '', '/* 유리 배지 재질 — 다크 */', '.dark {')
+    L.push(...glassVars('dark', 'glass'))
+    L.push('}', '', '@theme inline {')
+    for (const [k] of glassColors) L.push(`  --color-glass-${k}: var(--ds-glass-${k});`)
+    for (const [k] of glassShadows) L.push(`  --shadow-${shadowUtilName(k)}: var(--ds-glass-shadow-${k});`)
+    L.push('}', '')
+}
+
 if (errors.length) {
-    console.error(`❌ kbigxPrint 토큰 오류:\n  ${errors.join('\n  ')}`)
+    console.error(`❌ kbigxPrint · glass 토큰 오류:\n  ${errors.join('\n  ')}`)
     process.exit(1)
 }
 
