@@ -9,9 +9,15 @@ import {
 import {BreadcrumbDotSeparator} from '@/components/composite/breadcrumb-dot-separator'
 import {PageTitleBar} from '@/components/composite/page-title-bar'
 import PricingPolicy from '@/components/custom/pricing-policy'
+import {PUBLIC_IN_MEMBER_GROUP_METADATA} from '@/constants/site'
 import {isPricingView, PRICING_TAB_QUERY_KEY} from '@/content/service/pricing'
+import {createPageMetadata} from '@/lib/page-metadata'
 
-export const metadata: Metadata = {title: '가격정책'}
+// 로그인 없이 보는 화면이라 검색에 노출한다 — 로그인 후 묶음의 수집 거부를 이 화면만 푼다(constants/site.ts).
+export const metadata: Metadata = {
+    ...createPageMetadata({title: '가격정책', path: '/corp/pricing'}),
+    ...PUBLIC_IN_MEMBER_GROUP_METADATA,
+}
 
 // SkipNav의 #main 도착 대상이며 tabIndex={-1}로 키보드 포커스를 받을 수 있다.
 // 1뎁스 탭(기술평가 · K-BIGx 보고서) · 회원유형 탭(기업회원 · 기관회원)과 탭 본문은 PricingPolicy 가 갖는다.

@@ -9,8 +9,9 @@ import {
 import {BreadcrumbDotSeparator} from '@/components/composite/breadcrumb-dot-separator'
 import {PageTitleBar} from '@/components/composite/page-title-bar'
 import TermsTabs from '@/components/custom/terms-tabs'
+import {createPageMetadata} from '@/lib/page-metadata'
 
-export const metadata: Metadata = {title: 'K-BIGx 이용약관'}
+export const metadata: Metadata = createPageMetadata({title: 'K-BIGx 이용약관', path: '/corp/terms/k-bigx'})
 
 // SkipNav의 #main 도착 대상이며 tabIndex={-1}로 키보드 포커스를 받을 수 있다.
 // 이용약관 화면과 같고, [K-BIGx 이용약관] 탭이 켜진 채로 열린다(시안 "K-BIGx 이용약관").

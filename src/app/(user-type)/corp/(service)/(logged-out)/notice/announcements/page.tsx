@@ -9,8 +9,9 @@ import {
 import {BreadcrumbDotSeparator} from '@/components/composite/breadcrumb-dot-separator'
 import {PageTitleBar} from '@/components/composite/page-title-bar'
 import {NoticeList, type NoticeItem} from '@/components/custom/notice-list'
+import {createPageMetadata} from '@/lib/page-metadata'
 
-export const metadata: Metadata = {title: '공지사항'}
+export const metadata: Metadata = createPageMetadata({title: '공지사항', path: '/corp/notice/announcements'})
 
 // API 연동 전 화면 확인용 목업 데이터. 실제 작업에서는 이 배열과 전체 페이지 수를 조회 결과로 교체한다.
 //
@@ -24,7 +25,7 @@ const MOCK_NOTICE_ITEMS: readonly NoticeItem[] = [
     {
         id: 'corp-notice-001',
         category: 'service',
-        title: 'K-TOP 서비스 이용 안내입니다.',
+        title: 'K-TechON 서비스 이용 안내입니다.',
         isImportant: true,
         isNew: true,
         href: `${DETAIL_HREF}?id=corp-notice-001`,

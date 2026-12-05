@@ -1,7 +1,9 @@
 import type {Metadata} from 'next'
 import FullPageMaintenance from '@/components/custom/full-page-maintenance'
+import {NO_INDEX_METADATA} from '@/constants/site'
 
-export const metadata: Metadata = {title: '정기점검 화면'}
+// 화면 확인용 미리보기라 검색 수집을 거부한다(constants/site.ts).
+export const metadata: Metadata = {title: '정기점검 화면', ...NO_INDEX_METADATA}
 
 // 퍼블리싱 인덱스에서 직접 확인하는 정기점검 화면 미리보기.
 // 실제 점검 전환 로직은 서비스 구현 시 별도로 연결한다.

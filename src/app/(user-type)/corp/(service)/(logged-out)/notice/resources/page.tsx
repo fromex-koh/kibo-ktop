@@ -9,13 +9,14 @@ import {
 import {BreadcrumbDotSeparator} from '@/components/composite/breadcrumb-dot-separator'
 import {PageTitleBar} from '@/components/composite/page-title-bar'
 import {ResourceList, type ResourceItem} from '@/components/custom/resource-list'
+import {createPageMetadata} from '@/lib/page-metadata'
 
-export const metadata: Metadata = {title: '자료실'}
+export const metadata: Metadata = createPageMetadata({title: '자료실', path: '/corp/notice/resources'})
 
 // API 연동 전 화면 확인용 목업 데이터. 실제 작업에서는 이 배열을 조회 결과로 교체하고
 // href 를 파일 서버 경로로 연결한다.
 const MOCK_RESOURCE_ITEMS: readonly ResourceItem[] = [
-    {id: 'corp-resource-001', category: 'guide', title: 'K-TOP 서비스 이용 안내서', href: '#'},
+    {id: 'corp-resource-001', category: 'guide', title: 'K-TechON 서비스 이용 안내서', href: '#'},
     {id: 'corp-resource-002', category: 'guide', title: '기술평가 신청 절차 안내서', href: '#'},
     {id: 'corp-resource-003', category: 'guide', title: 'KTRS-FM 평가모형 설명자료', href: '#'},
     {id: 'corp-resource-004', category: 'guide', title: 'Tech-Index 평가모형 설명자료', href: '#'},

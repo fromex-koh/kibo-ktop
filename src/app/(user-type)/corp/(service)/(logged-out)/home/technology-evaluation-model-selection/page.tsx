@@ -10,8 +10,12 @@ import {BreadcrumbDotSeparator} from '@/components/composite/breadcrumb-dot-sepa
 import {PageTitleBar} from '@/components/composite/page-title-bar'
 import EvaluationModelSelection from '@/components/custom/evaluation-model-selection'
 import {EVALUATION_MODEL_SELECTION} from '@/content/service/evaluation-model-selection'
+import {createPageMetadata} from '@/lib/page-metadata'
 
-export const metadata: Metadata = {title: '평가모형 선택'}
+export const metadata: Metadata = createPageMetadata({
+    title: '평가모형 선택',
+    path: '/corp/home/technology-evaluation-model-selection',
+})
 
 // SkipNav의 #main 도착 대상이며 tabIndex={-1}로 키보드 포커스를 받을 수 있다.
 // 메인의 [기술평가 시작하기] 등에서 들어오는 평가모형 선택 화면 — 모형 카드와 안내는 EvaluationModelSelection 이 갖는다.

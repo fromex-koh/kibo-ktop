@@ -10,8 +10,9 @@ import {BreadcrumbDotSeparator} from '@/components/composite/breadcrumb-dot-sepa
 import {FaqList, type FaqCategory, type FaqItem} from '@/components/custom/faq-list'
 import {SectionHeader, SectionHeaderTitle} from '@/components/composite/section-header'
 import {PageTitleBar} from '@/components/composite/page-title-bar'
+import {createPageMetadata} from '@/lib/page-metadata'
 
-export const metadata: Metadata = {title: '자주 묻는 질문'}
+export const metadata: Metadata = createPageMetadata({title: '자주 묻는 질문', path: '/org/notice/faq'})
 
 // 한 페이지에 보여줄 질문 수.
 const FAQ_PAGE_SIZE = 10
@@ -29,8 +30,8 @@ const MOCK_FAQ_ITEMS: readonly FaqItem[] = [
     {
         id: 'org-faq-001',
         category: 'member',
-        question: 'K-TOP 서비스는 어떤 서비스인가요?',
-        answer: 'K-TOP은 기업의 기술혁신 역량과 기술가치를 평가하고 관련 서비스를 제공하는 플랫폼입니다.',
+        question: 'K-TechON 서비스는 어떤 서비스인가요?',
+        answer: 'K-TechON은 기업의 기술혁신 역량과 기술가치를 평가하고 관련 서비스를 제공하는 플랫폼입니다.',
     },
     {
         id: 'org-faq-002',

@@ -10,8 +10,9 @@ import {BreadcrumbDotSeparator} from '@/components/composite/breadcrumb-dot-sepa
 import {PageTitleBar} from '@/components/composite/page-title-bar'
 import TermsTabs from '@/components/custom/terms-tabs'
 import {isTermsView, TERMS_TAB_QUERY_KEY} from '@/content/service/terms'
+import {createPageMetadata} from '@/lib/page-metadata'
 
-export const metadata: Metadata = {title: '이용약관'}
+export const metadata: Metadata = createPageMetadata({title: '이용약관', path: '/corp/terms'})
 
 type TermsPageProps = {searchParams: Promise<Record<string, string | string[] | undefined>>}
 

@@ -1,6 +1,10 @@
 import type {ReactNode} from 'react'
 import {SubPageLayout} from '@/components/composite/page-layout'
 import {CORP_PREVIEW_USER} from '@/constants/preview-user'
+import {NO_INDEX_METADATA} from '@/constants/site'
+
+// 회원만 보는 화면이라 검색 수집을 거부한다(constants/site.ts).
+export const metadata = NO_INDEX_METADATA
 
 const CORP_PREVIEW_USER_TYPE = 'corp' as const
 
