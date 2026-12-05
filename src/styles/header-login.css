@@ -1,0 +1,20 @@
+@reference '../app/globals.css';
+
+/* 헤더 '로그인' 버튼 면 — 사용처: composite/header.tsx(UtilityLink isLoginButton) · theme/header.variants.ts(headerUtilityLoginClassName)
+   라이트: 검정 5% → hover · 키보드 포커스 9% → 누름 13%(예시 화면의 로그인 버튼과 같은 반투명 면)
+   다크: panel-inset(gray.700) → hover · 포커스 panel-inset-hover(gray.600) → 누름은 그보다 흰색 8% 밝게
+   한 곳에서만 쓰는 색이라 시맨틱 토큰을 새로 만들지 않고 구조색(black · white)과 기존 토큰을 섞는다.
+   면 색은 클래스가 아니라 변수로만 정하고, 어느 상태에 어느 변수를 쓰는지는 headerUtilityLoginClassName 이 정한다. */
+@layer components {
+    .header-login {
+        --header-login-rest: var(--raw-black-a5);
+        --header-login-on: color-mix(in srgb, var(--color-black) 9%, transparent);
+        --header-login-press: color-mix(in srgb, var(--color-black) 13%, transparent);
+
+        @variant dark {
+            --header-login-rest: var(--ds-panel-inset);
+            --header-login-on: var(--ds-panel-inset-hover);
+            --header-login-press: color-mix(in srgb, var(--ds-panel-inset-hover), var(--color-white) 8%);
+        }
+    }
+}
