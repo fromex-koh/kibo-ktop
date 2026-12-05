@@ -1124,23 +1124,66 @@ const HeaderMenu = ({
     )
 }
 
-// GNB 목록의 가로 시작 위치(= 첫 메뉴의 점 자리)를 헤더에 --header-nav-x 로 넣는다 — 메가 메뉴 열이 그 선에서 시작하고, 열 안 점 자리(ps-2.5) 뒤로 글자가 GNB 글자 선에 맞는다.
-const useHeaderNavOffset = (navRef: RefObject<HTMLDivElement | null>) => {
+// 메가 메뉴 열 묶음이 GNB 오른쪽 끝(마지막 메뉴 끝)을 넘지 않으려면 어디서 시작해야 하는지(뷰포트 기준 x).
+const getColumnsMaxStart = (columns: Element, nav: Element) => {
+    const groups = [...columns.children]
+    const lastGroup = groups.at(-1)
+    if (!lastGroup) return Number.POSITIVE_INFINITY
+
+    const columnGap = parseFloat(getComputedStyle(columns).columnGap) || 0
+    const leadingWidth = groups
+        .slice(0, -1)
+        .reduce((sum, group) => sum + group.getBoundingClientRect().width + columnGap, 0)
+    // 마지막 열은 최소 폭(min-w-40)의 빈 자리 말고 실제 글자 끝까지만 센다 — 글자 끝이 GNB 끝에 맞는다.
+    const lastLeft = lastGroup.getBoundingClientRect().left
+    const lastTextWidth = Math.max(
+        0,
+        ...[...lastGroup.children].map(
+            (child) =>
+                child.getBoundingClientRect().right -
+                (parseFloat(getComputedStyle(child).paddingRight) || 0) -
+                lastLeft,
+        ),
+    )
+    return nav.getBoundingClientRect().right - (leadingWidth + lastTextWidth)
+}
+
+// 열린 메뉴의 가로 시작 위치(= 그 메뉴의 점 자리)를 헤더에 --header-nav-x 로 넣는다 — 메가 메뉴 열이 누른 메뉴 바로 아래에서 시작하고,
+// 열 안 점 자리(ps-2.5) 뒤로 글자가 그 메뉴 글자 선에 맞는다. 처음엔 첫 메뉴 기준, 닫힌 뒤엔 마지막 위치 유지.
+// 오른쪽 메뉴라 열이 GNB 오른쪽 끝을 넘으면, 마지막 열 글자 끝이 GNB 끝에 맞도록 왼쪽으로 당긴다 — 하위 메뉴가 GNB 폭 안에 머문다.
+const useHeaderNavOffset = (navRef: RefObject<HTMLDivElement | null>, openValue: string) => {
     useLayoutEffect(() => {
         const nav = navRef.current
         const header = nav?.closest('header')
         if (!nav || !header) return
 
+        const observer = new ResizeObserver(() => update())
         const update = () => {
-            const offset = nav.getBoundingClientRect().left - header.getBoundingClientRect().left
+            const openItem = nav
+                .querySelector('[data-slot="navigation-menu-trigger"][data-state="open"]')
+                ?.closest('li')
+            // 닫히는 중(사라지는 동안)에는 마지막 위치를 그대로 둔다 — 첫 메뉴 자리로 옮겨 가며 잔상이 남지 않게.
+            if (!openItem && header.style.getPropertyValue('--header-nav-x')) return
+            const headerLeft = header.getBoundingClientRect().left
+            const anchorOffset = (openItem ?? nav).getBoundingClientRect().left - headerLeft
+            const columns = openItem?.querySelector('[data-slot="navigation-menu-content"] > div')
+            // 열 폭이 바뀌면(글꼴 로드 등) 다시 잰다 — 같은 요소는 중복 등록되지 않는다.
+            if (columns) observer.observe(columns)
+            const offset = columns
+                ? Math.min(anchorOffset, getColumnsMaxStart(columns, nav) - headerLeft)
+                : anchorOffset
             header.style.setProperty('--header-nav-x', `${Math.max(0, Math.round(offset))}px`)
         }
-        const observer = new ResizeObserver(update)
 
         update()
+        // 메가 메뉴 내용은 메뉴 값이 바뀐 직후에 붙을 수 있어 다음 프레임에 한 번 더 잰다.
+        const frame = window.requestAnimationFrame(update)
         observer.observe(header)
-        return () => observer.disconnect()
-    }, [navRef])
+        return () => {
+            window.cancelAnimationFrame(frame)
+            observer.disconnect()
+        }
+    }, [navRef, openValue])
 }
 
 const HeaderContent = ({
@@ -1172,12 +1215,12 @@ const HeaderContent = ({
     const pathname = usePathname()
     const isSessionExtensionPage = pathname.replace(/\/$/, '').endsWith('/session-extension')
     const navRef = useRef<HTMLDivElement>(null)
-    useHeaderNavOffset(navRef)
 
     // 기업 ↔ 기관 전환 때 GNB 항목이 들고나는 모션 — 항목마다 data-swap-key 를 단다.
     const gnbListRef = useListSwapMotion(userType)
     // GNB 메가 메뉴가 열릴 때 포커스를 패널 안으로 이동한다.
     const [openNavMenu, setOpenNavMenu] = useState('')
+    useHeaderNavOffset(navRef, openNavMenu)
     const shouldEnterDropdownRef = useRef(false)
 
     const enterDropdownOnMount = (node: HTMLDivElement | null) => {
