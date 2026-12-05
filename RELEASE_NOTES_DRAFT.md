@@ -523,8 +523,27 @@ frontend-handoff에 실제 전달되는 파일의 변경만 작성하세요.
     - extra.pale-sky: #6f7985 → #6b7581
     - 흰 카드 위 대비 4.42 → 4.68 (WAVE Very low contrast 해결)
     - 쓰는 곳: intro-cn-sub(라이트)뿐 · 다크는 변화 없음
+- 함께 작업: 위 'tokens.json 교체' 카드와 같은 파일 · 그 카드에서 최종본으로 교체했다면 건너뛰어도 됨
 - 영향 화면: [탄소중립 소개 (기업)](/corp/platform/carbon-neutrality) · [탄소중립 소개 (기관)](/org/platform/carbon-neutrality)
 - 커밋: [변경사항 보기](https://github.com/fromex-koh/kibo-ktop/commit/b04a6d8850981bcab9a7cd5c0f739b3a477217d8)
+
+# 작업: GNB 메가 메뉴 위치 개선
+
+- 작업 성격: 동작 개선 / 검토: 보통 — 메뉴마다 하위 메뉴 위치가 달라짐
+
+## [Diff 확인]
+
+### [컴포넌트] Header — 하위 메뉴를 누른 메뉴 바로 아래에 표시 · 닫힐 때 잔상 제거
+
+- 대상: src/components/composite/header.tsx
+- 변경:
+    - 하위 메뉴 열: 첫 메뉴 아래 고정 → 연 메뉴 글자 선에서 시작
+    - 오른쪽 메뉴(알림마당 등)는 열이 GNB 끝을 넘지 않도록 왼쪽으로 당김 — 마지막 열 글자 끝 = GNB 끝
+    - 닫히는 동안 위치를 그대로 유지 — 첫 메뉴 자리로 미끄러지던 잔상 제거
+    - 위치는 --header-nav-x(useHeaderNavOffset)로 계산 — 스타일 · ui 셸 변경 없음
+- 함께 작업: 위 'Header — 메가 메뉴 · 로그인 후 계정 메뉴로 변경' 카드 다음에 적용 · 같은 파일
+- 영향 화면: 헤더가 있는 모든 화면 (xl 이상) · 예: [메인 홈 (기업)](/corp/home) · [메인 홈 (기관)](/org/home)
+- 커밋: [변경사항 보기](https://github.com/fromex-koh/kibo-ktop/commit/4b43e631b8f98746753d92f46394c6bced44d0a2)
 
 # 작업: 컴포넌트 가이드 문서 갱신
 
@@ -568,4 +587,5 @@ frontend-handoff에 실제 전달되는 파일의 변경만 작성하세요.
     - 기관 홈 WAVE 기록: 꾸밈 영상(HTML5 video) · 중복 링크(Redundant link) 경고 추가
     - 고객사 요청 카드: '중복 링크 · Redundant link' 절 추가(실서버 참고 포함)
     - 플랫폼 소개 등 삭제된 화면: 행 빨간 바탕 · 화면명 · 경로 취소선, 화면 수에서 제외
+- 함께 작업: 위 '컴포넌트 가이드 문서 형식 통일' 카드와 같은 파일 · 그 카드에서 최종본으로 교체했다면 건너뛰어도 됨
 - 커밋: [변경사항 보기](https://github.com/fromex-koh/kibo-ktop/commit/27b9908a509e29b62ef8eb6cbcc2aeeee17222c6)
