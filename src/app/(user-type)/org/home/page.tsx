@@ -1,11 +1,10 @@
 import type {Metadata} from 'next'
-import MainPageScreen from '@/components/custom/main-page-screen'
+import MainHomeScreen from '@/components/custom/main-home-screen'
+import {createPageMetadata} from '@/lib/page-metadata'
 
-export const metadata: Metadata = {title: '홈'}
+export const metadata: Metadata = createPageMetadata({title: '홈', path: '/org/home'})
 
-// 기관 홈(메인 랜딩페이지) — 화면 구성은 MainPageScreen 이 갖는다. 로고를 누르면 시작 페이지(/)로 간다.
-const OrgHomePage = () => (
-    <MainPageScreen logoHref="/" technologyEvaluationHref="/org/individual-evaluation/tech-index/selection" />
-)
+// 기관 홈(메인 랜딩페이지) — 기업 홈과 같은 MainHomeScreen 을 쓴다(링크만 /org 경로). 로고를 누르면 시작 페이지(/)로 간다.
+const OrgHomePage = () => <MainHomeScreen logoHref="/" userType="org" />
 
 export default OrgHomePage
