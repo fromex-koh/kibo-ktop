@@ -39,6 +39,7 @@ for (const path of [
     'postcss.config.mjs',
     'public',
     'scripts/build-tokens.mjs',
+    'scripts/check-seo-paths.mjs',
     'src',
     'THIRD_PARTY_LICENSES.md',
     'tokens.json',
@@ -143,11 +144,22 @@ rewriteHandoffFile('src/constants/publishing-guide.ts', [
 // 빠진 채 전달되지 않도록 없으면 멈춘다.
 copyRequiredHandoffAsset('templates/kbigx-report-template.html', 'templates/kbigx-report-template.html')
 
-// 원본 사이트 정보와 handoff 사이트 정보는 별도로 관리한다.
-copyRequiredHandoffAsset('handoff/site.ts', 'src/constants/site.ts')
-
-// handoff의 실제 서비스·퍼블리싱 인덱스 경로에 맞는 테마 기준을 전달한다.
-copyRequiredHandoffAsset('handoff/theme-routes.ts', 'src/constants/theme-routes.ts')
+// 사이트 설정은 src/constants/site.ts 한 파일이다. 퍼블리싱 가이드 값 구간만 handoff/site.ts 의 실제 서비스 값으로 바꾸고,
+// 검색 노출(SEO) 목록 · 외부 링크는 원본 그대로 전달한다. 퍼블리싱 값(검색 수집 금지)이 남으면 멈춘다.
+rewriteHandoffFile('src/constants/site.ts', [
+    [
+        /\/\/ \[퍼블리싱 전용 시작\][\s\S]*?\/\/ \[퍼블리싱 전용 끝\]\n/,
+        readFileSync(resolve(repositoryRoot, 'handoff/site.ts'), 'utf8'),
+        '사이트 설정의 퍼블리싱 전용 구간',
+    ],
+])
+if (
+    /퍼블리싱 전용|SITE_ALLOW_INDEXING = false|kibo-ktop\.vercel\.app/.test(
+        readFileSync(resolve(outputDirectory, 'src/constants/site.ts'), 'utf8'),
+    )
+) {
+    throw new Error('handoff 의 src/constants/site.ts 에 퍼블리싱 가이드 사이트 값이 남아 있습니다.')
+}
 
 // handoff는 사이트 설정을 constants/site.ts에서 관리하므로 환경변수 예시 파일을 전달하지 않는다.
 const publishingIndexPath = resolve(outputDirectory, 'src/content/publishing-guide/publishing-index.json')
@@ -160,9 +172,43 @@ const assetVersions = JSON.parse(readFileSync(assetVersionsPath, 'utf8'))
 assetVersions.assets = assetVersions.assets.filter((asset) => asset.name !== '.env.example')
 writeFileSync(assetVersionsPath, `${JSON.stringify(assetVersions, null, 4)}\n`)
 
-// 원본 OG 이미지는 전달하지 않는다. handoff/og-image.png가 있을 때만 handoff 이미지로 교체한다.
+// 원본 public/og-image.png 는 퍼블리싱 가이드 사이트의 공유 이미지라 전달하지 않는다.
+// 서비스 공유 이미지(public/images/og/service-og-image.png)를 public/og-image.png 로 넣는다 — Open Graph 가이드 예시와 같은 파일이다.
 rmSync(resolve(outputDirectory, 'public/og-image.png'), {force: true})
-copy('handoff/og-image.png', 'public/og-image.png')
+copyRequiredHandoffAsset('public/images/og/service-og-image.png', 'public/og-image.png')
+
+// 전달본에서는 public/og-image.png 한 장만 남긴다 — 원본 위치(public/images/og/)는 지우고,
+// Open Graph 가이드는 src/constants/site.ts 값과 SITE_OG_IMAGE 를 그대로 보여 주게 바꾼다.
+// 이미지 가이드의 원본 위치 항목도 뺀다. 원본 전용 경로가 남으면 멈춘다 — 개발자가 없는 파일을 찾지 않게 한다.
+rmSync(resolve(outputDirectory, 'public/images/og'), {recursive: true, force: true})
+rewriteHandoffFile('src/app/component-guide/(guide)/open-graph/page.tsx', [
+    [
+        /\/\/ \[원본 전용 시작\][\s\S]*?\/\/ \[원본 전용 끝\]\n/,
+        "import {\n    SITE_DESCRIPTION,\n    SITE_NAME,\n    SITE_OG_IMAGE,\n    SITE_OG_IMAGE_ALT,\n    SITE_TITLE_SUFFIX,\n    SITE_URL,\n} from '@/constants/site'\nconst OG_IMAGE_SRC = SITE_OG_IMAGE\n",
+        'Open Graph 가이드 원본 전용 구간',
+    ],
+])
+// 메타데이터 가이드의 "실제 서비스에 보이는 값" 도 전달본에서는 src/constants/site.ts(=서비스 값)를 읽는다.
+rewriteHandoffFile('src/app/component-guide/(guide)/metadata/service-metadata.ts', [
+    [/\/\/ \[원본 전용 시작\][\s\S]*?\/\/ \[원본 전용 끝\]\n/, '', '메타데이터 가이드 원본 전용 구간'],
+    [
+        "import {SITE_ORGANIZATION, SITEMAP_PATHS} from '@/constants/site'\n",
+        "import {\n    SITE_ALLOW_INDEXING,\n    SITE_DESCRIPTION,\n    SITE_NAME,\n    SITE_OG_IMAGE,\n    SITE_OG_IMAGE_ALT,\n    SITE_ORGANIZATION,\n    SITE_SHORT_NAME,\n    SITE_TITLE_SUFFIX,\n    SITE_URL,\n    SITEMAP_PATHS,\n} from '@/constants/site'\n",
+        '메타데이터 가이드 사이트 값 import',
+    ],
+])
+rewriteHandoffFile('src/app/component-guide/(guide)/image/page.tsx', [
+    [/\n[ \t]*\{\n[ \t]*key: 'service-og',[\s\S]*?\n[ \t]*\},/, '', '이미지 가이드 서비스 공유 이미지 원본 항목'],
+])
+for (const path of [
+    'src/app/component-guide/(guide)/open-graph/page.tsx',
+    'src/app/component-guide/(guide)/image/page.tsx',
+    'src/app/component-guide/(guide)/metadata/service-metadata.ts',
+]) {
+    if (/service-og-image|handoff\/site|원본 전용/.test(readFileSync(resolve(outputDirectory, path), 'utf8'))) {
+        throw new Error(`handoff 에 서비스 공유 이미지의 원본 전용 경로가 남아 있습니다: ${path}`)
+    }
+}
 
 // 전달본은 생성된 tokens.css를 초기 결과물로 커밋하고, tokens.json 수정 시 같은 스크립트로 갱신한다.
 const handoffGitignorePath = resolve(outputDirectory, '.gitignore')
@@ -179,6 +225,10 @@ cpSync(resolve(outputDirectory, 'src/app/page.tsx'), resolve(publishingGuideDire
 writeFileSync(
     resolve(outputDirectory, 'src/app/page.tsx'),
     `import Link from 'next/link'
+import {NO_INDEX_METADATA} from '@/constants/site'
+
+// 임시 시작 화면이라 검색 수집을 거부한다. 서비스 메인 화면으로 바꿀 때 이 metadata 도 함께 지운다.
+export const metadata = NO_INDEX_METADATA
 
 const Home = () => (
     <main className="bg-background text-foreground flex min-h-screen items-center justify-center px-6 py-16">
@@ -220,6 +270,7 @@ const handoffPackage = {
         build: 'next build',
         start: 'next start',
         typecheck: 'next typegen && tsc --noEmit',
+        'check:seo': 'node scripts/check-seo-paths.mjs',
     },
     dependencies: sourcePackage.dependencies,
     devDependencies: Object.fromEntries(
@@ -340,11 +391,18 @@ yarn dev
 - \`/publishing-guide\`: 원본 저장소의 퍼블리싱 인덱스
 - \`/component-guide\`: 컴포넌트 가이드
 
-## 사이트 메타데이터
+## 사이트 메타데이터 (SEO · 공유 카드)
 
-\`src/constants/site.ts\`는 handoff 전용 사이트명, 설명, URL과 저장소 URL을 관리합니다. handoff 생성 전에는 저장소의 \`handoff/site.ts\`를 수정합니다.
+- 사이트 값(이름 · 설명 · 주소 · 공유 이미지 · 검색 수집 허용 · 사이트맵 화면 · 기관 정보): \`src/constants/site.ts\`
+- 화면별 설명: \`src/constants/page-descriptions.ts\` / 화면 제목: 그 화면 \`page.tsx\`의 \`createPageMetadata\`
+- 공유 이미지: \`public/og-image.png\`에 같은 이름으로 덮어쓰기
+- 실제 서비스에서 이어서 할 일(실제 주소 · 경로 · 수집 거부 화면 · 사이트맵 수정일)은 \`[프론트엔드 연동]\` 주석으로 검색합니다. \`SITE_URL\`은 예시 주소라 배포 전에 꼭 바꿉니다.
+- 로그인 없이 보는 화면의 주소를 바꾸면 \`yarn check:seo\`로 세 곳(page.tsx의 path · \`PUBLIC_SCREEN_PATHS\` · 설명 키)이 맞는지 확인합니다.
+- 자세한 기준은 컴포넌트 가이드의 메타데이터 (SEO) · Open Graph 화면에 있습니다.
 
-OG 이미지 경로는 \`/og-image.png\`로 유지하며, 디자인 작업 완료 후 \`handoff/og-image.png\`를 추가하면 자동으로 적용됩니다.
+## 로고
+
+헤더 로고는 \`public/images/logo-k-techon.svg\`(라이트) · \`logo-k-techon-white.svg\`(다크)를 같은 이름으로 덮어쓰면 바뀝니다. 비율이 달라도 헤더 높이와 레이아웃은 그대로입니다. 하면 좋은 일(크기 값 · 아이콘 · 공유 이미지)은 \`src/constants/site-logo.ts\` 주석에 있습니다.
 
 ## K-BIGx 보고서 PDF 템플릿
 
