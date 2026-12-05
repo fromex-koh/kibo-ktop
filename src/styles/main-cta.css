@@ -1,0 +1,71 @@
+@reference '../app/globals.css';
+
+/* 메인 홈 CTA 버튼(MainCtaLink) 색 · 그림자. 모양 · 크기 · 상태 움직임은 theme/main-cta.variants.
+   같은 요소의 Tailwind 유틸리티가 덮을 수 있게 components 층에 둔다. */
+@layer components {
+    /* 메인 홈 CTA 버튼 색 — 예시 화면의 버튼 3종. 상태마다 따로 보인다:
+       hover · 포커스(같은 색 + 포커스는 링 2 · 바깥 3) → pressed(한 단계 더 짙거나 가라앉음 + 0.97 배 — 축소는 theme 이 맡는다).
+   · primary 파란 버튼 — blue.500 → hover · 포커스 blue.600 → pressed blue.700. 늘 같은 파랑이라 테마 반사 없는 원시 색(한 곳뿐).
+   · line 선 버튼(어두운 면 위) — 투명 · 밤 구간 글자색(main-intro-foreground) 55% 안쪽 선 1.5
+     → hover · 포커스 8% 바탕 · 100% 선 → pressed 16% 바탕 · 100% 선.
+   · float 떠 있는 버튼(밝은 · 어두운 면 공통) — 면 main-cta-float · 글자 main-strong · 그림자 main-cta-float-shadow
+     (아래 4 · 흐림 12 · 라이트 10% / 다크 40% + 위 안쪽 1px 흰 70% / 8%) → hover · 포커스 아래 6 · 흐림 16 으로 짙어짐
+     → pressed 아래 1 · 흐림 4 로 내려앉음. 접히는 목록 안에서 잘리지 않게 그림자 번짐을 16 안으로 둔다.
+   사용처: theme/main-cta.variants(mainCtaVariants tone) — composite/main-cta-link 가 이 파일을 import 한다
+           (메인 홈 시작하기 · 소개 서비스 목록 · 컴포넌트 가이드 버튼 페이지). */
+    .main-cta-primary {
+        background-color: var(--raw-blue-500);
+        color: var(--color-main-intro-foreground);
+
+        &:hover,
+        &:focus-visible {
+            background-color: var(--raw-blue-600);
+        }
+        &:active {
+            background-color: var(--raw-blue-700);
+        }
+    }
+    .main-cta-line {
+        color: var(--color-main-intro-foreground);
+        box-shadow: inset 0 0 0 --spacing(0.375) color-mix(in srgb, var(--color-main-intro-foreground) 55%, transparent); /* 1.5px */
+
+        &:hover,
+        &:focus-visible {
+            background-color: color-mix(in srgb, var(--color-main-intro-foreground) 8%, transparent);
+            box-shadow: inset 0 0 0 --spacing(0.375) var(--color-main-intro-foreground);
+        }
+        &:active {
+            background-color: color-mix(in srgb, var(--color-main-intro-foreground) 16%, transparent);
+        }
+    }
+    .main-cta-float {
+        --cta-shadow: 10%;
+        --cta-shadow-hover: 16%;
+        --cta-inset: 70%;
+        background-color: var(--color-main-cta-float);
+        color: var(--color-main-strong);
+        box-shadow:
+            0 --spacing(1) --spacing(3)
+                color-mix(in srgb, var(--color-main-cta-float-shadow) var(--cta-shadow), transparent),
+            inset 0 1px 0 color-mix(in srgb, var(--raw-common-white) var(--cta-inset), transparent); /* 0 4px 12px */
+
+        &:hover,
+        &:focus-visible {
+            box-shadow:
+                0 --spacing(1.5) --spacing(4)
+                    color-mix(in srgb, var(--color-main-cta-float-shadow) var(--cta-shadow-hover), transparent),
+                inset 0 1px 0 color-mix(in srgb, var(--raw-common-white) var(--cta-inset), transparent); /* 0 6px 16px */
+        }
+        &:active {
+            box-shadow:
+                0 1px --spacing(1) color-mix(in srgb, var(--color-main-cta-float-shadow) var(--cta-shadow), transparent),
+                inset 0 1px 0 color-mix(in srgb, var(--raw-common-white) var(--cta-inset), transparent); /* 0 1px 4px */
+        }
+
+        @variant dark {
+            --cta-shadow: 40%;
+            --cta-shadow-hover: 50%;
+            --cta-inset: 8%;
+        }
+    }
+}

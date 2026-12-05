@@ -1,0 +1,618 @@
+@reference '../app/globals.css';
+
+/* 메인 홈 ② 평가 · 분석 — 카드 면 바탕 · 카드 그림 3종(체크리스트 → 등급 · 보고서 모으기 → 완성 · Tech-Index 점수 → 4대 혁신역량).
+   사용처: src/components/custom/main-home-features.tsx
+   (메인 홈 화면 루트 custom/main-home-screen.tsx 가 import 한다 — 기업 · 기관 홈 등 메인 홈을 그리는 화면에만 실린다)
+
+   · 그림은 500 × 600 무대에 그린 뒤 카드 그림 칸 폭에 맞춰 통째로 줄인다(--fx = 그림 칸 폭 ÷ 500, 스크립트). 그래서 안쪽 치수는
+     무대 기준 고정값이고, 유틸리티(반응형 · 토큰 간격)로 풀지 않고 이 파일에 모았다.
+   · 상태는 카드 뿌리(article)의 data-* 를 읽는다
+       data-done  결과 모습 — 가리킨 카드(PC) · 화면 가운데를 지나는 카드(태블릿 · 모바일) · 동작 줄이기면 모든 카드
+       data-live  카드가 화면 안 — 평소 반복 동작(도는 고리 · 차오르는 막대 · 흔들림)은 화면 안일 때만 돈다
+   · 색은 라이트 · 다크가 함께 바뀌는 시맨틱 색(foreground · primary · main-feature-*)을 섞어 쓴다 — 판(main-feature-pane)과
+     줄(main-feature-row)은 반투명 흰색이라 다크에서도 카드 면보다 밝게 떠 보인다.
+     다크 분기를 따로 두지 않는다[PB-06]. 카드 면 위쪽 옅은 빛 색만 카드마다 다르다(--fx-tint, data-tone).
+   · 동작 줄이기면 반복 동작 · 전환을 모두 끈다(결과 모습 그대로)[6.3.1]. */
+
+/* ── 카드 면 바탕 — 위 가운데 카드 색 빛(6%) + 오른쪽 위에서 내려오는 옅은 파랑(30%) + 위 → 아래로 옅어지는 남회색 면 ──
+   남회색 면은 main-box-tint(라이트 navy.100 · 다크 gray.800)를 카드 면 색에 75% → 40% 섞는다 — 다크는 두 색이 같아 평평한 gray.800. */
+.main-fx-surface {
+    --fx-tint: var(--ds-blue-400);
+    background:
+        radial-gradient(90% 55% at 50% 0%, color-mix(in srgb, var(--fx-tint) 6%, transparent), transparent 72%),
+        linear-gradient(212deg, color-mix(in srgb, var(--ds-blue-200) 30%, transparent) 13%, transparent 93%),
+        linear-gradient(
+            color-mix(in srgb, var(--ds-main-box-tint) 75%, var(--ds-main-feature-surface)),
+            color-mix(in srgb, var(--ds-main-box-tint) 40%, var(--ds-main-feature-surface))
+        );
+
+    &[data-tone='1'] {
+        --fx-tint: var(--ds-purple-300);
+    }
+    &[data-tone='2'] {
+        --fx-tint: var(--ds-green-400);
+    }
+}
+
+/* ── 무대 ── */
+.main-fx {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+.main-fx-stage {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: --spacing(125); /* 500px */
+    height: --spacing(150); /* 600px */
+    margin: --spacing(-75) 0 0 --spacing(-62.5); /* -300px 0 0 -250px */
+    transform: scale(var(--fx, 0.8));
+    font-size: 1rem; /* 16px */
+    line-height: 1.2;
+    color: var(--ds-label-foreground);
+    text-align: left;
+}
+/* 판(체크리스트 · 보고서 공통 자리) — 무대 가운데 400 폭, 위 90 에서 시작해 아래 끝까지 */
+.main-fx-panel {
+    position: absolute;
+    left: --spacing(12.5); /* 50px */
+    top: --spacing(22.5); /* 90px */
+    width: --spacing(100); /* 400px */
+    height: --spacing(127.5); /* 510px */
+    display: flex;
+    flex-direction: column;
+}
+/* 진행 중 → 완료 작은 글자(두 줄을 겹쳐 두고 위로 민다) */
+.main-fx-label {
+    flex: none;
+    height: --spacing(4.75); /* 19px */
+    overflow: hidden;
+    font-weight: var(--raw-font-weight-medium);
+    color: color-mix(in srgb, var(--ds-muted-foreground) 50%, transparent);
+
+    & > span {
+        display: block;
+        height: --spacing(4.75); /* 19px */
+        transition: translate 0.5s var(--ease-roll);
+    }
+    [data-done] & > span {
+        translate: 0 -100%;
+    }
+}
+.main-fx-title {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: --spacing(2); /* 8px */
+    font-size: 1.5rem; /* 24px */
+    font-weight: var(--raw-font-weight-bold);
+    line-height: var(--raw-line-height-none);
+    white-space: nowrap;
+}
+
+/* ── ① 체크리스트 → 등급 ── */
+.main-fx-check {
+    gap: --spacing(2); /* 8px */
+    padding: --spacing(9) --spacing(8) 0; /* 36px 32px 0 */
+    border-radius: --spacing(8); /* 32px */
+    background: radial-gradient(
+        66.4% 90.3% at 65% 9.7%,
+        var(--ds-main-feature-pane),
+        color-mix(in srgb, var(--ds-main-feature-pane) 60%, transparent)
+    );
+    mask-image: radial-gradient(110% 75% at 62.4% 24.4%, black 73.5%, transparent 100%);
+}
+.main-fx-rows {
+    display: flex;
+    flex-direction: column;
+    gap: --spacing(2); /* 8px */
+    margin-top: --spacing(3); /* 12px */
+}
+.main-fx-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: --spacing(2); /* 8px */
+    height: --spacing(15); /* 60px */
+    padding: 0 --spacing(3.5); /* 0 14px */
+    border: 1px solid color-mix(in srgb, var(--ds-navy-500) 8%, transparent);
+    border-radius: --spacing(4); /* 16px */
+    background: var(--ds-main-feature-row);
+    transition:
+        background-color 0.4s,
+        border-color 0.4s;
+    transition-delay: calc(var(--i, 0) * 0.12s);
+}
+.main-fx-no {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: --spacing(7.5); /* 30px */
+    height: --spacing(7.5);
+    border-radius: --spacing(2.25); /* 9px */
+    font-size: 0.9375rem; /* 15px */
+    font-weight: var(--raw-font-weight-bold);
+    color: var(--ds-foreground-subtle); /* 글자 대비 4.5:1 이상[5.3.3] */
+    background: color-mix(in srgb, var(--ds-navy-500) 7%, transparent);
+    transition:
+        color 0.3s,
+        background-color 0.3s;
+    transition-delay: calc(var(--i, 0) * 0.12s);
+
+    & svg {
+        width: --spacing(3.5); /* 14px */
+        height: --spacing(3.5);
+    }
+    [data-done] & {
+        color: var(--ds-primary-foreground);
+        background: var(--ds-primary);
+    }
+}
+.main-fx-name {
+    font-size: 1.1875rem; /* 19px */
+    font-weight: var(--raw-font-weight-semibold);
+    color: color-mix(in srgb, var(--ds-foreground) 89%, transparent);
+    white-space: nowrap;
+}
+/* 기다리는 고리(lucide Loader — 8획이 한 칸씩 돈다) → 결과 상태에서 사라지고 답 꼬리표가 튕기듯 나타남(줄마다 0.12초씩 늦게)
+   크기 — 획이 반지름 8 ~ 13 에 오도록 32(Loader 는 획이 틀 가장자리 가까이 있어 40 이면 커 보인다). 오른쪽 4 를 띄워 40 칸 가운데에 둔다. */
+.main-fx-wait {
+    flex: none;
+    margin-left: auto;
+    margin-right: --spacing(1); /* 4px */
+    width: --spacing(8); /* 32px */
+    height: --spacing(8);
+    color: var(--ds-tertiary-strong);
+    transition: opacity 0.25s;
+    transition-delay: calc(var(--i, 0) * 0.12s);
+
+    [data-live] & {
+        animation: main-fx-spin 1s steps(8) infinite;
+    }
+    /* 획 8개(위에서 시계 방향)의 진하기를 차례로 옅게 — 모두 같은 진하기면 45°씩 끊어 돌 때 매번 같은 모양이라 멈춘 것처럼 보인다. */
+    & path:nth-child(2) {
+        opacity: 0.85;
+    }
+    & path:nth-child(3) {
+        opacity: 0.7;
+    }
+    & path:nth-child(4) {
+        opacity: 0.55;
+    }
+    & path:nth-child(5) {
+        opacity: 0.42;
+    }
+    & path:nth-child(6) {
+        opacity: 0.3;
+    }
+    & path:nth-child(7) {
+        opacity: 0.2;
+    }
+    & path:nth-child(8) {
+        opacity: 0.12;
+    }
+    [data-done] & {
+        opacity: 0;
+    }
+}
+.main-fx-answer {
+    position: absolute;
+    right: --spacing(3.5); /* 14px */
+    top: 50%;
+    padding: --spacing(1) --spacing(2.5); /* 4px 10px */
+    border-radius: --spacing(3.25); /* 13px */
+    font-size: 0.9375rem; /* 15px */
+    font-weight: var(--raw-font-weight-bold);
+    line-height: 1.2;
+    /* 라이트 — 회색 글자(gray.600) · 남색 5% 면(main-feature-tint), 다크 — 밝은 글자 85% · 흰색 6% 면 */
+    color: var(--raw-gray-600);
+    background: color-mix(in srgb, var(--ds-main-feature-tint) 5%, transparent);
+    opacity: 0;
+
+    @variant dark {
+        color: color-mix(in srgb, var(--ds-foreground) 85%, transparent);
+        background: color-mix(in srgb, var(--ds-main-feature-tint) 6%, transparent);
+    }
+    translate: 0 -50%;
+    scale: 0.8;
+    transition:
+        opacity 0.3s,
+        scale 0.45s var(--ease-pop);
+    transition-delay: calc(var(--i, 0) * 0.12s);
+
+    [data-done] & {
+        opacity: 1;
+        scale: 1;
+    }
+}
+/* 마지막 줄(등급) — 결과 상태에서 초록 줄 · 초록 칩. 초록은 카드 속 초록(main-feature-success — 라이트 success.600 — 글자 대비 4.5:1 · 다크 success.100).
+   줄 바탕은 라이트 success.50(불투명), 다크는 초록 12% 를 줄 바탕에 섞는다. */
+[data-done] .main-fx-row[data-grade] {
+    border-color: color-mix(in srgb, var(--ds-main-feature-success) 45%, transparent);
+    background: var(--raw-success-50);
+
+    @variant dark {
+        background: color-mix(in srgb, var(--ds-main-feature-success) 12%, var(--ds-main-feature-row));
+    }
+
+    & .main-fx-no,
+    & .main-fx-answer {
+        color: var(--ds-primary-foreground);
+        background: var(--ds-main-feature-success);
+    }
+}
+
+/* ── ② 기업 정보 모으는 중 → 보고서 완성 ── */
+.main-fx-report {
+    gap: --spacing(1.5); /* 6px */
+    padding: --spacing(11) 0 0 --spacing(10); /* 44px 0 0 40px */
+    border-radius: --spacing(9); /* 36px */
+    background: radial-gradient(
+        71.4% 97.8% at 30.2% 2.2%,
+        var(--ds-main-feature-pane),
+        color-mix(in srgb, var(--ds-main-feature-pane) 60%, transparent)
+    );
+    mask-image:
+        radial-gradient(
+            125% 110% at 8.9% 9.3%,
+            black 46.9%,
+            color-mix(in srgb, black 50%, transparent) 74.6%,
+            transparent 100%
+        ),
+        linear-gradient(black 58%, transparent 90%);
+    mask-composite: intersect;
+
+    & .main-fx-title {
+        gap: 0;
+        height: --spacing(7.25); /* 29px */
+        font-variant-numeric: tabular-nums;
+    }
+}
+/* '전체' — 결과 상태에서 앞에 끼어든다 */
+.main-fx-all {
+    display: inline-block;
+    max-width: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition:
+        max-width 0.4s var(--ease-roll),
+        opacity 0.3s,
+        margin 0.4s var(--ease-roll);
+
+    [data-done] & {
+        max-width: --spacing(15); /* 60px */
+        margin-right: --spacing(1.5); /* 6px */
+        opacity: 1;
+    }
+}
+.main-fx-ok {
+    display: grid;
+    place-items: center;
+    width: --spacing(6.5); /* 26px */
+    height: --spacing(6.5);
+    margin-left: --spacing(2); /* 8px */
+    border-radius: var(--radius-full);
+    color: var(--ds-primary-foreground);
+    background: var(--ds-main-feature-success);
+    opacity: 0;
+    scale: 0.3;
+    transition:
+        opacity 0.25s,
+        scale 0.5s var(--ease-pop);
+
+    & svg {
+        width: --spacing(3.5); /* 14px */
+        height: --spacing(3.5);
+    }
+    [data-done] & {
+        opacity: 1;
+        scale: 1;
+        transition-delay: 0.25s;
+    }
+}
+.main-fx-bars {
+    display: flex;
+    flex-direction: column;
+    gap: --spacing(2.5); /* 10px */
+    width: --spacing(81); /* 324px */
+    margin-top: --spacing(5); /* 20px */
+}
+.main-fx-bar-row {
+    position: relative;
+    height: --spacing(12.75); /* 51px */
+    border-radius: --spacing(4); /* 16px */
+    overflow: hidden;
+}
+/* 막대 — 평소에는 짧게 → 제 길이(--w)로 차오르기를 되풀이(줄마다 0.16초씩 늦게), 결과 상태에서 끝까지 찬다 */
+.main-fx-bar {
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    width: var(--w, 100%);
+    border-radius: --spacing(4); /* 16px */
+    background: color-mix(in srgb, var(--ds-blue-400) 15%, transparent);
+    transform-origin: 0 50%;
+    transition: width 0.5s var(--ease-roll);
+
+    [data-live] & {
+        animation: main-fx-load 2.8s ease-in-out infinite;
+        animation-delay: calc(var(--i, 0) * 0.16s);
+    }
+    [data-done] & {
+        width: 100%;
+        animation: none;
+    }
+}
+.main-fx-bar-done {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: --spacing(2.5); /* 10px */
+    height: 100%;
+    padding: 0 --spacing(3.75); /* 0 15px */
+    font-size: 1.1875rem; /* 19px */
+    font-weight: var(--raw-font-weight-semibold);
+    color: var(--ds-foreground);
+    white-space: nowrap;
+    opacity: 0;
+    translate: --spacing(6) 0; /* 24px */
+    transition:
+        opacity 0.35s,
+        translate 0.5s var(--ease-roll);
+    transition-delay: calc(var(--i, 0) * 0.08s);
+
+    & em {
+        font-style: normal;
+        color: var(--ds-main-feature-success);
+    }
+    [data-done] & {
+        opacity: 1;
+        translate: 0;
+    }
+}
+
+/* ── ③ Tech-Index 점수 카드 → 뒤집으면 4대 혁신역량 점수 ── */
+.main-fx-deck {
+    position: absolute;
+    left: --spacing(35); /* 140px */
+    top: --spacing(34); /* 136px */
+    width: --spacing(55); /* 220px */
+    height: --spacing(82); /* 328px */
+    perspective: --spacing(225); /* 900px */
+}
+/* 묶음 4겹 — 흔들림(tilt) > 들림(lift) > 뒤집기(flip) > 카드 두 장(card-a · card-b). 모두 3D 공간을 이어받는다. */
+.main-fx-tilt,
+.main-fx-lift,
+.main-fx-flip,
+.main-fx-card {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+}
+/* 흔들림 — 약 3.9초 주기로 살랑(평소 · 결과 내내, 화면 안일 때만) */
+.main-fx-tilt {
+    [data-live] & {
+        animation: main-fx-tilt 3.9s ease-in-out infinite;
+    }
+}
+/* 들림 — 결과 상태에서 위로 3 · 1.03배 · 살짝 기울어짐. 올릴 때 0.32초 · 내릴 때 0.44초 */
+.main-fx-lift {
+    transition: transform 0.44s cubic-bezier(0.16, 1, 0.3, 1);
+
+    [data-done] & {
+        transform: translateY(--spacing(-0.75)) scale(1.03) rotateX(1.6deg) rotateZ(-1deg); /* -3px */
+        transition: transform 0.32s cubic-bezier(0.33, 1, 0.68, 1);
+    }
+}
+/* 뒤집기 — 묶음째 −180°. 뒤집을 때 1초 · 되돌릴 때 0.86초 */
+.main-fx-flip {
+    transition: transform 0.86s cubic-bezier(0.16, 1, 0.3, 1);
+
+    [data-done] & {
+        transform: rotateY(-180deg);
+        transition-duration: 1s;
+    }
+}
+/* 카드 두 장의 쉬는 자세 · 결과 자세 — 그 사이 벌어졌다 모이는 움직임은 custom/main-home-features.tsx(ScoreDeck)가 끼워 넣는다. */
+.main-fx-card-a {
+    transform: translate3d(--spacing(-2), --spacing(-2.5), --spacing(4.5)); /* -8px -10px 18px */
+
+    [data-done] & {
+        transform: translate3d(--spacing(-3), --spacing(-2.75), --spacing(13)) scale(1.015) rotateZ(-0.9deg); /* -12px -11px 52px */
+    }
+}
+.main-fx-card-b {
+    transform: translate3d(--spacing(3.5), --spacing(4.5), 0); /* 14px 18px */
+
+    [data-done] & {
+        transform: translate3d(--spacing(3.75), --spacing(4.75), --spacing(1)) scale(0.995) rotateZ(0.6deg); /* 15px 19px 4px */
+    }
+}
+/* 카드 면 — 앞 · 뒤 두 면이 등을 맞댄다. */
+.main-fx-face {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: --spacing(6.5) --spacing(5.5) --spacing(6); /* 26px 22px 24px */
+    border-radius: --spacing(5.5); /* 22px */
+    background: var(--ds-main-feature-raised);
+    /* 그림자 — 떠 있는 판 그림자 토큰(shadow-popover: 0 18 40 -12, 라이트 검정 25% · 다크 검정 75%)으로 다크에서도 깊이가 보인다.
+       단계 팔레트(--ds-navy-*)는 다크에서 반사돼 밝은 색이 되므로 그림자에 쓰지 않는다. */
+    box-shadow:
+        var(--ds-shadow-popover),
+        inset 0 0 0 1px color-mix(in srgb, var(--ds-foreground) 4%, transparent);
+    backface-visibility: hidden;
+}
+.main-fx-face-back {
+    transform: rotateY(180deg);
+}
+/* 뒤 카드의 앞면 — 점수 카드 뒤로 조금 비켜 보이는 옅은 카드 */
+.main-fx-face-ghost {
+    transform: translate3d(--spacing(4.5), --spacing(4.5), 0); /* 18px 18px */
+    opacity: 0.72;
+}
+.main-fx-cap {
+    font-size: 0.6875rem; /* 11px */
+    font-weight: var(--raw-font-weight-semibold);
+    line-height: var(--raw-line-height-snug);
+}
+.main-fx-score {
+    margin-top: --spacing(3.5); /* 14px */
+    font-size: 3.75rem; /* 60px */
+    font-weight: var(--raw-font-weight-extrabold);
+    line-height: var(--raw-line-height-none);
+    letter-spacing: -0.03em;
+    color: var(--ds-navy-500);
+}
+.main-fx-good {
+    margin-top: --spacing(3); /* 12px */
+    padding: --spacing(1) --spacing(3); /* 4px 12px */
+    border-radius: var(--radius-full);
+    font-weight: var(--raw-font-weight-bold);
+    line-height: var(--raw-line-height-tight);
+    color: var(--ds-main-feature-success);
+    /* 라이트 success.400 12% · 다크 초록 14% */
+    background: color-mix(in srgb, var(--raw-success-400) 12%, transparent);
+
+    @variant dark {
+        background: color-mix(in srgb, var(--ds-main-feature-success) 14%, transparent);
+    }
+}
+.main-fx-scale {
+    display: block;
+    width: 100%;
+    margin-top: auto;
+}
+.main-fx-segments {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: --spacing(0.75); /* 3px */
+
+    & i {
+        height: --spacing(2.5); /* 10px */
+        border-radius: --spacing(2); /* 8px */
+        background: color-mix(in srgb, var(--ds-navy-500) 8%, transparent);
+    }
+}
+/* 눈금 손잡이 — 62% 자리(4번째 칸) */
+.main-fx-knob {
+    position: absolute;
+    left: 62%;
+    top: 50%;
+    width: --spacing(3.75); /* 15px */
+    height: --spacing(3.75);
+    margin: --spacing(-1.875) 0 0 --spacing(-1.875); /* -7.5px */
+    border: 3px solid var(--ds-navy-500);
+    border-radius: var(--radius-full);
+    background: var(--ds-page);
+}
+.main-fx-range {
+    display: flex;
+    justify-content: space-between;
+    margin-top: --spacing(2); /* 8px */
+    font-size: 0.75rem; /* 12px */
+    font-weight: var(--raw-font-weight-semibold);
+    color: var(--ds-foreground-subtle); /* 글자 대비 4.5:1 이상[5.3.3] */
+}
+.main-fx-cols {
+    flex: 1;
+    display: flex;
+    gap: --spacing(2.5); /* 10px */
+    width: 100%;
+    margin-top: --spacing(4.5); /* 18px */
+}
+.main-fx-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: --spacing(2); /* 8px */
+
+    & b {
+        font-size: 0.9375rem; /* 15px */
+        font-weight: var(--raw-font-weight-bold);
+        color: var(--ds-navy-500);
+    }
+    & em {
+        font-size: 0.8125rem; /* 13px */
+        font-style: normal;
+        font-weight: var(--raw-font-weight-semibold);
+        color: var(--ds-foreground-subtle);
+    }
+}
+/* 영역 막대 — 아래에서 값 높이(--h)까지 자란다 */
+.main-fx-col-track {
+    position: relative;
+    flex: 1;
+    width: 100%;
+
+    &::after {
+        content: '';
+        position: absolute;
+        inset-inline: 0;
+        bottom: 0;
+        height: var(--h, 50%);
+        border-radius: --spacing(2.5); /* 10px */
+        background: linear-gradient(var(--ds-blue-500), color-mix(in srgb, var(--ds-blue-500), black 15%));
+        transform: scaleY(0);
+        transform-origin: 50% 100%;
+        transition: transform 0.6s var(--ease-roll);
+    }
+    [data-done] &::after {
+        transform: scaleY(1);
+    }
+}
+/* 뒤집힌 뒤(0.32초부터) 막대가 0.08초 간격으로 하나씩 자라고, 되돌릴 때는 바로 내려간다. */
+[data-done] .main-fx-col:nth-child(1) .main-fx-col-track::after {
+    transition-delay: 0.32s;
+}
+[data-done] .main-fx-col:nth-child(2) .main-fx-col-track::after {
+    transition-delay: 0.4s;
+}
+[data-done] .main-fx-col:nth-child(3) .main-fx-col-track::after {
+    transition-delay: 0.48s;
+}
+[data-done] .main-fx-col:nth-child(4) .main-fx-col-track::after {
+    transition-delay: 0.56s;
+}
+
+@keyframes main-fx-spin {
+    to {
+        rotate: 360deg;
+    }
+}
+@keyframes main-fx-load {
+    0%,
+    100% {
+        transform: scaleX(0.14);
+    }
+    40%,
+    78% {
+        transform: scaleX(1);
+    }
+}
+@keyframes main-fx-tilt {
+    0%,
+    100% {
+        transform: translate(--spacing(-0.5), --spacing(0.5)) rotateX(-0.8deg) rotateZ(-0.6deg); /* -2px 2px */
+    }
+    31% {
+        transform: translate(0, 0) rotateX(0deg) rotateZ(-1.18deg);
+    }
+    69% {
+        transform: translate(--spacing(0.75), --spacing(-1.25)) rotateX(1.18deg) rotateZ(1.4deg) scale(1.01); /* 3px -5px */
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .main-fx *,
+    .main-fx *::after {
+        animation: none;
+        transition: none;
+    }
+}

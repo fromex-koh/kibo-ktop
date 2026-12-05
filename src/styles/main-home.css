@@ -1,0 +1,1386 @@
+@reference '../app/globals.css';
+
+/* 메인 홈 전용 규칙 — 히어로(영상 카드 · 슬로건 · 노트북 · 서비스 4종) · 평가 · 분석 · 데이터 · 플랫폼 · 시작하기 · 노이즈.
+   사용처: custom/main-home-screen.tsx(메인 홈 화면 루트) · custom/main-home-footer.tsx(가이드에서 푸터만 따로 그릴 때)가 import 한다
+   — 메인 홈을 그리는 화면에만 실리고 다른 화면 번들에는 실리지 않는다[PB-18].
+   · 클래스 이름은 theme/main-home*.variants.ts 의 className 이 그대로 쓴다. 화면 CSS 에는 @utility 를 둘 수 없어(@reference 만 두면
+     출력되지 않는다) 일반 클래스로 적고, Tailwind 유틸리티보다 앞 층(@layer components)에 둔다
+     — 같은 요소에 함께 쓴 유틸리티(h-auto · rounded-none 등)가 이 클래스 값을 덮어쓰도록(옮기기 전 @utility 때와 같은 결과).
+   · 조건(data-motion · group-data-motion/stage · xl · 다크 등)은 사용처 접두사 대신 클래스 안의 @variant 로 건다. */
+
+@keyframes main-slogan-rise {
+    from {
+        translate: 0 105%;
+        clip-path: inset(-10% 0 105% 0);
+    }
+    to {
+        translate: 0 0;
+        clip-path: inset(-10% 0 0 0);
+    }
+}
+@keyframes main-slogan-draw {
+    from {
+        scale: 0 1;
+        opacity: 0;
+        filter: blur(4px);
+    }
+    40% {
+        opacity: 1;
+    }
+}
+/* 키워드 알약 — 옅은 유리 알약을 조금씩(12) 겹쳐 놓는다(data-tone: 등급 파랑 · 지수 보라 · 보고서 초록).
+   평소 글자는 본문색 77%. 마우스를 올리거나 켜지면(data-on — 펼친 카드의 키워드) 0.3초 동안
+   알약 아래에서 같은 색 빛이 번지고(::before) 글자가 위 본문색 → 아래 키워드 색으로 물든다(--keyword-on 0 → 100%).
+   켜진 알약(data-on)은 자리마다 다르게 살짝 들리며 기운다(첫째 14 · −8° / 둘째 22 · 3° / 셋째 10 · 8°, 0.45초).
+   유리 — 뒤를 흐리고(12px · 채도 1.6) 위 가장자리에 빛 받는 흰 선 · 아래 가장자리에 옅은 그늘을 둔다. 켜지면 빛이 유리 안으로 들어온 것처럼
+   아래에서 키워드 색이 차오르고(::before) 테두리 · 안쪽 테가 같은 색으로 물들며, 알약 아래로 같은 색 그림자가 번진다.
+   켜진 알약이 있는 동안 나머지 알약은 마우스를 올려도 그대로다(지금 카드의 키워드만 강조).
+   사용처: theme/main-home-features.variants(mainFeaturesKeywordClassName) */
+/* 슬로건 벌어짐(0 → 1) — 스크립트가 넣는 --to(0 또는 1)를 0.9초 동안 빠르게 출발해 감속하며 따라간다(main-stage-copy 의 transition).
+   사용자 정의 속성은 숫자형으로 등록해야 전환된다. 사용처: main-stage-copy · main-hero-slogan · main-hero-slogan-line */
+@property --slogan-split {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 1;
+}
+@property --keyword-on {
+    syntax: '<percentage>';
+    inherits: true;
+    initial-value: 0%;
+}
+/* 메인 홈 노이즈 — 고운 잡음(fractalNoise) 그림 한 장을 화면 전체 · 박스에 얇게 덮어 종이 · 인쇄물 같은 결을 준다(꾸밈).
+   라이트는 곱하기(multiply)로 살짝 어둡게, 다크는 스크린(screen)으로 살짝 밝게 — 글자 대비에는 영향이 거의 없다. 클릭은 통과한다.
+     page-grain        화면 전체(고정) · 180px 칸 · 라이트 5% · 다크 7% — 서비스 소개와 함께 쓰는 globals.css 공용 유틸리티
+     main-grain        박스(::after) · 140px 칸 · 화면 전체의 1.6 배(라이트 8% · 다크 11.2%). 모서리는 박스를 따른다.
+   박스 노이즈는 붙일 박스가 position(relative · absolute)을 갖고 있어야 한다.
+   사용처: theme/main-home-features(평가 · 분석 카드 면) · main-home(노트북 미리보기 창) · main-home-gallery(플랫폼 카드 격자) */
+:root {
+    --main-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 1.4 -.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+@keyframes gx-seg-in {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 0.4;
+    }
+}
+@keyframes gx-seg-on {
+    0% {
+        opacity: 0;
+    }
+    30%,
+    74% {
+        opacity: 0.4;
+    }
+    100% {
+        opacity: 0.92;
+    }
+}
+@keyframes gx-needle {
+    0% {
+        opacity: 0;
+        transform: rotate(0deg);
+    }
+    18% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 1;
+        transform: rotate(80deg);
+    }
+}
+@keyframes gx-grow {
+    from {
+        transform: scaleY(0);
+    }
+    to {
+        transform: scaleY(1);
+    }
+}
+@keyframes gx-dot {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+@keyframes gx-draw {
+    from {
+        stroke-dashoffset: 100;
+    }
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+@layer components {
+    /* ================================================================================================
+   메인 홈 ① 히어로 — 고정 무대(영상 카드 → 슬로건 → 노트북 → 서비스 4종).
+   스크립트(custom/main-home-hero.tsx)가 매 프레임 아래 변수만 바꾸고 모양은 여기서 그린다. 동작 줄이기면 변수가 없어 기본값(정지 화면)이다.
+   사용처: theme/main-home.variants.ts
+   ================================================================================================ */
+    /* 영상 — 서비스 화면이 떠오르는 만큼(--vdim 0 → 1) 최대 35% 어둡게 해 화면이 또렷하게 보이게 한다 */
+    .main-stage-video-dim {
+        filter: brightness(calc(1 - var(--vdim, 0) * 0.35));
+    }
+    /* 슬로건 — 첫 화면부터 영상 위 흰 글자로 보인다. 처음 열릴 때 앞 구절이 아래에서 솟아오르고(0.3초 뒤) → 가운데 선이 왼쪽부터
+   그어지고(0.6초 뒤, main-hero-slogan-line) → 뒤 구절이 솟아오른다(1.1초 뒤, --slogan-delay). 솟아오름은 translate · clip-path 라
+   스크롤 변수가 쓰는 transform 과 겹치지 않고, backwards 라 끝난 뒤에는 스크롤 값이 그대로 적용된다.
+   스크롤: 영상 구간 끝 하얀 막이 깔리는 만큼 진한 글자(--tw 1 → 0) → 양쪽으로 벌어지고(--to 0 → 1: 선 기본 폭 --slogan-line 에서
+   벌어진 폭 --slogan-gap 까지, 늘어난 만큼의 절반씩 바깥으로) → 노트북이 올라오면 흐려져 사라진다(--so). 영상이 다시 보이면 흰 글자.
+   스크립트가 없으면(동작 줄이기) 기본값 = 벌어진 흰 글자 그대로 · 등장 애니메이션 없음.
+   태블릿 · 모바일은 선 대신 두 구절이 양옆(12vw)으로 갈라진다(아래 max-lg).
+   글자 크기 · 굵기 · 행간 · 자간은 typo-main-slogan-bold(tokens.json fontSize.slogan) 가 맡고, 이 유틸리티는 색 · 움직임만 맡는다. */
+    .main-hero-slogan {
+        white-space: nowrap;
+        color: color-mix(
+            in srgb,
+            var(--color-main-intro-foreground) calc(var(--tw, 1) * 100%),
+            var(--color-foreground)
+        );
+        text-shadow: 0 2px 24px color-mix(in srgb, var(--color-main-intro-shadow) calc(var(--tw, 1) * 28%), transparent);
+        opacity: calc(var(--sin, 1) * var(--so, 1));
+        transform: translate(
+            calc((1 - var(--slogan-split)) * var(--dir, -1) * (var(--slogan-gap, 0px) - var(--slogan-line, 0px)) / -2),
+            calc((1 - var(--sin, 1)) * --spacing(12)) /* 48px 아래에서 */
+        );
+        filter: blur(calc((1 - var(--so, 1)) * 6px));
+
+        /* 태블릿 · 모바일(1023 이하, 두 줄 · 선 없음) — 벌어질 선 폭이 없으므로 앞 구절은 왼쪽 · 뒤 구절은 오른쪽으로 화면 폭의 12% 만큼
+           갈라진다(--slogan-split 0 → 1 — PC 와 같은 박자). 흐려짐 · 사라짐은 스크롤 값을 0.45초 동안 따라온다.
+           스크립트가 없으면(동작 줄이기) --to 가 없어 제자리. */
+        @variant max-lg {
+            transform: translate(
+                calc(var(--slogan-split) * var(--dir, -1) * 12vw),
+                calc((1 - var(--sin, 1)) * --spacing(12)) /* 48px 아래에서 */
+            );
+
+            @media (prefers-reduced-motion: no-preference) {
+                transition:
+                    opacity 0.45s var(--ease-roll),
+                    filter 0.45s var(--ease-roll);
+            }
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+            animation: main-slogan-rise 1.1s var(--ease-roll) var(--slogan-delay, 0.3s) backwards;
+        }
+    }
+    /* 슬로건 가운데 선 — 처음엔 기본 폭(--slogan-line)만 보이고, 두 구절이 벌어지는 만큼 가운데부터 양쪽으로 드러나(clip-path)
+   벌어진 폭(--slogan-gap)을 채운다. 처음 열릴 때는 보이는 칸의 왼쪽 끝부터 그어진다(main-slogan-draw — scale 이라 clip-path 와 따로 논다).
+   다 벌어지면 받침(main-stage-lapbase)에 자리를 넘기고 숨는다(--line-vis). */
+    .main-hero-slogan-line {
+        --line-inset: calc((1 - var(--slogan-split)) * (var(--slogan-gap, 0px) - var(--slogan-line, 0px)) / 2);
+        width: var(--slogan-gap, 0px);
+        height: 2px;
+        /* 선과 구절 사이 — clamp(14px, 1.8vw, 28px) */
+        margin-inline: clamp(--spacing(3.5), 1.8vw, --spacing(7));
+        background: color-mix(in srgb, var(--color-main-intro-line) calc(var(--tw, 1) * 100%), var(--color-foreground));
+        opacity: calc(var(--sin, 1) * var(--so, 1));
+        clip-path: inset(0 var(--line-inset));
+        transform-origin: var(--line-inset) 50%;
+        visibility: var(--line-vis, visible);
+
+        @media (prefers-reduced-motion: no-preference) {
+            animation: main-slogan-draw 0.9s var(--ease-roll) 0.6s backwards;
+        }
+    }
+    /* 노트북 본체 판(얇은 실버 알루미늄 판) — 슬로건 선 자리에서 커져 화면 아래 경첩 자리로 간다(스크립트가 크기 · 위치 · 끝 반경 · 투명도).
+   위 1px 밝은 모서리 → 아래로 짙어지는 판 + 위 가운데 손가락 홈(폭 22% 의 밝고 옴폭한 띠) + 아래 양 끝 작은 받침 발(::before · ::after).
+   색은 main-lapbase-* 시맨틱 토큰이 맡는다 — 라이트 · 다크 모두 같은 실버(다크에서도 흰 은색 판). */
+    .main-stage-lapbase {
+        width: 0;
+        height: 0;
+        background:
+            linear-gradient(
+                    to bottom,
+                    color-mix(in srgb, var(--color-main-lapbase-groove) 70%, transparent),
+                    color-mix(in srgb, var(--color-main-lapbase-groove-glow) 60%, transparent) 55%,
+                    transparent
+                )
+                50% 0 / 22% 55% no-repeat,
+            linear-gradient(
+                var(--color-main-lapbase-top),
+                var(--color-main-lapbase-upper) 30%,
+                var(--color-main-lapbase-lower) 70%,
+                var(--color-main-lapbase-bottom)
+            );
+        box-shadow:
+            inset 0 1px 0 color-mix(in srgb, var(--color-main-lapbase-edge) 90%, transparent),
+            0 0 0 1px color-mix(in srgb, var(--color-main-lapbase-shade) 10%, transparent),
+            0 10px 18px -6px color-mix(in srgb, var(--color-main-lapbase-shade) 30%, transparent);
+        transform-origin: 0 0;
+
+        &::before,
+        &::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            width: 5%;
+            height: 3px;
+            border-radius: var(--radius-full);
+            background: var(--color-main-lapbase-foot);
+        }
+        &::before {
+            left: 6%;
+        }
+        &::after {
+            right: 6%;
+        }
+    }
+    /* 서비스 3종 배치 — 화면이 자리 잡은 뒤 보이는 화면 카드 + 제목 · 목록. 사용처: theme/main-home.variants(mainHeroServicesClassName)
+   · 한 칸(main-stack — 세로 태블릿 · 모바일): 위 화면 카드 · 아래 제목과 목록(목록은 화면 카드와 같은 폭). 묶음은 머리글 아래 남은 높이의 세로 가운데.
+     글 자리(--svc-text)는 스크립트(custom/main-home-hero)가 실제 제목 · 목록 높이를 재서 넣는다 — 설명이 가장 긴 서비스가 펼쳐진 높이 기준이라
+     어느 서비스를 펼쳐도 설명 · 버튼이 잘리지 않고, 글 칸 최소 높이로도 써서 펼친 항목이 바뀌어도 묶음이 위아래로 흔들리지 않는다.
+     화면 카드 폭은 글 칸(페이지 폭)과, 화면 높이에서 머리글 · 위아래 여백 · 사이 간격 · 글 자리를 뺀 높이에 맞춘 폭(--win-fit) 중 작은 값.
+   · 두 칸(main-split — lg 이상 · 가로 태블릿): 왼쪽 글 칸 | 오른쪽 화면 카드. 왼쪽 끝은 머리글 로고 선. 글 칸 폭(--svc-col)과 사이 간격(--svc-gap)은
+     정해진 범위 안에서만 자라고 남는 폭은 화면 카드가 채운다 — 화면이 넓어져도 글과 화면 사이가 벌어지지 않는다.
+     카드는 오른쪽 끝을 40px 넘겨 화면 밖으로 살짝 잘린다(무대가 잘라 낸다). */
+    .main-stage-services {
+        /* 서비스 항목 위아래 여백 — 화면 높이에 비례 clamp(8px, 2.8svh − 6px, 20px). 이름(20)이 작아 항목 사이를 조금 더 띄운다. */
+        --svc-item-pad: clamp(--spacing(2), calc(2.8svh - --spacing(1.5)), --spacing(5));
+        /* 글 자리 기본값(스크립트가 재기 전 · 동작 줄이기) — 모바일 400 · 태블릿 480. */
+        --svc-text: --spacing(100); /* 400px */
+        /* 한 칸 배치의 화면 카드 높이 맞춤 폭 — 화면 높이에서 머리글 · 위아래 여백(16 · 16) · 사이(24) · 글 자리를 뺀 높이 × 1440/888.
+           240 아래로는 줄이지 않는다(아주 낮은 화면에서도 화면 카드가 보이게). 실제 폭은 글 칸 폭과 이 값 중 작은 값(w-main-stage-window).
+           퍼센트가 없는 값만 변수에 둔다 — 변수 속 % 는 쓰는 자리 기준으로 다시 계산되기 때문이다. */
+        --win-fit: max(
+            calc((100svh - var(--spacing-site-header) - --spacing(14) - var(--svc-text)) * 1.6216),
+            --spacing(60)
+        ); /* 56px · 최소 240px */
+        display: grid;
+        /* 글 칸은 페이지 폭(좌우 여백 뺀) 전체 — 화면 카드만 그 안 가운데에서 줄어든다. */
+        grid-template-columns: calc(100% - var(--ds-grid-margin) * 2);
+        justify-content: center;
+        align-content: center;
+        row-gap: --spacing(6); /* 24px */
+        padding: calc(var(--spacing-site-header) + --spacing(4)) 0 --spacing(4); /* 머리글 + 16px · 아래 16px */
+
+        @variant md {
+            --svc-text: --spacing(120); /* 480px */
+        }
+        @variant main-split {
+            /* 글 칸 — 360 ~ 544(화면 폭 30%). 1279 이하 구획 제목은 36 이라 첫 줄(약 357)이 360 에 들어간다. */
+            --svc-col: clamp(--spacing(90), 30vw, --spacing(136)); /* clamp(360px, 30vw, 544px) */
+            --svc-gap: clamp(--spacing(10), 5vw, --spacing(24)); /* clamp(40px, 5vw, 96px) */
+            /* 화면 카드 폭 — 남는 폭 + 40(오른쪽 넘침)과, 머리글 아래에서 위아래 32 씩 남기는 높이에 맞춘 폭(× 1440/888) 중 작은 값.
+               100% = 그리드 안쪽 폭(무대 폭 − 왼쪽 여백)이라 스크롤바 폭과 무관하게 머리글과 같은 기준으로 잰다. */
+            grid-template-columns:
+                var(--svc-col)
+                min(
+                    calc(100% - var(--svc-col) - var(--svc-gap) + --spacing(10)),
+                    calc((100svh - var(--spacing-site-header) - --spacing(16)) * 1.6216)
+                );
+            justify-content: start;
+            align-content: normal;
+            align-items: center;
+            column-gap: var(--svc-gap);
+            /* 위 여백 = 머리글 높이 — 묶음을 머리글 아래 남은 높이의 가운데에 둔다(머리글이 다시 내려와도 제목 · 화면을 가리지 않게). 오른쪽은 0(카드가 넘친다).
+               왼쪽 = 머리글 로고 선 — 머리글 grid-layout 과 같은 식(메인 홈 루트 wideGridClassName 이 넘겨 주는 --ds-grid-margin · --ds-grid-container). */
+            padding: var(--spacing-site-header) 0 0
+                max(var(--ds-grid-margin), calc((100% - var(--ds-grid-container)) / 2));
+        }
+        @variant xl {
+            /* 글 칸 최소 480 — 1280 이상 제목(40) 첫 줄 'K-TechON에서 제공하는' 이 여유 있게 한 줄에 들어가는 폭. */
+            --svc-col: clamp(--spacing(120), 30vw, --spacing(136)); /* clamp(480px, 30vw, 544px) */
+        }
+    }
+    /* 서비스 목록 간격 — 화면 높이에 비례(노트북 높이 560 ~ 900 에서 목록 전체가 머리글 아래 한 화면에 들어오게).
+   제목 아래 16 ~ 56(높이 900 이상 56, 한 칸 배치는 화면 카드 아래라 16 고정) · 항목 위아래 8 ~ 20.
+   사용처: theme/main-home.variants(mainHeroServicesList · ServiceName) */
+    .mt-main-services-list {
+        margin-top: --spacing(4); /* 16px */
+
+        @variant main-split {
+            margin-top: clamp(
+                --spacing(4),
+                calc(11svh - --spacing(10.75)),
+                --spacing(14)
+            ); /* clamp(16px, 11svh − 43px, 56px) */
+        }
+    }
+    .py-main-service-item {
+        padding-block: var(--svc-item-pad);
+    }
+    /* 화면 카드 자리 폭 — 두 칸 배치는 화면 카드 열과 같고, 한 칸 배치는 글 칸(페이지 폭) 안 가운데에서 높이에 맞춰 줄어든다.
+   사용처: theme/main-home.variants(mainHeroSlotClassName) */
+    .w-main-stage-window {
+        width: min(100%, var(--win-fit));
+
+        @variant main-split {
+            width: 100%;
+        }
+    }
+    /* 화면(패널) — 노트북 화면에서 시작해 확대 → 오른쪽 자리로. 모서리(위 --fr · 아래 --fr-b)는 스크립트가 넣는다
+   (노트북일 때 아래 두 모서리는 경첩 쪽이라 직각).
+   PC 의 자리 잡은 화면은 테 없는 단색 카드 — 자리 잡는 만큼(--dock 0 → 1) 아래로 깔리는 긴 그림자만 나타난다.
+   사용처: theme/main-home.variants(mainHeroFrameClassName) */
+    .main-stage-frame {
+        /* 4값 축약형에 var() 를 섞으면 CSS 최적화 과정에서 첫 값 하나로 합쳐져, 모서리마다 따로 적는다. */
+        border-top-left-radius: var(--fr, 0px);
+        border-top-right-radius: var(--fr, 0px);
+        border-bottom-right-radius: var(--fr-b, var(--fr, 0px));
+        border-bottom-left-radius: var(--fr-b, var(--fr, 0px));
+
+        @variant main-split {
+            box-shadow: 0 --spacing(10) --spacing(20) calc(--spacing(12) * -1)
+                color-mix(in srgb, var(--color-main-intro-shadow) calc(var(--dock, 0) * 45%), transparent); /* 0 40px 80px -48px */
+        }
+    }
+    /* 화면 카드 오른쪽 바닥색 막 — 두 칸 배치(main-split)에서 화면 카드는 오른쪽 끝이 화면 밖으로 잘리므로, 오른쪽 40% 를 무대 바닥색
+   (main-feature-page)으로 덮어 잘린 끝이 바닥에 스며들며 사라지게 한다. 두 겹을 합친다 —
+     ① 가로 그라데이션: 막 왼쪽 끝에서 아주 옅게 시작해 천천히 짙어지다 오른쪽 끝 10% 쯤에서 다 덮는 S 곡선(--veil-ease).
+        곧은 선형처럼 경계선이 한 줄로 보이지 않고 바닥으로 스르륵 녹아든다.
+     ② 오른쪽 가운데 타원(가로 막 폭 75% · 세로 막 높이 100%): 위아래 끝까지 닿아 위 · 아래도 함께 덮고, 가운데가 조금 더 깊어 경계가 완만하게 굽는다 — 세로 일자 느낌을 없앤다.
+   자리 잡는 만큼(--dock) 나타나고,
+   '서비스 선택' 카드 화면이 보이는 동안(--sel, custom/main-home-service-select)은 걷혀 카드 3장이 다 보인다 — 고른 카드가 펼쳐지는 만큼
+   함께 다시 덮인다(펼침 움직임에 묻혀 막이 따로 붙는 게 보이지 않는다).
+   ::after 는 박스 노이즈(main-grain)가 쓰므로 ::before 에 두고, 노이즈는 막보다 위(z-index 2)다. 사용처: theme/main-home.variants(mainHeroFrameClassName) */
+    /* 화면 자르기 층 — 틀과 같은 모서리로 안쪽 화면을 잘라 낸다. 사용처: theme/main-home.variants(mainHeroFrameClipClassName) */
+    .main-stage-frame-clip {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        border-radius: inherit;
+    }
+    .main-stage-frame-veil {
+        &::before {
+            content: none;
+            position: absolute;
+            z-index: 1;
+            /* 틀은 자르지 않고(자르기는 안쪽 main-stage-frame-clip) 막이 직접 틀의 오른쪽 모서리를 따른다. */
+            inset-block: 0;
+            right: 0;
+            width: 40%;
+            border-top-right-radius: inherit;
+            border-bottom-right-radius: inherit;
+            pointer-events: none;
+            opacity: calc(var(--dock, 0) * (1 - var(--sel, 0)));
+            background: var(--color-main-feature-page);
+            --veil-ease:
+                transparent 0, color-mix(in srgb, black 2%, transparent) 15%,
+                color-mix(in srgb, black 8%, transparent) 30%, color-mix(in srgb, black 18%, transparent) 42%,
+                color-mix(in srgb, black 32%, transparent) 52%, color-mix(in srgb, black 48%, transparent) 61%,
+                color-mix(in srgb, black 64%, transparent) 69%, color-mix(in srgb, black 78%, transparent) 76%,
+                color-mix(in srgb, black 90%, transparent) 83%, color-mix(in srgb, black 97%, transparent) 90%,
+                black 100%;
+            --veil-fade:
+                black 0, black 22%, color-mix(in srgb, black 72%, transparent) 50%,
+                color-mix(in srgb, black 35%, transparent) 72%, color-mix(in srgb, black 10%, transparent) 90%,
+                transparent 100%;
+            mask-image:
+                linear-gradient(90deg, var(--veil-ease)),
+                radial-gradient(ellipse 75% 100% at 100% 50%, var(--veil-fade));
+        }
+        @variant main-split {
+            &::before {
+                content: '';
+            }
+        }
+        /* 박스 노이즈(main-grain ::after)는 바닥색 막 위에 둔다 — 막 아래에 깔리면 오른쪽 노이즈까지 가려진다. */
+        &::after {
+            z-index: 2;
+        }
+    }
+    /* 슬로건 자리 — 화면 아래에서 11vh 위 · 가운데. 오른쪽 구절은 반대 방향(--dir 1)으로 벌어진다. */
+    .main-stage-copy {
+        /* 두 구절이 벌어지는 거리(= 사이 선 폭) — 다 벌어져도 양옆에 화면 폭 7% 씩 여백이 남도록, 화면 폭 86% 에서 두 구절 폭
+       (글자 크기 --raw-font-size-slogan-pc 의 약 13.2 배)을 뺀 만큼. 120 ~ 400. 1024 141 · 1440 250 · 1920 이상 400. 태블릿 · 모바일은 두 줄이라 벌어지지 않는다. */
+        --slogan-gap: clamp(--spacing(30), calc(86vw - var(--raw-font-size-slogan-pc) * 13.2), --spacing(100));
+        /* 벌어지기 전 선 폭 — clamp(40px, 6vw, 104px). 1440 86 */
+        --slogan-line: clamp(--spacing(10), 6vw, --spacing(26));
+        /* 벌어짐 — 스크립트는 노트북 등장 구간에 막 들어서면 --to 를 0 → 1 로 한 번에 바꾸고, 여기서 0.9초 동안
+           빠르게 출발해 길게 감속하며 따라간다(ease-roll — 튕김 없음). 스크롤을 몇 번씩 하지 않아도 한 번에 벌어진다.
+           스크립트가 없으면(동작 줄이기) PC 는 벌어진 채(1) · 태블릿 · 모바일은 제자리(0). */
+        --slogan-split: var(--to, 1);
+        position: absolute;
+        text-align: center;
+        bottom: 11vh;
+        inset-inline: --spacing(4);
+
+        @media (prefers-reduced-motion: no-preference) {
+            transition: --slogan-split 0.9s var(--ease-roll);
+        }
+        @variant max-lg {
+            --slogan-gap: 0px;
+            --slogan-line: 0px;
+            --slogan-split: var(--to, 0);
+        }
+    }
+    /* 뒤 구절 — 오른쪽으로 벌어지고, 선이 그어진 뒤(1.1초) 솟아오른다 */
+    .main-slogan-after {
+        --dir: 1;
+        --slogan-delay: 1.1s;
+    }
+    /* 스크롤 위치 표시 막대 — 길이(--s 0.35 ~ 1)와 왼쪽부터 진하게 채움(--f 0 ~ 130%)은 스크립트가 넣는다.
+   바탕은 글자색(currentColor — 어두운 바탕 위에서는 흰색) 18%, 채움은 글자색(앞 30% 를 진하게 · 끝은 바로 투명). 사용처: theme/main-home.variants.ts */
+    .main-snav-bar {
+        background-color: color-mix(in srgb, currentColor 18%, transparent);
+        transform: scaleX(var(--s, 0.35));
+
+        &::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to right, currentColor calc(var(--f, 0%) - 30%), transparent var(--f, 0%));
+        }
+    }
+    /* 스크롤 위치 표시 이름표 글자 — 15 굵게(1.4). 면 · 글자색은 유틸리티(bg-main-strong · text-main-feature-page)가 맡는다. */
+    .main-snav-tooltip {
+        font-size: 0.9375rem; /* 15px */
+        font-weight: var(--raw-font-weight-semibold);
+        line-height: var(--raw-line-height-tight);
+    }
+    /* ─────────────────────────────────────────────────────────────────────
+   메인 홈 ② 평가 · 분석 — 서비스 카드 3장 · 흐르는 키워드 띠.
+   사용처: theme/main-home-features.variants.ts(모양) · custom/main-home-features.tsx(상태 data-done · data-live · --fx)
+   카드 면 바탕 · 카드 그림(500 × 600 무대)은 이 화면에서만 쓰므로 src/styles/main-home-features.css 에 둔다.
+   ───────────────────────────────────────────────────────────────────── */
+    /* 카드 등장 전환 — 투명도 0.9 · 떠오름 1.1초를 카드 순번만큼(--d) 늦춘다. */
+    .transition-main-feature-card {
+        transition-property: opacity, translate;
+        transition-duration: 0.9s, 1.1s;
+        transition-delay: var(--d, 0s), var(--d, 0s);
+        transition-timing-function: var(--ease-roll);
+    }
+    /* 키워드 낱말 — '기술력을 등급, 보고서, 지수 세 가지로 확인합니다' 의 세 낱말. 평소에는 쉼표가 낱말에 붙은 보통 글자이고,
+   결과 상태 카드의 낱말(data-on)만 좌우가 벌어지며 그 자리로 파란 칩(main-feature-keyword-chip) 하나가 미끄러져 와 깔린다(칩 위 글자는 흰색).
+   칩은 낱말보다 DOM 앞에 있고 낱말이 position: relative 라 z-index 없이 낱말 아래에 그려진다.
+   사용처: theme/main-home-features.variants(mainFeaturesKeyword*) · custom/main-home-features.tsx(칩 위치 · 크기 계산) */
+    .main-feature-keyword {
+        position: relative;
+        padding-block: 0.06em;
+        border-radius: var(--radius-sm);
+        cursor: default;
+        transition:
+            padding 0.5s var(--ease-roll),
+            color 0.35s var(--ease-roll);
+
+        &[data-on] {
+            padding-inline: 0.24em;
+            color: var(--color-primary-foreground);
+        }
+        @media (prefers-reduced-motion: reduce) {
+            transition: none;
+        }
+    }
+    /* 낱말 묶음 — 앞뒤 문구('기술력을' · '세 가지로')와 붙지 않게 글자 크기의 0.16 만큼 띄운다. */
+    .main-feature-keywords {
+        margin-inline: 0.16em;
+    }
+    /* 쉼표 — 앞 낱말에 붙이고 뒤만 띄운다. */
+    .main-feature-keyword-sep {
+        margin-inline-end: 0.32em;
+    }
+    /* 칩 — 위치(translate) · 크기는 스크립트가 넣는다. 처음 나타날 때(data-jump)는 미끄러지지 않고 그 자리에서 나타난다. */
+    .main-feature-keyword-chip {
+        position: absolute;
+        left: 0;
+        top: 0;
+        border-radius: var(--radius-sm);
+        background-color: var(--color-primary);
+        opacity: 0;
+        pointer-events: none;
+        transition:
+            translate 0.5s var(--ease-roll),
+            width 0.5s var(--ease-roll),
+            height 0.5s var(--ease-roll),
+            opacity 0.3s;
+
+        &[data-on] {
+            opacity: 1;
+        }
+        &[data-jump] {
+            transition: opacity 0.3s;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            transition: opacity 0.3s;
+        }
+    }
+    /* 흐르는 글 — 글 덩어리 사이 간격(글자 크기의 40%: clamp(10px, 1.2vw, 18px)) · 거꾸로 흐르는 줄. 사용처: theme/main-home-features.variants(mainFeaturesMarquee*) */
+    .pr-main-feature-marquee {
+        padding-right: clamp(--spacing(2.5), 1.2vw, --spacing(4.5)); /* clamp(10px, 1.2vw, 18px) */
+    }
+    .main-grain {
+        isolation: isolate;
+
+        &::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            pointer-events: none;
+            background-image: var(--main-noise);
+            background-size: --spacing(35) --spacing(35); /* 140px */
+            opacity: 0.08;
+            mix-blend-mode: multiply;
+        }
+        @variant dark {
+            &::after {
+                opacity: 0.112;
+                mix-blend-mode: screen;
+            }
+        }
+    }
+    /* 흐르는 키워드 띠 — 양 끝이 서서히 사라진다(12% · 88%) */
+    .main-feature-marquee-mask {
+        mask-image: linear-gradient(90deg, transparent, black 12%, black 88%, transparent);
+    }
+    .text-main-feature-marquee {
+        font-size: clamp(1.625rem, 3vw, 2.75rem); /* clamp(26px, 3vw, 44px) */
+        font-weight: var(--raw-font-weight-bold);
+        line-height: var(--raw-line-height-tight);
+    }
+    /* ─────────────────────────────────────────────────────────────────────
+   메인 홈 ③ 데이터 — 제목 · 물결 그림(가운데 큰 값 · 유리 이름표) · 아래 소개 문구와 세 칸.
+   사용처: theme/main-home-stats.variants.ts(모양) · custom/main-home-stats.tsx · main-home-counter.ts(숫자 굴림 조각)
+   모든 화면에서 구획은 화면 한 칸(최소 100svh)이고 내용은 위 여백(화면 높이 17%) 아래부터 쌓는다 — 간격은 화면 높이(svh)에 맞춰 줄어
+   제목 ~ 세 칸이 한 화면에 보인다.
+   ───────────────────────────────────────────────────────────────────── */
+    /* 데이터 구획 바탕 — 이 구획 면(menu-overlay) 위 맨 위 400px 동안 앞 구획(평가 · 보고서) 바탕(main-feature-page)이 서서히 사라진다.
+   중간점을 60% 로 늦춰 앞 구획 색이 조금 더 오래 머물다 풀린다 — 두 면 색이 달라도 경계선 없이 이어진다. 사용처: theme/main-home-stats.variants */
+    .bg-main-stats-surface {
+        background-color: var(--color-menu-overlay);
+        background-image: linear-gradient(to bottom, var(--color-main-feature-page), 60%, transparent);
+        background-size: 100% --spacing(100); /* 400px */
+        background-repeat: no-repeat;
+    }
+    /* 구획 위 여백 = 흐르는 글 → 제목 간격 — 모든 화면에서 화면 높이의 17%(PC 1920 × 1080 에서 184 — 예시 182). 앞 구획 띠는 아래 여백이 없어 이 값이 곧 간격이다.
+   태블릿 · 모바일은 머리글이 늘 떠 있어 머리글 높이(site-header 56 · 64)보다 작아지지 않는다. PC 는 내릴 때 머리글이 숨어 그대로 쓴다. */
+    .pt-main-stats-gap {
+        padding-top: max(var(--spacing-site-header), 17svh);
+
+        @variant lg {
+            padding-top: 17svh;
+        }
+    }
+    /* 큰 값 묶음 위 여백(제목 → 큰 값) — 화면 높이에 맞춰 준다. 태블릿 · 모바일 clamp(16, 3svh, 48) · PC clamp(36, 5.5vh, 56). */
+    .pt-main-stats-center {
+        padding-top: clamp(--spacing(4), 3svh, --spacing(12)); /* clamp(16px, 3svh, 48px) */
+
+        @variant lg {
+            padding-top: clamp(--spacing(9), 5.5vh, --spacing(14)); /* clamp(36px, 5.5vh, 56px) */
+        }
+    }
+    /* 큰 값 묶음 → 아래 문구 — 예시 화면과 같은 증가율: 화면 높이 40% − 228, 최소 24(보이는 글자 사이는 줄 높이 여유만큼 약 14 더 넓다).
+   보이는 간격 720 → 74 · 900 → 146 · 1080 → 218(예시 79 · 140 · 217) · 태블릿 1024 → 196 · 모바일 844 → 124 · 667 → 53.
+   낮은 화면일수록 더 크게 줄어 제목 ~ 세 칸이 한 화면에 담긴다. */
+    .mt-main-stats-row {
+        margin-top: max(--spacing(6), calc(40svh - --spacing(57))); /* max(24px, 40svh − 228px) */
+    }
+    /* 아래 문구 아래 여백(PC) — clamp(16, 3vh, 32). 뒤 구획(플랫폼) 제목 위 여백과 더해 구획 사이 간격이 된다. */
+    .pb-main-stats-row {
+        @variant lg {
+            padding-bottom: clamp(--spacing(4), 3vh, --spacing(8)); /* clamp(16px, 3vh, 32px) */
+        }
+    }
+    /* 물결 그림 가장자리(예시 화면과 같게) — 가로 18 · 82%, 세로 22 · 78% 에서 사라지고, 위 끝 200px · 아래 끝 180px 은 따로 한 번 더
+   옅게 해 둘 중 더 안쪽 기준을 따른다(세 겹 교집합). */
+    .main-stats-wave-mask {
+        mask-image:
+            linear-gradient(90deg, transparent 0%, black 18%, black 82%, transparent 100%),
+            linear-gradient(180deg, transparent 0%, black 22%, black 78%, transparent 100%),
+            linear-gradient(
+                180deg,
+                transparent 0,
+                black --spacing(50) /* 200px */,
+                black calc(100% - --spacing(45)) /* 180px */,
+                transparent 100%
+            );
+        mask-composite: intersect;
+    }
+    /* 물결 띠 높이(태블릿 · 모바일) — 684px. PC 는 구획 전체(lg:h-auto). 사용처: theme/main-home-stats.variants */
+    .h-main-stats-wave {
+        height: --spacing(171); /* 684px */
+    }
+    /* 글자 — 이 구획에서만 쓰는 크기(화면 폭 · 높이에 맞춘 계산식이라 typo 단계로 두지 않는다). */
+    /* 구획 제목 — 모바일 min(28, 7.4vw) · 태블릿 44 · PC clamp(44, 3.9vw, 56) — 구간이 바뀌어도 작아지지 않고 이어서 커진다. */
+    .text-main-stats-title {
+        font-size: min(1.75rem, 7.4vw); /* min(28px, 7.4vw) */
+        font-weight: var(--raw-font-weight-bold);
+        line-height: var(--raw-line-height-snug);
+        letter-spacing: var(--raw-letter-spacing-heading);
+
+        @variant md {
+            font-size: 2.75rem; /* 44px */
+        }
+        @variant lg {
+            font-size: clamp(2.75rem, 3.9vw, 3.5rem); /* clamp(44px, 3.9vw, 56px) */
+        }
+    }
+    /* 큰 값 위 작은 이름 — 모바일 14 · 태블릿 16 · PC 17 */
+    .text-main-stats-label {
+        font-size: 0.875rem; /* 14px */
+        font-weight: var(--raw-font-weight-semibold);
+        line-height: var(--raw-line-height-normal);
+        letter-spacing: var(--raw-letter-spacing-text);
+
+        @variant md {
+            font-size: 1rem; /* 16px */
+        }
+        @variant lg {
+            font-size: 1.0625rem; /* 17px */
+        }
+    }
+    /* 소개 제목 — 모바일 19 · 태블릿 26 · PC clamp(24, 1.8vw, 26) */
+    .text-main-stats-intro-title {
+        font-size: 1.1875rem; /* 19px */
+        font-weight: var(--raw-font-weight-bold);
+        line-height: var(--raw-line-height-tight);
+        letter-spacing: var(--raw-letter-spacing-subheading);
+
+        @variant md {
+            font-size: 1.625rem; /* 26px */
+        }
+        @variant lg {
+            font-size: clamp(1.5rem, 1.8vw, 1.625rem); /* clamp(24px, 1.8vw, 26px) */
+        }
+    }
+    /* 소개 설명 · 세 칸 설명 — 모바일 14 · 태블릿 16 · PC 15(두 단으로 나뉘어 글 폭이 좁다) */
+    .text-main-stats-body {
+        font-size: 0.875rem; /* 14px */
+        font-weight: var(--raw-font-weight-regular);
+        line-height: var(--raw-line-height-relaxed);
+        letter-spacing: var(--raw-letter-spacing-text);
+
+        @variant md {
+            font-size: 1rem; /* 16px */
+        }
+        @variant lg {
+            font-size: 0.9375rem; /* 15px */
+        }
+    }
+    /* 세 칸 제목 — 모바일 15 · 태블릿 · PC 18(굵게 600) */
+    .text-main-stats-point-title {
+        font-size: 0.9375rem; /* 15px */
+        font-weight: var(--raw-font-weight-semibold);
+        line-height: var(--raw-line-height-normal);
+        letter-spacing: var(--raw-letter-spacing-text);
+
+        @variant md {
+            font-size: 1.125rem; /* 18px */
+        }
+    }
+    /* 가운데 큰 값 — 칸 높이를 고정해 값이 바뀌어도 아래가 흔들리지 않게.
+   모바일 40 ~ 56(화면 폭 11%) · 칸 48 ~ 68, 태블릿 56 ~ 120(화면 폭 8%) · 칸 70 ~ 144,
+   PC 48 ~ 115(화면 폭 8% · 높이 12.5% 중 작은 쪽) · 칸 60 ~ 138. */
+    .text-main-stat-value {
+        height: clamp(--spacing(12), 13.2vw, --spacing(17)); /* clamp(48px, 13.2vw, 68px) */
+        font-size: clamp(2.5rem, 11vw, 3.5rem); /* clamp(40px, 11vw, 56px) */
+        font-weight: var(--raw-font-weight-bold);
+        line-height: var(--raw-line-height-display);
+        letter-spacing: var(--raw-letter-spacing-display);
+
+        @variant md {
+            height: clamp(--spacing(17.5), 9.6vw, --spacing(36)); /* clamp(70px, 9.6vw, 144px) */
+            font-size: clamp(3.5rem, 8vw, 7.5rem); /* clamp(56px, 8vw, 120px) */
+        }
+
+        @variant lg {
+            height: clamp(--spacing(15), min(8vw, 12.5vh), --spacing(34.5)); /* clamp(60px, min(8vw, 12.5vh), 138px) */
+            font-size: clamp(3rem, min(8vw, 12.5vh), 7.1875rem); /* clamp(48px, min(8vw, 12.5vh), 115px) */
+        }
+    }
+    /* 큰 값 단위 — 모바일 20 ~ 28(화면 폭 5.6%) · 태블릿 28 ~ 52(3.4vw) · PC 24 ~ 52 */
+    .text-main-stat-unit {
+        font-size: clamp(1.25rem, 5.6vw, 1.75rem); /* clamp(20px, 5.6vw, 28px) */
+        font-weight: var(--raw-font-weight-bold);
+        letter-spacing: var(--raw-letter-spacing-heading);
+
+        @variant md {
+            font-size: clamp(1.75rem, 3.4vw, 3.25rem); /* clamp(28px, 3.4vw, 52px) */
+        }
+
+        @variant lg {
+            font-size: clamp(1.5rem, min(3.4vw, 5.2vh), 3.25rem); /* clamp(24px, min(3.4vw, 5.2vh), 52px) */
+        }
+    }
+    /* 흐림 → 또렷하게 떠오름(줄 · 문단) — data-revealed 가 붙은 조상 안에서. --d 만큼 늦게. */
+    /* 흐림 등장 두 번째 줄 — 앞줄보다 0.2초 늦게. 사용처: theme/main-home-stats.variants(mainStatsIntroDescriptionClassName) */
+    .main-blur-rise-next {
+        --d: 0.2s;
+    }
+    .main-blur-rise {
+        /* 흐림 · 거리 · 시간은 등장 토큰(globals.css --reveal-line-*)과 같은 값을 쓴다. */
+        opacity: 0;
+        filter: blur(var(--reveal-line-blur));
+        translate: 0 var(--reveal-line-rise);
+        transition:
+            opacity var(--reveal-line-in) var(--ease-roll),
+            filter var(--reveal-line-in) var(--ease-roll),
+            translate var(--reveal-line-in) var(--ease-roll);
+        transition-delay: var(--d, 0s);
+
+        [data-revealed] & {
+            opacity: 1;
+            filter: none;
+            translate: 0 0;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            opacity: 1;
+            filter: none;
+            translate: 0 0;
+            transition: none;
+        }
+    }
+    /* 숫자 굴림(main-home-counter 가 만든다) — 자리마다 0 ~ 9 가 세로로 돌고, 창 위아래 끝(--roll-edge: 큰 값 글자 크기의 30%)은 서서히 사라진다. */
+    .main-counter-window {
+        position: absolute;
+        --roll-edge: clamp(--spacing(4), 2.4vw, --spacing(9)); /* clamp(16px, 2.4vw, 36px) — 큰 값(56 ~ 120)의 30% */
+        inset: calc(var(--roll-edge) * -1) 0;
+        overflow: hidden;
+        pointer-events: none;
+        mask-image: linear-gradient(
+            to bottom,
+            transparent 0,
+            black var(--roll-edge),
+            black calc(100% - var(--roll-edge)),
+            transparent 100%
+        );
+    }
+    /* 글자 값 한 글자 — 아래에서 올라온다(글자 순번 --n × 40ms 늦게) */
+    /* 굴러가는 글자 칸 — 아래로 내려가는 글자(받침 · g 등) 끝이 잘리지 않게 2px 여유. 사용처: theme/main-home-stats.variants */
+    .pb-main-stat-char {
+        padding-bottom: --spacing(0.5); /* 2px */
+    }
+    .main-stat-char {
+        display: inline-block;
+        font-style: normal;
+        opacity: 0;
+        translate: 0 100%;
+        transition:
+            translate 0.45s cubic-bezier(0.22, 1.08, 0.36, 1),
+            opacity 0.3s ease;
+        transition-delay: calc(var(--n, 0) * 40ms);
+
+        [data-in] & {
+            opacity: 1;
+            translate: 0 0;
+        }
+    }
+    /* ─────────────────────────────────────────────────────────────────────
+   메인 홈 ④ 플랫폼(카드 격자) — 6열 격자를 '카메라'(확대 · 흐림 층)에 담고,
+   스크롤에 맞춰 custom/main-home-gallery.tsx 가 크기 · 위치 · 투명도를 넣는다. 구획 길이 600vh(고정 무대 100svh).
+   화면 폭별 값: 타일 한 변 --card · 간격 --gap · 열마다 내려가는 정도 --step · 격자 위쪽 --gtop · 모서리 --rad(메인 홈 카드 단계) ·
+   처음 문구 자리 --tx · --ty · 폭 --tw · 제목 → 이끄는 글 --tgap · 카드 속 그림 배율 --gk(= 타일 한 변 ÷ 286) ·
+   두 문구 글자 크기 --gal-title(64 · 52 · 48 · 36) · --gal-body(18 · 16) · 폰 맞춤 배율 --gfit(스크립트). 사용처: theme/main-home-gallery.variants.ts
+   ───────────────────────────────────────────────────────────────────── */
+    .main-gallery {
+        --card: --spacing(38.25); /* 153px */
+        --gap: --spacing(2.5); /* 10px */
+        --step: --spacing(8); /* 32px */
+        --gtop: --spacing(86.25); /* 345px */
+        --rad: var(--radius-main-card); /* 낱장 카드 단계(20 · md 32) */
+        --tx: --spacing(80.25); /* 321px */
+        --ty: --spacing(60); /* 240px */
+        --tw: --spacing(134.25); /* 537px */
+        --tgap: --spacing(4); /* 16px */
+        --gk: 0.535;
+        --gal-title: 2.25rem; /* 36px */
+        --gal-body: 1rem; /* 16px */
+
+        @media (min-width: 48.0625rem) {
+            --gal-title: 3rem; /* 48px — 769 이상 */
+        }
+
+        @variant lg {
+            --card: --spacing(53.75); /* 215px */
+            --gap: --spacing(3.5); /* 14px */
+            --step: --spacing(11.25); /* 45px */
+            --gtop: --spacing(114.25); /* 457px */
+            --tx: --spacing(112.75); /* 451px */
+            --ty: --spacing(65); /* 260px */
+            --tw: --spacing(150); /* 600px */
+            --tgap: --spacing(5); /* 20px */
+            --gk: 0.7517;
+        }
+        @media (min-width: 90rem) {
+            --card: --spacing(59.5); /* 238px — 1440 이상 */
+            --gap: --spacing(3.75); /* 15px */
+            --step: --spacing(12.5); /* 50px */
+            --gtop: --spacing(142.5); /* 570px */
+            --tx: --spacing(124.625); /* 498.5px */
+            --ty: --spacing(75); /* 300px */
+            --tw: --spacing(183); /* 732px */
+            --tgap: --spacing(6); /* 24px */
+            --gk: 0.8322;
+        }
+        @media (min-width: 90.0625rem) {
+            --gal-title: 3.25rem; /* 52px — 1441 이상 */
+        }
+        @media (min-width: 100rem) {
+            --card: --spacing(71.5); /* 286px — 1600 이상 */
+            --gap: --spacing(4.5); /* 18px */
+            --step: --spacing(15); /* 60px */
+            --gtop: --spacing(165); /* 660px */
+            --tx: --spacing(149.75); /* 599px */
+            --ty: --spacing(82); /* 328px */
+            --gk: 1;
+        }
+        @media (min-width: 100.0625rem) {
+            --gal-title: 4rem; /* 64px — 1601 이상 */
+            --gal-body: 1.125rem; /* 18px */
+        }
+    }
+    .main-gallery-col {
+        gap: var(--gap);
+        width: var(--card);
+        padding-top: calc(var(--step) * var(--c, 0));
+    }
+    .main-gallery-card {
+        width: var(--card);
+        height: var(--card);
+        border-radius: var(--rad);
+    }
+    /* 세로 카드 — 처음엔 286 : 391 비율(높이는 스크립트가 줄인다) */
+    .aspect-main-gallery-tall {
+        aspect-ratio: 286 / 391;
+    }
+    /* 카드 속 내용 — 기준 폭 286 으로 그린 뒤 타일 크기에 맞춰 통째로 줄인다(--gk) */
+    .main-gallery-art {
+        width: calc(100% / var(--gk)); /* 기준 폭 286 을 배율로 되돌린 값 — 줄이면 칸을 꽉 채운다 */
+        height: calc(100% / var(--gk));
+        transform: scale(var(--gk));
+        transform-origin: 0 0;
+    }
+    /* 수치 타일 — 바탕은 평평한 단색(토큰 유틸 bg-main-gallery-tile). 글이 없는 바깥쪽은 타일째 서서히 지운다 — 위 칸은 위쪽, 아래 칸(data-below)은 아래쪽이
+   투명해진다(끝에서 16% 안쪽까지만 — 글은 늘 또렷하다). 사용처: theme/main-home-gallery.variants */
+    .main-gallery-tile-fade {
+        mask-image: linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.5) 7%, black 16%);
+
+        &[data-below] {
+            mask-image: linear-gradient(to top, transparent, rgb(0 0 0 / 0.5) 7%, black 16%);
+        }
+    }
+    /* 빈 타일 — 반투명 회청색(라이트 navy.200 62% · 다크 navy.400 14%). 그중 두 장(main-gallery-dots)은 가운데가 진한 점무늬(16px 칸).
+   점무늬는 ::before(::after 는 박스 노이즈 main-grain 이 쓴다). 사용처: theme/main-home-gallery.variants */
+    .bg-main-gallery-blank {
+        background-color: color-mix(in srgb, var(--raw-navy-200) 62%, transparent);
+
+        @variant dark {
+            background-color: color-mix(in srgb, var(--raw-navy-400) 14%, transparent);
+        }
+    }
+    .main-gallery-dots::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        pointer-events: none;
+        background-image: radial-gradient(
+            circle,
+            color-mix(in srgb, var(--raw-navy-400) 34%, transparent) 1.5px,
+            transparent 1.6px
+        );
+        background-size: --spacing(4) --spacing(4); /* 16px */
+        mask-image: radial-gradient(70% 70%, black, transparent 75%);
+
+        @variant dark {
+            background-image: radial-gradient(
+                circle,
+                color-mix(in srgb, var(--raw-common-white) 16%, transparent) 1.5px,
+                transparent 1.6px
+            );
+        }
+    }
+    /* 밤 구획(플랫폼 마지막 문구) — 메인 홈 밤색(main-night — 라이트 extra.jet · 다크 extra.onyx). 사용처: theme/main-home-gallery.variants */
+    .bg-main-night-stage {
+        background: var(--color-main-night);
+    }
+    /* 서비스 세로 카드 — 같은 계열 두 색의 약한 그라데이션(165°) 단색 면. 테두리 · 그림자 · 반사 없이 평평하다(라이트 · 다크 공통).
+   사용처: theme/main-home-gallery.variants(mainGalleryTallClassName) */
+    .bg-main-gallery-bold {
+        background: linear-gradient(165deg, var(--from) 0%, var(--to) 100%) var(--to); /* 끝 색을 바탕색으로도 — 대비 검사기가 흰 글자의 바탕으로 읽는다 */
+    }
+    /* 세로 카드 색 — 파랑 4단계(기술평가 · 특허평가 · K-BIGx · 탄소중립). 값은 tokens.json main-gallery-<서비스>-from · -to. 사용처: theme/main-home-gallery.variants */
+    .main-gallery-tone-tech {
+        --from: var(--ds-main-gallery-tech-from);
+        --to: var(--ds-main-gallery-tech-to);
+    }
+    .main-gallery-tone-patent {
+        --from: var(--ds-main-gallery-patent-from);
+        --to: var(--ds-main-gallery-patent-to);
+    }
+    .main-gallery-tone-bigx {
+        --from: var(--ds-main-gallery-bigx-from);
+        --to: var(--ds-main-gallery-bigx-to);
+    }
+    .main-gallery-tone-carbon {
+        --from: var(--ds-main-gallery-carbon-from);
+        --to: var(--ds-main-gallery-carbon-to);
+    }
+    /* 카드 속 글자(286 기준으로 그린 뒤 --gk 로 줄인다) — 가운데 서비스 카드가 1단계 — 서비스명 36 굵게 · 한 줄 설명 18(흰 글자, 색 면).
+   붙은 수치 타일은 2단계 — 큰 수치 · 단어 제목 28 중간굵기(semibold) · 단위 14 > 설명 14 > 카테고리 12. */
+    .text-main-gallery-name {
+        font-size: 2.25rem; /* 36px */
+        font-weight: var(--raw-font-weight-bold);
+        line-height: var(--raw-line-height-heading);
+        letter-spacing: var(--raw-letter-spacing-display);
+    }
+    .text-main-gallery-big {
+        font-size: 1.75rem; /* 28px */
+        font-weight: var(--raw-font-weight-semibold);
+        line-height: var(--raw-line-height-display);
+        letter-spacing: var(--raw-letter-spacing-display);
+    }
+    .text-main-gallery-unit {
+        font-size: 0.875rem; /* 14px */
+        font-weight: var(--raw-font-weight-semibold);
+        letter-spacing: var(--raw-letter-spacing-subheading);
+    }
+    /* 세로 카드 도형 — 서비스별 그래픽. 평평한 흰 면(투명도로 단계 — 기본 40% · 강조 92%, 라이트 · 다크 공통 — 진한 카드 위). 영역에 처음 들어올 때 한 번 그려진다
+   (구획의 data-drawn, 서비스 순 0.1초 간격 --p). 동작 줄이기면 처음부터 완성된 모습. 사용처: custom/main-home-gallery.tsx(GalleryArt) */
+    .main-gallery-svg {
+        --d: calc(0.55s + var(--p, 0) * 0.1s);
+        /* 게이지 구간 · 도넛 조각은 흰 단색을 요소 투명도로 낮춘다(면 · 둥근 모서리 선이 한 겹으로 합쳐져 테두리가 생기지 않는다). 그림자 없음. */
+        & .gx-seg {
+            fill: white;
+            stroke: white;
+            stroke-width: 10;
+            stroke-linejoin: round;
+            opacity: 0.4;
+        }
+        & .gx-seg[data-on] {
+            opacity: 0.92;
+        }
+        & .gx-needle {
+            transform-box: view-box;
+            transform-origin: 120px 158px;
+            transform: rotate(80deg);
+        }
+        & .gx-needle line {
+            stroke: white;
+            stroke-width: 4;
+            stroke-linecap: round;
+        }
+        & .gx-needle circle {
+            fill: white;
+        }
+        & .gx-bar {
+            transform-box: fill-box;
+            transform-origin: 50% 100%;
+        }
+        & .gx-bars .gx-bar {
+            fill: white;
+            opacity: 0.4;
+        }
+        & .gx-bars .gx-bar[data-on] {
+            opacity: 0.92;
+        }
+        & .gx-bars .gx-dot {
+            fill: white;
+        }
+        & .gx-slice {
+            fill: white;
+            stroke: white;
+            stroke-width: 10;
+            stroke-linejoin: round;
+            opacity: 0.4;
+        }
+        & .gx-slice-b {
+            opacity: 0.6;
+        }
+        & .gx-slice[data-on] {
+            opacity: 0.92;
+        }
+        & .gx-sweep {
+            fill: none;
+            stroke: white;
+            stroke-width: 40;
+            stroke-dasharray: 100 100;
+            stroke-dashoffset: 0;
+        }
+        & .gx-trend .gx-bar {
+            fill: white;
+            opacity: 0.42;
+        }
+        & .gx-line {
+            fill: none;
+            stroke: white;
+            stroke-width: 4;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            stroke-dasharray: 100 100;
+            stroke-dashoffset: 0;
+        }
+        & .gx-trend .gx-dot {
+            fill: white;
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+            [data-gallery]:not([data-drawn]) & .gx-bar {
+                transform: scaleY(0);
+            }
+            [data-gallery]:not([data-drawn]) & :is(.gx-sweep, .gx-line) {
+                stroke-dashoffset: 100;
+            }
+            [data-gallery]:not([data-drawn]) & :is(.gx-seg, .gx-needle, .gx-dot) {
+                opacity: 0;
+            }
+            [data-drawn] & .gx-seg {
+                animation: gx-seg-in 0.35s ease both var(--d);
+            }
+            [data-drawn] & .gx-seg[data-on] {
+                animation: gx-seg-on 1.15s ease both var(--d);
+            }
+            [data-drawn] & .gx-needle {
+                animation: gx-needle 0.9s var(--ease-roll) both calc(var(--d) + 0.08s);
+            }
+            [data-drawn] & .gx-bars .gx-bar {
+                animation: gx-grow 0.5s var(--ease-roll) both calc(var(--d) + var(--i, 0) * 0.045s);
+            }
+            [data-drawn] & .gx-bars .gx-dot {
+                animation: gx-dot 0.3s ease both calc(var(--d) + 0.82s);
+            }
+            [data-drawn] & .gx-sweep {
+                animation: gx-draw 0.95s cubic-bezier(0.45, 0, 0.25, 1) both var(--d);
+            }
+            [data-drawn] & .gx-trend .gx-bar {
+                animation: gx-grow 0.45s var(--ease-roll) both calc(var(--d) + var(--i, 0) * 0.04s);
+            }
+            [data-drawn] & .gx-line {
+                animation: gx-draw 0.6s cubic-bezier(0.4, 0, 0.2, 1) both calc(var(--d) + 0.36s);
+            }
+            [data-drawn] & .gx-trend .gx-dot {
+                animation: gx-dot 0.25s ease both calc(var(--d) + 0.96s);
+            }
+        }
+
+        /* 그리기가 끝난 뒤(구획의 data-settled) — 그리기 애니메이션을 끄고 자동 재생 값을 받는다(완성 모습과 같아 화면 변화 없음).
+       바늘 각도 --ang · 점 이동 --dx · --dy 는 custom/main-home-gallery-art.ts 가 넣는다. 마우스 반응은 없다. */
+        [data-settled][data-drawn] & :is(.gx-seg, .gx-needle, .gx-bar, .gx-dot, .gx-sweep, .gx-line, .gx-slice) {
+            animation: none;
+        }
+        [data-settled] & .gx-needle {
+            transform: rotate(var(--ang, 80deg));
+            transition: transform 0.6s var(--ease-roll);
+        }
+        /* 자동 재생 중(data-auto) — 바늘 0.8초 · 점 0.55초로 천천히 */
+        [data-settled] &[data-auto] .gx-needle {
+            transition-duration: 0.8s;
+        }
+        [data-settled] &[data-auto] .gx-dot {
+            transition-duration: 0.55s;
+        }
+        [data-settled] & .gx-seg {
+            transition: opacity 0.3s ease;
+        }
+        [data-settled] & .gx-bar {
+            transition:
+                fill 0.25s ease,
+                opacity 0.25s ease;
+        }
+        [data-settled] & .gx-dot {
+            transform: translate(var(--dx, 0px), var(--dy, 0px));
+            transition: transform 0.35s var(--ease-roll);
+        }
+        /* 탄소중립 끝점 — 자동 재생은 선을 따라 매 프레임 옮기므로(data-tween) 전환을 끈다. */
+        [data-settled] &[data-tween] .gx-trend .gx-dot {
+            transition: none;
+        }
+        [data-settled] & .gx-slice {
+            transition:
+                fill 0.3s ease,
+                stroke 0.3s ease,
+                opacity 0.3s ease,
+                transform 0.35s var(--ease-roll);
+        }
+        & .gx-trend .gx-bar[data-on] {
+            opacity: 0.85;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            [data-settled] & * {
+                transition: none;
+            }
+        }
+    }
+    /* 메인 홈 머리글 — 어두운 구간(플랫폼 후반 ~ 푸터) 위에 있는 동안 밤색 유리 바탕(밤색 90% · 흐림 16px)을 깐다. 투명하면 흰 글자가
+   아래 장면에 따라 흔들리고, 대비 검사도 페이지의 밝은 바탕으로 재 오류가 난다. 아래 면의 위 끝이 같은 밤색이라 이어져 보인다.
+   사용처: theme/main-home-screen.variants(mainHeaderNightClassName — custom/main-home-dark-header 가 dark 범위와 함께 붙인다) */
+    .main-header-night {
+        background-color: color-mix(in srgb, var(--color-main-night) 90%, transparent);
+        backdrop-filter: blur(--spacing(4)); /* 16px */
+    }
+    /* 플랫폼 구획 무대 바탕 — 머리글과 같은 면(menu-overlay — 라이트 흰색 · 다크 gray.900)에서, 어두운 덮개가 덮이는 만큼(--gal-dark 0 → 1, 스크립트) 밤 색(main-night)으로
+   함께 바뀐다. 덮개 가장자리의 소수점 픽셀에서 밝은 바탕이 머리카락 선으로 비치지 않게. 사용처: theme/main-home-gallery.variants(mainGalleryStickyClassName) */
+    .bg-main-gallery-stage {
+        background-color: color-mix(
+            in srgb,
+            var(--color-main-night) calc(var(--gal-dark, 0) * 100%),
+            var(--color-menu-overlay)
+        );
+    }
+    /* ─────────────────────────────────────────────────────────────────────
+   메인 홈 어두운 끝 구간 — 시작하기 바탕 · 플랫폼 두 문구 글자 · 시작하기 제목 · 버튼 · 이어지는 세로 선.
+   사용처: theme/main-home-gallery · main-home-start variants
+   ───────────────────────────────────────────────────────────────────── */
+    /* 메인 홈 푸터 글자 — 기본(연락처 · 정책 · 저작권 · 사이트맵 열 이름) 14 · 500 · 행간 1.6 · 자간 -0.01em,
+   사이트맵 항목 16(폰 15) · 600 · 행간 1.6 · 자간 -0.02em, 슬로건 22(768~ 28) · 굵게 · 행간 1.4 · 자간 -0.02em.
+   사용처: theme/main-home-footer.variants */
+    .text-main-footer-base {
+        font-size: 0.875rem; /* 14px */
+        font-weight: var(--raw-font-weight-medium);
+        line-height: var(--raw-line-height-relaxed);
+        letter-spacing: -0.01em;
+    }
+    .text-main-footer-link {
+        font-size: 0.9375rem; /* 15px */
+        font-weight: var(--raw-font-weight-semibold);
+        line-height: var(--raw-line-height-relaxed);
+        letter-spacing: -0.02em;
+
+        @variant md {
+            font-size: 1rem; /* 16px */
+        }
+    }
+    .text-main-footer-slogan {
+        font-size: 1.375rem; /* 22px */
+        font-weight: var(--raw-font-weight-bold);
+        line-height: var(--raw-line-height-tight);
+        letter-spacing: -0.02em;
+
+        @variant md {
+            font-size: 1.75rem; /* 28px */
+        }
+    }
+    /* 메인 홈 시작하기 바탕 — 앞 구획(플랫폼) 마지막 화면 · 푸터와 같은 밤색(main-night = main-footer)이라 두 구획 · 푸터가 경계 없이
+   이어진다. 구획 자체에는 dark 범위를 씌우지 않는다(안쪽 틀에만). 사용처: theme/main-home-start.variants */
+    .bg-main-start {
+        background: var(--color-main-night);
+    }
+    /* 플랫폼 두 문구의 제목 글자색 — 글자 모양으로 자른 그라데이션(라이트 · 다크 모두 같은 색 — 테마 반사 없는 원시 색 · 고정 시맨틱).
+   처음 문구('하나의 플랫폼에서'): 왼쪽 아래 한 점에서 퍼지는 파랑 번짐(라이트 blue.500 → navy.500 · 다크 main-gallery-title-accent → -pale 90%).
+   마지막 문구(밤 화면): 옅은 글자(main-gallery-title-pale) 위로 파란 띠가 스크롤만큼 왼쪽으로 지나간다(--band 100% → 0%, custom/main-home-gallery 가 넣는다 — 연출이 없으면 띠가 지나간 뒤 모습).
+   사용처: theme/main-home-gallery.variants(mainGalleryCopyTitleClassName · mainGalleryFutureTitleClassName) */
+    .text-main-gallery-title-fill {
+        background-image: radial-gradient(
+            15.21% 101.22% at 32.86% 90.24%,
+            var(--raw-blue-500) 0,
+            var(--raw-navy-500) 100%
+        );
+        background-clip: text;
+        color: transparent;
+
+        @variant dark {
+            background-image: radial-gradient(
+                15.21% 101.22% at 32.86% 90.24%,
+                var(--color-main-gallery-title-accent) 0,
+                color-mix(in srgb, var(--color-main-gallery-title-pale) 90%, transparent) 100%
+            );
+        }
+    }
+    .text-main-gallery-band-fill {
+        background-image: linear-gradient(
+            100deg,
+            var(--color-main-gallery-title-pale) 0%,
+            var(--color-main-gallery-title-pale) 28%,
+            var(--color-main-gallery-title-accent) 42%,
+            var(--raw-blue-300) 50%,
+            var(--raw-blue-500) 58%,
+            var(--color-main-gallery-title-pale) 72%,
+            var(--color-main-gallery-title-pale) 100%
+        );
+        background-size: 300% 100%;
+        background-position: var(--band, 0%) 50%;
+        background-clip: text;
+        color: transparent;
+    }
+    /* 두 문구 글자 크기(--gal-title · --gal-body, .main-gallery 의 화면 폭별 값) — 제목 굵게 · 행간 1.28, 이끄는 글 행간 1.6. 자간 -0.02em. */
+    .text-main-gallery-title {
+        font-size: var(--gal-title);
+        font-weight: var(--raw-font-weight-bold);
+        line-height: 1.28;
+        letter-spacing: -0.02em;
+    }
+    .text-main-gallery-body {
+        font-size: var(--gal-body);
+        line-height: var(--raw-line-height-relaxed);
+        letter-spacing: -0.02em;
+    }
+    /* 시작하기 제목 — clamp(30, 화면 폭 3.9%, 56) · 굵게 · 행간 1.3. 사용처: theme/main-home-start.variants */
+    .text-main-start-title {
+        font-size: clamp(1.875rem, 3.9vw, 3.5rem); /* clamp(30px, 3.9vw, 56px) */
+        font-weight: var(--raw-font-weight-bold);
+        line-height: var(--raw-line-height-snug);
+        letter-spacing: -0.02em;
+    }
+    /* 플랫폼 마지막 문구 → 시작하기 제목을 잇는 흰 세로선 — 화면에 고정(fixed)하고 위치 · 길이는 스크립트(custom/main-home-future-line)가 넣는다.
+   두께 1.5 · 색은 밤 구간 글자색(main-intro-foreground) — 위 30% → 14% 지점부터 85% → 80% 지점부터 아래로 사라짐. */
+    .main-future-line {
+        position: fixed;
+        left: 50%;
+        top: 0;
+        width: --spacing(0.375); /* 1.5px */
+        height: 0;
+        pointer-events: none;
+        will-change: transform, height;
+        background: linear-gradient(
+            180deg,
+            color-mix(in srgb, var(--color-main-intro-foreground) 30%, transparent),
+            color-mix(in srgb, var(--color-main-intro-foreground) 85%, transparent) 14%,
+            color-mix(in srgb, var(--color-main-intro-foreground) 85%, transparent) 80%,
+            transparent
+        );
+    }
+    /* 태블릿 · 모바일 차례 노출 — 이 묶음의 자식 박스가 하나씩 화면에 들어오면(data-shown, custom/main-home-scroll-reveal) 아래 24 에서 떠오른다.
+   함께 들어온 박스는 위에서부터 0.09초씩 늦춰(--reveal-d) 차례로 나타난다. PC(xl)는 구획마다 고유 연출이 있어 걸지 않는다.
+   사용처: theme/main-home-features · main-home-stats · main-home-gallery · main-home-start · main-home-footer variants */
+    .main-reveal-children {
+        @variant max-xl {
+            & > * {
+                transition:
+                    opacity 0.7s ease,
+                    translate 0.9s var(--ease-roll);
+                transition-delay: var(--reveal-d, 0s);
+            }
+            & > :not([data-shown]) {
+                opacity: 0;
+                translate: 0 --spacing(6); /* 24px */
+            }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            & > * {
+                transition: none;
+            }
+            & > :not([data-shown]) {
+                opacity: 1;
+                translate: none;
+            }
+        }
+    }
+    /* 플랫폼 처음 문구 제목의 등장 전 흐림 — 16px(흐림 토큰에는 12 · 20 만 있다). Tailwind blur-* 와 같은 --tw-blur 짜임이라
+   group-data-in/gal:blur-none 이 그대로 걷어 낸다. 사용처: theme/main-home-gallery.variants(mainGalleryCopyTitleClassName) */
+    .blur-main-gallery-title {
+        --tw-blur: blur(--spacing(4)); /* 16px */
+        filter: var(--tw-blur,) var(--tw-brightness,) var(--tw-contrast,) var(--tw-grayscale,) var(--tw-hue-rotate,)
+            var(--tw-invert,) var(--tw-saturate,) var(--tw-sepia,) var(--tw-drop-shadow,);
+    }
+}
+
+/* 조건(@variant)이 붙은 클래스 — 옮기기 전 사용처 접두사(data-motion: · xl: 등)가 붙은 유틸리티는 기본 유틸리티보다 뒤에 놓였다.
+   같은 결과가 되도록 이 묶음만 utilities 층에 둔다(같은 요소의 relative · rounded-none 등보다 이 값이 이긴다). */
+@layer utilities {
+    /* 무대 높이 — 화면 높이 + 스크롤 거리(--main-stage-len, 스크립트가 영상 칸 · 노트북 · 확대 · 자리 잡기 · 서비스 4종 길이를 더해 넣음) */
+    .h-main-stage {
+        @variant data-motion {
+            height: calc(100svh + var(--main-stage-len, 0px));
+        }
+    }
+    /* 영상 카드 — 둥근 카드 모양으로 잘라 보인다(위 · 좌우 · 아래 여백 · 모서리 = --it · --ix · --ib · --ir).
+   처음 머리글 아래 둥근 카드 → 화면 가득 → 노트북 뒤 작은 카드 → 위로 빠짐. 아래쪽은 글자가 읽히게 남색으로 살짝 어둡게(--shade). */
+    .clip-main-stage-card {
+        @variant group-data-motion/stage {
+            /* 첫 모양 — 스크립트(custom/main-home-hero 의 CARD_START)가 값을 넣기 전에도 같은 모양으로 그린다(로드 때 모서리가 늦게 붙지 않게).
+           위 = 머리글 아래 · 양옆 16 · 아래 24 · 모서리 40, 1024 이하 양옆 12 · 아래 16 · 모서리 24. 스크립트 값(인라인)이 덮는다.
+           스크립트 첫 값과 다르면 로드 순간 모서리가 바뀌어 번쩍이므로 CARD_START 와 같은 값을 둔다. */
+            --card-it: var(--spacing-site-header);
+            --card-ix: --spacing(4); /* 16px */
+            --card-ib: --spacing(6); /* 24px */
+            --card-ir: --spacing(10); /* 40px */
+            clip-path: inset(
+                var(--it, var(--card-it)) var(--ix, var(--card-ix)) var(--ib, var(--card-ib)) var(--ix, var(--card-ix))
+                    round var(--ir, var(--card-ir))
+            );
+
+            @media (max-width: 64rem) {
+                --card-ix: --spacing(3);
+                --card-ib: --spacing(4);
+                --card-ir: --spacing(6);
+            }
+
+            /* 글자 받침 그라데이션 — 영상 아래에 놓인 흰 슬로건이 또렷하게 읽히도록 남색(navy.800) 어둠을 깐다. 확대가 시작되면 사라진다(--shade).
+           PC: 높이 52% 부터 아래 끝 42% 까지. 1024 이하: 위쪽에도 그늘(28% → 40% 에서 0)을 두고 아래는 52% → 끝 50%. */
+            &::after {
+                content: '';
+                position: absolute;
+                inset: 0;
+                background: linear-gradient(
+                    180deg,
+                    transparent 52%,
+                    color-mix(in srgb, var(--color-main-intro-shadow) 42%, transparent) 100%
+                );
+
+                @media (max-width: 64rem) {
+                    background: linear-gradient(
+                        180deg,
+                        color-mix(in srgb, var(--color-main-intro-shadow) 28%, transparent) 0%,
+                        transparent 40%,
+                        transparent 52%,
+                        color-mix(in srgb, var(--color-main-intro-shadow) 50%, transparent) 100%
+                    );
+                }
+                opacity: var(--shade, 1);
+                pointer-events: none;
+            }
+        }
+    }
+    .animation-reverse {
+        @variant data-reverse {
+            animation-direction: reverse;
+        }
+    }
+    /* 시작하기 위아래 여백 — 위 clamp(140, 22vh, 240) · 폰(767 이하) clamp(96, 16vh, 140) · 아래 clamp(160, 14vw, 200) */
+    .py-main-start {
+        padding-top: clamp(--spacing(35), 22vh, --spacing(60)); /* clamp(140px, 22vh, 240px) */
+        padding-bottom: clamp(--spacing(40), 14vw, --spacing(50)); /* clamp(160px, 14vw, 200px) */
+
+        @variant max-md {
+            padding-top: clamp(--spacing(24), 16vh, --spacing(35)); /* clamp(96px, 16vh, 140px) */
+        }
+    }
+    .h-main-gallery {
+        @variant data-motion {
+            height: 600vh;
+        }
+    }
+    /* 격자 세로 위치 — 화면 가운데에서 --gtop 위. 폰(767 이하)은 큰 카드 4장이 화면 폭 안에 들어오게 --gfit 배로 줄인다
+   (기준점 = 격자 가운데 · --gtop 높이 — 화면 가운데에 놓이는 자리. 값은 custom/main-home-gallery 가 잰다). */
+    .main-gallery-grid {
+        @variant group-data-motion/gal {
+            top: calc(50% - var(--gtop));
+            gap: var(--gap);
+
+            @variant max-md {
+                scale: var(--gfit, 1);
+                transform-origin: 50% var(--gtop);
+            }
+            /* 가운데 진한 카드 줄을 중심으로 동그랗게 흐려진다 — 진한 카드 4장과 바로 붙은 타일을 감싸는 큰 타원(반지름의 74%)까지 또렷하고,
+           그 바깥 가장자리 칸만 희뿌옇게 사라진다. 타원 경계(84% → 116%)에 걸친 타일은 바깥쪽부터 서서히 흐려지고, 그 밖의 칸은 거의 사라진다.
+           가장자리 열(0 · 5열)과 위 · 아래 먼 칸은 이 흐림 안으로 들어가 회색 빈 타일만 놓는다(content 의 columns 배치). */
+            mask-image: radial-gradient(
+                46% 52% at 50% 48%,
+                black 84%,
+                rgb(0 0 0 / 0.7) 94%,
+                rgb(0 0 0 / 0.3) 104%,
+                transparent 116%
+            );
+
+            /* 375 이하 — 격자를 숨기고 문구 · 마지막 문구만(격자가 화면 밖으로 넘친다) */
+            @media (width < 23.4375rem) {
+                display: none;
+            }
+        }
+    }
+    /* 처음 문구 자리(화면 가운데 기준 왼쪽 위) */
+    .main-gallery-copy {
+        @variant group-data-motion/gal {
+            left: calc(50% - var(--tx));
+            top: calc(50% - var(--ty));
+            width: var(--tw);
+
+            @variant max-md {
+                left: --spacing(5);
+                width: calc(100% - --spacing(10));
+            }
+            /* 375 미만 — 격자가 숨으므로 문구를 머리글 아래(80)로 올리고 제목 → 이끄는 글을 12 로 */
+            @media (width < 23.4375rem) {
+                top: --spacing(20); /* 80px */
+                --tgap: --spacing(3); /* 12px */
+            }
+        }
+    }
+}
