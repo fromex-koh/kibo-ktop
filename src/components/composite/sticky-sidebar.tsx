@@ -39,7 +39,7 @@ type StickySidebarProfileProps = {
     name: ReactNode
     // 이름의 헤딩 단계(2~4). 기본 2 — 쓰는 화면의 앞 제목보다 한 단계 낮춰 건너뛰지 않게 한다.
     headingLevel?: StickySidebarHeadingLevel
-    // 이름 위 회원 배지(예: <Badge variant="outline" color="secondary-purple" shape="round" size="sm">기업회원</Badge>).
+    // 이름 위 회원 배지. 마이페이지는 헤더와 같은 유형 배지를 넣는다(예: <UserTypeBadge userType="corp" />).
     badge?: ReactNode
 } & ComponentPropsWithoutRef<'div'>
 

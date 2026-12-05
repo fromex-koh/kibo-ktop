@@ -120,7 +120,7 @@ const ColumnChart = ({
         value: {label: '값', color},
     } satisfies ChartConfig
     const isCells = variant === 'cells'
-    // plain — 축 · 눈금 · 값 없이 막대와 이름만. 막대 높이 기준은 cells 와 같다.
+    // plain — 축 · 눈금 없이 막대와 이름만(값 글자는 showValueLabels 로 켜고 끈다). 막대 높이 기준은 cells 와 같다.
     const isPlain = variant === 'plain'
     const isBare = isCells || isPlain
     // recharts 는 자료의 남는 값을 막대 요소의 속성으로 그대로 내보낸다 — id 를 그대로 넘기면 한 화면에

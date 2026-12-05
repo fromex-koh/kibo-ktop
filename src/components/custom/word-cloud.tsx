@@ -23,7 +23,7 @@ import {cn} from '@/lib/utils'
 type WordCloudItem = {
     text: string
     weight: number
-    /** 이 단어만 다른 색으로 칠할 때(CSS 색 · var(--raw-*) 등). 없으면 colors 를 순서대로 돌려 쓴다. */
+    /** 이 단어만 다른 색으로 칠할 때(var(--ds-<색>-<단계>) — 다크에서 반사되는 단계 변수[PB-20]). 없으면 colors 를 순서대로 돌려 쓴다. */
     color?: string
 }
 
