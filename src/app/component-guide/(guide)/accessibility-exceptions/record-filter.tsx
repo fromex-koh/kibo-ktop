@@ -28,10 +28,12 @@ type RecordFilterProps = {
     label: string
     /** 표의 행 순서대로, 그 화면에 오류·경고가 있는지. */
     rows: readonly boolean[]
+    /** 표의 행 순서대로, 화면 수에서 뺄 행인지(취소선 화면). 행은 그대로 보인다. */
+    uncountedRows?: readonly boolean[]
     children: ReactNode
 }
 
-const RecordFilter = ({label, rows, children}: RecordFilterProps) => {
+const RecordFilter = ({label, rows, uncountedRows, children}: RecordFilterProps) => {
     const [filter, setFilter] = useState<RecordFilterValue>('all')
     const [page, setPage] = useState(1)
     const tableRef = useRef<HTMLDivElement>(null)
@@ -39,6 +41,7 @@ const RecordFilter = ({label, rows, children}: RecordFilterProps) => {
     // 지금 조건에 드는 행의 순번(표 안 위치)과, 그중 이번 페이지에 보일 행.
     const matchedRowIndexes = rows.flatMap((hasIssue, index) => (matchesFilter(hasIssue, filter) ? [index] : []))
     const totalPages = Math.max(Math.ceil(matchedRowIndexes.length / PAGE_SIZE), 1)
+    const countedRowCount = matchedRowIndexes.filter((index) => !uncountedRows?.[index]).length
     const pageStart = (page - 1) * PAGE_SIZE
     const visibleRowKey = matchedRowIndexes.slice(pageStart, pageStart + PAGE_SIZE).join(',')
 
@@ -56,7 +59,7 @@ const RecordFilter = ({label, rows, children}: RecordFilterProps) => {
             <div className="flex flex-wrap items-center justify-between gap-3">
                 {/* 건수 표기는 서비스 화면 목록(총 N건)과 같은 타이포를 쓴다 — 숫자만 파랗게. */}
                 <p className="typo-body-xl-regular text-foreground" aria-live="polite">
-                    화면 <strong className="typo-body-xl-bold text-primary">{matchedRowIndexes.length}</strong>개
+                    화면 <strong className="typo-body-xl-bold text-primary">{countedRowCount}</strong>개
                 </p>
                 <SelectField
                     value={filter}
