@@ -1,47 +1,15 @@
 import type {Metadata} from 'next'
-import {
-    Breadcrumb,
-    BreadcrumbItem,
-    BreadcrumbLink,
-    BreadcrumbList,
-    BreadcrumbPage,
-} from '@/components/composite/breadcrumb'
-import {BreadcrumbDotSeparator} from '@/components/composite/breadcrumb-dot-separator'
-import {PageTitleBar} from '@/components/composite/page-title-bar'
-import {PlatformKBigxReport} from '@/components/custom/platform-k-bigx-report'
-import {PLATFORM_K_BIGX_REPORT} from '@/content/service/platform-k-bigx-report'
+import {IntroKBigxReport} from '@/components/custom/intro-k-bigx-report'
+import '@/styles/intro-k-bigx-report.css'
+import {createPageMetadata} from '@/lib/page-metadata'
 
-export const metadata: Metadata = {title: 'K-BIGx 보고서 소개'}
+export const metadata: Metadata = createPageMetadata({
+    title: 'K-BIGx 보고서 소개',
+    path: '/corp/platform/k-bigx-report',
+})
 
-// 플랫폼 소개 > K-BIGx 보고서 — 화면 제목 줄은 히어로 띠(화면 전체 폭) 안에 놓인다(시안). 본문은 PlatformKBigxReport.
-// SkipNav의 #main 도착 대상이며 tabIndex={-1}로 키보드 포커스를 받을 수 있다.
-const CorpPlatformKBigxReportPage = () => (
-    <main id="main" tabIndex={-1} className="bg-page flex-1">
-        <PlatformKBigxReport
-            titleBar={
-                <PageTitleBar
-                    title={PLATFORM_K_BIGX_REPORT.title}
-                    breadcrumb={
-                        <Breadcrumb>
-                            <BreadcrumbList>
-                                <BreadcrumbItem>
-                                    <BreadcrumbLink href="/corp/home">홈</BreadcrumbLink>
-                                </BreadcrumbItem>
-                                <BreadcrumbDotSeparator />
-                                <BreadcrumbItem>
-                                    <BreadcrumbLink href="/corp/platform">플랫폼 소개</BreadcrumbLink>
-                                </BreadcrumbItem>
-                                <BreadcrumbDotSeparator />
-                                <BreadcrumbItem>
-                                    <BreadcrumbPage>{PLATFORM_K_BIGX_REPORT.title}</BreadcrumbPage>
-                                </BreadcrumbItem>
-                            </BreadcrumbList>
-                        </Breadcrumb>
-                    }
-                />
-            }
-        />
-    </main>
-)
+// 플랫폼 소개 > K-BIGx 보고서 — 서비스 소개 기사형 본문(IntroKBigxReport). 기업 · 기관이 같은 화면을 쓰고 링크만 회원 유형 경로로 바뀐다.
+// <main id="main"> 은 IntroKBigxReport(IntroMain)가 그린다(SkipNav 도착 대상). 그림 @keyframes 는 이 화면 전용 CSS 로 싣는다[PB-18].
+const CorpPlatformKBigxReportPage = () => <IntroKBigxReport userType="corp" />
 
 export default CorpPlatformKBigxReportPage
