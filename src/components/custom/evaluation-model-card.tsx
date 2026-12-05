@@ -3,8 +3,8 @@ import {ArrowRight} from 'lucide-react'
 import type {EvaluationModel, EvaluationModelTone} from '@/content/service/evaluation-model-selection'
 import {cn} from '@/lib/utils'
 
-// 평가모형 카드의 겉모습 — 평가모형 선택(라디오 카드)과 플랫폼 소개 > 기술평가(탭 카드)가 함께 쓴다.
-// 고르는 방식(라디오 · 탭)은 감싸는 쪽이 정하고, 이 파일은 카드 면과 내용만 그린다.
+// 평가모형 카드의 겉모습 — 평가모형 선택(라디오 카드)에서 쓴다.
+// 고르는 방식(라디오)은 감싸는 쪽이 정하고, 이 파일은 카드 면과 내용만 그린다.
 //
 // 카드 규격: 반경 16 · 여백 위·좌우 32, 아래 24 · 약칭(14 Bold)과 제목(28 Bold) 8 · 제목과 설명(14) 16 ·
 // 설명과 일러스트 자리(높이 144) 32 · 오른쪽 아래 짙은 원형 화살표(48) · 카드 사이 24.
@@ -37,28 +37,15 @@ const EVALUATION_MODEL_CARD_OUTER_CLASS_NAME = 'outline-ring block h-full rounde
 
 type EvaluationModelCardContentProps = {
     model: EvaluationModel
-    /** 제목의 id — 탭 카드가 탭 이름(aria-labelledby)으로 잇는다. */
-    titleId?: string
-    /**
-     * 오른쪽 아래 화살표를 PC(xl)에서만 보일지. 플랫폼 소개 > 기술평가 탭 카드는 태블릿 · 모바일 시안에 화살표가 없다 —
-     * 그때 아래 여백은 위와 같은 32 다. 평가모형 선택은 모든 폭에서 보인다(기본값).
-     */
-    isArrowDesktopOnly?: boolean
 }
 
 // 안쪽 카드 반경은 바깥(16)보다 1 작아야 모서리가 겹쳐 보이지 않는다.
 // 라디오 카드는 label 안에 놓이므로 블록 요소 대신 span 으로 그린다.
-const EvaluationModelCardContent = ({model, titleId, isArrowDesktopOnly = false}: EvaluationModelCardContentProps) => {
+const EvaluationModelCardContent = ({model}: EvaluationModelCardContentProps) => {
     const tone = EVALUATION_MODEL_TONE_CLASS[model.tone]
 
     return (
-        <span
-            className={cn(
-                'flex h-full flex-col rounded-[calc(var(--radius-lg)-1px)] px-8 pt-8',
-                isArrowDesktopOnly ? 'pb-8 xl:pb-6' : 'pb-6',
-                tone.surface,
-            )}
-        >
+        <span className={cn('flex h-full flex-col rounded-[calc(var(--radius-lg)-1px)] px-8 pt-8 pb-6', tone.surface)}>
             <span className="flex flex-col gap-2">
                 {/* 약칭이 없는 카드(투자모형)도 그 줄을 비워 두어 세 카드의 제목 높이를 맞춘다. */}
                 <span aria-hidden={model.label ? undefined : true} className={cn('typo-body-l-bold', tone.label)}>
@@ -66,9 +53,7 @@ const EvaluationModelCardContent = ({model, titleId, isArrowDesktopOnly = false}
                 </span>
                 {/* 단어 단위로 끊되(break-keep), 한 단어가 칸보다 길면 그 안에서 줄을 바꾼다(wrap-break-word) —
                     태블릿 3열(글자 칸 184)에서 '혁신성장역량지수'(28)가 카드 밖으로 넘치지 않게 한다(시안도 두 줄). */}
-                <span id={titleId} className="typo-h2-bold text-foreground wrap-break-word break-keep">
-                    {model.title}
-                </span>
+                <span className="typo-h2-bold text-foreground wrap-break-word break-keep">{model.title}</span>
             </span>
             <span className="typo-body-l-regular text-label-foreground mt-4 break-keep">{model.description}</span>
             {/* 일러스트 자리(높이 144) — 그림은 정해진 표시 크기로 자리의 가운데(가로·세로)에 놓는다.
@@ -88,10 +73,7 @@ const EvaluationModelCardContent = ({model, titleId, isArrowDesktopOnly = false}
             </span>
             <span
                 aria-hidden="true"
-                className={cn(
-                    'bg-label-foreground text-primary-foreground mt-auto size-12 shrink-0 items-center justify-center self-end rounded-full',
-                    isArrowDesktopOnly ? 'hidden xl:flex' : 'flex',
-                )}
+                className="bg-label-foreground text-primary-foreground mt-auto flex size-12 shrink-0 items-center justify-center self-end rounded-full"
             >
                 <ArrowRight className="size-8" />
             </span>
