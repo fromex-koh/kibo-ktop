@@ -8,6 +8,7 @@ import {Badge} from '@/components/ui/badge'
 import {ICON_REGISTRY} from '@/constants/publishing-guide'
 import {HOME_CONTENT} from '@/content/publishing-guide'
 import {REPOSITORY_URL, SITE_NAME} from '@/constants/publishing-guide'
+import {NO_INDEX_METADATA} from '@/constants/site'
 
 // 화면 콘텐츠(텍스트·아이콘 이름·링크)는 src/content/publishing-guide/home.json 단일 소스에서 온다.
 // 저장소 URL 은 환경변수(NEXT_PUBLIC_REPOSITORY_URL), 타이틀은 SITE_NAME 을 재사용한다.
@@ -23,6 +24,9 @@ const FRONTEND_HANDOFF_URL = `${REPOSITORY_URL.replace(/\/$/, '')}/tree/frontend
 // 로컬 개발 등 값이 없을 때만 폴백을 쓴다. (MD-003)
 const BUILD_VERSION = process.env.NEXT_PUBLIC_BUILD_VERSION ?? 'dev'
 const BUILD_TIME = process.env.NEXT_PUBLIC_BUILD_TIME ?? '로컬 개발'
+
+// 퍼블리싱 인덱스는 작업 현황 화면이라 검색 수집을 거부한다(constants/site.ts).
+export const metadata = NO_INDEX_METADATA
 
 const Home = () => {
     return (

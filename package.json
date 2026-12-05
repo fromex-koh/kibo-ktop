@@ -20,8 +20,9 @@
         "format": "prettier --write .",
         "format:check": "prettier --check .",
         "check:conventions": "node scripts/check-conventions.mjs",
+        "check:seo": "node scripts/check-seo-paths.mjs",
         "typecheck": "next typegen && tsc --noEmit",
-        "verify": "yarn tokens && yarn screen-registry && yarn license-notices:check && yarn lint && yarn format:check && yarn check:conventions && yarn typecheck",
+        "verify": "yarn tokens && yarn screen-registry && yarn license-notices:check && yarn lint && yarn format:check && yarn check:conventions && yarn check:seo && yarn typecheck",
         "prepare": "husky",
         "kbigx-template": "node scripts/kbigx-report-template/build.mjs"
     },
