@@ -509,6 +509,23 @@ frontend-handoff에 실제 전달되는 파일의 변경만 작성하세요.
 - 적용: 파일 삭제
 - 커밋: [변경사항 보기](https://github.com/fromex-koh/kibo-ktop/commit/6a54ef157a11d9a4e5f62be3a34dd2c8bc49885f)
 
+# 작업: 탄소중립 소개 글자 대비 보완
+
+- 작업 성격: 색 값 미세 조정 / 검토: 가볍게 — 원시 색 1개 · 탄소중립 소개만 영향
+
+## [덮어쓰기]
+
+### [스타일] tokens.json — 탄소중립 소개 보조 글자 대비 4.5:1 이상으로
+
+- 대상: tokens.json
+- 적용: 지정한 파일만 교체 후 yarn tokens 실행
+- 내용:
+    - extra.pale-sky: #6f7985 → #6b7581
+    - 흰 카드 위 대비 4.42 → 4.68 (WAVE Very low contrast 해결)
+    - 쓰는 곳: intro-cn-sub(라이트)뿐 · 다크는 변화 없음
+- 영향 화면: [탄소중립 소개 (기업)](/corp/platform/carbon-neutrality) · [탄소중립 소개 (기관)](/org/platform/carbon-neutrality)
+- 커밋: [변경사항 보기](https://github.com/fromex-koh/kibo-ktop/commit/b04a6d8850981bcab9a7cd5c0f739b3a477217d8)
+
 # 작업: 컴포넌트 가이드 문서 갱신
 
 - 작업 성격: 문서 / 검토: 가볍게 — 서비스 화면 영향 없음
@@ -540,3 +557,15 @@ frontend-handoff에 실제 전달되는 파일의 변경만 작성하세요.
 - 적용: 지정한 파일만 교체
 - 내용: 플랫폼 소개를 '삭제된 항목'으로 표시
 - 커밋: [변경사항 보기](https://github.com/fromex-koh/kibo-ktop/commit/852243e722fc4dca8de6b44f830bf8e9ff969718)
+
+### [문서] 접근성 검사 예외사항 — 기관 홈 예외 추가 · 삭제된 화면 표시
+
+- 대상:
+    - src/app/component-guide/(guide)/accessibility-exceptions/page.tsx
+    - src/app/component-guide/(guide)/accessibility-exceptions/record-filter.tsx
+- 적용: 지정한 파일만 교체
+- 내용:
+    - 기관 홈 WAVE 기록: 꾸밈 영상(HTML5 video) · 중복 링크(Redundant link) 경고 추가
+    - 고객사 요청 카드: '중복 링크 · Redundant link' 절 추가(실서버 참고 포함)
+    - 플랫폼 소개 등 삭제된 화면: 행 빨간 바탕 · 화면명 · 경로 취소선, 화면 수에서 제외
+- 커밋: [변경사항 보기](https://github.com/fromex-koh/kibo-ktop/commit/27b9908a509e29b62ef8eb6cbcc2aeeee17222c6)
