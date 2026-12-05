@@ -15,7 +15,39 @@ import {cn} from '@/lib/utils'
 // 프로젝트의 Radix 컴포넌트(select·popover 등)가 열릴 때 쓰는 것과 같은 방식이라 별도 커스텀 애니메이션을
 // 새로 정의하지 않는다. prefers-reduced-motion 은 motion-safe: 로 감싸 존중한다([6.3.1]).
 // 클릭 시 맨 위로 스크롤할 때도 prefers-reduced-motion 을 존중해 부드러운 스크롤 대신 즉시 이동한다.
-const SCROLL_THRESHOLD_PX = 400
+// 부드러운 이동은 브라우저 smooth 대신 프레임마다 직접 옮긴다 — smooth 는 다른 스크롤 코드(메인 홈 휠 스크롤 등)나
+// 레이아웃 변화에 중간에 끊겨, 버튼을 여러 번 눌러야 올라가는 문제가 있었다. 사용자가 휠 · 터치 · 키로 스크롤하면 멈춘다.
+const SCROLL_THRESHOLD_PX = 600
+// 이동 시간 — 거리에 비례하되 짧은 거리도 너무 급하지 않게, 긴 거리도 지루하지 않게 묶는다(ms).
+const SCROLL_DURATION_MIN_MS = 400
+const SCROLL_DURATION_MAX_MS = 900
+const SCROLL_DURATION_PER_PX = 0.1
+const USER_SCROLL_EVENTS = ['wheel', 'touchstart', 'keydown'] as const
+
+// 끝으로 갈수록 느려지는 이징(easeOutCubic).
+const easeOutCubic = (progress: number) => 1 - (1 - progress) ** 3
+
+const animateScrollToTop = () => {
+    const startTop = window.scrollY
+    const duration = Math.min(
+        SCROLL_DURATION_MAX_MS,
+        Math.max(SCROLL_DURATION_MIN_MS, startTop * SCROLL_DURATION_PER_PX),
+    )
+    const state = {frame: 0, startAt: 0}
+    const stop = () => {
+        window.cancelAnimationFrame(state.frame)
+        USER_SCROLL_EVENTS.forEach((type) => window.removeEventListener(type, stop))
+    }
+    const step = (now: number) => {
+        if (!state.startAt) state.startAt = now
+        const progress = Math.min(1, (now - state.startAt) / duration)
+        window.scrollTo({top: startTop * (1 - easeOutCubic(progress)), behavior: 'instant'})
+        if (progress < 1) state.frame = window.requestAnimationFrame(step)
+        else stop()
+    }
+    USER_SCROLL_EVENTS.forEach((type) => window.addEventListener(type, stop, {passive: true}))
+    state.frame = window.requestAnimationFrame(step)
+}
 
 type ScrollToTopButtonProps = {
     // 아이콘 전용 버튼의 접근성 라벨([5.1.1]).
@@ -48,7 +80,11 @@ const ScrollToTopButton = ({label = '맨 위로 이동', className}: ScrollToTop
 
     const handleClick = () => {
         const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-        window.scrollTo({top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth'})
+        if (prefersReducedMotion) {
+            window.scrollTo({top: 0, behavior: 'instant'})
+            return
+        }
+        animateScrollToTop()
     }
 
     if (!isPastThreshold || isFooterInView) return null
@@ -70,5 +106,5 @@ const ScrollToTopButton = ({label = '맨 위로 이동', className}: ScrollToTop
     )
 }
 
-export {ScrollToTopButton}
+export {ScrollToTopButton, SCROLL_THRESHOLD_PX}
 export type {ScrollToTopButtonProps}
