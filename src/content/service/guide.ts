@@ -21,7 +21,7 @@ const GUIDE_RESOLUTION_TITLE = '화면 해상도'
 const GUIDE_RESOLUTION_TEXT = 'PC로 접속 시 1920×1080 해상도에 최적화된 화면입니다.'
 
 const GUIDE_ZOOM_TITLE = '화면크기 조절 안내'
-const GUIDE_ZOOM_LEAD = 'K-TOP은 화면크기를 사용자가 직접 조절할 수 있도록 만들었습니다.'
+const GUIDE_ZOOM_LEAD = 'K-TechON은 화면크기를 사용자가 직접 조절할 수 있도록 만들었습니다.'
 const GUIDE_ZOOM_ITEMS = [
     '설정 > 확대/축소에서 브라우저의 화면크기를 조절할 수 있습니다.',
     '글자가 작게 보일 때는 브라우저 옵션 > 확대/축소 > 125% 또는 150% 등으로 설정하시기 바랍니다.',
@@ -33,8 +33,8 @@ const GUIDE_ACCESSIBILITY_TITLE = '접근성 안내'
 
 const GUIDE_SCREEN_READER_TITLE = '시각장애인을 위한 이용 안내'
 const GUIDE_SCREEN_READER_ITEMS = [
-    'K-TOP은 시각장애인을 위한 별도의 화면을 두지 않고 같은 화면에서 이용할 수 있도록 만들었습니다.',
-    '시각장애인 여러분께서 K-TOP을 이용하시려면 화면을 읽어 주는 스크린 리더 프로그램이 필요합니다.',
+    'K-TechON은 시각장애인을 위한 별도의 화면을 두지 않고 같은 화면에서 이용할 수 있도록 만들었습니다.',
+    '시각장애인 여러분께서 K-TechON을 이용하시려면 화면을 읽어 주는 스크린 리더 프로그램이 필요합니다.',
 ] as const
 
 // 글 중간에 링크가 둘 들어가는 줄 — 화면이 lead · 링크 · middle · 링크 · tail 순으로 이어 붙인다.

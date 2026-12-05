@@ -407,7 +407,7 @@ const InquiryForm = ({cancelHref, consentDialogDefaultOpen, className, onSubmit,
                 </BaseCard>
 
                 <p className="typo-body-l-regular text-foreground-subtle break-keep">
-                    ※ 문의 내용이 K-TOP 서비스와 관련이 없는 경우 별도의 답변을 드리지 않습니다
+                    ※ 문의 내용이 K-TechON 서비스와 관련이 없는 경우 별도의 답변을 드리지 않습니다
                 </p>
             </div>
 
