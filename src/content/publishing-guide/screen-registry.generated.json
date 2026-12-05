@@ -66,9 +66,9 @@
         },
         {
             "key": "corp-platform",
-            "implemented": true,
-            "implementationStatus": "in-progress",
-            "version": "v3.4.7",
+            "implemented": false,
+            "implementationStatus": "planned",
+            "version": "미배포",
             "isCurrent": false
         },
         {
@@ -1578,9 +1578,9 @@
         },
         {
             "key": "org-platform",
-            "implemented": true,
-            "implementationStatus": "in-progress",
-            "version": "v3.4.7",
+            "implemented": false,
+            "implementationStatus": "planned",
+            "version": "미배포",
             "isCurrent": false
         },
         {

@@ -387,7 +387,9 @@
                     "application2Status": "완료",
                     "version": "미배포",
                     "key": "corp-platform",
-                    "iaRow": 17
+                    "isRestored": true,
+                    "iaRow": 17,
+                    "isRed": true
                 },
                 {
                     "label": "기술평가 소개",
@@ -2678,7 +2680,9 @@
                     "application2Status": "완료",
                     "version": "미배포",
                     "key": "org-platform",
-                    "iaRow": 15
+                    "isRestored": true,
+                    "iaRow": 15,
+                    "isRed": true
                 },
                 {
                     "label": "기술평가 소개",

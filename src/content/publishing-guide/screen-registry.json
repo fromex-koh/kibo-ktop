@@ -29,10 +29,6 @@
             "version": "v3.3.7",
             "throughCommit": "ff811b18cafaeacba4bb6218807b623a971732cb"
         },
-        "corp-platform": {
-            "version": "v3.4.7",
-            "throughCommit": "1c742f443348f696abfc11080e476931f3a6f013"
-        },
         "corp-platform-technology-evaluation": {
             "version": "v3.4.7",
             "throughCommit": "1c742f443348f696abfc11080e476931f3a6f013"
@@ -46,10 +42,6 @@
             "throughCommit": "1c742f443348f696abfc11080e476931f3a6f013"
         },
         "corp-platform-carbon-neutrality": {
-            "version": "v3.4.7",
-            "throughCommit": "1c742f443348f696abfc11080e476931f3a6f013"
-        },
-        "org-platform": {
             "version": "v3.4.7",
             "throughCommit": "1c742f443348f696abfc11080e476931f3a6f013"
         },
