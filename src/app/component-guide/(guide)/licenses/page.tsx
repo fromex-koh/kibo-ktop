@@ -1,8 +1,10 @@
 // [퍼블리싱 가이드 전용] 이 파일은 /component-guide 문서 화면이다. 서비스 화면과 무관하며 이식하지 않아도 된다.
 
 import type {Metadata} from 'next'
-import {BaseCard} from '@/components/composite/base-card'
+import {GuideBulletList} from '@/components/custom/guide-lists'
 import GuidePageShell from '@/components/custom/guide-page-shell'
+import GuideSection from '@/components/custom/guide-section'
+import GuideSubBlock, {GuideSubBlockGroup} from '@/components/custom/guide-sub-block'
 import {Table} from '@/components/custom/table'
 import thirdPartyLicenses from '@/content/publishing-guide/third-party-licenses.generated.json'
 
@@ -15,7 +17,7 @@ export const metadata: Metadata = {title: '오픈소스 라이선스'}
 
 const LINK_CLASS = 'text-primary-strong underline underline-offset-4'
 
-// 1. 넘기는 라이선스 고지 파일
+// 넘기는 라이선스 고지 파일
 const FILE_COLUMNS = [
     {key: 'file', header: '파일', align: 'start', rowHeader: true},
     {key: 'role', header: '담긴 내용', align: 'start', wrap: true},
@@ -26,26 +28,26 @@ const FILE_ROWS = [
         key: 'notices',
         cells: [
             <code key="file">THIRD_PARTY_LICENSES.md</code>,
-            '직접 의존성(package.json 의 dependencies) 전부와 Pretendard 폰트의 라이선스 전문입니다. 저장소 맨 위에 있고 전달본에 그대로 들어갑니다.',
+            '직접 의존성(dependencies) 전부와 Pretendard 폰트의 라이선스 전문. 저장소 맨 위, 전달본에 그대로 들어갑니다.',
         ],
     },
     {
         key: 'font',
         cells: [
             <code key="file">src/app/fonts/LICENSE-PRETENDARD.txt</code>,
-            '폰트 파일(PretendardVariable.woff2) 옆에 두는 폰트 라이선스(SIL OFL 1.1) 원문입니다. 폰트 파일과 함께 옮깁니다.',
+            '폰트(PretendardVariable.woff2) 라이선스(SIL OFL 1.1) 원문. 폰트 파일과 함께 옮깁니다.',
         ],
     },
     {
         key: 'packages',
         cells: [
             <code key="file">yarn.lock</code>,
-            '하위 패키지까지 설치되는 버전 목록입니다. 하위 패키지의 라이선스 원문은 설치 뒤 node_modules 의 각 패키지 폴더(LICENSE)에 있습니다.',
+            '하위 패키지까지 설치되는 버전 목록. 원문은 설치 뒤 node_modules/<패키지>/LICENSE 에 있습니다.',
         ],
     },
 ] as const
 
-// 2. 라이선스 종류별로 지킬 것
+// 라이선스 종류별로 지킬 것
 const TYPE_COLUMNS = [
     {key: 'license', header: '라이선스', align: 'start', rowHeader: true},
     {key: 'commercial', header: '상업적 사용', align: 'center'},
@@ -58,16 +60,16 @@ const TYPE_ROWS = [
         cells: [
             'MIT',
             '가능',
-            '배포물에 저작권 표시와 라이선스 문구를 남깁니다(THIRD_PARTY_LICENSES.md 로 충족). 소스 공개 의무는 없습니다.',
+            '저작권 표시 · 라이선스 문구를 남깁니다(THIRD_PARTY_LICENSES.md 로 충족). 소스 공개 의무 없음.',
         ],
     },
-    {key: 'isc', cells: ['ISC', '가능', 'MIT 와 같습니다 — 저작권 표시와 라이선스 문구만 남깁니다.']},
+    {key: 'isc', cells: ['ISC', '가능', 'MIT 와 같습니다.']},
     {
         key: 'apache',
         cells: [
             'Apache-2.0',
             '가능',
-            '라이선스 문구를 남기고, 원본에 NOTICE 파일이 있으면 그것도 남깁니다. 고친 파일에는 고쳤다는 표시를 합니다.',
+            '라이선스 문구 · NOTICE 파일(있으면)을 남깁니다. 고친 파일에는 고쳤다고 표시합니다.',
         ],
     },
     {
@@ -75,12 +77,12 @@ const TYPE_ROWS = [
         cells: [
             'SIL OFL 1.1(폰트)',
             '가능',
-            '화면 · 문서에 자유롭게 씁니다. 폰트 파일만 따로 팔 수 없고, 폰트 파일을 넘길 때는 라이선스 원문을 함께 넘깁니다.',
+            '화면 · 문서에 자유롭게 씁니다. 폰트만 따로 팔 수 없고, 넘길 때 원문을 함께 넘깁니다.',
         ],
     },
 ] as const
 
-// 3. 직접 의존성 — 자동 생성 목록에서 그린다.
+// 직접 의존성 — 자동 생성 목록에서 그린다.
 // '하는 일'은 개발자가 아닌 사람도 읽을 수 있게 화면에서 보이는 결과로 적는다. 이름 · 버전 · 라이선스와 달리 자동으로
 // 만들 수 없어 여기서 관리한다 — 라이브러리를 더하면 한 줄 더하고, 빠뜨리면 표에 '설명 필요'로 보인다.
 const LIBRARY_ROLES: Record<string, string> = {
@@ -148,10 +150,11 @@ const LICENSE_COUNTS = Object.entries(
     .map(([license, count]) => `${license} ${count}개`)
     .join(' · ')
 
-// 4. 하위 패키지 중 따로 알아 둘 것 — 2026-10-26 기준, 직접 의존성에서 이어지는 488개를 확인한 기록.
+// 하위 패키지 중 따로 알아 둘 것 — 2026-12-05 기준, 직접 의존성 25개에서 이어지는 하위 패키지 463개를 확인한 기록.
+// 기타 행의 패키지 · 라이선스가 길어 세 열 모두 줄바꿈을 허용한다 — 한 줄 고정이면 판단 열이 몇 글자 폭으로 눌린다.
 const TRANSITIVE_COLUMNS = [
-    {key: 'name', header: '패키지', align: 'start', rowHeader: true},
-    {key: 'license', header: '라이선스', align: 'start'},
+    {key: 'name', header: '패키지', align: 'start', rowHeader: true, wrap: true},
+    {key: 'license', header: '라이선스', align: 'start', wrap: true},
     {key: 'note', header: '판단', align: 'start', wrap: true},
 ] as const
 
@@ -161,7 +164,7 @@ const TRANSITIVE_ROWS = [
         cells: [
             'dompurify',
             'MPL-2.0 OR Apache-2.0',
-            '둘 중 Apache-2.0 으로 쓰면 됩니다. jsPDF 의 선택 패키지이고, 보고서 PDF 다운로드는 이 기능을 쓰지 않습니다.',
+            'Apache-2.0 으로 씁니다. jsPDF 의 선택 패키지로, 보고서 PDF 다운로드는 쓰지 않습니다.',
         ],
     },
     {
@@ -169,7 +172,7 @@ const TRANSITIVE_ROWS = [
         cells: [
             '@img/sharp-libvips-*',
             'LGPL-3.0-or-later',
-            'Next.js 이미지 최적화가 서버에서 쓰는 이미지 처리 라이브러리입니다. 브라우저로 내려가지 않고 별도 파일로 연결해 쓰므로 우리 코드 공개 의무는 생기지 않습니다. 설치 환경(OS)마다 이름 끝이 다릅니다.',
+            'Next.js 이미지 최적화가 서버에서 씁니다. 브라우저로 내려가지 않고 별도 파일로 연결해 코드 공개 의무가 없습니다. OS 마다 이름 끝이 다릅니다.',
         ],
     },
     {
@@ -177,22 +180,22 @@ const TRANSITIVE_ROWS = [
         cells: [
             'caniuse-lite',
             'CC-BY-4.0',
-            '빌드 도구가 지원 브라우저를 판단할 때 읽는 데이터입니다. 화면에 들어가지 않고, 출처 표시는 패키지에 들어 있습니다.',
+            '빌드 도구가 지원 브라우저를 판단하는 데이터. 화면에 들어가지 않고, 출처 표시는 패키지에 있습니다.',
         ],
     },
     {
         key: 'etc',
         cells: [
-            'pako · rgbcolor · argparse · isexe · minimatch 등',
-            'MIT AND Zlib · Python-2.0 · BlueOak-1.0.0 등',
-            '모두 상업적 사용이 가능한 허용형 라이선스입니다. 지킬 것은 MIT 와 같습니다(고지 유지).',
+            'pako · rgbcolor · victory-vendor · argparse · isexe · minimatch',
+            'MIT AND Zlib · MIT AND ISC · Python-2.0 · BlueOak-1.0.0 등',
+            '모두 상업적 사용이 가능한 허용형입니다. 지킬 것은 MIT 와 같습니다(고지 유지).',
         ],
     },
 ] as const
 
-// 5. 코드 · 자산
+// 받아 온 코드 · 아이콘 · 이미지
 const ASSET_COLUMNS = [
-    {key: 'target', header: '대상', align: 'start', rowHeader: true},
+    {key: 'target', header: '대상', align: 'start', rowHeader: true, wrap: true},
     {key: 'license', header: '라이선스', align: 'start'},
     {key: 'note', header: '설명', align: 'start', wrap: true},
 ] as const
@@ -201,9 +204,12 @@ const ASSET_ROWS = [
     {
         key: 'shadcn',
         cells: [
-            <code key="target">src/components/ui · vendor/shadcn-baseline</code>,
+            <span key="target" className="flex flex-col gap-1">
+                <code>src/components/ui</code>
+                <code>vendor/shadcn-baseline</code>
+            </span>,
             'MIT(shadcn/ui)',
-            'shadcn/ui 에서 받아 온 컴포넌트 코드입니다. 같은 라이선스의 shadcn 패키지 고지가 THIRD_PARTY_LICENSES.md 에 들어 있습니다.',
+            'shadcn/ui 에서 받아 온 컴포넌트 코드. 고지는 THIRD_PARTY_LICENSES.md 의 shadcn 항목입니다.',
         ],
     },
     {
@@ -211,7 +217,7 @@ const ASSET_ROWS = [
         cells: [
             '아이콘',
             'ISC(lucide-react)',
-            '모든 아이콘은 lucide-react 패키지에서 가져옵니다. 별도 고지는 THIRD_PARTY_LICENSES.md 의 lucide-react 항목입니다.',
+            '아이콘은 모두 lucide-react 에서 가져옵니다. 고지는 THIRD_PARTY_LICENSES.md 의 lucide-react 항목입니다.',
         ],
     },
     {
@@ -224,100 +230,126 @@ const ASSET_ROWS = [
     },
 ] as const
 
-// 6. 관리 방법
-const MANAGE_ITEMS = [
-    '라이브러리를 더하거나 버전을 올리면 yarn license-notices 를 실행합니다 — THIRD_PARTY_LICENSES.md 와 이 화면의 직접 의존성 표가 함께 바뀝니다.',
-    'yarn verify(push 전 자동 실행)가 yarn license-notices:check 로 두 파일이 최신인지 확인하고, 다르면 push 를 막습니다.',
-    '새 라이브러리는 들이기 전에 라이선스를 확인합니다. MIT · ISC · Apache-2.0 · BSD 같은 허용형을 씁니다. GPL · AGPL 처럼 소스 공개 의무가 있는 라이선스는 쓰기 전에 발주처와 확인합니다.',
-    '이 문서는 라이선스 조건을 정리한 것이고 법률 검토가 아닙니다. 발주처에 오픈소스 사용 승인 절차가 있으면 그 기준을 따릅니다.',
+const RULE_ITEMS = [
+    <>
+        새 라이브러리는 들이기 전에 라이선스를 봅니다.
+        <br />
+        MIT · ISC · Apache-2.0 · BSD 같은 허용형을 씁니다.
+    </>,
+    <>GPL · AGPL 처럼 소스 공개 의무가 있으면 쓰기 전에 발주처와 확인합니다.</>,
+    <>
+        이 문서는 라이선스 조건 정리이고 법률 검토가 아닙니다.
+        <br />
+        발주처에 오픈소스 승인 절차가 있으면 그 기준을 따릅니다.
+    </>,
 ] as const
 
-const SectionTitle = ({id, title, description}: {id: string; title: string; description?: string}) => (
-    <div className="flex flex-col gap-2">
-        <h2 id={id} className="typo-h4-bold">
-            {title}
-        </h2>
-        {description ? <p className="typo-body-l-regular text-label-foreground">{description}</p> : null}
-    </div>
-)
+const CHANGE_ITEMS = [
+    <>
+        라이브러리를 더하거나 버전을 올리면 <code>yarn license-notices</code> 를 실행합니다.
+        <br />
+        <code>THIRD_PARTY_LICENSES.md</code> 와 이 화면의 직접 의존성 표가 함께 바뀝니다.
+    </>,
+    <>
+        새 라이브러리는 이 파일의 <code>LIBRARY_ROLES</code> 에 &apos;하는 일&apos; 한 줄을 더합니다.
+        <br />
+        빠뜨리면 표에 &apos;{LIBRARY_ROLE_FALLBACK}&apos;로 보입니다.
+    </>,
+    <>하위 패키지 표는 자동이 아닙니다. 의존성을 바꾸면 다시 확인하고 기준일을 고칩니다.</>,
+] as const
+
+const CHECK_ITEMS = [
+    <>
+        <code>yarn license-notices:check</code> — 고지 파일이 최신인지 확인합니다.
+        <br />
+        <code>yarn verify</code>(push 전 자동 실행)에 들어 있어, 다르면 push 가 막힙니다.
+    </>,
+    <>직접 의존성 표에 &apos;{LIBRARY_ROLE_FALLBACK}&apos; 줄이 없는지 봅니다.</>,
+] as const
 
 const LicensesGuidePage = () => (
     <GuidePageShell
         title="오픈소스 라이선스"
-        description="frontend-handoff 로 넘기는 것 중 외부 저작물(패키지 · 폰트 · 받아 온 코드)의 라이선스와 지킬 것을 정리합니다."
+        description="전달본에 들어가는 외부 저작물(패키지 · 폰트 · 받아 온 코드)의 라이선스와 지킬 것입니다."
     >
-        <BaseCard>
-            <section aria-labelledby="licenses-summary" className="flex flex-col gap-6">
-                <SectionTitle
-                    id="licenses-summary"
-                    title="요약"
-                    description="직접 쓰는 라이브러리와 폰트는 모두 상업적으로 쓸 수 있는 라이선스입니다. 지킬 것은 라이선스 고지를 함께 넘기는 것이며, 아래 고지 파일이 전달본에 들어 있어 충족됩니다."
-                />
-                <Table caption="넘기는 라이선스 고지 파일" columns={FILE_COLUMNS} rows={FILE_ROWS} size="md" />
-            </section>
-        </BaseCard>
+        <GuideSection
+            name="요약"
+            description={
+                <>
+                    직접 쓰는 라이브러리 · 폰트는 모두 상업적 사용이 가능합니다.
+                    <br />
+                    지킬 것은 라이선스 고지이고, 아래 파일이 전달본에 들어 있어 충족됩니다.
+                </>
+            }
+        >
+            <Table caption="넘기는 라이선스 고지 파일" columns={FILE_COLUMNS} rows={FILE_ROWS} size="md" />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="licenses-types" className="flex flex-col gap-6">
-                <SectionTitle id="licenses-types" title="라이선스 종류별로 지킬 것" />
-                <Table
-                    caption="라이선스 종류별 상업적 사용과 지킬 것"
-                    columns={TYPE_COLUMNS}
-                    rows={TYPE_ROWS}
-                    size="md"
-                />
-            </section>
-        </BaseCard>
+        <GuideSection name="규칙">
+            <GuideSubBlockGroup>
+                <GuideSubBlock title="라이선스 종류별로 지킬 것">
+                    <Table
+                        caption="라이선스 종류별 상업적 사용과 지킬 것"
+                        columns={TYPE_COLUMNS}
+                        rows={TYPE_ROWS}
+                        size="md"
+                    />
+                </GuideSubBlock>
+                <GuideSubBlock title="새 라이브러리">
+                    <GuideBulletList items={RULE_ITEMS} />
+                </GuideSubBlock>
+            </GuideSubBlockGroup>
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="licenses-dependencies" className="flex flex-col gap-6">
-                <SectionTitle
-                    id="licenses-dependencies"
+        <GuideSection name="목록">
+            <GuideSubBlockGroup>
+                <GuideSubBlock
                     title="직접 의존성과 폰트"
-                    description={`이 프로젝트가 직접 설치해 쓰는 라이브러리와 폰트입니다 — ${LICENSE_COUNTS}. 라이선스 전문은 THIRD_PARTY_LICENSES.md 에 있습니다.`}
-                />
-                <Table
-                    caption="직접 의존성과 폰트 라이선스"
-                    columns={DEPENDENCY_COLUMNS}
-                    rows={DEPENDENCY_ROWS}
-                    size="md"
-                />
-            </section>
-        </BaseCard>
-
-        <BaseCard>
-            <section aria-labelledby="licenses-transitive" className="flex flex-col gap-6">
-                <SectionTitle
-                    id="licenses-transitive"
+                    description={
+                        <>
+                            {LICENSE_COUNTS}
+                            <br />
+                            전문은 <code>THIRD_PARTY_LICENSES.md</code> 에 있습니다.
+                        </>
+                    }
+                >
+                    <Table
+                        caption="직접 의존성과 폰트 라이선스"
+                        columns={DEPENDENCY_COLUMNS}
+                        rows={DEPENDENCY_ROWS}
+                        size="md"
+                    />
+                </GuideSubBlock>
+                <GuideSubBlock
                     title="하위 패키지 중 알아 둘 것"
-                    description="위 라이브러리를 설치하면 함께 들어오는 패키지입니다. 2026-10-26 기준 488개 중 대부분이 MIT · ISC · Apache-2.0 · BSD 이고, 그 밖의 라이선스만 모았습니다."
-                />
-                <Table
-                    caption="하위 패키지 중 알아 둘 라이선스"
-                    columns={TRANSITIVE_COLUMNS}
-                    rows={TRANSITIVE_ROWS}
-                    size="md"
-                />
-            </section>
-        </BaseCard>
+                    description={
+                        <>
+                            위 라이브러리와 함께 설치되는 패키지입니다(2026-12-05 기준 463개).
+                            <br />
+                            대부분 MIT · ISC · Apache-2.0 · BSD 이고, 그 밖의 라이선스만 모았습니다.
+                        </>
+                    }
+                >
+                    <Table
+                        caption="하위 패키지 중 알아 둘 라이선스"
+                        columns={TRANSITIVE_COLUMNS}
+                        rows={TRANSITIVE_ROWS}
+                        size="md"
+                    />
+                </GuideSubBlock>
+                <GuideSubBlock title="받아 온 코드 · 아이콘 · 이미지">
+                    <Table caption="코드와 자산의 라이선스" columns={ASSET_COLUMNS} rows={ASSET_ROWS} size="md" />
+                </GuideSubBlock>
+            </GuideSubBlockGroup>
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="licenses-assets" className="flex flex-col gap-6">
-                <SectionTitle id="licenses-assets" title="받아 온 코드 · 아이콘 · 이미지" />
-                <Table caption="코드와 자산의 라이선스" columns={ASSET_COLUMNS} rows={ASSET_ROWS} size="md" />
-            </section>
-        </BaseCard>
+        <GuideSection name="바꾸는 법">
+            <GuideBulletList items={CHANGE_ITEMS} />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="licenses-manage" className="flex flex-col gap-6">
-                <SectionTitle id="licenses-manage" title="관리 방법" />
-                <ul className="typo-body-l-regular text-label-foreground flex list-disc flex-col gap-2 pl-5">
-                    {MANAGE_ITEMS.map((item) => (
-                        <li key={item}>{item}</li>
-                    ))}
-                </ul>
-            </section>
-        </BaseCard>
+        <GuideSection name="바꾼 뒤 확인">
+            <GuideBulletList items={CHECK_ITEMS} />
+        </GuideSection>
     </GuidePageShell>
 )
 

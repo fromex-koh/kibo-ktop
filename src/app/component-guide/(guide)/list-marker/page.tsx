@@ -3,31 +3,41 @@
 import type {Metadata} from 'next'
 import Link from 'next/link'
 import CodeBlock from '@/components/custom/code-block'
+import {GuideBulletList} from '@/components/custom/guide-lists'
 import GuidePageShell from '@/components/custom/guide-page-shell'
+import GuideSection from '@/components/custom/guide-section'
+import GuideSubBlock, {GuideSubBlockGroup} from '@/components/custom/guide-sub-block'
 import PropsTable from '@/components/custom/props-table'
 import {Table} from '@/components/custom/table'
-import {BaseCard} from '@/components/composite/base-card'
 import {ListMarker} from '@/components/custom/list-marker'
 
-export const metadata: Metadata = {title: '리스트 마커 (ListMarker)'}
+export const metadata: Metadata = {title: 'ListMarker'}
 
 const LINK_CLASS = 'text-primary-strong underline underline-offset-4'
 
-const USAGE_CODE = `<ul className="flex list-none flex-col gap-2">
+const USAGE_CODE = `import {ListMarker} from '@/components/custom/list-marker'
+
+<ul className="flex list-none flex-col gap-2">
   <li className="flex">
     <ListMarker type="unordered" level={1} />
     위 고유식별정보 수집·이용에 동의하십니까?
   </li>
 </ul>
 
-{/* 번호 목록 — index 로 순번을 넘긴다 */}
+{/* 번호 목록 — index 로 순번을 넘긴다. 2뎁스는 li 안에 ol 을 한 번 더 둔다 */}
 <ol className="flex list-none flex-col gap-2">
-  {items.map((text, index) => (
-    <li key={text} className="flex">
-      <ListMarker type="ordered" level={1} index={index + 1} />
-      {text}
-    </li>
-  ))}
+  <li className="flex">
+    <ListMarker type="ordered" level={1} index={1} />
+    <div className="flex min-w-0 flex-col gap-2">
+      수집·이용 목적: 본인 확인
+      <ol className="flex list-none flex-col gap-2">
+        <li className="flex">
+          <ListMarker type="ordered" level={2} index={1} />
+          세부 항목: 성명
+        </li>
+      </ol>
+    </div>
+  </li>
 </ol>
 
 {/* 제목 줄의 순번 — 문장의 글자를 그대로 따른다 */}
@@ -36,7 +46,6 @@ const USAGE_CODE = `<ul className="flex list-none flex-col gap-2">
   <span className="min-w-0">KIPRIS 에 접속해 특허·실용신안 메뉴를 클릭합니다.</span>
 </p>`
 
-// [type, level, 설명]
 const VARIANTS = [
     {type: 'unordered', level: 1, desc: '점(•) — 기본 불릿', label: 'unordered · level 1'},
     {type: 'unordered-small', level: 1, desc: '작은 점(•) — 작은 본문용 불릿', label: 'unordered-small'},
@@ -62,8 +71,24 @@ const SPEC_ROWS = [
         key: 'unordered-2',
         cells: ['unordered · level 2', '대시 6×1.5, 직사각형', '너비 12px · 높이 24px', 'foreground-subtle'],
     },
-    {key: 'ordered-1', cells: ['ordered · level 1', '숫자 "1."', '글자 폭 + 8px · 높이 24px', 'label-foreground']},
-    {key: 'ordered-2', cells: ['ordered · level 2', '문자 "a."', '글자 폭 + 8px · 높이 24px', 'label-foreground']},
+    {
+        key: 'ordered-1',
+        cells: [
+            'ordered · level 1',
+            '숫자 "1."',
+            '글자 폭 + 8px · 높이 24px',
+            'label-foreground(inherit 이면 문장 색)',
+        ],
+    },
+    {
+        key: 'ordered-2',
+        cells: [
+            'ordered · level 2',
+            '문자 "a."',
+            '글자 폭 + 8px · 높이 24px',
+            'label-foreground(inherit 이면 문장 색)',
+        ],
+    },
 ] as const
 
 const CHOICE_COLUMNS = [
@@ -97,7 +122,7 @@ const PROPS_ITEMS = [
     [
         'ListMarker',
         'type',
-        '불릿 계열과 순서 계열을 고릅니다. unordered-small 은 작은 본문 옆에 놓는 점이며 level 은 무시됩니다.',
+        '불릿 · 순서 계열을 고릅니다. unordered-small 은 작은 본문(13px) 옆의 점이며 level 은 무시합니다.',
         "'unordered'",
         "'unordered' | 'unordered-small' | 'ordered'",
     ],
@@ -105,161 +130,146 @@ const PROPS_ITEMS = [
     [
         'ListMarker',
         'index',
-        'ordered 의 순번입니다. level 2 는 1–26 을 a–z 로 표시하고 26 을 넘으면 숫자로 표시합니다.',
+        'ordered 의 순번(1부터)입니다. level 2 는 1–26 을 a–z 로, 26 을 넘으면 숫자로 표시합니다. unordered 는 무시합니다.',
         '1',
         'number',
     ],
     [
         'ListMarker',
         'typography',
-        "ordered 순번의 글자 사양입니다. 'inherit' 은 감싼 문장의 글자를 따릅니다(제목 줄의 순번).",
+        "ordered 순번의 글자 사양입니다. 'body' 는 typo-body-xl-regular · text-label-foreground, 'inherit' 은 감싼 문장의 글자를 따릅니다.",
         "'body'",
         "'body' | 'inherit'",
     ],
     ['ListMarker', 'className', '마커 바깥 span 에 덧붙일 클래스입니다.', 'undefined', 'string'],
 ] as const
 
+const A11Y_ITEMS = [
+    <>
+        마커는 항상 <code>aria-hidden=&quot;true&quot;</code> 입니다. 의미는 본문 텍스트가 전달합니다[5.1.1].
+    </>,
+    <>
+        여러 항목은 <code>ul</code> / <code>ol</code> &gt; <code>li</code> 로 묶고 <code>list-none</code> 으로 기본
+        marker 를 숨깁니다.
+        <br />
+        2뎁스는 같은 목록에 섞지 않고 <code>li</code> 안에 목록을 한 번 더 둡니다[8.1.1].
+    </>,
+    <>순서 · 계층은 마커 모양이 아니라 목록 구조로 전달합니다[5.3.1].</>,
+]
+
 // 리스트 마커 — 리스트 항목 앞의 표식(custom 리프 원자). shadcn 프리미티브가 없어 직접 만든다.
 const ListMarkerGuidePage = () => (
     <GuidePageShell
-        title="리스트 마커 (ListMarker)"
-        description="리스트 항목 앞에 붙는 점 · 대시 · 숫자 · 문자 표식입니다. 순수 시각 표식이라 목록 구조의 의미는 감싸는 마크업이 전달합니다."
+        title="ListMarker"
+        description="목록 항목 앞에 붙는 점 · 대시 · 숫자 · 문자 표식입니다. 시각 표식이라 목록의 의미는 감싸는 마크업이 전달합니다."
+        related={['/component-guide/list-patterns', '/component-guide/typography']}
     >
-        <BaseCard>
-            <section aria-labelledby="lm-basic" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="lm-basic" className="typo-h4-bold">
-                        기본 사용
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        <code>ul</code> / <code>ol</code> 의 <code>li</code> 를 <code>flex</code> 로 두고 본문 앞에
-                        마커를 놓습니다. 마커가 자기 뒤 여백까지 차지하므로 <code>li</code> 에 <code>gap</code> 을 주지
-                        않습니다.
-                    </p>
-                </div>
-                <div className="grid gap-6 md:grid-cols-2">
-                    <ul className="flex list-none flex-col gap-2" aria-label="안내 목록">
-                        <li className="typo-body-xl-regular text-foreground flex">
-                            <ListMarker type="unordered" level={1} />
-                            고유식별정보 수집·이용에 동의합니다.
-                        </li>
-                        <li className="typo-body-xl-regular text-foreground flex">
-                            <ListMarker type="unordered" level={2} />
-                            동의 내용은 언제든 철회할 수 있습니다.
-                        </li>
-                    </ul>
-                    <ol className="flex list-none flex-col gap-2" aria-label="수집 정보 목록">
-                        <li className="typo-body-xl-regular text-foreground flex">
-                            <ListMarker type="ordered" level={1} index={1} />
+        <GuideSection
+            name="기본 사용"
+            description={
+                <>
+                    <code>ul</code> / <code>ol</code> 의 <code>li</code> 를 <code>flex</code> 로 두고 본문 앞에 마커를
+                    놓습니다.
+                    <br />
+                    마커가 뒤 여백까지 차지하므로 <code>li</code> 에 <code>gap</code> 을 주지 않습니다.
+                </>
+            }
+        >
+            <div className="grid gap-6 md:grid-cols-2">
+                <ul className="flex list-none flex-col gap-2" aria-label="안내 목록">
+                    <li className="typo-body-xl-regular text-foreground flex">
+                        <ListMarker type="unordered" level={1} />
+                        고유식별정보 수집·이용에 동의합니다.
+                    </li>
+                    <li className="typo-body-xl-regular text-foreground flex">
+                        <ListMarker type="unordered" level={1} />
+                        동의 내용은 언제든 철회할 수 있습니다.
+                    </li>
+                </ul>
+                <ol className="flex list-none flex-col gap-2" aria-label="수집 정보 목록">
+                    <li className="typo-body-xl-regular text-foreground flex">
+                        <ListMarker type="ordered" level={1} index={1} />
+                        <div className="flex min-w-0 flex-col gap-2">
                             수집·이용 목적: 본인 확인
-                        </li>
-                        <li className="typo-body-xl-regular text-foreground flex">
-                            <ListMarker type="ordered" level={1} index={2} />
-                            보유 기간: 5년
-                        </li>
-                        <li className="typo-body-xl-regular text-foreground flex">
-                            <ListMarker type="ordered" level={2} index={1} />
-                            세부 항목: 성명
-                        </li>
-                        <li className="typo-body-xl-regular text-foreground flex">
-                            <ListMarker type="ordered" level={2} index={2} />
-                            세부 항목: 연락처
+                            <ol className="flex list-none flex-col gap-2">
+                                <li className="flex">
+                                    <ListMarker type="ordered" level={2} index={1} />
+                                    세부 항목: 성명
+                                </li>
+                                <li className="flex">
+                                    <ListMarker type="ordered" level={2} index={2} />
+                                    세부 항목: 연락처
+                                </li>
+                            </ol>
+                        </div>
+                    </li>
+                    <li className="typo-body-xl-regular text-foreground flex">
+                        <ListMarker type="ordered" level={1} index={2} />
+                        보유 기간: 5년
+                    </li>
+                </ol>
+            </div>
+            <CodeBlock code={USAGE_CODE} language="tsx" copyLabel="복사" />
+        </GuideSection>
+
+        <GuideSection
+            name="변형"
+            description={
+                <>
+                    <code>type</code> 과 <code>level</code> 조합으로 5가지입니다.
+                </>
+            }
+        >
+            <GuideSubBlockGroup>
+                <GuideSubBlock title="종류">
+                    <ul className="flex flex-col gap-3">
+                        {VARIANTS.map((v) => (
+                            <li key={v.label} className="flex flex-wrap items-center gap-4">
+                                <span className="flex w-40 items-center">
+                                    <ListMarker type={v.type} level={v.level} index={1} />
+                                    <span className="typo-body-xl-regular text-foreground">항목 텍스트</span>
+                                </span>
+                                <code className="typo-caption-regular text-label-foreground">{v.label}</code>
+                                <span className="typo-body-l-regular text-label-foreground">{v.desc}</span>
+                            </li>
+                        ))}
+                    </ul>
+                </GuideSubBlock>
+                <GuideSubBlock
+                    title="제목 줄의 순번"
+                    description={
+                        <>
+                            본문이 아닌 줄에는 <code>typography=&quot;inherit&quot;</code> 로 감싼 문장의 글자를 따르게
+                            합니다.
+                            <br />
+                            같은 요소에 <code>typo-*</code> 를 겹쳐 쓰지 않습니다[PB-08].
+                        </>
+                    }
+                >
+                    <ol className="flex list-none flex-col gap-2" aria-label="진행 순서">
+                        <li className="typo-title-m-bold text-foreground flex">
+                            <ListMarker type="ordered" level={1} index={3} typography="inherit" />
+                            제목 줄에 붙는 순번
                         </li>
                     </ol>
-                </div>
-                <CodeBlock code={USAGE_CODE} language="tsx" copyLabel="복사" />
-            </section>
-        </BaseCard>
+                </GuideSubBlock>
+                <GuideSubBlock title="규격">
+                    <Table size="md" caption="ListMarker 규격" columns={SPEC_COLUMNS} rows={SPEC_ROWS} />
+                </GuideSubBlock>
+            </GuideSubBlockGroup>
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="lm-variants" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="lm-variants" className="typo-h4-bold">
-                        변형
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        <code>type</code> 과 <code>level</code> 조합으로 5가지입니다.
-                    </p>
-                </div>
-                <div className="border-subtle-3 divide-subtle-3 flex flex-col divide-y border-t">
-                    <div className="flex flex-col gap-4 py-8 last:pb-0">
-                        <h3 className="typo-title-m-bold text-foreground">종류</h3>
-                        <ul className="flex flex-col gap-3">
-                            {VARIANTS.map((v) => (
-                                <li key={v.label} className="flex flex-wrap items-center gap-4">
-                                    <span className="flex w-40 items-center">
-                                        <ListMarker type={v.type} level={v.level} index={1} />
-                                        <span className="typo-body-xl-regular text-foreground">항목 텍스트</span>
-                                    </span>
-                                    <code className="typo-caption-regular text-label-foreground">{v.label}</code>
-                                    <span className="typo-body-l-regular text-label-foreground">{v.desc}</span>
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
-                    <div className="flex flex-col gap-4 py-8 last:pb-0">
-                        <h3 className="typo-title-m-bold text-foreground">제목 줄의 순번</h3>
-                        <p className="typo-body-l-regular text-label-foreground">
-                            본문이 아닌 줄에는 <code>typography=&quot;inherit&quot;</code> 로 감싼 문장의 글자를 따르게
-                            합니다. 같은 요소에 <code>typo-*</code> 를 겹쳐 쓰지 않습니다.
-                        </p>
-                        <ol className="flex list-none flex-col gap-2" aria-label="진행 순서">
-                            <li className="typo-title-m-bold text-foreground flex">
-                                <ListMarker type="ordered" level={1} index={3} typography="inherit" />
-                                제목 줄에 붙는 순번
-                            </li>
-                        </ol>
-                    </div>
-                    <div className="flex flex-col gap-4 py-8 last:pb-0">
-                        <h3 className="typo-title-m-bold text-foreground">규격</h3>
-                        <Table size="md" caption="ListMarker 규격" columns={SPEC_COLUMNS} rows={SPEC_ROWS} />
-                    </div>
-                </div>
-            </section>
-        </BaseCard>
+        <GuideSection name="컴포넌트 선택">
+            <Table caption="ListMarker 사용 기준" columns={CHOICE_COLUMNS} rows={CHOICE_ROWS} size="md" />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="lm-choice" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="lm-choice" className="typo-h4-bold">
-                        컴포넌트 선택
-                    </h2>
-                </div>
-                <Table caption="ListMarker 사용 기준" columns={CHOICE_COLUMNS} rows={CHOICE_ROWS} size="md" />
-            </section>
-        </BaseCard>
+        <GuideSection name="접근성">
+            <GuideBulletList items={A11Y_ITEMS} />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="lm-accessibility" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="lm-accessibility" className="typo-h4-bold">
-                        접근성
-                    </h2>
-                </div>
-                <ul className="typo-body-l-regular text-label-foreground flex list-disc flex-col gap-2 pl-5">
-                    <li>
-                        마커는 항상 <code>aria-hidden=&quot;true&quot;</code> 입니다. 의미는 본문 텍스트가 전달해야
-                        합니다[5.1.1].
-                    </li>
-                    <li>
-                        여러 항목은 <code>ul</code> / <code>ol</code> &gt; <code>li</code> 로 구성하고{' '}
-                        <code>list-none</code> 으로 기본 marker 를 숨깁니다[8.1.1].
-                    </li>
-                    <li>마커의 점 · 숫자는 장식이므로 색만으로 정보를 전달하지 않습니다[5.3.1].</li>
-                </ul>
-            </section>
-        </BaseCard>
-
-        <BaseCard>
-            <section aria-labelledby="lm-props" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="lm-props" className="typo-h4-bold">
-                        Props API
-                    </h2>
-                </div>
-                <PropsTable items={PROPS_ITEMS} caption="ListMarker Props 목록" />
-            </section>
-        </BaseCard>
+        <GuideSection name="Props API">
+            <PropsTable items={PROPS_ITEMS} caption="ListMarker Props 목록" />
+        </GuideSection>
     </GuidePageShell>
 )
 

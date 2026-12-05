@@ -113,8 +113,8 @@ const InputFormDemoBody = ({onReset}: FormResetProps) => {
                         id="form-applicant-count"
                         placeholder="0"
                         name="applicantCount"
-                        type="number"
-                        min="1"
+                        inputMode="numeric"
+                        pattern="[1-9][0-9]*"
                         defaultValue="3"
                         aria-invalid={applicantCountError || undefined}
                         aria-describedby={applicantCountError ? 'form-applicant-count-error' : undefined}

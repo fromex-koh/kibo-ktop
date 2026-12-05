@@ -552,11 +552,8 @@ const SUMMARY_GROUPS = SCREEN_GROUPS.map((group) => {
     }
 })
 
-// sonner 관련 메시지 — 검사 대상인 서버 전송 HTML 에서는 217화면 모두 0건이고, 브라우저가 렌더한
-// DOM 을 직렬화해 넣으면 화면마다 아래만큼 나온다. 2026-08-24 에 /corp/home 과 /corp/mypage/profile 의
-// 직렬화본을 같은 검사기로 돌려 두 화면 모두 같은 값이었다.
-// 2026-07-31 회차의 charset 1024바이트 초과는 이번 재현에서 나오지 않아(직렬화본에서도 104바이트 위치)
-// 목록에서 내렸다.
+// sonner 관련 메시지 — 서버 전송 HTML 에서는 217화면 모두 0건이고, 브라우저가 렌더한 DOM 을
+// 직렬화해 검사하면 화면마다 아래만큼 나온다(/corp/home · /corp/mypage/profile 에서 같은 값).
 const SONNER_ISSUES = [
     {
         level: 'error',
@@ -929,6 +926,22 @@ const WAVE_JUSTIFIED_ISSUES = [
         owner: '고객사 요청 · 기술혁신정보 안내문 · Tech-Index 지수설명(text-justify)',
         verdict:
             '좌우를 꽉 채워 달라는 고객사 요청으로 양쪽 정렬을 유지한다. KWCAG 2.1 검사항목이 아닌 WCAG 1.4.8(AAA) 권고다',
+    },
+] as const
+
+// WAVE — 메인 홈 히어로의 꾸밈 영상 알림. WAVE 는 <video> 가 있으면 aria-hidden · muted 와 관계없이
+// '자막이 필요한지 확인하라'는 알림(Alert)을 낸다. 소리 없는 꾸밈 영상이고, 메인 홈 연출은 고객사 요청으로
+// 정지 버튼(KWCAG 6.2.2)을 두지 않는다. 기관 홈(/org/home)은 같은 화면이라 기업 홈 결과 하나로 적는다.
+const WAVE_DECORATIVE_VIDEO_SCREEN_ROUTES = ['/corp/home'] as const
+const WAVE_DECORATIVE_VIDEO_ISSUES = [
+    {
+        level: 'warning',
+        message: 'HTML5 video or audio (1)',
+        count: 1,
+        screens: 1,
+        owner: '고객사 요청 · 메인 홈 히어로 꾸밈 영상(video)',
+        verdict:
+            '소리 없는 꾸밈 영상이라 자막(5.2.1) 대상이 아니다. 메인 홈 연출 우선(고객사 요청)으로 정지 버튼(6.2.2)은 두지 않는다',
     },
 ] as const
 
@@ -1599,6 +1612,12 @@ const WAVE_SCREEN_RESULTS = [
         issues: WAVE_JUSTIFIED_ISSUES,
         kinds: [{label: 'Justified text 2건', level: 'warning', target: 'wave-justified'}],
     },
+    {
+        name: '메인 홈 · 히어로(기관 홈 같은 화면)',
+        path: WAVE_DECORATIVE_VIDEO_SCREEN_ROUTES[0],
+        issues: WAVE_DECORATIVE_VIDEO_ISSUES,
+        kinds: [{label: 'HTML5 video or audio 1건', level: 'warning', target: 'wave-video'}],
+    },
 ] as const
 
 const countWaveIssues = (issues: readonly {level: 'error' | 'warning'; count: number}[], level: 'error' | 'warning') =>
@@ -1639,6 +1658,10 @@ const WAVE_SELECT_ERROR_SCREEN_ROUTES = WAVE_SCREEN_RECORDS.filter((screen) =>
 const WAVE_SELECT_WARNING_SCREEN_ROUTES = WAVE_SCREEN_RECORDS.filter((screen) =>
     screen.issues.some((issue) => issue.owner.startsWith('Radix Select') && issue.level === 'warning'),
 ).map((screen) => screen.path)
+
+// 고객사 요청 사례를 나누는 기준(owner 앞머리) — 양쪽 정렬 · 메인 홈 꾸밈 영상.
+const CLIENT_REQUEST_JUSTIFIED = '고객사 요청 · 기술혁신정보'
+const CLIENT_REQUEST_VIDEO = '고객사 요청 · 메인 홈 히어로 꾸밈 영상'
 
 const WAVE_SUMMARY_GROUPS = [
     {key: 'corp', label: '기업', screens: WAVE_SCREEN_RECORDS.filter((screen) => screen.path.startsWith('/corp/'))},
@@ -1702,13 +1725,29 @@ const WAVE_SUMMARY_GROUPS = [
             (sum, screen) =>
                 sum +
                 screen.issues.reduce(
-                    (issueSum, issue) => issueSum + (issue.owner.startsWith('고객사 요청') ? issue.count : 0),
+                    (issueSum, issue) =>
+                        issueSum + (issue.owner.startsWith(CLIENT_REQUEST_JUSTIFIED) ? issue.count : 0),
                     0,
                 ),
             0,
         ),
-        screens: group.screens.filter((screen) => screen.issues.some((issue) => issue.owner.startsWith('고객사 요청')))
-            .length,
+        screens: group.screens.filter((screen) =>
+            screen.issues.some((issue) => issue.owner.startsWith(CLIENT_REQUEST_JUSTIFIED)),
+        ).length,
+    },
+    video: {
+        count: group.screens.reduce(
+            (sum, screen) =>
+                sum +
+                screen.issues.reduce(
+                    (issueSum, issue) => issueSum + (issue.owner.startsWith(CLIENT_REQUEST_VIDEO) ? issue.count : 0),
+                    0,
+                ),
+            0,
+        ),
+        screens: group.screens.filter((screen) =>
+            screen.issues.some((issue) => issue.owner.startsWith(CLIENT_REQUEST_VIDEO)),
+        ).length,
     },
     selectWarning: {
         count: group.screens.reduce(
@@ -1747,13 +1786,11 @@ type WaveScreenRow = {
 const WAVE_SCREEN_RECORD_BY_PATH = new Map<string, WaveScreenRecord>(
     WAVE_SCREEN_RECORDS.map((screen) => [screen.path, screen]),
 )
-// 아직 WAVE 를 돌리지 않은 화면 — 퍼블리싱 인덱스에는 있는데 검사 기록이 없어 목록에서 빠지던 줄이다.
-// 0건으로 두면 "검사했는데 깨끗한 화면"과 구분되지 않으므로 [미실행]로 표시한다.
-// 일괄평가 창업 갈래는 일반 갈래와 같은 화면을 모형만 바꿔 쓰는데, 신청 두 화면만 기록이 있었다.
-// note — 검사 칸에 숫자 대신 적을 말이다. '없음' 은 검사를 돌렸고 나온 오류가 없는 화면, '미실행' 은 아직
-// 돌리지 않은 화면이다. 숫자 0 으로 두면 둘을 구분할 수 없어 말로 적는다.
+// 아직 WAVE 를 돌리지 않은 화면 — 퍼블리싱 인덱스에는 있지만 검사 기록이 없는 화면.
+// note — 검사 칸에 숫자 대신 적는 말. '없음' = 검사했고 오류 없음, '미실행' = 아직 검사 안 함.
+// 0 으로 두면 둘을 구분할 수 없어 말로 적는다.
 const WAVE_PENDING_SCREENS = [
-    // 기관은 결제하기 화면 대신 이 팝업을 띄운다(삭제된 기관 결제하기 · 판매자 정보 · 결제 완료를 대신하는 현행 화면).
+    // 기관은 결제하기 화면 대신 이 팝업을 띄운다.
     {path: '/org/pricing/payment-unavailable', name: '결제 불가 팝업', note: '미실행'},
     {
         path: '/org/batch-evaluation/evaluation-history-or-batch/startup/bulk-data-request/final-review',
@@ -2168,7 +2205,10 @@ const WAVE_NAV_GROUPS: readonly SectionNavGroup[] = [
     },
     {
         label: '고객사 요청',
-        links: [{href: '#wave-justified', label: '[양쪽 정렬] Justified text'}],
+        links: [
+            {href: '#wave-justified', label: '[양쪽 정렬] Justified text'},
+            {href: '#wave-video', label: '[꾸밈 영상] HTML5 video or audio'},
+        ],
     },
 ]
 
@@ -4012,7 +4052,10 @@ const AccessibilityExceptionsPage = () => (
                                                 badge: '예외 검토',
                                                 color: 'success',
                                                 total:
-                                                    group.totals.errors + group.totals.warnings - group.justified.count,
+                                                    group.totals.errors +
+                                                    group.totals.warnings -
+                                                    group.justified.count -
+                                                    group.video.count,
                                                 reasons: [
                                                     {
                                                         name: 'Radix RadioGroup',
@@ -4048,7 +4091,7 @@ const AccessibilityExceptionsPage = () => (
                                                 label: '고객사 요청',
                                                 badge: '예외 검토',
                                                 color: 'success',
-                                                total: group.justified.count,
+                                                total: group.justified.count + group.video.count,
                                                 reasons: [
                                                     {
                                                         name: '양쪽 정렬 · Justified text',
@@ -4056,6 +4099,13 @@ const AccessibilityExceptionsPage = () => (
                                                         screens: group.justified.screens,
                                                         note: '기술혁신정보 안내문 · Tech-Index 지수설명',
                                                         href: '#wave-justified',
+                                                    },
+                                                    {
+                                                        name: '꾸밈 영상 · HTML5 video or audio',
+                                                        count: group.video.count,
+                                                        screens: group.video.screens,
+                                                        note: '메인 홈 히어로 영상',
+                                                        href: '#wave-video',
                                                     },
                                                 ],
                                             },
@@ -4631,93 +4681,197 @@ const AccessibilityExceptionsPage = () => (
                         }
                         action={<Badge color="success">예외 검토</Badge>}
                     >
-                        <section aria-labelledby="wave-justified" className="flex flex-col gap-3">
-                            <SectionHeader>
-                                <SectionHeaderTitle className="typo-title-l-bold scroll-mt-24" id="wave-justified">
-                                    {sectionHeading('양쪽 정렬', 'Justified text')}
-                                </SectionHeaderTitle>
-                                <SectionHeaderDescription>
-                                    K-BIGx 웹 보고서 기술혁신정보 탭 안내문 · Tech-Index 탭 지수설명에서 탭마다 1건씩
-                                    나옵니다
-                                </SectionHeaderDescription>
-                            </SectionHeader>
-                            <IssueTable
-                                caption="WAVE 가 보고한 Justified text 알림과 건수"
-                                issues={WAVE_JUSTIFIED_ISSUES}
-                            />
-                            <LibraryDetailAccordion
-                                rows={[
-                                    {
-                                        term: '한눈에 보기',
-                                        body: (
-                                            <Alert variant="outline" color="info">
-                                                <Info aria-hidden="true" />
-                                                <AlertDescription>
-                                                    고객사 요청으로 안내문을 양쪽 정렬한 화면에서 WAVE가 표시한
-                                                    알림(Alert)입니다.{' '}
+                        <div className="divide-subtle-3 flex flex-col divide-y">
+                            <section
+                                aria-labelledby="wave-justified"
+                                className="flex flex-col gap-3 py-10 first:pt-0 last:pb-0"
+                            >
+                                <SectionHeader>
+                                    <SectionHeaderTitle className="typo-title-l-bold scroll-mt-24" id="wave-justified">
+                                        {sectionHeading('양쪽 정렬', 'Justified text')}
+                                    </SectionHeaderTitle>
+                                    <SectionHeaderDescription>
+                                        K-BIGx 웹 보고서 기술혁신정보 탭 안내문 · Tech-Index 탭 지수설명에서 탭마다
+                                        1건씩 나옵니다
+                                    </SectionHeaderDescription>
+                                </SectionHeader>
+                                <IssueTable
+                                    caption="WAVE 가 보고한 Justified text 알림과 건수"
+                                    issues={WAVE_JUSTIFIED_ISSUES}
+                                />
+                                <LibraryDetailAccordion
+                                    rows={[
+                                        {
+                                            term: '한눈에 보기',
+                                            body: (
+                                                <Alert variant="outline" color="info">
+                                                    <Info aria-hidden="true" />
+                                                    <AlertDescription>
+                                                        고객사 요청으로 안내문을 양쪽 정렬한 화면에서 WAVE가 표시한
+                                                        알림(Alert)입니다.{' '}
+                                                        <strong>
+                                                            오류가 아니며, 본 프로젝트 기준인 KWCAG 2.1 검사항목에도
+                                                            해당하지 않습니다.
+                                                        </strong>
+                                                    </AlertDescription>
+                                                </Alert>
+                                            ),
+                                        },
+                                        {
+                                            term: '알림의 뜻',
+                                            body: (
+                                                <p>
+                                                    양쪽 정렬은 단어 사이 간격이 고르지 않아 일부 사용자가 읽기 어려울
+                                                    수 있으니 확인하라는 의미입니다. WCAG 2.1 성공기준 1.4.8 시각적
+                                                    표현(AAA)에서 온 권고입니다.
+                                                </p>
+                                            ),
+                                        },
+                                        {
+                                            term: '고객사 요청',
+                                            body: (
+                                                <p>
+                                                    고객사 피드백으로 두 단락을 출력물(PDF 템플릿)과 같게 해 달라는
+                                                    요청을 받았습니다. 기술혁신정보 안내문은 왼쪽 정렬이나 임의 줄 나눔
+                                                    없이 좌우로 꽉 차게, Tech-Index 지수설명은 제목을 지우고 문장을
+                                                    줄바꿈 없이 한 문단으로 이어 적게 했습니다. PDF 템플릿의 장 첫머리
+                                                    안내문이 이미 양쪽 정렬이라 웹 보고서도 같게 맞췄습니다.
+                                                </p>
+                                            ),
+                                        },
+                                        {
+                                            term: '영향과 조치',
+                                            body: (
+                                                <p>
+                                                    <code className="font-mono">break-keep</code>으로 어절 중간에서 줄이
+                                                    끊기지 않고, 마지막 줄은 왼쪽에 붙습니다. 이 두 단락에만 쓰고 표 ·
+                                                    목록 · 입력 안내에는 쓰지 않습니다.{' '}
                                                     <strong>
-                                                        오류가 아니며, 본 프로젝트 기준인 KWCAG 2.1 검사항목에도
-                                                        해당하지 않습니다.
+                                                        고객사 요청이 유지되는 동안 예외 검토 항목으로 관리합니다.
                                                     </strong>
-                                                </AlertDescription>
-                                            </Alert>
-                                        ),
-                                    },
-                                    {
-                                        term: '알림의 뜻',
-                                        body: (
-                                            <p>
-                                                양쪽 정렬은 단어 사이 간격이 고르지 않아 일부 사용자가 읽기 어려울 수
-                                                있으니 확인하라는 의미입니다. WCAG 2.1 성공기준 1.4.8 시각적
-                                                표현(AAA)에서 온 권고입니다.
-                                            </p>
-                                        ),
-                                    },
-                                    {
-                                        term: '고객사 요청',
-                                        body: (
-                                            <p>
-                                                고객사 피드백으로 두 단락을 출력물(PDF 템플릿)과 같게 해 달라는 요청을
-                                                받았습니다. 기술혁신정보 안내문은 왼쪽 정렬이나 임의 줄 나눔 없이 좌우로
-                                                꽉 차게, Tech-Index 지수설명은 제목을 지우고 문장을 줄바꿈 없이 한
-                                                문단으로 이어 적게 했습니다. PDF 템플릿의 장 첫머리 안내문이 이미 양쪽
-                                                정렬이라 웹 보고서도 같게 맞췄습니다.
-                                            </p>
-                                        ),
-                                    },
-                                    {
-                                        term: '영향과 조치',
-                                        body: (
-                                            <p>
-                                                <code className="font-mono">break-keep</code>으로 어절 중간에서 줄이
-                                                끊기지 않고, 마지막 줄은 왼쪽에 붙습니다. 이 두 단락에만 쓰고 표 · 목록
-                                                · 입력 안내에는 쓰지 않습니다.{' '}
-                                                <strong>
-                                                    고객사 요청이 유지되는 동안 예외 검토 항목으로 관리합니다.
-                                                </strong>
-                                            </p>
-                                        ),
-                                    },
-                                    {
-                                        term: '발생 화면',
-                                        body: <OccurrenceScreensAccordion routes={WAVE_CLIENT_REQUEST_SCREEN_ROUTES} />,
-                                    },
-                                    {
-                                        term: '근거',
-                                        body: (
-                                            <div className="flex flex-col items-start gap-1">
-                                                <ReferenceLink href="https://wave.webaim.org/api/docs?format=html#text_justified">
-                                                    WAVE Justified text 설명
-                                                </ReferenceLink>
-                                                <ReferenceLink href="https://www.w3.org/WAI/WCAG21/Understanding/visual-presentation.html">
-                                                    WCAG 2.1 1.4.8 Visual Presentation(AAA)
-                                                </ReferenceLink>
-                                            </div>
-                                        ),
-                                    },
-                                ]}
-                            />
-                        </section>
+                                                </p>
+                                            ),
+                                        },
+                                        {
+                                            term: '발생 화면',
+                                            body: (
+                                                <OccurrenceScreensAccordion
+                                                    routes={WAVE_CLIENT_REQUEST_SCREEN_ROUTES}
+                                                />
+                                            ),
+                                        },
+                                        {
+                                            term: '근거',
+                                            body: (
+                                                <div className="flex flex-col items-start gap-1">
+                                                    <ReferenceLink href="https://wave.webaim.org/api/docs?format=html#text_justified">
+                                                        WAVE Justified text 설명
+                                                    </ReferenceLink>
+                                                    <ReferenceLink href="https://www.w3.org/WAI/WCAG21/Understanding/visual-presentation.html">
+                                                        WCAG 2.1 1.4.8 Visual Presentation(AAA)
+                                                    </ReferenceLink>
+                                                </div>
+                                            ),
+                                        },
+                                    ]}
+                                />
+                            </section>
+                            <section
+                                aria-labelledby="wave-video"
+                                className="flex flex-col gap-3 py-10 first:pt-0 last:pb-0"
+                            >
+                                <SectionHeader>
+                                    <SectionHeaderTitle className="typo-title-l-bold scroll-mt-24" id="wave-video">
+                                        {sectionHeading('꾸밈 영상', 'HTML5 video or audio')}
+                                    </SectionHeaderTitle>
+                                    <SectionHeaderDescription>
+                                        메인 홈 히어로의 배경 영상에서 1건 나옵니다
+                                    </SectionHeaderDescription>
+                                </SectionHeader>
+                                <IssueTable
+                                    caption="WAVE 가 보고한 HTML5 video or audio 알림과 건수"
+                                    issues={WAVE_DECORATIVE_VIDEO_ISSUES}
+                                />
+                                <LibraryDetailAccordion
+                                    rows={[
+                                        {
+                                            term: '한눈에 보기',
+                                            body: (
+                                                <Alert variant="outline" color="info">
+                                                    <Info aria-hidden="true" />
+                                                    <AlertDescription>
+                                                        영상 태그가 있는 화면이면 WAVE가 항상 표시하는
+                                                        알림(Alert)입니다.{' '}
+                                                        <strong>
+                                                            오류가 아니며, 소리 없는 꾸밈 영상이라 자막 대상도 아닙니다.
+                                                        </strong>
+                                                    </AlertDescription>
+                                                </Alert>
+                                            ),
+                                        },
+                                        {
+                                            term: '알림의 뜻',
+                                            body: (
+                                                <p>
+                                                    영상 · 음성에 자막이나 대본이 필요한지 사람이 확인하라는 뜻입니다.
+                                                    화면 낭독 숨김(<code className="font-mono">aria-hidden</code>) ·
+                                                    음소거(<code className="font-mono">muted</code>)와 관계없이{' '}
+                                                    <code className="font-mono">&lt;video&gt;</code> 가 있으면 나오므로,
+                                                    영상을 쓰는 한 코드로 없앨 수 없습니다.
+                                                </p>
+                                            ),
+                                        },
+                                        {
+                                            term: '현재 처리',
+                                            body: (
+                                                <p>
+                                                    영상 영역은 화면 낭독에서 숨기고, 서비스 정보는 옆 서비스 목록이
+                                                    글로 전합니다(5.1.1). 소리가 없어 자막(5.2.1) · 자동 재생
+                                                    소리(5.3.4) 대상이 아닙니다. 동작 줄이기 설정이면 재생하지 않고
+                                                    영상도 미리 받지 않습니다 (6.3.1).
+                                                </p>
+                                            ),
+                                        },
+                                        {
+                                            term: '고객사 요청',
+                                            body: (
+                                                <p>
+                                                    메인 홈은 브랜드 인상을 위한 연출을 우선하기로 했습니다. 그래서
+                                                    스크롤에 따라 반복 재생하는 영상에 정지 버튼(6.2.2 정지 기능 제공)을
+                                                    두지 않습니다.{' '}
+                                                    <strong>
+                                                        인증 심사 표본에 메인 홈이 들어가면 정지 버튼 요구로 지적될 수
+                                                        있으므로, 고객사 요청이 유지되는 동안 예외 검토 항목으로
+                                                        관리합니다.
+                                                    </strong>
+                                                </p>
+                                            ),
+                                        },
+                                        {
+                                            term: '발생 화면',
+                                            body: (
+                                                <OccurrenceScreensAccordion
+                                                    routes={WAVE_DECORATIVE_VIDEO_SCREEN_ROUTES}
+                                                />
+                                            ),
+                                        },
+                                        {
+                                            term: '근거',
+                                            body: (
+                                                <div className="flex flex-col items-start gap-1">
+                                                    <ReferenceLink href="https://wave.webaim.org/api/docs?format=html#html5_video_audio">
+                                                        WAVE HTML5 video or audio 설명
+                                                    </ReferenceLink>
+                                                    <ReferenceLink href="https://www.w3.org/WAI/WCAG21/Understanding/pause-stop-hide.html">
+                                                        WCAG 2.1 2.2.2 Pause, Stop, Hide
+                                                    </ReferenceLink>
+                                                </div>
+                                            ),
+                                        },
+                                    ]}
+                                />
+                            </section>
+                        </div>
                     </BaseCard>
                 </div>
             </TabsContent>

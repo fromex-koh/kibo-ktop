@@ -2,17 +2,19 @@
 
 import type {Metadata} from 'next'
 import Link from 'next/link'
-import {BaseCard} from '@/components/composite/base-card'
 import {PRIVATE_SHORT_LABEL, PrivateCell, PrivateContent} from '@/components/composite/private-content'
 import CodeBlock from '@/components/custom/code-block'
+import {GuideBulletList} from '@/components/custom/guide-lists'
 import GuidePageShell from '@/components/custom/guide-page-shell'
+import GuideSection from '@/components/custom/guide-section'
+import GuideSubBlock, {GuideSubBlockGroup} from '@/components/custom/guide-sub-block'
 import {Card, ReportTable, WithUnit} from '@/components/custom/innovation-growth-report-parts'
 import {PercentageDonutChart} from '@/components/custom/percentage-donut-chart'
 import PropsTable from '@/components/custom/props-table'
 import {RatioStackBar} from '@/components/custom/ratio-stack-bar'
 import {Table} from '@/components/custom/table'
 
-export const metadata: Metadata = {title: '비공개 정보 (PrivateContent)'}
+export const metadata: Metadata = {title: 'PrivateContent'}
 
 // 자리 표시 값 — 모양만 남기는 임의 값이다(실제 값이 아니다).
 const PLACEHOLDER_INSTITUTION_ROWS = ['은행업권', '상호금융업권', '저축은행업권', '카드/캐피탈업권', '대부업권'].map(
@@ -50,9 +52,20 @@ const COLUMN_CODE = `import {PRIVATE_SHORT_LABEL, PrivateCell} from '@/component
   ]}
 />`
 
-const DATA_CODE = `// 비공개 여부는 API 가 준다. 비공개면 실제 값 대신 임의의 자리 표시 값을 넘긴다
+const NO_CHILDREN_CODE = `{/* 자리 표시 없이 안내만 — 최소 높이 min-h-24(96px) */}
+<PrivateContent className="border-subtle-3 rounded-sm border" />
+
+{/* 긴 안내 — 좁은 자리에서 어절 단위로 접힌다 */}
+<PrivateContent
+  className="max-w-80"
+  label="정보 제공 기관의 요청에 따라 이 항목은 보고서에서 비공개 처리되었습니다."
+/>`
+
+const DATA_CODE = `import {PRIVATE_PLACEHOLDER, PrivateContent} from '@/components/composite/private-content'
+
+// 비공개 여부는 API 가 준다. 비공개면 실제 값 대신 임의의 자리 표시 값을 넘긴다
 // 가짜 값(칸 '0000-00-00' · 금액 '000,000' · 연도 · 비중 · 금액)은 PRIVATE_PLACEHOLDER 한 곳에서 관리한다
-// — K-BIGx 웹 보고서 · PDF 템플릿이 함께 쓴다. 이름 · 색만 쓰는 쪽에서 붙인다.
+// — K-BIGx 웹 보고서 · PDF 템플릿이 함께 쓴다. 이름 · 색은 쓰는 쪽에서 붙인다.
 {institution.isPrivate ? (
   <PrivateContent>
     <InstitutionCard data={INSTITUTION_PLACEHOLDER} />
@@ -96,6 +109,39 @@ const CHOICE_ROWS = [
     },
 ] as const
 
+const SERVICE_ITEMS = [
+    <>
+        K-BIGx 보고서 신용/재무정보 › 차입금 현황의 카드 3장(기관별 비중 · 신용/담보 비중 · 담보 현황)을 열람 케이스에
+        따라 카드째 가립니다.
+    </>,
+    <>
+        K-BIGx PDF 템플릿은 같은 모양 · 같은 안내 문구의 <code>KbxPrivateContent</code>(kbigx-print-parts.tsx)를 씁니다.
+        <br />
+        열람 케이스별 가림 범위는 웹 보고서와 같습니다.
+    </>,
+    <>
+        기업신용정보 표는 이 컴포넌트로 흐리지 않습니다.
+        <br />
+        가린 표는 값 줄을 “열람불가(제공 대상 외 정보)” 한 줄로 바꾸고 제목 옆 상태를 뺍니다(웹 · PDF 템플릿 공통).
+    </>,
+]
+
+const A11Y_ITEMS = [
+    <>
+        자리 표시는 <code>aria-hidden</code> · <code>inert</code> 로 스크린리더와 키보드에서 빠지고 안내 글만
+        읽힙니다[8.2.1].
+    </>,
+    <>
+        <code>label</code> 이 없는 <code>PrivateCell</code> 은 “비공개”를 <code>sr-only</code> 로 읽힙니다.
+        <br />
+        열의 모든 칸에 안내를 보이면 반복되므로 한 칸에만 둡니다.
+    </>,
+    <>
+        안내 글은 <code>text-foreground</code> 로 흰 가림 면(<code>bg-card/80</code>) 위에서 본문 대비를
+        지킵니다[5.3.3].
+    </>,
+]
+
 const PROPS_ITEMS = [
     [
         'PrivateContent',
@@ -108,15 +154,22 @@ const PROPS_ITEMS = [
         'PrivateContent',
         'label',
         '안내 글입니다. 좁은 자리는 PRIVATE_SHORT_LABEL(“비공개”)을 넘깁니다.',
-        'PRIVATE_CARD_LABEL',
+        "'정책에 따라 비공개 처리된 정보입니다.'",
         'string',
     ],
     [
         'PrivateContent',
-        'className · 나머지',
-        '바깥 div 의 속성입니다. 최소 높이 24(96px)가 기본이며 className 으로 바꿉니다.',
+        'className',
+        '바깥 div 클래스입니다. 기본 최소 높이는 min-h-24(96px)입니다.',
         'undefined',
-        "ComponentPropsWithoutRef<'div'>",
+        'string',
+    ],
+    [
+        'PrivateContent',
+        '...props',
+        '나머지 div 속성을 전달합니다.',
+        'undefined',
+        "Omit<ComponentPropsWithoutRef<'div'>, 'children'>",
     ],
     ['PrivateCell', 'children', '칸에 흐리게 깔 자리 표시입니다.', 'undefined', 'ReactNode'],
     [
@@ -126,37 +179,29 @@ const PROPS_ITEMS = [
         'undefined',
         'string',
     ],
-    ['PrivateCell', 'className', '칸 안쪽 상자에 덧붙일 클래스입니다.', 'undefined', 'string'],
+    ['PrivateCell', 'className', '칸 안에 놓이는 바깥 span 에 덧붙일 클래스입니다.', 'undefined', 'string'],
 ] as const
-
-const SUB_BLOCK = 'flex flex-col gap-4 py-8 last:pb-0'
-const SUB_LIST = 'border-subtle-3 divide-subtle-3 flex flex-col divide-y border-t'
 
 const PrivateContentGuidePage = () => (
     <GuidePageShell
-        title="비공개 정보 (PrivateContent)"
+        title="PrivateContent"
         description="정책상 보여 줄 수 없는 값을 흐린 자리 표시와 흰 가림 면으로 덮고 안내를 띄웁니다. 원래 자리의 모양(표 · 그래프 · 카드)은 남깁니다."
+        related={['/component-guide/empty-state', '/component-guide/kbigx-pdf-template']}
     >
-        <BaseCard>
-            <section aria-labelledby="pc-basic" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="pc-basic" className="typo-h4-bold">
-                        기본 사용
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        가릴 덩어리를 <code>PrivateContent</code> 로 감쌉니다. 흐린 자리 표시 위에 흰 면(
-                        <code>bg-card/80</code>)이 덮이고 가운데에 안내가 놓입니다. 안내 기본값은 “정책에 따라 비공개
-                        처리된 정보입니다.”입니다.
-                    </p>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        서비스에서는 K-BIGx 보고서 신용/재무정보 › 차입금 현황의 카드 3장(기관별 비중 · 신용/담보 비중 ·
-                        담보 현황)을 열람 케이스에 따라 카드째 가립니다. K-BIGx PDF 템플릿은 같은 모양 · 같은 안내
-                        문구의 <code>KbxPrivateContent</code>
-                        (kbigx-print-parts.tsx)를 씁니다. 열람 케이스별 가림 범위는 웹 보고서와 같습니다. 단,
-                        기업신용정보 표는 이 컴포넌트로 흐리지 않습니다. 가린 표는 값 줄을 “열람불가(제공 대상 외 정보)”
-                        한 줄로 바꾸고 제목 옆 상태를 뺍니다(웹 · PDF 템플릿 공통).
-                    </p>
-                </div>
+        <GuideSection
+            name="기본 사용"
+            description={
+                <>
+                    가릴 덩어리를 <code>PrivateContent</code> 로 감쌉니다.
+                    <br />
+                    흐린 자리 표시(<code>blur-sm</code>) 위에 흰 면(<code>bg-card/80</code>)이 덮이고 가운데에 안내가
+                    놓입니다.
+                    <br />
+                    안내 기본값은 “정책에 따라 비공개 처리된 정보입니다.”입니다.
+                </>
+            }
+        >
+            <GuideSubBlock title="카드째 가리기">
                 <PrivateContent>
                     <Card title="기관별 비중" className="gap-0">
                         <div className="grid gap-6 xl:grid-cols-2">
@@ -183,157 +228,143 @@ const PrivateContentGuidePage = () => (
                     </Card>
                 </PrivateContent>
                 <CodeBlock code={USAGE_CODE} language="tsx" copyLabel="복사" />
-            </section>
-        </BaseCard>
+            </GuideSubBlock>
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="pc-cases" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="pc-cases" className="typo-h4-bold">
-                        범위별 예시
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        가리는 범위와 자리 크기에 따라 <code>label</code> · <code>className</code> 을 조정합니다.
-                    </p>
-                </div>
-                <div className={SUB_LIST}>
-                    <div className={SUB_BLOCK}>
-                        <h3 className="typo-title-m-bold text-foreground">반쪽 카드</h3>
-                        <p className="typo-body-l-regular text-label-foreground">
-                            두 열로 놓인 카드도 카드마다 감쌉니다. 카드가 좁아 긴 안내가 접히면 어절 단위로 두 줄이
-                            됩니다.
-                        </p>
-                        <PrivateContent className="max-w-147">
-                            <Card title="신용/담보 비중" className="gap-0">
-                                <div className="flex min-w-0 flex-col gap-6">
-                                    <WithUnit unit="단위: %">
-                                        <div className="bg-surface-subtle h-49 rounded-sm" />
-                                    </WithUnit>
-                                    <RatioStackBar
-                                        data={[
-                                            {id: 'a', label: '신용', value: 50, color: 'var(--ds-blue-500)'},
-                                            {id: 'b', label: '담보', value: 50, color: 'var(--ds-mint-700)'},
-                                        ]}
-                                    />
-                                </div>
-                            </Card>
-                        </PrivateContent>
-                    </div>
-                    <div className={SUB_BLOCK}>
-                        <h3 className="typo-title-m-bold text-foreground">표의 열 하나 (PrivateCell)</h3>
-                        <p className="typo-body-l-regular text-label-foreground">
+        <GuideSection
+            name="변형"
+            description={
+                <>
+                    가리는 범위와 자리 크기에 따라 <code>PrivateCell</code> · <code>label</code> ·{' '}
+                    <code>className</code> 을 고릅니다.
+                </>
+            }
+        >
+            <GuideSubBlockGroup>
+                <GuideSubBlock
+                    title="표의 열 하나 (PrivateCell)"
+                    description={
+                        <>
                             가릴 열의 머리 · 값 칸마다 <code>PrivateCell</code> 을 쓰고 안내는 값 칸 한 곳에만 둡니다.
-                            다른 열은 그대로 보입니다. 지금 서비스 화면에서는 쓰지 않는 방식입니다(아래 표는 예시).
-                        </p>
-                        <div className="flex flex-col gap-2">
-                            <ReportTable
-                                caption="예시 표 — 금액 열 비공개"
-                                minWidthClassName="min-w-0"
-                                columns={[
-                                    {key: 'date', label: '일자'},
-                                    {key: 'amount', label: <PrivateCell>금액</PrivateCell>},
-                                    {key: 'org', label: '기관'},
-                                ]}
-                                rows={[
-                                    {
-                                        id: 'row',
-                                        cells: {
-                                            date: '2023-11-06',
-                                            amount: <PrivateCell label={PRIVATE_SHORT_LABEL}>000,000</PrivateCell>,
-                                            org: '부산은행',
-                                        },
-                                    },
-                                ]}
-                            />
-                        </div>
-                        <CodeBlock code={COLUMN_CODE} language="tsx" copyLabel="복사" />
-                    </div>
-                    <div className={SUB_BLOCK}>
-                        <h3 className="typo-title-m-bold text-foreground">자리 표시 없음</h3>
-                        <p className="typo-body-l-regular text-label-foreground">
+                            <br />
+                            다른 열은 그대로 보입니다.
+                        </>
+                    }
+                >
+                    <ReportTable
+                        caption="예시 표 — 금액 열 비공개"
+                        minWidthClassName="min-w-0"
+                        columns={[
+                            {key: 'date', label: '일자'},
+                            {key: 'amount', label: <PrivateCell>금액</PrivateCell>},
+                            {key: 'org', label: '기관'},
+                        ]}
+                        rows={[
+                            {
+                                id: 'row',
+                                cells: {
+                                    date: '2023-11-06',
+                                    amount: <PrivateCell label={PRIVATE_SHORT_LABEL}>000,000</PrivateCell>,
+                                    org: '부산은행',
+                                },
+                            },
+                        ]}
+                    />
+                    <CodeBlock code={COLUMN_CODE} language="tsx" copyLabel="복사" />
+                </GuideSubBlock>
+                <GuideSubBlock
+                    title="자리 표시 없음 · 긴 안내"
+                    description={
+                        <>
                             <code>children</code> 이 없으면 최소 높이의 빈 자리에 안내만 놓입니다.
-                        </p>
-                        <PrivateContent className="border-subtle-3 rounded-sm border" />
-                    </div>
-                    <div className={SUB_BLOCK}>
-                        <h3 className="typo-title-m-bold text-foreground">긴 안내</h3>
-                        <p className="typo-body-l-regular text-label-foreground">
+                            <br />
                             좁은 자리에서 긴 안내는 어절 단위로 접혀 가운데 정렬됩니다.
-                        </p>
+                        </>
+                    }
+                >
+                    <div className="flex flex-col gap-4">
+                        <PrivateContent className="border-subtle-3 rounded-sm border" />
                         <PrivateContent
                             className="border-subtle-3 max-w-80 rounded-sm border"
                             label="정보 제공 기관의 요청에 따라 이 항목은 보고서에서 비공개 처리되었습니다."
                         />
                     </div>
-                </div>
-            </section>
-        </BaseCard>
+                    <CodeBlock code={NO_CHILDREN_CODE} language="tsx" copyLabel="복사" />
+                </GuideSubBlock>
+            </GuideSubBlockGroup>
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="pc-data" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="pc-data" className="typo-h4-bold">
-                        데이터 연결
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        비공개면 실제 값을 넘기지 말고 임의의 자리 표시 값으로 채웁니다. 흐려도 실제 값이 DOM 에 남으면
-                        복사나 개발자 도구로 읽힙니다.
-                    </p>
-                </div>
-                <CodeBlock code={DATA_CODE} language="tsx" copyLabel="복사" />
-            </section>
-        </BaseCard>
+        <GuideSection name="조합 예시">
+            <GuideSubBlockGroup>
+                <GuideSubBlock
+                    title="반쪽 카드"
+                    description={
+                        <>
+                            두 열로 놓인 카드도 카드마다 감쌉니다.
+                            <br />
+                            격자 칸에서 옆 카드와 높이를 맞추려면 감싼 카드에 <code>h-full</code> 을 줍니다.
+                        </>
+                    }
+                >
+                    <PrivateContent className="max-w-147">
+                        <Card title="신용/담보 비중" className="gap-0">
+                            <div className="flex min-w-0 flex-col gap-6">
+                                <WithUnit unit="단위: %">
+                                    <div className="bg-surface-subtle h-49 rounded-sm" />
+                                </WithUnit>
+                                <RatioStackBar
+                                    data={[
+                                        {id: 'a', label: '신용', value: 50, color: 'var(--ds-blue-500)'},
+                                        {id: 'b', label: '담보', value: 50, color: 'var(--ds-mint-700)'},
+                                    ]}
+                                />
+                            </div>
+                        </Card>
+                    </PrivateContent>
+                </GuideSubBlock>
+                <GuideSubBlock title="서비스 화면">
+                    <GuideBulletList items={SERVICE_ITEMS} />
+                </GuideSubBlock>
+            </GuideSubBlockGroup>
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="pc-choice" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="pc-choice" className="typo-h4-bold">
-                        컴포넌트 선택
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">가리는 범위와 사유로 고릅니다.</p>
-                </div>
-                <Table
-                    caption="PrivateContent · PrivateCell · EmptyState 사용 기준"
-                    columns={CHOICE_COLUMNS}
-                    rows={CHOICE_ROWS}
-                    size="md"
-                />
-            </section>
-        </BaseCard>
+        <GuideSection
+            name="데이터 연결"
+            description={
+                <>
+                    비공개면 실제 값을 넘기지 말고 임의의 자리 표시 값으로 채웁니다.
+                    <br />
+                    흐려도 실제 값이 DOM 에 남으면 복사나 개발자 도구로 읽힙니다.
+                </>
+            }
+        >
+            <CodeBlock code={DATA_CODE} language="tsx" copyLabel="복사" />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="pc-a11y" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="pc-a11y" className="typo-h4-bold">
-                        접근성
-                    </h2>
-                </div>
-                <ul className="typo-body-l-regular text-label-foreground flex list-disc flex-col gap-2 pl-5">
-                    <li>
-                        자리 표시는 <code>aria-hidden</code> · <code>inert</code> 로 스크린리더와 키보드에서 빠지고 안내
-                        글만 읽힙니다[8.2.1].
-                    </li>
-                    <li>
-                        <code>label</code> 이 없는 <code>PrivateCell</code> 은 “비공개”를 <code>sr-only</code> 로 읽게
-                        합니다. 열에서 모든 칸에 안내를 보이면 반복되므로 한 칸에만 둡니다.
-                    </li>
-                    <li>
-                        안내 글은 <code>text-foreground</code> 로 흰 가림 면 위에서 본문 대비를 지킵니다[5.3.3].
-                    </li>
-                </ul>
-            </section>
-        </BaseCard>
+        <GuideSection name="컴포넌트 선택" description="가리는 범위와 사유로 고릅니다.">
+            <Table
+                caption="PrivateContent · PrivateCell · EmptyState 사용 기준"
+                columns={CHOICE_COLUMNS}
+                rows={CHOICE_ROWS}
+                size="md"
+            />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="pc-props" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="pc-props" className="typo-h4-bold">
-                        Props API
-                    </h2>
-                </div>
-                <PropsTable items={PROPS_ITEMS} caption="PrivateContent · PrivateCell Props 목록" />
-            </section>
-        </BaseCard>
+        <GuideSection name="접근성">
+            <GuideBulletList items={A11Y_ITEMS} />
+        </GuideSection>
+
+        <GuideSection
+            name="Props API"
+            description={
+                <>
+                    상수 <code>PRIVATE_CARD_LABEL</code> · <code>PRIVATE_SHORT_LABEL</code> ·{' '}
+                    <code>PRIVATE_PLACEHOLDER</code> 도 함께 내보냅니다.
+                </>
+            }
+        >
+            <PropsTable items={PROPS_ITEMS} caption="PrivateContent · PrivateCell Props 목록" />
+        </GuideSection>
     </GuidePageShell>
 )
 

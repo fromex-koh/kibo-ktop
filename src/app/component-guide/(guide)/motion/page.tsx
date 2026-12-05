@@ -1,16 +1,16 @@
 // [퍼블리싱 가이드 전용] 이 파일은 /component-guide 문서 화면이다. 서비스 화면과 무관하며 이식하지 않아도 된다.
 
 import type {Metadata} from 'next'
-import type {ReactNode} from 'react'
 import Link from 'next/link'
-import {TriangleAlert} from 'lucide-react'
-import {BaseCard} from '@/components/composite/base-card'
 import CopyChip from '@/components/custom/copy-chip'
 import CodeBlock from '@/components/custom/code-block'
+import {GuideBulletList, GuideStepList} from '@/components/custom/guide-lists'
 import GuidePageShell from '@/components/custom/guide-page-shell'
+import GuideSection from '@/components/custom/guide-section'
+import GuideSubBlock, {GuideSubBlockGroup} from '@/components/custom/guide-sub-block'
 import {Table} from '@/components/custom/table'
-import {Alert, AlertDescription, AlertTitle} from '@/components/ui/alert'
 import MotionPreview, {type MotionPreviewKind} from './motion-preview'
+import RevealPreview from './reveal-preview'
 
 export const metadata: Metadata = {title: '모션 (Motion)'}
 
@@ -21,43 +21,29 @@ export const metadata: Metadata = {title: '모션 (Motion)'}
 
 const EASINGS = [
     {
-        name: 'ease-stack',
-        value: 'cubic-bezier(0.5, 0, 0, 1)',
-        points: [0.5, 0, 0, 1],
-        usage: '메인 섹션 전환(빠르게 밀고 길게 감속)',
-        source: 'theme/stack-pager.variants.ts · custom/main-second-section.tsx',
-    },
-    {
         name: 'ease-roll',
         value: 'cubic-bezier(0.22, 1, 0.36, 1)',
         points: [0.22, 1, 0.36, 1],
-        usage: '메인 지표 롤러의 행 이동 · 숫자 크기 전환, 카드 캐러셀의 카드 줄 밀기 · 면 색 · 흐림 전환(0.5초), ScrollReveal 떠오름',
-        source: 'theme/hero-stats-roller.variants.ts · custom/card-carousel.tsx · custom/scroll-reveal.tsx 등',
+        usage: 'ScrollReveal 떠오름, 메인 홈 · 소개 화면 등장',
+        source: 'custom/scroll-reveal.tsx · theme/main-home*.variants.ts 등',
+    },
+    {
+        name: 'ease-pop',
+        value: 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+        points: [0.34, 1.56, 0.64, 1],
+        usage: '톡 튀며 커짐(살짝 넘쳤다 돌아옴) — 메인 홈 평가 카드 등장',
+        source: 'theme/main-home-features.variants.ts',
+    },
+    {
+        name: 'ease-menu',
+        value: 'cubic-bezier(0.44, 0, 0.56, 1)',
+        points: [0.44, 0, 0.56, 1],
+        usage: '헤더 메가 메뉴의 면 페이드 · 글자가 흐림에서 또렷해지며 차례로 나타남(0.3초)',
+        source: 'theme/header.variants.ts',
     },
 ] as const
 
 const ANIMATIONS = [
-    {
-        name: 'animate-hero-zoom-out',
-        value: 'main-hero-zoom-out 7s ease both',
-        usage: '메인 배경이 1.2배에서 원래 크기로 물러남',
-        source: 'custom/hero-background.tsx',
-        preview: 'scale',
-    },
-    {
-        name: 'animate-counter-roll',
-        value: 'animated-counter-roll ease both',
-        usage: '숫자 카운터 자릿수 회전(시간은 사용처가 인라인으로 줌)',
-        source: 'custom/animated-counter.tsx',
-        preview: 'counter',
-    },
-    {
-        name: 'animate-scroll-line',
-        value: 'main-scroll-line-fill 1.5s ease-in-out infinite',
-        usage: 'SCROLL 표시 세로선이 차오름(지금 직접 쓰는 곳 없음)',
-        source: 'app/globals.css',
-        preview: 'line',
-    },
     {
         name: 'animate-header-menu-close-enter',
         value: 'header-menu-close-enter 420ms cubic-bezier(0.22, 1, 0.36, 1) both',
@@ -73,45 +59,17 @@ const ANIMATIONS = [
         preview: 'menu-return',
     },
     {
-        name: 'animate-tech-progress',
-        value: 'tech-service-progress 5s linear forwards',
-        usage: '메인 기술평가 섹션 서비스 목차 진행 바',
-        source: 'custom/tech-eval-section.tsx',
-        preview: 'progress',
-    },
-    {
-        name: 'animate-tech-enter',
-        value: 'tech-service-content-enter 600ms ease both',
-        usage: '메인 기술평가 섹션 본문이 아래에서 떠오름',
-        source: 'custom/tech-eval-section.tsx',
-        preview: 'enter',
-    },
-    {
-        name: 'animate-ambient-drift-a',
-        value: 'ambient-drift-a 14s ease-in-out infinite alternate',
-        usage: '배경 번짐 원이 천천히 떠다님(왼쪽 위 원) — 동작 줄이기면 멈춤',
-        source: 'custom/platform-service-intro.tsx',
-        preview: 'drift',
-    },
-    {
-        name: 'animate-ambient-drift-b',
-        value: 'ambient-drift-b 18s ease-in-out infinite alternate',
-        usage: '배경 번짐 원이 천천히 떠다님(오른쪽 아래 원 · a 와 다른 경로 · 주기)',
-        source: 'custom/platform-service-intro.tsx',
-        preview: 'drift',
-    },
-    {
         name: 'animate-marquee',
         value: 'marquee 60s linear infinite',
-        usage: '칩 줄이 왼쪽으로 끊김 없이 계속 흐름(목록 여러 벌을 이어 붙여 -50% 이동 · 가속 없음) — 마우스 · 터치 · 포커스 때 멈추고, 동작 줄이기면 줄바꿈 목록',
-        source: 'custom/chip-marquee.tsx',
+        usage: '카드 줄이 끊김 없이 계속 흐름(목록 여러 벌을 이어 붙여 -50% 이동 · 가속 없음) — 동작 줄이기면 멈춤',
+        source: 'theme/main-home-features.variants.ts',
         preview: 'marquee',
     },
     {
         name: 'animate-chart-wipe-right',
         value: 'chart-wipe-right 600ms cubic-bezier(0.22, 1, 0.36, 1) both',
         usage: '가로 막대가 왼쪽 → 오른쪽으로 자람',
-        source: 'custom/diverging-rank-chart.tsx · custom/butterfly-bar-chart.tsx · custom/ratio-stack-bar.tsx · custom/ktrs-fm-structure-diagram.tsx',
+        source: 'custom/diverging-rank-chart.tsx · custom/butterfly-bar-chart.tsx · custom/ratio-stack-bar.tsx',
         preview: 'wipe-right',
     },
     {
@@ -122,24 +80,17 @@ const ANIMATIONS = [
         preview: 'wipe-left',
     },
     {
-        name: 'animate-chart-draw',
-        value: 'chart-draw 600ms cubic-bezier(0.22, 1, 0.36, 1) both',
-        usage: '원 그래프 호 · 연결선이 처음부터 끝까지 그려짐(pathLength={1} · strokeDasharray="1 2" 와 함께)',
-        source: 'custom/*-structure-diagram.tsx · custom/k-bigx-report-flow-diagram.tsx · custom/platform-patent-evaluation.tsx',
-        preview: 'draw',
-    },
-    {
         name: 'animate-chart-label',
         value: 'chart-label 300ms ease-out 600ms both',
-        usage: '막대가 다 자란 뒤 값 · 이름 글자가 나타남 · 호 · 연결선이 다 그려진 뒤 끝 점 · 화살촉이 나타남',
-        source: 'custom/butterfly-bar-chart.tsx · custom/diverging-rank-chart.tsx · custom/*-structure-diagram.tsx 등',
+        usage: '막대가 다 자란 뒤 값 · 이름 글자가 나타남',
+        source: 'custom/butterfly-bar-chart.tsx · custom/diverging-rank-chart.tsx 등',
         preview: 'label',
     },
     {
         name: 'animate-chart-pop',
         value: 'chart-pop 600ms cubic-bezier(0.22, 1, 0.36, 1) both',
         usage: '칸 · 점 표시가 작게 시작해 커짐(조각마다 지연)',
-        source: 'custom/segment-meter.tsx · custom/grade-scale-gauge.tsx · custom/rating-matrix.tsx · custom/investment-model-structure-diagram.tsx',
+        source: 'custom/segment-meter.tsx · custom/grade-scale-gauge.tsx · custom/rating-matrix.tsx',
         preview: 'pop',
     },
     {
@@ -156,6 +107,75 @@ const ANIMATIONS = [
     source: string
     preview: MotionPreviewKind
 }[]
+
+// 등장(reveal-*) — 묶음이 나타날 차례가 되면 안쪽 조각이 아래에서 떠오른다. 값은 globals.css § 2 의 --reveal-*,
+// 유틸리티는 § 4 의 @utility reveal-*. 값을 고치면 여기도 함께 고친다.
+const REVEAL_UTILITIES = [
+    {
+        name: 'reveal-line',
+        usage: '제목 줄 — 아래 24 · 흐림 16 에서 제자리 · 선명으로(1초). 줄마다 0.1초씩 늦게',
+        value: '--reveal-line-in 1s · --reveal-line-rise 24px · --reveal-line-blur 16px · --reveal-line-step 100ms',
+    },
+    {
+        name: 'reveal-item',
+        usage: '목록 항목 · 카드 — 아래 60 에서 제자리로(0.8초). 제목보다 0.3초 늦게, 0.12초 간격',
+        value: '--reveal-item-in 800ms · --reveal-item-rise 60px · --reveal-item-delay 300ms · --reveal-item-step 120ms',
+    },
+    {
+        name: 'reveal-stagger',
+        usage: '묶음(부모)에 붙여 자식 순서대로 늦게 나타나게 함(8번째 자식까지)',
+        value: '자식마다 --reveal-order 0 ~ 7',
+    },
+] as const
+
+const REVEAL_COLUMNS = [
+    {key: 'class', header: '클래스', align: 'start', rowHeader: true},
+    {key: 'usage', header: '쓰임 · 값', align: 'start', wrap: true},
+] as const
+
+const REVEAL_CODE = `{/* 묶음에 신호(data-revealed) — false 면 숨고, true(또는 신호 없음)면 나타난다 */}
+<div data-revealed={isRevealed}>
+    <h2 className="reveal-stagger">
+        <span className="reveal-line block">첫 줄</span>
+        <span className="reveal-line block">둘째 줄</span>
+    </h2>
+    <ul className="reveal-stagger">
+        <li className="reveal-item">…</li>
+    </ul>
+</div>
+
+{/* 화면에 들어올 때 한 번 — ScrollReveal 이 같은 신호를 준다 */}
+<ScrollReveal hasRise={false}>…reveal-line · reveal-item…</ScrollReveal>`
+
+// 메인 홈 · 소개 화면 전용 모션 — 서비스 소개는 globals.css 의 @utility, 메인 홈 그림은 styles/ 의 화면 CSS(키프레임과 한 블록). 그 화면의 그림 구조에 맞춰 만든
+// 연출이라 다른 화면에서 쓰지 않는다. 미리보기 대신 쓰는 곳만 적는다(실제 화면에서 확인).
+const SCREEN_MOTIONS = [
+    {
+        screen: '메인 홈',
+        items: [
+            [
+                'main-fx-*',
+                '평가 · 분석 카드 그림 — 도는 고리 · 차오르는 막대 · 뒤집히는 점수 카드(styles/main-home-features.css)',
+            ],
+            ['main-gallery-svg', '플랫폼 카드 그림(theme/main-home-gallery · styles/main-home.css)'],
+            ['animate-scrub-flash', '차오르는 글자 앞머리가 키컬러로 잠깐 빛남(ScrubText hasFlash — 메인 홈만)'],
+        ],
+    },
+    {
+        screen: '서비스 소개',
+        items: [
+            [
+                'animate-text-fill-wave',
+                '스크롤 따라 채워지는 글자(theme/scroll-text · 메인 홈도 씀) — 서비스 소개 구획 제목은 빛남 없이 색만 바뀐다',
+            ],
+        ],
+    },
+] as const
+
+const SCREEN_MOTION_COLUMNS = [
+    {key: 'class', header: '클래스', align: 'start', rowHeader: true},
+    {key: 'where', header: '쓰는 곳', align: 'start', wrap: true},
+] as const
 
 const TOKEN_COLUMNS = [
     {key: 'preview', header: '미리보기', align: 'start'},
@@ -210,53 +230,38 @@ const BASIC_CODE = `{/* 가속도 — transition · duration 과 함께 */}
 <div className="transition-transform duration-300 ease-roll motion-reduce:transition-none">…</div>
 
 {/* 애니메이션 — 클래스 하나(이름 · 시간 · 가속도가 묶여 있다) */}
-<span className="animate-tech-enter motion-reduce:animate-none">…</span>`
+<span className="animate-chart-pop motion-reduce:animate-none">…</span>`
 
-// 1-2. 규칙
-const RULE_COLUMNS = [
-    {key: 'rule', header: '항목', align: 'start', rowHeader: true},
-    {key: 'note', header: '규칙', align: 'start', wrap: true},
+const RULE_ITEMS = [
+    <>
+        아래 목록의 <code>ease-*</code> · <code>animate-*</code> · <code>reveal-*</code> 를 씁니다. 같은 값을 컴포넌트에
+        다시 적지 않습니다.
+    </>,
+    <>
+        움직이는 클래스에는 <code>motion-reduce:animate-none</code>(또는 <code>motion-safe:</code>)를 붙여 OS 설정을
+        따릅니다. [6.3.1]
+    </>,
+    <>반복되는 모션에는 정지 버튼을 둡니다. [6.2.2]</>,
+    <>
+        등장 애니메이션의 <code>duration-*</code>(tw-animate)는 transition 시간도 함께 정합니다.
+        <br />탭 전환처럼 바로 감춰야 하는 칸에는 <code>transition-none</code> 을 함께 붙입니다. 붙이지 않으면 이전
+        내용이 그 시간만큼 남아 보입니다.
+    </>,
+    <>메인 홈 · 소개 화면 전용 모션은 그 화면 밖에서 쓰지 않습니다.</>,
 ] as const
 
-const RULE_ROWS = [
+const CHANGE_STEPS = [
     {
-        key: 'reuse',
-        cells: [
-            '재사용',
-            <span key="n">아래 목록의 ease-* · animate-* 를 씁니다. 같은 값을 컴포넌트에 다시 적지 않습니다.</span>,
-        ],
+        command: 'globals.css',
+        description: (
+            <>
+                <code>@theme</code> 의 <code>--ease-*</code> · <code>--animate-*</code> 와 <code>@keyframes</code> 를
+                고칩니다. 등장은 <code>--reveal-*</code> 입니다. tokens.json 대상이 아닙니다.
+            </>
+        ),
     },
-    {
-        key: 'edit',
-        cells: [
-            '값 바꾸기',
-            <span key="n">
-                <code>src/app/globals.css</code> 의 @theme 에서 고칩니다(tokens.json · yarn tokens 대상 아님). 이 페이지
-                목록도 함께 고치고, <code>yarn verify</code> 가 이름이 맞는지 확인합니다.
-            </span>,
-        ],
-    },
-    {
-        key: 'reduce',
-        cells: [
-            '동작 줄이기',
-            <span key="n">
-                움직이는 클래스에는 <code>motion-reduce:animate-none</code>(또는 <code>motion-safe:</code>)를 붙여 OS
-                설정을 따릅니다. 반복되는 모션에는 정지 버튼을 둡니다[6.2.2 · 6.3.1].
-            </span>,
-        ],
-    },
-    {
-        key: 'hide',
-        cells: [
-            '즉시 감추기',
-            <span key="n">
-                등장 애니메이션의 <code>duration-*</code>(tw-animate)는 transition 시간도 함께 정합니다. 탭 전환처럼
-                감춰야 하는 칸에 붙으면 물려받은 감춤(<code>invisible</code>)이 그 시간만큼 늦게 적용돼 이전 내용이 남아
-                보이므로, 그런 칸에는 <code>transition-none</code> 을 함께 붙입니다.
-            </span>,
-        ],
-    },
+    {command: '이 문서', description: <>목록의 값 · 쓰는 곳을 함께 고칩니다. 값은 자동으로 읽어 오지 않습니다.</>},
+    {command: 'yarn verify', description: <>check:conventions 가 이 문서의 이름 목록과 @theme 이 맞는지 확인합니다.</>},
 ] as const
 
 // 3. 컴포넌트 모션
@@ -267,6 +272,31 @@ const COMPONENT_COLUMNS = [
 ] as const
 
 const COMPONENT_ROWS = [
+    {
+        key: 'header',
+        cells: [
+            <code key="c">Header</code>,
+            <ul key="h" className="flex list-disc flex-col gap-1 pl-5">
+                <li>GNB 한 메뉴에 마우스 · 키보드 포커스가 가면 나머지 메뉴가 0.2초에 걸쳐 50% 로 흐려집니다.</li>
+                <li>
+                    메가 메뉴는 처음 열 때 면이 0.3초(ease-menu) 페이드되고, 항목이 흐림에서 또렷해지며 50ms 간격으로
+                    나타납니다(묶음이 여럿이면 열마다 동시에). 메뉴 사이를 옮기면 면은 그대로 두고 내용만 바뀝니다.
+                </li>
+                <li>
+                    전체 메뉴(☰)는 0.2초 페이드로 열리고, 안쪽 줄이 위에서 흐림 10px 로 내려오며 40ms 간격으로
+                    나타납니다. 하위 메뉴는 0.3초(ease-roll)에 펼쳐지고 화살표가 뒤집힙니다.
+                </li>
+                <li>
+                    기업 ↔ 기관 전환 때 GNB · 전체 메뉴 항목이 들고납니다 — 빠지는 항목은 아래로 흐려지고, 들어오는
+                    항목은 위에서 내려오고, 남는 항목은 새 자리로 미끄러집니다(hooks/use-list-swap-motion.ts).
+                </li>
+                <li>동작 줄이기 설정이면 모두 움직임 없이 바로 바뀝니다.</li>
+            </ul>,
+            <Link key="w" href="/component-guide/header" className="text-primary-strong underline underline-offset-4">
+                모든 서비스 화면 · 메인 홈 헤더(Header 가이드)
+            </Link>,
+        ],
+    },
     {
         key: 'chart-reveal',
         cells: [
@@ -286,17 +316,6 @@ const COMPONENT_ROWS = [
         ],
     },
     {
-        key: 'reveal',
-        cells: [
-            <code key="c">Reveal</code>,
-            <ul key="h" className="flex list-disc flex-col gap-1 pl-5">
-                <li>화면에 30% 이상 들어오면 아래에서 떠오르며 나타납니다(0.7초).</li>
-                <li>벗어났다 다시 들어오면 반복됩니다.</li>
-            </ul>,
-            '메인 기술평가 섹션(custom/reveal.tsx)',
-        ],
-    },
-    {
         key: 'scroll-reveal',
         cells: [
             <code key="c">ScrollReveal</code>,
@@ -312,7 +331,7 @@ const COMPONENT_ROWS = [
                 </li>
                 <li>
                     <code>hasRise={'{false}'}</code> 면 래퍼는 움직이지 않고 나타나는 시점만 알립니다 — 안쪽 조각이 따로
-                    움직입니다(예: 특허평가 평가절차 단계가 왼쪽에서 0.12초 간격으로 밀려옴).
+                    움직입니다.
                 </li>
                 <li>동작 줄이기 설정이면 처음부터 제자리에 보입니다.</li>
             </ul>,
@@ -321,144 +340,210 @@ const COMPONENT_ROWS = [
                 href="/corp/platform/technology-evaluation"
                 className="text-primary-strong underline underline-offset-4"
             >
-                플랫폼 소개 &gt; 기술평가 · 특허평가 · K-BIGx 보고서 · 탄소중립(custom/scroll-reveal.tsx)
+                서비스 소개 4화면(custom/scroll-reveal.tsx)
+            </Link>,
+        ],
+    },
+    {
+        key: 'scrub-text',
+        cells: [
+            <code key="c">ScrubText</code>,
+            <ul key="h" className="flex list-disc flex-col gap-1 pl-5">
+                <li>
+                    스크롤한 만큼 제목 글자가 앞에서부터 차오릅니다(글자마다 data-on). 기준은 글자 칸 자체 또는 고정
+                    구획(track)의 진행입니다.
+                </li>
+                <li>
+                    차오르기 전 글자는 옅은 색(기본 platform-scroll-ghost — 큰 글자 3:1)이고, hasFlash 면 막 채워진
+                    글자가 키컬러로 잠깐 빛납니다(메인 홈만).
+                </li>
+                <li>
+                    사용처에서 차오르기 전 색을 바꿀 때는 <code>motion-safe:</code> 를 붙입니다 — 동작 줄이기면 data-on
+                    이 붙지 않아 옅은 색에 머무르기 때문입니다.
+                </li>
+                <li>동작 줄이기 설정이면 처음부터 본문 색입니다. 화면 낭독기는 sr-only 로 문장 전체를 읽습니다.</li>
+            </ul>,
+            <Link
+                key="w"
+                href="/component-guide/main-home"
+                className="text-primary-strong underline underline-offset-4"
+            >
+                메인 홈 구획 제목 · 서비스 소개 구획 제목(custom/scroll-text.tsx)
+            </Link>,
+        ],
+    },
+    {
+        key: 'split-text',
+        cells: [
+            <code key="c">SplitText</code>,
+            <ul key="h" className="flex list-disc flex-col gap-1 pl-5">
+                <li>
+                    처음 화면에 들어오면 글자가 하나씩 아래에서 떠오르며 흐림 → 또렷해집니다(글자 사이 22ms · 0.9초).
+                </li>
+                <li>한 번만 재생합니다(useInViewOnce). 동작 줄이기 설정이면 처음부터 보입니다.</li>
+            </ul>,
+            <Link
+                key="w"
+                href="/component-guide/intro-layout"
+                className="text-primary-strong underline underline-offset-4"
+            >
+                서비스 소개 히어로 제목 · 메인 홈 평가 · 분석 제목(custom/scroll-text.tsx)
             </Link>,
         ],
     },
 ] as const
 
-const JUMP_LINK_CLASS =
-    'border-border bg-card typo-body-l-bold text-foreground hover:bg-muted focus-visible:ring-ring rounded-md border px-4 py-2 outline-ring focus:outline-none focus-visible:ring-2'
-
-// 섹션 묶음 제목 — 아래 카드들이 이 묶음에 속한다.
-const GroupHeading = ({id, title, children}: {id: string; title: string; children: ReactNode}) => (
-    <div className="flex scroll-mt-24 flex-col gap-2 pt-4" id={id}>
-        <h2 className="typo-h3-bold text-foreground">{title}</h2>
-        <p className="typo-body-l-regular text-label-foreground">{children}</p>
-    </div>
-)
-
 const MotionGuidePage = () => (
     <GuidePageShell
         title="모션 (Motion)"
-        description="프로젝트에서 재사용하는 가속도(ease-*)와 애니메이션(animate-*)입니다."
+        description="프로젝트에서 재사용하는 가속도(ease-*) · 애니메이션(animate-*) · 등장(reveal-*)입니다."
+        related={['/component-guide/chart-reveal', '/component-guide/header']}
     >
-        <BaseCard>
-            <nav aria-label="모션 문서 구성" className="flex flex-wrap gap-3">
-                <a href="#motion-rule-group" className={JUMP_LINK_CLASS}>
-                    1. 쓰는 법 · 규칙
-                </a>
-                <a href="#motion-token-group" className={JUMP_LINK_CLASS}>
-                    2. 목록 ({EASINGS.length + ANIMATIONS.length}개)
-                </a>
-                <a href="#motion-component-group" className={JUMP_LINK_CLASS}>
-                    3. 컴포넌트 모션
-                </a>
-            </nav>
-        </BaseCard>
+        <GuideSection
+            name="적용 방식"
+            description={
+                <>
+                    클래스 하나로 붙입니다. 값은 <code>src/app/globals.css</code> 의 <code>@theme</code> 에 있습니다(
+                    <code>@keyframes</code> 와 한 몸이라 tokens.json 이 다루지 않습니다).
+                    <br />새 값을 만들기 전에 아래 목록에서 먼저 찾습니다.
+                </>
+            }
+        >
+            <CodeBlock code={BASIC_CODE} language="tsx" copyLabel="복사" />
+        </GuideSection>
 
-        <GroupHeading id="motion-rule-group" title="쓰는 법 · 규칙">
-            새 값을 만들기 전에 목록에 있는 클래스를 먼저 찾습니다.
-        </GroupHeading>
+        <GuideSection
+            name="단계 (서비스 화면 공용)"
+            description="미리보기는 실제 클래스를 그대로 붙인 것이라 원본과 같은 속도로 움직입니다."
+        >
+            <GuideSubBlockGroup>
+                <GuideSubBlock
+                    title={`가속도 (ease-*) · ${EASINGS.length}개`}
+                    description="곡선의 가로는 시간, 세로는 진행률입니다. 가파른 구간이 빠르게 움직입니다."
+                >
+                    <Table
+                        caption="ease-* 가속도 목록"
+                        columns={TOKEN_COLUMNS}
+                        rows={EASINGS.map((easing) => ({
+                            key: easing.name,
+                            cells: [
+                                <EasingCurve key="preview" points={easing.points} />,
+                                <CopyChip key="class" value={easing.name} />,
+                                <UsageCell
+                                    key="usage"
+                                    usage={easing.usage}
+                                    value={easing.value}
+                                    source={easing.source}
+                                />,
+                            ],
+                        }))}
+                    />
+                </GuideSubBlock>
+                <GuideSubBlock title={`애니메이션 (animate-*) · ${ANIMATIONS.length}개`}>
+                    <Table
+                        caption="animate-* 애니메이션 목록"
+                        columns={TOKEN_COLUMNS}
+                        rows={ANIMATIONS.map((animation) => ({
+                            key: animation.name,
+                            cells: [
+                                <MotionPreview
+                                    key="preview"
+                                    kind={animation.preview}
+                                    loop={animation.value.includes('infinite')}
+                                    label={animation.name}
+                                />,
+                                <CopyChip key="class" value={animation.name} />,
+                                <UsageCell
+                                    key="usage"
+                                    usage={animation.usage}
+                                    value={animation.value}
+                                    source={animation.source}
+                                />,
+                            ],
+                        }))}
+                    />
+                </GuideSubBlock>
+                <GuideSubBlock
+                    title={`등장 (reveal-*) · ${REVEAL_UTILITIES.length}개`}
+                    description={
+                        <>
+                            묶음이 나타날 차례가 되면 제목 줄 · 목록 항목이 차례로 떠오릅니다.
+                            <br />
+                            가장 가까운 조상이 <code>data-revealed=&quot;false&quot;</code> 면 숨고, 바뀌면
+                            나타납니다(다시 숨을 때는 0.35초). 신호가 없거나 동작 줄이기 설정이면 처음부터 보입니다.
+                        </>
+                    }
+                >
+                    <RevealPreview />
+                    <Table
+                        caption="reveal-* 등장 유틸리티 목록"
+                        columns={REVEAL_COLUMNS}
+                        rows={REVEAL_UTILITIES.map((utility) => ({
+                            key: utility.name,
+                            cells: [
+                                <CopyChip key="class" value={utility.name} />,
+                                <UsageCell
+                                    key="usage"
+                                    usage={utility.usage}
+                                    value={utility.value}
+                                    source="theme/main-home.variants.ts(메인 홈 서비스 제목 · 목록)"
+                                />,
+                            ],
+                        }))}
+                    />
+                    <CodeBlock code={REVEAL_CODE} language="tsx" copyLabel="복사" />
+                </GuideSubBlock>
+                <GuideSubBlock
+                    title={`컴포넌트 모션 · ${COMPONENT_ROWS.length}개`}
+                    description="움직임이 들어 있는 컴포넌트입니다. 감싸거나 그대로 쓰면 됩니다."
+                >
+                    <Table caption="컴포넌트 모션" columns={COMPONENT_COLUMNS} rows={COMPONENT_ROWS} size="md" />
+                </GuideSubBlock>
+            </GuideSubBlockGroup>
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="motion-basic" className="flex flex-col gap-6">
-                <h3 id="motion-basic" className="typo-h4-bold">
-                    1-1. 쓰는 법
-                </h3>
-                <CodeBlock code={BASIC_CODE} language="tsx" copyLabel="복사" />
-            </section>
-        </BaseCard>
+        <GuideSection
+            name="전용 값"
+            description={
+                <>
+                    메인 홈 · 서비스 소개 그림에 맞춰 만든 연출입니다. 적힌 화면에서만 씁니다.
+                    <br />
+                    값은 쓰는 곳에 적힌 파일(<code>globals.css</code> 의 <code>@utility</code> 또는 <code>styles/</code>{' '}
+                    의 화면 CSS)에서 고칩니다.
+                </>
+            }
+        >
+            <GuideSubBlockGroup>
+                {SCREEN_MOTIONS.map((group) => (
+                    <GuideSubBlock key={group.screen} title={group.screen}>
+                        <Table
+                            caption={`${group.screen} 전용 애니메이션과 쓰는 곳`}
+                            columns={SCREEN_MOTION_COLUMNS}
+                            rows={group.items.map(([className, where]) => ({
+                                key: className,
+                                cells: [
+                                    <code key="class" className="text-foreground font-mono">
+                                        {className}
+                                    </code>,
+                                    <span key="where" className="text-label-foreground">
+                                        {where}
+                                    </span>,
+                                ],
+                            }))}
+                            size="md"
+                        />
+                    </GuideSubBlock>
+                ))}
+            </GuideSubBlockGroup>
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="motion-rule" className="flex flex-col gap-6">
-                <h3 id="motion-rule" className="typo-h4-bold">
-                    1-2. 규칙
-                </h3>
-                <Table caption="모션 사용 규칙" columns={RULE_COLUMNS} rows={RULE_ROWS} size="md" />
-                {/* 기본 규칙에서 벗어나는 자리라 표에 묻히지 않게 따로 띄운다. 늘 놓여 있는 안내라 role 을 note 로 둔다. */}
-                <Alert color="warning" role="note">
-                    <TriangleAlert aria-hidden="true" />
-                    <AlertTitle>예외: 메인페이지는 동작 줄이기를 적용하지 않습니다</AlertTitle>
-                    <AlertDescription>
-                        동작 줄이기를 켜면 내용이 아예 보이지 않는 경우가 있어, 메인페이지는 설정과 관계없이 원래 모션을
-                        재생합니다.
-                    </AlertDescription>
-                </Alert>
-            </section>
-        </BaseCard>
+        <GuideSection name="사용 규칙">
+            <GuideBulletList items={RULE_ITEMS} />
+        </GuideSection>
 
-        <GroupHeading id="motion-token-group" title="목록">
-            미리보기는 실제 클래스를 그대로 붙인 것이라 원본과 같은 속도로 움직입니다.
-        </GroupHeading>
-
-        <BaseCard>
-            <section aria-labelledby="motion-easing" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h3 id="motion-easing" className="typo-h4-bold">
-                        2-1. 가속도 (ease-*)
-                    </h3>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        곡선의 가로는 시간, 세로는 진행률입니다. 가파른 구간이 빠르게 움직입니다.
-                    </p>
-                </div>
-                <Table
-                    caption="ease-* 가속도 목록"
-                    columns={TOKEN_COLUMNS}
-                    rows={EASINGS.map((easing) => ({
-                        key: easing.name,
-                        cells: [
-                            <EasingCurve key="preview" points={easing.points} />,
-                            <CopyChip key="class" value={easing.name} />,
-                            <UsageCell key="usage" usage={easing.usage} value={easing.value} source={easing.source} />,
-                        ],
-                    }))}
-                />
-            </section>
-        </BaseCard>
-
-        <BaseCard>
-            <section aria-labelledby="motion-animation" className="flex flex-col gap-6">
-                <h3 id="motion-animation" className="typo-h4-bold">
-                    2-2. 애니메이션 (animate-*)
-                </h3>
-                <Table
-                    caption="animate-* 애니메이션 목록"
-                    columns={TOKEN_COLUMNS}
-                    rows={ANIMATIONS.map((animation) => ({
-                        key: animation.name,
-                        cells: [
-                            <MotionPreview
-                                key="preview"
-                                kind={animation.preview}
-                                loop={animation.value.includes('infinite')}
-                                label={animation.name}
-                            />,
-                            <CopyChip key="class" value={animation.name} />,
-                            <UsageCell
-                                key="usage"
-                                usage={animation.usage}
-                                value={animation.value}
-                                source={animation.source}
-                            />,
-                        ],
-                    }))}
-                />
-            </section>
-        </BaseCard>
-
-        <GroupHeading id="motion-component-group" title="컴포넌트 모션">
-            화면에 들어올 때 움직이는 래퍼 컴포넌트입니다. 감싸기만 하면 됩니다.
-        </GroupHeading>
-
-        <BaseCard>
-            <section aria-labelledby="motion-component" className="flex flex-col gap-6">
-                <h3 id="motion-component" className="typo-h4-bold">
-                    3-1. 등장 모션
-                </h3>
-                <Table caption="컴포넌트 등장 모션" columns={COMPONENT_COLUMNS} rows={COMPONENT_ROWS} size="md" />
-            </section>
-        </BaseCard>
+        <GuideSection name="바꾸는 법">
+            <GuideStepList steps={CHANGE_STEPS} />
+        </GuideSection>
     </GuidePageShell>
 )
 

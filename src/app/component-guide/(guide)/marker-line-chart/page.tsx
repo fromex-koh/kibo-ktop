@@ -3,10 +3,12 @@
 import type {ReactNode} from 'react'
 import type {Metadata} from 'next'
 import Link from 'next/link'
-import {BaseCard} from '@/components/composite/base-card'
 import {MarkerLineChartSkeleton} from '@/components/composite/marker-line-chart-skeleton'
 import CodeBlock from '@/components/custom/code-block'
+import {GuideBulletList} from '@/components/custom/guide-lists'
 import GuidePageShell from '@/components/custom/guide-page-shell'
+import GuideSection from '@/components/custom/guide-section'
+import GuideSubBlock, {GuideSubBlockGroup} from '@/components/custom/guide-sub-block'
 import {
     MarkerLineChart,
     MarkerLineLegend,
@@ -14,10 +16,11 @@ import {
     type MarkerLineSeries,
 } from '@/components/custom/marker-line-chart'
 import PropsTable from '@/components/custom/props-table'
+import {Table} from '@/components/custom/table'
 
-export const metadata: Metadata = {title: '표식 꺾은선 (MarkerLineChart)'}
+export const metadata: Metadata = {title: 'MarkerLineChart'}
 
-const LINK_CLASS = 'text-primary underline underline-offset-4'
+const LINK_CLASS = 'text-primary-strong underline underline-offset-4'
 const LEGEND_CLASS = 'typo-body-m-regular text-foreground-subtle'
 const SERIES_COLORS = [
     'var(--ds-report-series-1)',
@@ -168,55 +171,164 @@ const PRINT_CODE = `// K-BIGx PDF 템플릿 — 표 → 그래프 → 범례(가
 />
 <MarkerLineLegend series={series} dotFill="var(--kbx-color-paper)" className="kbx-text-16 text-kbx-foreground-subtle" />`
 
-const STYLE_ROWS = [
-    ['1', '실선', '빈 원(반지름 7 · 테두리 3)'],
-    ['2', '점선 2 7(둥근 끝)', '채운 원(반지름 8)'],
-    ['3', '일점쇄선 14 6 3 6', '네모(14)'],
-    ['4', '파선 9 7', '마름모(반 대각선 9)'],
-    ['5', '실선', '세모(높이 16)'],
+const STYLE_COLUMNS = [
+    {key: 'order', header: '순서', align: 'start', rowHeader: true},
+    {key: 'line', header: '선', align: 'start'},
+    {key: 'marker', header: '점', align: 'start'},
 ] as const
 
+const STYLE_ROWS = [
+    {key: '1', cells: ['1', '실선', '빈 원(반지름 7 · 테두리 3)']},
+    {key: '2', cells: ['2', '점선 2 7(둥근 끝)', '채운 원(반지름 8)']},
+    {key: '3', cells: ['3', '일점쇄선 14 6 3 6', '네모(14)']},
+    {key: '4', cells: ['4', '파선 9 7', '마름모(반 대각선 9)']},
+    {key: '5', cells: ['5', '실선', '세모(높이 16)']},
+] as const
+
+const STRUCTURE_ITEMS = [
+    <>점은 항목 칸 가운데, 칸 사이 세로 점선(y 16 ~ 260), 바닥선 y 260, 항목 이름 y 290(19px)입니다.</>,
+    <>
+        값 범위 — 모두 0 이상이면 0 ~ 큰 끝을 윗자리 단위로 올립니다(77.16 → 80).
+        <br />
+        음수가 있으면 작은 끝은 윗자리 단위로 내리고 큰 끝은 그 1/5 단위로 올립니다(-1,640 ~ 2,370 → -2,000 ~ 2,400).
+    </>,
+    <>값 글자 · 세로축 · 툴팁은 없습니다. 값은 함께 두는 표와 숨김 목록으로 읽습니다.</>,
+    <>계열 모양은 아래 순서로 돌려 씁니다. 색은 사용처가 계열마다 넘깁니다.</>,
+]
+
+const DATA_ITEMS = [
+    <>
+        <code>data</code> 의 <code>values</code> 는 계열 <code>key</code> → 값입니다. 값이 없으면 <code>undefined</code>{' '}
+        로 둡니다.
+    </>,
+    <>
+        계열 색은 <code>series[].color</code>(CSS 색 값)로 넘깁니다.
+        <br />
+        K-BIGx 웹 보고서는 <code>var(--ds-report-series-N)</code>, PDF 템플릿은 <code>var(--kbx-color-*)</code> 를
+        씁니다.
+    </>,
+    <>
+        바닥선 · 칸 사이 점선 · 항목 이름 · 빈 원 안쪽 색은 <code>colors</code> 로 넘깁니다.
+    </>,
+]
+
+const CHOICE_COLUMNS = [
+    {key: 'case', header: '표현할 값', align: 'start', rowHeader: true},
+    {key: 'component', header: '선택', align: 'start'},
+] as const
+
+const CHOICE_ROWS = [
+    {
+        key: 'marker',
+        cells: ['여러 계열 추이를 선 · 점 모양으로 구분 (인쇄 · 서버 렌더)', <code key="c">MarkerLineChart</code>],
+    },
+    {
+        key: 'value',
+        cells: [
+            '한 계열 추이를 값 글자와 함께 (인쇄 · 서버 렌더)',
+            <Link key="c" href="/component-guide/value-line-chart" className={LINK_CLASS}>
+                ValueLineChart
+            </Link>,
+        ],
+    },
+    {
+        key: 'line',
+        cells: [
+            '세로축 · 툴팁이 있는 웹 화면용 선 그래프',
+            <Link key="c" href="/component-guide/line-chart" className={LINK_CLASS}>
+                LineChart
+            </Link>,
+        ],
+    },
+] as const
+
+const A11Y_ITEMS = [
+    <>
+        그림은 <code>role=&quot;img&quot;</code> 와 <code>ariaLabel</code> 로 이름을 갖습니다[5.1.1].
+        <br />
+        계열마다 기간별 값을 화면에 보이지 않는 목록으로도 읽어 줍니다. 값이 없는 점은 &apos;값 없음&apos; 으로
+        읽습니다.
+    </>,
+    <>계열을 색 · 선 모양 · 점 모양 세 가지로 구분해 색만으로 정보를 전하지 않습니다[5.3.1].</>,
+    <>
+        범례 견본 그림은 꾸밈이라 <code>aria-hidden</code> 으로 숨기고, 계열 이름은 글자로 읽습니다.
+    </>,
+    <>
+        스켈레톤은 <code>role=&quot;status&quot;</code> 와 숨김 문구로 불러오는 중임을 알립니다.
+    </>,
+    <>마우스 반응과 움직임이 없습니다.</>,
+]
+
 const PROPS_ITEMS = [
-    ['MarkerLineChart', 'data', '항목(기간) 목록입니다. values 는 계열 key → 값.', '-', 'readonly MarkerLineItem[]'],
+    [
+        'MarkerLineChart',
+        'data',
+        '항목(기간) 목록입니다. values 는 계열 key → 값입니다.',
+        '필수',
+        'readonly MarkerLineItem[]',
+    ],
     [
         'MarkerLineChart',
         'series',
         '계열 목록입니다. 순서대로 선 · 점 모양이 바뀝니다.',
-        '-',
+        '필수',
         'readonly MarkerLineSeries[]',
     ],
-    ['MarkerLineChart', 'ariaLabel', '차트 전체의 이름입니다.', '-', 'string'],
+    ['MarkerLineChart', 'ariaLabel', '차트 전체의 이름입니다.', '필수', 'string'],
     [
         'MarkerLineChart',
         'colors',
-        '선 · 글자 색(baseline · divider · category · dotFill)입니다. 넘기지 않으면 웹 시맨틱 색입니다.',
-        '웹 시맨틱 색',
+        '선 · 글자 색입니다. 넘기지 않은 항목은 기본값을 씁니다.',
+        "{baseline: 'var(--ds-foreground-subtle)', divider: 'var(--ds-subtle-3)', category: 'var(--ds-foreground)', dotFill: 'var(--ds-card)'}",
         'Partial<MarkerLineColors>',
     ],
     ['MarkerLineChart', 'formatValue', '숨김 목록의 값 형식입니다.', '천 단위 쉼표', '(value: number) => string'],
     [
         'MarkerLineChart',
         'width',
-        '그림 폭(SVG 좌표)입니다. 한 줄 전체 폭 그래프는 1168 — 높이 · 글자 · 점 크기는 그대로입니다.',
+        '그림 폭(SVG 좌표)입니다. 한 줄 전체 폭 그래프는 1168 입니다. 높이 · 글자 · 점 크기는 그대로입니다.',
         '560',
         'number',
     ],
     [
         'MarkerLineChart',
         'height',
-        '그림 높이(SVG 좌표)입니다. 바닥선 = 높이 − 40, 항목 이름 = 높이 − 10 — 그림 영역만 줄거나 늘어납니다.',
+        '그림 높이(SVG 좌표)입니다. 바닥선 = 높이 − 40, 항목 이름 = 높이 − 10 이라 그림 영역만 줄거나 늘어납니다.',
         '300',
         'number',
+    ],
+    [
+        'MarkerLineChart',
+        'className',
+        '바깥 div 에 덧붙일 클래스입니다. 그 밖의 div 속성도 받습니다.',
+        'undefined',
+        'string',
     ],
     [
         'MarkerLineLegend',
         'series',
         '그래프와 같은 계열 목록입니다(같은 순서 · 모양).',
-        '-',
+        '필수',
         'readonly MarkerLineSeries[]',
     ],
     ['MarkerLineLegend', 'dotFill', '빈 원 견본의 안쪽 면 색입니다.', "'var(--ds-card)'", 'string'],
-    ['MarkerLineLegend', 'className', '글자 크기 · 색 등입니다.', 'undefined', 'string'],
+    [
+        'MarkerLineLegend',
+        'className',
+        'ul 에 덧붙일 글자 크기 · 색 등입니다. 그 밖의 ul 속성도 받습니다.',
+        'undefined',
+        'string',
+    ],
+    ['MarkerLineSeries', 'key · label', '계열 key(values 의 키) · 이름입니다.', '필수', 'string'],
+    ['MarkerLineSeries', 'color', '선 · 점 색(CSS 색 값)입니다.', '필수', 'string'],
+    ['MarkerLineItem', 'id · label', '항목 식별자 · 항목 이름입니다.', '필수', 'string'],
+    [
+        'MarkerLineItem',
+        'values',
+        '계열 key → 값입니다. 없으면 그 계열의 선을 끊습니다.',
+        '필수',
+        'Readonly<Record<string, number | undefined>>',
+    ],
     [
         'MarkerLineChartSkeleton',
         'label',
@@ -227,6 +339,13 @@ const PROPS_ITEMS = [
     ['MarkerLineChartSkeleton', 'groupCount · seriesCount', '항목 수 · 계열 수입니다.', '3 · 3', 'number'],
     ['MarkerLineChartSkeleton', 'width', '실제 차트와 같은 그림 폭입니다.', '560', 'number'],
     ['MarkerLineChartSkeleton', 'height', '실제 차트와 같은 그림 높이입니다.', '300', 'number'],
+    [
+        'MarkerLineChartSkeleton',
+        'className',
+        '바깥 div 에 덧붙일 클래스입니다. 그 밖의 div 속성도 받습니다.',
+        'undefined',
+        'string',
+    ],
 ] as const
 
 const Example = ({title, description, children}: {title: string; description: string; children: ReactNode}) => (
@@ -237,198 +356,178 @@ const Example = ({title, description, children}: {title: string; description: st
     </div>
 )
 
-const SectionHeading = ({id, title, children}: {id: string; title: string; children?: ReactNode}) => (
-    <div className="flex flex-col gap-2">
-        <h2 id={id} className="typo-h4-bold">
-            {title}
-        </h2>
-        {children ? <p className="typo-body-l-regular text-label-foreground">{children}</p> : null}
-    </div>
-)
-
 const MarkerLineChartGuidePage = () => (
     <GuidePageShell
-        title="표식 꺾은선 (MarkerLineChart)"
-        description="여러 계열의 추이를 계열마다 다른 선 모양과 점 모양으로 그리는 차트입니다. 색만으로 구분하지 않습니다. K-BIGx 보고서 PDF 템플릿 기업현황의 주요재무비율 · 현금흐름, 신용/재무정보의 재무비율진단, 활동성정보의 에너지 사용량 그래프입니다."
+        title="MarkerLineChart"
+        description="여러 계열의 추이를 계열마다 다른 선 모양과 점 모양으로 그리는 차트입니다. 색만으로 구분하지 않습니다. K-BIGx 보고서 PDF 템플릿의 주요재무비율 · 현금흐름 · 재무비율진단 · 에너지 사용량 그래프에 씁니다."
+        related={['/component-guide/line-chart', '/component-guide/value-line-chart']}
     >
-        <BaseCard>
-            <section aria-labelledby="mlc-basic" className="flex flex-col gap-6">
-                <SectionHeading id="mlc-basic" title="기본 사용">
-                    그림 폭 560 기준으로 그리고, 범례(MarkerLineLegend)는 그래프 아래에 따로 둡니다. 세로축 · 툴팁이
-                    있는 웹 화면용 선 그래프는{' '}
-                    <Link href="/component-guide/line-chart" className={LINK_CLASS}>
-                        LineChart
-                    </Link>
-                    입니다.
-                </SectionHeading>
-                <div className="grid gap-6 xl:grid-cols-2">
-                    <Example title="주요재무비율" description="모두 0 이상 — 0 ~ 80(77.16 을 10 단위로 올림).">
-                        <MarkerLineChart data={RATIO_DATA} series={RATIO_SERIES} ariaLabel="주요재무비율 예시" />
-                        <MarkerLineLegend series={RATIO_SERIES} className={LEGEND_CLASS} />
-                    </Example>
-                    <Example title="현금흐름" description="음수가 있으면 작은 끝을 내려 0 선 아래까지 그립니다.">
-                        <MarkerLineChart data={CASH_DATA} series={CASH_SERIES} ariaLabel="현금흐름 예시" />
-                        <MarkerLineLegend series={CASH_SERIES} className={LEGEND_CLASS} />
-                    </Example>
-                </div>
-                <Example
-                    title="한 줄 전체 폭 (width 1168)"
-                    description="신용/재무정보 재무비율진단. 폭만 넓어지고 높이 300 · 글자 · 점 크기는 같습니다."
-                >
-                    <MarkerLineChart
-                        width={1168}
-                        data={WIDE_DATA}
-                        series={WIDE_SERIES}
-                        ariaLabel="성장성 재무비율 예시"
-                    />
-                    <MarkerLineLegend series={WIDE_SERIES} className={LEGEND_CLASS} />
-                </Example>
-                <Example
-                    title="낮은 그림 (width 1168 · height 240)"
-                    description="활동성정보 에너지 사용량. 바닥선 y 200 · 항목 이름 y 230 으로 그림 영역만 줄어듭니다."
-                >
-                    <MarkerLineChart
-                        width={1168}
-                        height={240}
-                        data={WIDE_DATA}
-                        series={WIDE_SERIES.slice(0, 3)}
-                        ariaLabel="전기 사용량 예시"
-                    />
-                    <MarkerLineLegend series={WIDE_SERIES.slice(0, 3)} className={LEGEND_CLASS} />
-                </Example>
-                <CodeBlock code={USAGE_CODE} language="tsx" copyLabel="복사" />
-            </section>
-        </BaseCard>
-
-        <BaseCard>
-            <section aria-labelledby="mlc-rule" className="flex flex-col gap-6">
-                <SectionHeading id="mlc-rule" title="짜임 · 계열 모양" />
-                <ul className="typo-body-l-regular text-label-foreground flex list-disc flex-col gap-2 pl-5">
-                    <li>
-                        점은 항목 칸 가운데, 칸 사이 세로 점선(y 16 ~ 260), 바닥선 y 260, 항목 이름 y 290(19px)입니다.
-                    </li>
-                    <li>
-                        값 범위 — 모두 0 이상이면 0 ~ 큰 끝을 윗자리 단위로 올림(77.16 → 80). 음수가 있으면 작은 끝은
-                        윗자리 단위로 내리고 큰 끝은 그 1/5 단위로 올립니다(-1,640 ~ 2,370 → -2,000 ~ 2,400).
-                    </li>
-                    <li>값 글자는 적지 않습니다 — 값은 함께 두는 표와 숨김 목록으로 읽습니다.</li>
-                </ul>
-                <div className="overflow-x-auto">
-                    <table className="typo-body-m-regular text-foreground w-full">
-                        <caption className="sr-only">계열 순서별 선 · 점 모양</caption>
-                        <thead className="bg-muted">
-                            <tr>
-                                <th scope="col" className="px-4 py-3 text-start">
-                                    순서
-                                </th>
-                                <th scope="col" className="px-4 py-3 text-start">
-                                    선
-                                </th>
-                                <th scope="col" className="px-4 py-3 text-start">
-                                    점
-                                </th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {STYLE_ROWS.map(([order, line, marker]) => (
-                                <tr key={order} className="border-border border-b">
-                                    <th scope="row" className="px-4 py-3 text-start font-normal">
-                                        {order}
-                                    </th>
-                                    <td className="px-4 py-3">{line}</td>
-                                    <td className="px-4 py-3">{marker}</td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
-            </section>
-        </BaseCard>
-
-        <BaseCard>
-            <section aria-labelledby="mlc-edge" className="flex flex-col gap-6">
-                <SectionHeading id="mlc-edge" title="엣지 케이스">
-                    계열 수 · 항목 수 · 값 없음에 따라 모양을 맞춥니다.
-                </SectionHeading>
-                <div className="grid gap-6 xl:grid-cols-2">
-                    {EDGE_CASES.map((item) => (
-                        <Example key={item.key} title={item.title} description={item.description}>
-                            <MarkerLineChart data={item.data} series={item.series} ariaLabel={`${item.title} 예시`} />
-                            <MarkerLineLegend series={item.series} className={LEGEND_CLASS} />
+        <GuideSection
+            name="기본 사용"
+            description={
+                <>
+                    그림 폭 560 기준으로 그립니다.
+                    <br />
+                    범례(<code>MarkerLineLegend</code>)는 그래프 아래에 따로 둡니다.
+                </>
+            }
+        >
+            <GuideSubBlockGroup>
+                <GuideSubBlock title="예시">
+                    <div className="grid gap-6 xl:grid-cols-2">
+                        <Example title="주요재무비율" description="모두 0 이상 — 0 ~ 80(77.16 을 10 단위로 올림).">
+                            <MarkerLineChart data={RATIO_DATA} series={RATIO_SERIES} ariaLabel="주요재무비율 예시" />
+                            <MarkerLineLegend series={RATIO_SERIES} className={LEGEND_CLASS} />
                         </Example>
-                    ))}
-                </div>
-            </section>
-        </BaseCard>
+                        <Example title="현금흐름" description="음수가 있으면 작은 끝을 내려 0 선 아래까지 그립니다.">
+                            <MarkerLineChart data={CASH_DATA} series={CASH_SERIES} ariaLabel="현금흐름 예시" />
+                            <MarkerLineLegend series={CASH_SERIES} className={LEGEND_CLASS} />
+                        </Example>
+                    </div>
+                    <CodeBlock code={USAGE_CODE} language="tsx" copyLabel="복사" />
+                </GuideSubBlock>
+                <GuideSubBlock title="짜임 · 계열 모양">
+                    <GuideBulletList items={STRUCTURE_ITEMS} />
+                    <Table caption="계열 순서별 선 · 점 모양" columns={STYLE_COLUMNS} rows={STYLE_ROWS} size="md" />
+                </GuideSubBlock>
+            </GuideSubBlockGroup>
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="mlc-loading" className="flex flex-col gap-6">
-                <SectionHeading id="mlc-loading" title="불러오는 중 (MarkerLineChartSkeleton)">
-                    차트와 같은 그림 범위(560 × 300)에 바닥선 · 선 · 점 · 항목 이름 자리를 그립니다. PDF 템플릿은
-                    데이터를 받은 뒤 서버에서 바로 그려 스켈레톤 없이 나옵니다.
-                </SectionHeading>
-                <div className="grid gap-6 xl:grid-cols-2">
-                    <Example title="불러오는 중" description="회색 자리 · 깜빡임으로 불러오는 중임을 보입니다.">
-                        <MarkerLineChartSkeleton seriesCount={5} label="주요재무비율을 불러오는 중입니다." />
-                    </Example>
-                    <Example title="불러온 뒤" description="같은 자리에 차트가 그려집니다.">
-                        <MarkerLineChart data={RATIO_DATA} series={RATIO_SERIES} ariaLabel="불러온 뒤 예시" />
-                    </Example>
-                </div>
-                <CodeBlock code={LOADING_CODE} language="tsx" copyLabel="로딩 코드 복사" />
-            </section>
-        </BaseCard>
+        <GuideSection
+            name="변형"
+            description={
+                <>
+                    <code>width</code> · <code>height</code> 로 그림 크기를 바꿉니다. 글자 · 점 크기는 그대로입니다.
+                </>
+            }
+        >
+            <GuideSubBlockGroup>
+                <GuideSubBlock
+                    title="한 줄 전체 폭 (width 1168)"
+                    description="신용/재무정보 재무비율진단입니다. 폭만 넓어지고 높이 300 은 같습니다."
+                >
+                    <div className="border-subtle-3 bg-card flex flex-col gap-4 rounded-sm border p-6">
+                        <MarkerLineChart
+                            width={1168}
+                            data={WIDE_DATA}
+                            series={WIDE_SERIES}
+                            ariaLabel="성장성 재무비율 예시"
+                        />
+                        <MarkerLineLegend series={WIDE_SERIES} className={LEGEND_CLASS} />
+                    </div>
+                </GuideSubBlock>
+                <GuideSubBlock
+                    title="낮은 그림 (width 1168 · height 240)"
+                    description="활동성정보 에너지 사용량입니다. 바닥선 y 200 · 항목 이름 y 230 으로 그림 영역만 줄어듭니다."
+                >
+                    <div className="border-subtle-3 bg-card flex flex-col gap-4 rounded-sm border p-6">
+                        <MarkerLineChart
+                            width={1168}
+                            height={240}
+                            data={WIDE_DATA}
+                            series={WIDE_SERIES.slice(0, 3)}
+                            ariaLabel="전기 사용량 예시"
+                        />
+                        <MarkerLineLegend series={WIDE_SERIES.slice(0, 3)} className={LEGEND_CLASS} />
+                    </div>
+                </GuideSubBlock>
+            </GuideSubBlockGroup>
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="mlc-print" className="flex flex-col gap-6">
-                <SectionHeading id="mlc-print" title="K-BIGx PDF 템플릿에서">
-                    기업현황 재무현황 칸(폭 556) 안에서 표 → 그래프 → 범례 순서로 16 간격입니다. 신용/재무정보
-                    재무비율진단은 <code>width={'{1168}'}</code> 로 표 아래 30 · 범례는 그래프 아래 10 입니다. 확인
-                    화면:{' '}
-                    <Link
-                        href="/corp/k-bigx-report/innovation-growth-report/report-print?sections=company"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={LINK_CLASS}
-                    >
-                        K-BIGx 보고서 PDF 템플릿 기업현황
-                        <span className="sr-only"> (새 창)</span>
-                    </Link>
-                </SectionHeading>
-                <CodeBlock code={PRINT_CODE} language="tsx" copyLabel="복사" />
-            </section>
-        </BaseCard>
+        <GuideSection name="상태" description="계열 수 · 항목 수 · 값 없음에 따라 모양을 맞춥니다.">
+            <GuideSubBlockGroup>
+                <GuideSubBlock title="특이 값">
+                    <div className="grid gap-6 xl:grid-cols-2">
+                        {EDGE_CASES.map((item) => (
+                            <Example key={item.key} title={item.title} description={item.description}>
+                                <MarkerLineChart
+                                    data={item.data}
+                                    series={item.series}
+                                    ariaLabel={`${item.title} 예시`}
+                                />
+                                <MarkerLineLegend series={item.series} className={LEGEND_CLASS} />
+                            </Example>
+                        ))}
+                    </div>
+                </GuideSubBlock>
+                <GuideSubBlock
+                    title="불러오는 중 (MarkerLineChartSkeleton)"
+                    description={
+                        <>
+                            차트와 같은 그림 범위(560 × 300)에 바닥선 · 선 · 점 · 항목 이름 자리를 그립니다.
+                            <br />
+                            PDF 템플릿은 데이터를 받은 뒤 서버에서 바로 그려 스켈레톤 없이 나옵니다.
+                        </>
+                    }
+                >
+                    <div className="grid gap-6 xl:grid-cols-2">
+                        <Example title="불러오는 중" description="회색 자리 · 깜빡임으로 불러오는 중임을 보입니다.">
+                            <MarkerLineChartSkeleton seriesCount={5} label="주요재무비율을 불러오는 중입니다." />
+                        </Example>
+                        <Example title="불러온 뒤" description="같은 자리에 차트가 그려집니다.">
+                            <MarkerLineChart data={RATIO_DATA} series={RATIO_SERIES} ariaLabel="불러온 뒤 예시" />
+                        </Example>
+                    </div>
+                    <CodeBlock code={LOADING_CODE} language="tsx" copyLabel="로딩 코드 복사" />
+                </GuideSubBlock>
+            </GuideSubBlockGroup>
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="mlc-a11y" className="flex flex-col gap-6">
-                <SectionHeading id="mlc-a11y" title="접근성" />
-                <ul className="typo-body-l-regular text-label-foreground flex list-disc flex-col gap-2 pl-5">
-                    <li>
-                        그림은 <code>role=&quot;img&quot;</code> 와 <code>ariaLabel</code> 로 이름을 갖고, 계열마다
-                        기간별 값을 화면에 보이지 않는 목록으로도 읽어 줍니다[5.1.1].
-                    </li>
-                    <li>계열을 색 · 선 모양 · 점 모양 세 가지로 구분해 색만으로 정보를 전하지 않습니다[5.3.1].</li>
-                    <li>
-                        범례 견본 그림은 꾸밈이라 스크린리더가 읽지 않습니다(aria-hidden). 계열 이름은 글자로 읽습니다.
-                    </li>
-                    <li>
-                        스켈레톤은 <code>role=&quot;status&quot;</code> 와 숨김 문구로 불러오는 중임을 알립니다.
-                    </li>
-                </ul>
-            </section>
-        </BaseCard>
+        <GuideSection
+            name="조합 예시"
+            description={
+                <>
+                    K-BIGx PDF 템플릿 기업현황 재무현황 칸(폭 556) 안에서 표 → 그래프 → 범례 순서로 16 간격입니다.
+                    <br />
+                    신용/재무정보 재무비율진단은 <code>width={'{1168}'}</code> 로 표 아래 30 · 범례는 그래프 아래 10
+                    입니다.
+                </>
+            }
+        >
+            <GuideBulletList
+                items={[
+                    <>
+                        확인 화면:{' '}
+                        <Link
+                            href="/corp/k-bigx-report/innovation-growth-report/report-print?sections=company"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={LINK_CLASS}
+                        >
+                            K-BIGx 보고서 PDF 템플릿 기업현황
+                            <span className="sr-only"> (새 창)</span>
+                        </Link>
+                    </>,
+                ]}
+            />
+            <CodeBlock code={PRINT_CODE} language="tsx" copyLabel="복사" />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="mlc-props" className="flex flex-col gap-6">
-                <SectionHeading id="mlc-props" title="Props API">
+        <GuideSection name="데이터 연결">
+            <GuideBulletList items={DATA_ITEMS} />
+        </GuideSection>
+
+        <GuideSection name="컴포넌트 선택" description="계열 수와 쓰는 곳으로 고릅니다.">
+            <Table caption="선 그래프 선택 기준" columns={CHOICE_COLUMNS} rows={CHOICE_ROWS} size="md" />
+        </GuideSection>
+
+        <GuideSection name="접근성">
+            <GuideBulletList items={A11Y_ITEMS} />
+        </GuideSection>
+
+        <GuideSection
+            name="Props API"
+            description={
+                <>
                     <code>data</code> · <code>series</code> · <code>ariaLabel</code> 이 필수입니다.
-                </SectionHeading>
-                <PropsTable
-                    items={PROPS_ITEMS}
-                    caption="MarkerLineChart · MarkerLineLegend · MarkerLineChartSkeleton Props 목록"
-                />
-            </section>
-        </BaseCard>
+                </>
+            }
+        >
+            <PropsTable
+                items={PROPS_ITEMS}
+                caption="MarkerLineChart · MarkerLineLegend · MarkerLineChartSkeleton Props 목록"
+            />
+        </GuideSection>
     </GuidePageShell>
 )
 

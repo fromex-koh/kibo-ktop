@@ -2,15 +2,17 @@
 
 import type {Metadata} from 'next'
 import Link from 'next/link'
-import {BaseCard} from '@/components/composite/base-card'
 import {ReviewList, ReviewItem, ReviewSubItem} from '@/components/composite/review-list'
 import CodeBlock from '@/components/custom/code-block'
+import {GuideBulletList} from '@/components/custom/guide-lists'
 import GuidePageShell from '@/components/custom/guide-page-shell'
+import GuideSection from '@/components/custom/guide-section'
+import GuideSubBlock, {GuideSubBlockGroup} from '@/components/custom/guide-sub-block'
 import PropsTable from '@/components/custom/props-table'
 import {Table} from '@/components/custom/table'
 import {Badge} from '@/components/ui/badge'
 
-export const metadata: Metadata = {title: '검토 목록 (ReviewList)'}
+export const metadata: Metadata = {title: 'ReviewList'}
 
 const USAGE_CODE = `import {ReviewList, ReviewItem, ReviewSubItem} from '@/components/composite/review-list'
 
@@ -151,253 +153,265 @@ const CHOICE_ROWS = [
     },
 ] as const
 
+const DEMO_BOX = 'border-border rounded-md border p-6'
+
+const A11Y_ITEMS = [
+    <>
+        <code>ol</code> · <code>li</code> 로 마크업해 항목 순서가 전달됩니다[7.3.1].
+        <br />
+        화면의 &quot;01.&quot; 번호는 <code>aria-hidden</code> 이라 겹쳐 읽지 않습니다.
+    </>,
+    <>상태는 배지 글자로 전하며 색에만 의존하지 않습니다[5.3.1].</>,
+]
+
 const PROPS_ITEMS = [
-    ['ReviewList', 'children', 'ReviewItem 목록입니다. 순번을 01부터 자동 주입합니다.', '-', 'ReactNode'],
-    ['ReviewList', '...props', '목록 스타일과 네이티브 ol 속성을 전달합니다.', 'undefined', 'OlHTMLAttributes'],
-    ['ReviewItem', 'index', 'ReviewList 가 자동으로 넣는 순번입니다. 직접 넘기지 않습니다.', '1', 'number'],
-    ['ReviewItem', 'children', '검토할 항목 본문 또는 ReviewSubItem 목록입니다.', '-', 'ReactNode'],
+    ['ReviewList', 'children', 'ReviewItem 목록입니다. 순번을 01부터 자동으로 넣습니다.', 'undefined', 'ReactNode'],
+    ['ReviewList', 'className · ol 속성', 'ol 에 그대로 전달합니다.', 'undefined', "ComponentPropsWithoutRef<'ol'>"],
+    ['ReviewItem', 'children', '검토할 본문 또는 ReviewSubItem 목록입니다.', '필수', 'ReactNode'],
     [
         'ReviewItem',
         'badge',
-        '우측 상태 배지입니다. 문자열은 기본 확인 Badge로, ReactNode는 전달한 형태로 표시합니다.',
+        '오른쪽 상태 배지입니다. 문자열은 기본 확인 배지로, 엘리먼트는 그대로 그립니다.',
         'undefined',
         'ReactNode',
     ],
-    ['ReviewItem', 'description', '본문 아래 각주 설명입니다. 본문과 붙여 렌더됩니다.', 'undefined', 'ReactNode'],
-    ['ReviewItem', '...props', '항목 스타일과 네이티브 li 속성을 전달합니다.', 'undefined', 'LiHTMLAttributes'],
-    ['ReviewSubItem', 'children', '하위 행 본문입니다.', '-', 'ReactNode'],
+    [
+        'ReviewItem',
+        'description',
+        '본문 바로 아래 각주입니다. 하위 행 모드에서는 쓰지 않습니다.',
+        'undefined',
+        'ReactNode',
+    ],
+    ['ReviewItem', 'index', 'ReviewList 가 넣는 순번입니다. 직접 넘기지 않습니다.', '1', 'number'],
+    [
+        'ReviewItem',
+        'className · li 속성',
+        'li 에 그대로 전달합니다.',
+        'undefined',
+        "Omit<ComponentPropsWithoutRef<'li'>, 'children'>",
+    ],
+    ['ReviewSubItem', 'children', '하위 행 본문입니다.', '필수', 'ReactNode'],
     [
         'ReviewSubItem',
         'badge',
-        '하위 행 우측 상태 배지입니다. ReviewItem badge와 같은 규칙입니다.',
+        '하위 행 오른쪽 상태 배지입니다. ReviewItem 의 badge 와 같은 규칙입니다.',
         'undefined',
         'ReactNode',
     ],
-    ['ReviewSubItem', 'category', '행 앞에 붙는 분류 Badge입니다. 첫 줄 상단에 정렬됩니다.', 'undefined', 'ReactNode'],
-    ['ReviewSubItem', '...props', '하위 행 스타일과 네이티브 div 속성을 전달합니다.', 'undefined', 'HTMLAttributes'],
+    ['ReviewSubItem', 'category', '행 앞 분류 배지입니다. 첫 줄 위에 맞춥니다.', 'undefined', 'ReactNode'],
+    [
+        'ReviewSubItem',
+        'className · div 속성',
+        '행 div 에 그대로 전달합니다.',
+        'undefined',
+        "ComponentPropsWithoutRef<'div'>",
+    ],
 ] as const
 
 const ReviewListGuidePage = () => (
     <GuidePageShell
-        title="검토 목록 (ReviewList)"
-        description="입력·판정된 항목을 번호 순서로 확인하는 읽기 전용 목록입니다. 한 행은 번호, 본문, 우측 상태 배지로 이뤄집니다."
+        title="ReviewList"
+        description="입력 · 판정된 항목을 번호 순서로 확인하는 읽기 전용 목록입니다. 한 행은 번호 · 본문 · 오른쪽 상태 배지입니다."
+        related={['/component-guide/question-list', '/component-guide/badge', '/component-guide/summary-list']}
     >
-        <BaseCard>
-            <section aria-labelledby="rl-basic" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="rl-basic" className="typo-h4-bold">
-                        기본 사용과 변형
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        번호는 <code>ReviewList</code> 가 자식 순서대로 01부터 자동으로 매깁니다. 사용처에서 번호를 적지
-                        않습니다.
-                    </p>
-                </div>
-                <div className="border-subtle-3 divide-subtle-3 flex flex-col divide-y border-t">
-                    <div className="flex flex-col gap-4 py-8 last:pb-0">
-                        <h3 className="typo-title-m-bold text-foreground">기본</h3>
-                        <p className="typo-body-l-regular text-label-foreground">
-                            번호와 본문, <code>badge</code> 문자열이 기본 확인 배지(<code>info</code>)가 됩니다.
-                        </p>
-                        <div className="border-border rounded-md border p-6">
-                            <ReviewList>
-                                <ReviewItem badge="확인">
-                                    경영주는 최근 5년 이내 전문기술인력(박사/기능장/기술사) 자격을 취득하였다.
-                                </ReviewItem>
-                                <ReviewItem badge="확인">
-                                    ① 신청기술은 경쟁사간 기술적 차별화 또는 기술격차로 인해 안정적인 거래처를 확보할 수
-                                    있고 영업적 리스크가 낮다.
-                                </ReviewItem>
-                            </ReviewList>
-                        </div>
-                        <CodeBlock code={USAGE_CODE} language="tsx" copyLabel="복사" />
+        <GuideSection
+            name="기본 사용"
+            description={
+                <>
+                    번호는 <code>ReviewList</code> 가 자식 순서대로 01부터 매깁니다. 사용처에서 번호를 적지 않습니다.
+                    <br />
+                    <code>badge</code> 에 문자열을 넘기면 기본 확인 배지(<code>outline</code> · <code>info</code>)가
+                    됩니다.
+                </>
+            }
+        >
+            <div className={DEMO_BOX}>
+                <ReviewList>
+                    <ReviewItem badge="확인">
+                        경영주는 최근 5년 이내 전문기술인력(박사/기능장/기술사) 자격을 취득하였다.
+                    </ReviewItem>
+                    <ReviewItem badge="확인">
+                        ① 신청기술은 경쟁사간 기술적 차별화 또는 기술격차로 인해 안정적인 거래처를 확보할 수 있고 영업적
+                        리스크가 낮다.
+                    </ReviewItem>
+                </ReviewList>
+            </div>
+            <CodeBlock code={USAGE_CODE} language="tsx" copyLabel="복사" />
+        </GuideSection>
+
+        <GuideSection name="변형">
+            <GuideSubBlockGroup>
+                <GuideSubBlock
+                    title="하위 행"
+                    description={
+                        <>
+                            한 번호 아래 문장마다 상태가 다르면 <code>ReviewSubItem</code> 으로 나눕니다.
+                            <br />
+                            번호는 첫 행 위에 맞춰지고, 행 사이는 8px 입니다.
+                        </>
+                    }
+                >
+                    <div className={DEMO_BOX}>
+                        <ReviewList>
+                            <ReviewItem>
+                                <ReviewSubItem badge="확인">
+                                    (1) 신청기술은 동사가 지식재산권을 등록한 기술
+                                </ReviewSubItem>
+                                <ReviewSubItem badge="확인">
+                                    (2) 또는 정부 R&amp;D 과제를 수행한(중인) 기술에 해당한다.
+                                </ReviewSubItem>
+                            </ReviewItem>
+                        </ReviewList>
                     </div>
-                    <div className="flex flex-col gap-4 py-8 last:pb-0">
-                        <h3 className="typo-title-m-bold text-foreground">상태별 배지</h3>
-                        <p className="typo-body-l-regular text-label-foreground">
-                            배지에 엘리먼트를 넘기면 그대로 그립니다. 미응답은 <code>neutral</code>, 응답값은{' '}
-                            <code>secondary-purple</code> 입니다.
-                        </p>
-                        <div className="border-border rounded-md border p-6">
-                            <ReviewList>
-                                <ReviewItem badge="확인">
-                                    경영주는 최근 5년 이내 전문기술인력(박사/기능장/기술사) 자격을 취득하였다.
-                                </ReviewItem>
-                                <ReviewItem
-                                    badge={
-                                        <Badge variant="outline" color="neutral" shape="round" size="sm">
-                                            미응답
+                    <CodeBlock code={SUB_ITEM_CODE} language="tsx" copyLabel="복사" />
+                </GuideSubBlock>
+
+                <GuideSubBlock
+                    title="분류 배지"
+                    description={
+                        <>
+                            <code>ReviewSubItem</code> 의 <code>category</code> 는 행 앞 분류 배지 자리입니다. 첫 줄
+                            위에 맞춰집니다.
+                        </>
+                    }
+                >
+                    <div className={DEMO_BOX}>
+                        <ReviewList>
+                            <ReviewItem>
+                                <ReviewSubItem
+                                    category={
+                                        <Badge variant="solid-pastel" color="secondary-green" shape="round">
+                                            제조
                                         </Badge>
                                     }
+                                    badge="확인"
                                 >
-                                    경영주는 출원인 또는 발명자로 등록한 특허/실용신안이 있다. (KIPRIS에서 확인 가능한
-                                    경우만 해당함)
-                                </ReviewItem>
-                                <ReviewItem
-                                    badge={
-                                        <Badge variant="outline" color="secondary-purple" shape="round" size="sm">
-                                            3단계
+                                    신청기술이 적용된 제품 생산 시, 생산과정이 외주가공 또는 자체제작 을 통해
+                                    이루어진다.
+                                </ReviewSubItem>
+                                <ReviewSubItem
+                                    category={
+                                        <Badge variant="solid-pastel" color="secondary-purple" shape="round">
+                                            서비스
                                         </Badge>
                                     }
+                                    badge="확인"
                                 >
-                                    신청기술의 기술성숙도(TRL)는 [3] 단계에 해당한다.
-                                </ReviewItem>
-                                <ReviewItem
-                                    badge={
-                                        <Badge variant="outline" color="secondary-purple" shape="round" size="sm">
-                                            성장초기
-                                        </Badge>
-                                    }
-                                >
-                                    신청기술은 [성장초기] 기술이다.
-                                </ReviewItem>
-                            </ReviewList>
-                        </div>
-                        <CodeBlock code={STATUS_CODE} language="tsx" copyLabel="복사" />
+                                    신청기술이 적용된 제품/서비스 제작 시, 제작과정이 외주인력 또는 자체인력을 통해
+                                    이루어진다.
+                                </ReviewSubItem>
+                            </ReviewItem>
+                        </ReviewList>
                     </div>
-                    <div className="flex flex-col gap-4 py-8 last:pb-0">
-                        <h3 className="typo-title-m-bold text-foreground">하위 행</h3>
-                        <p className="typo-body-l-regular text-label-foreground">
-                            한 번호 아래 문장마다 상태가 다르면 <code>ReviewSubItem</code> 으로 나눕니다. 번호는 첫 행에
-                            맞춰집니다.
-                        </p>
-                        <div className="border-border rounded-md border p-6">
-                            <ReviewList>
-                                <ReviewItem>
-                                    <ReviewSubItem badge="확인">
-                                        (1) 신청기술은 동사가 지식재산권을 등록한 기술
-                                    </ReviewSubItem>
-                                    <ReviewSubItem badge="확인">
-                                        (2) 또는 정부 R&amp;D 과제를 수행한(중인) 기술에 해당한다.
-                                    </ReviewSubItem>
-                                </ReviewItem>
-                            </ReviewList>
-                        </div>
-                        <CodeBlock code={SUB_ITEM_CODE} language="tsx" copyLabel="복사" />
+                    <CodeBlock code={CATEGORY_CODE} language="tsx" copyLabel="복사" />
+                </GuideSubBlock>
+
+                <GuideSubBlock
+                    title="각주"
+                    description={
+                        <>
+                            <code>description</code> 은 본문 바로 아래에 붙습니다.
+                            <br />
+                            상태 배지는 본문 · 각주 묶음의 세로 가운데에 놓입니다.
+                        </>
+                    }
+                >
+                    <div className={DEMO_BOX}>
+                        <ReviewList>
+                            <ReviewItem
+                                description="* '타 분야의 제품/서비스/산업에 적용' 또는 '글로벌 시장으로의 확장(수출)'"
+                                badge={
+                                    <Badge variant="outline" color="neutral" shape="round" size="sm">
+                                        미응답
+                                    </Badge>
+                                }
+                            >
+                                신청기술은 확장성*이 구체적으로 존재한다.
+                            </ReviewItem>
+                        </ReviewList>
                     </div>
-                    <div className="flex flex-col gap-4 py-8 last:pb-0">
-                        <h3 className="typo-title-m-bold text-foreground">분류 배지</h3>
-                        <p className="typo-body-l-regular text-label-foreground">
-                            <code>category</code> 는 행 앞 분류 배지 자리입니다. 첫 줄 상단에 맞춰집니다.
-                        </p>
-                        <div className="border-border rounded-md border p-6">
-                            <ReviewList>
-                                <ReviewItem>
-                                    <ReviewSubItem
-                                        category={
-                                            <Badge variant="solid-pastel" color="secondary-green" shape="round">
-                                                제조
-                                            </Badge>
-                                        }
-                                        badge="확인"
-                                    >
-                                        신청기술이 적용된 제품 생산 시, 생산과정이 외주가공 또는 자체제작 을 통해
-                                        이루어진다.
-                                    </ReviewSubItem>
-                                    <ReviewSubItem
-                                        category={
-                                            <Badge variant="solid-pastel" color="secondary-purple" shape="round">
-                                                서비스
-                                            </Badge>
-                                        }
-                                        badge="확인"
-                                    >
-                                        신청기술이 적용된 제품/서비스 제작 시, 제작과정이 외주인력 또는 자체인력을 통해
-                                        이루어진다.
-                                    </ReviewSubItem>
-                                </ReviewItem>
-                            </ReviewList>
-                        </div>
-                        <CodeBlock code={CATEGORY_CODE} language="tsx" copyLabel="복사" />
-                    </div>
-                    <div className="flex flex-col gap-4 py-8 last:pb-0">
-                        <h3 className="typo-title-m-bold text-foreground">각주</h3>
-                        <p className="typo-body-l-regular text-label-foreground">
-                            <code>description</code> 은 본문 바로 아래에 붙고, 상태 배지는 본문과 각주 블록의 세로
-                            중앙에 놓입니다.
-                        </p>
-                        <div className="border-border rounded-md border p-6">
-                            <ReviewList>
-                                <ReviewItem
-                                    description="* '타 분야의 제품/서비스/산업에 적용' 또는 '글로벌 시장으로의 확장(수출)'"
-                                    badge={
-                                        <Badge variant="outline" color="neutral" shape="round" size="sm">
-                                            미응답
-                                        </Badge>
-                                    }
-                                >
-                                    신청기술은 확장성*이 구체적으로 존재한다.
-                                </ReviewItem>
-                            </ReviewList>
-                        </div>
-                        <CodeBlock code={DESCRIPTION_CODE} language="tsx" copyLabel="복사" />
-                    </div>
-                    <div className="flex flex-col gap-4 py-8 last:pb-0">
-                        <h3 className="typo-title-m-bold text-foreground">배지 없음</h3>
-                        <p className="typo-body-l-regular text-label-foreground">
+                    <CodeBlock code={DESCRIPTION_CODE} language="tsx" copyLabel="복사" />
+                </GuideSubBlock>
+
+                <GuideSubBlock
+                    title="배지 없음"
+                    description={
+                        <>
                             <code>badge</code> 를 생략하면 번호와 본문만 그립니다.
-                        </p>
-                        <div className="border-border rounded-md border p-6">
-                            <ReviewList>
-                                <ReviewItem>제출 서류는 최근 3개월 이내 발급본이어야 합니다.</ReviewItem>
-                                <ReviewItem>모든 항목은 필수 입력입니다.</ReviewItem>
-                            </ReviewList>
-                        </div>
-                        <CodeBlock code={NO_BADGE_CODE} language="tsx" copyLabel="복사" />
+                        </>
+                    }
+                >
+                    <div className={DEMO_BOX}>
+                        <ReviewList>
+                            <ReviewItem>제출 서류는 최근 3개월 이내 발급본이어야 합니다.</ReviewItem>
+                            <ReviewItem>모든 항목은 필수 입력입니다.</ReviewItem>
+                        </ReviewList>
                     </div>
-                </div>
-            </section>
-        </BaseCard>
+                    <CodeBlock code={NO_BADGE_CODE} language="tsx" copyLabel="복사" />
+                </GuideSubBlock>
+            </GuideSubBlockGroup>
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="rl-choice" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="rl-choice" className="typo-h4-bold">
-                        컴포넌트 선택
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        이름이 비슷한 목록이 많습니다. 담는 내용으로 고릅니다.
-                    </p>
-                </div>
-                <Table caption="목록 컴포넌트 선택 기준" columns={CHOICE_COLUMNS} rows={CHOICE_ROWS} size="md" />
-            </section>
-        </BaseCard>
+        <GuideSection
+            name="상태"
+            description={
+                <>
+                    배지에 엘리먼트를 넘기면 그대로 그립니다.
+                    <br />
+                    확인은 <code>info</code>, 미응답은 <code>neutral</code>, 응답값은 <code>secondary-purple</code>{' '}
+                    입니다(모두 <code>outline</code> · <code>round</code> · <code>sm</code>).
+                </>
+            }
+        >
+            <div className={DEMO_BOX}>
+                <ReviewList>
+                    <ReviewItem badge="확인">
+                        경영주는 최근 5년 이내 전문기술인력(박사/기능장/기술사) 자격을 취득하였다.
+                    </ReviewItem>
+                    <ReviewItem
+                        badge={
+                            <Badge variant="outline" color="neutral" shape="round" size="sm">
+                                미응답
+                            </Badge>
+                        }
+                    >
+                        경영주는 출원인 또는 발명자로 등록한 특허/실용신안이 있다. (KIPRIS에서 확인 가능한 경우만
+                        해당함)
+                    </ReviewItem>
+                    <ReviewItem
+                        badge={
+                            <Badge variant="outline" color="secondary-purple" shape="round" size="sm">
+                                3단계
+                            </Badge>
+                        }
+                    >
+                        신청기술의 기술성숙도(TRL)는 [3] 단계에 해당한다.
+                    </ReviewItem>
+                    <ReviewItem
+                        badge={
+                            <Badge variant="outline" color="secondary-purple" shape="round" size="sm">
+                                성장초기
+                            </Badge>
+                        }
+                    >
+                        신청기술은 [성장초기] 기술이다.
+                    </ReviewItem>
+                </ReviewList>
+            </div>
+            <CodeBlock code={STATUS_CODE} language="tsx" copyLabel="복사" />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="rl-a11y" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="rl-a11y" className="typo-h4-bold">
-                        접근성
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        구조와 읽기 순서는 컴포넌트가 처리합니다.
-                    </p>
-                </div>
-                <ul className="typo-body-l-regular text-label-foreground flex list-disc flex-col gap-2 pl-5">
-                    <li>
-                        <code>ol</code> · <code>li</code> 로 마크업해 항목 순서가 전달됩니다. 화면의 번호는{' '}
-                        <code>aria-hidden</code> 이라 중복해서 읽지 않습니다[7.3.1].
-                    </li>
-                    <li>상태는 배지 글자로 전달하며 색에만 의존하지 않습니다[5.3.1].</li>
-                </ul>
-            </section>
-        </BaseCard>
+        <GuideSection name="컴포넌트 선택" description="이름이 비슷한 목록이 많습니다. 담는 내용으로 고릅니다.">
+            <Table caption="목록 컴포넌트 선택 기준" columns={CHOICE_COLUMNS} rows={CHOICE_ROWS} size="md" />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="rl-props" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="rl-props" className="typo-h4-bold">
-                        Props API
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        <code>ReviewList</code> · <code>ReviewItem</code> · <code>ReviewSubItem</code> 의 속성입니다. 각
-                        요소의 네이티브 속성(<code>ol</code> · <code>li</code> · <code>div</code>)도 그대로 넘길 수
-                        있습니다.
-                    </p>
-                </div>
-                <PropsTable items={PROPS_ITEMS} caption="ReviewList와 ReviewItem, ReviewSubItem Props 목록" />
-            </section>
-        </BaseCard>
+        <GuideSection name="접근성">
+            <GuideBulletList items={A11Y_ITEMS} />
+        </GuideSection>
+
+        <GuideSection name="Props API">
+            <PropsTable items={PROPS_ITEMS} caption="ReviewList와 ReviewItem, ReviewSubItem Props 목록" />
+        </GuideSection>
     </GuidePageShell>
 )
 

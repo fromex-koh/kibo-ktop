@@ -90,7 +90,7 @@ const ConsentListFormDemoBody = ({onReset}: FormResetProps) => {
                             title={item.title}
                             description={item.description}
                             action={
-                                <Button variant="text" size="lg">
+                                <Button variant="text" size="lg" aria-label={`${item.title} 내용보기`}>
                                     내용보기
                                     <ChevronRight aria-hidden="true" />
                                 </Button>

@@ -2,10 +2,11 @@
 
 import type {Metadata} from 'next'
 import Link from 'next/link'
-import type {ReactNode} from 'react'
-import {BaseCard} from '@/components/composite/base-card'
 import CodeBlock from '@/components/custom/code-block'
+import {GuideBulletList} from '@/components/custom/guide-lists'
 import GuidePageShell from '@/components/custom/guide-page-shell'
+import GuideSection from '@/components/custom/guide-section'
+import GuideSubBlock, {GuideSubBlockGroup} from '@/components/custom/guide-sub-block'
 import PropsTable from '@/components/custom/props-table'
 import {Table} from '@/components/custom/table'
 import {
@@ -18,7 +19,7 @@ import {
     SelectableCardFormDemo,
 } from './selectable-card-demo'
 
-export const metadata: Metadata = {title: '선택 카드 (SelectableCard)'}
+export const metadata: Metadata = {title: 'SelectableCard'}
 
 const USAGE_CODE = `import {SelectableCard, SelectableCardGroup} from '@/components/composite/selectable-card'
 
@@ -164,9 +165,14 @@ const FORM_CODE = `<form onSubmit={handleSubmit}>
   <Button type="submit" variant="default" size="sm">신청 내용 확인</Button>
 </form>`
 
+const INSET_CODE = `{/* 동의서 카드처럼 상하좌우 여백을 같게 둘 때 */}
+<SelectableCard control="checkbox" inset="compact" checked={agreed} onCheckedChange={setAgreed}>
+  고객정보 활용에 동의합니다.
+</SelectableCard>`
+
 const PROPS_ITEMS = [
-    ['SelectableCardGroup', 'name', '폼 제출 시 필드 이름.', 'undefined', 'string'],
-    ['SelectableCardGroup', 'aria-label · aria-labelledby', '그룹의 이름. 둘 중 하나를 줍니다.', '—', 'string'],
+    ['SelectableCardGroup', 'name', '폼 제출 필드 이름입니다.', 'undefined', 'string'],
+    ['SelectableCardGroup', 'aria-label · aria-labelledby', '그룹 이름입니다. 둘 중 하나를 줍니다.', '—', 'string'],
     [
         'SelectableCardGroup',
         'value · onValueChange',
@@ -174,44 +180,61 @@ const PROPS_ITEMS = [
         'undefined',
         'string · (value: string) => void',
     ],
-    ['SelectableCardGroup', 'defaultValue', '초기 선택값(비제어).', 'undefined', 'string'],
-    ['SelectableCardGroup', 'required', '필수 선택 여부.', 'false', 'boolean'],
+    ['SelectableCardGroup', 'defaultValue', '비제어 초기 선택값입니다.', 'undefined', 'string'],
     [
         'SelectableCardGroup',
-        'disabled',
-        '그룹 안의 카드를 모두 비활성으로 둡니다(Radix RadioGroup 속성).',
-        'false',
-        'boolean',
+        'required · form',
+        '필수 선택 여부 · 연결할 form 의 id 입니다.',
+        'false · undefined',
+        'boolean · string',
     ],
-    ['SelectableCardGroup', 'form', '연결할 form 의 id.', 'undefined', 'string'],
-    ['SelectableCardGroup', 'className', '열 수 · 간격 등 배치. 기본은 1단 grid 입니다.', 'undefined', 'string'],
+    ['SelectableCardGroup', 'disabled', '그룹 안의 카드를 모두 비활성으로 둡니다.', 'false', 'boolean'],
+    [
+        'SelectableCardGroup',
+        'className',
+        '열 수 · 간격을 줍니다. 기본 배치 grid w-full gap-2 뒤에 덧붙습니다.',
+        'undefined',
+        'string',
+    ],
     [
         'SelectableCard',
         'control',
-        '선택 방식. radio 는 SelectableCardGroup 안에서만 씁니다.',
+        '선택 방식입니다. radio 는 SelectableCardGroup 안에서만 씁니다.',
         "'checkbox'",
         "'radio' | 'checkbox'",
     ],
-    ['SelectableCard', 'children', '카드의 라벨.', '—', 'ReactNode'],
-    ['SelectableCard', 'value', 'radio 는 필수이며 항목을 구분하는 값. checkbox 는 폼 제출값입니다.', '—', 'string'],
+    ['SelectableCard', 'children', '카드 라벨입니다(필수).', '—', 'ReactNode'],
+    [
+        'SelectableCard',
+        'value',
+        'radio 는 필수이며 항목을 구분하는 값입니다. checkbox 는 폼 제출값입니다(생략하면 on).',
+        '—',
+        'string',
+    ],
     [
         'SelectableCard',
         'checked · onCheckedChange',
-        'checkbox 의 선택 상태를 바깥에서 관리할 때 씁니다.',
+        'checkbox 선택 상태를 바깥에서 관리할 때 씁니다.',
         'undefined',
         'boolean · (checked: boolean) => void',
     ],
-    ['SelectableCard', 'defaultChecked', 'checkbox 의 초기 선택 상태(비제어).', 'undefined', 'boolean'],
-    ['SelectableCard', 'name', 'checkbox 의 폼 제출 필드 이름.', 'undefined', 'string'],
+    ['SelectableCard', 'defaultChecked', 'checkbox 비제어 초기 상태입니다.', 'undefined', 'boolean'],
+    ['SelectableCard', 'name', 'checkbox 폼 제출 필드 이름입니다.', 'undefined', 'string'],
     [
         'SelectableCard',
         'required · form',
-        'checkbox 의 필수 여부 · 연결할 form 의 id.',
+        'checkbox 필수 여부 · 연결할 form 의 id 입니다.',
         'undefined',
         'boolean · string',
     ],
     ['SelectableCard', 'disabled', '선택할 수 없고 폼 제출에서 빠집니다.', 'undefined', 'boolean'],
-    ['SelectableCard', 'badges', '카드 오른쪽 끝에 놓을 Badge. 여러 개면 나란히 나열됩니다.', 'undefined', 'ReactNode'],
+    [
+        'SelectableCard',
+        'badges',
+        '카드 오른쪽 끝 Badge 입니다. 여러 개면 4px 간격으로 나열됩니다.',
+        'undefined',
+        'ReactNode',
+    ],
     [
         'SelectableCard',
         'onClick',
@@ -219,16 +242,22 @@ const PROPS_ITEMS = [
         'undefined',
         '() => void',
     ],
-    ['SelectableCard', 'id', '내부 컨트롤의 id. 생략하면 자동으로 만들어집니다.', '자동 생성', 'string'],
+    ['SelectableCard', 'id', '내부 컨트롤의 id 입니다.', '자동 생성', 'string'],
     [
         'SelectableCard',
         'inset',
-        '768px 이상 안쪽 여백. default 는 좌우 40 · 상하 24px, compact 는 상하좌우 32px(고객정보활용동의 카드). 768px 미만은 좌우 16 · 상하 24px.',
+        '768px 이상 안쪽 여백입니다. 768px 미만은 둘 다 좌우 16 · 상하 24px.',
         "'default'",
         "'default' | 'compact'",
     ],
-    ['SelectableCard', 'labelClassName', '라벨에 덧붙일 클래스.', 'undefined', 'string'],
-    ['SelectableCard', 'className', '카드에 덧붙일 클래스.', 'undefined', 'string'],
+    ['SelectableCard', 'labelClassName', '라벨에 덧붙일 클래스입니다.', 'undefined', 'string'],
+    [
+        'SelectableCard',
+        'className',
+        '카드에 덧붙일 클래스입니다. 공통 스타일은 theme/selectable-card.variants.ts 에서 바꿉니다.',
+        'undefined',
+        'string',
+    ],
 ] as const
 
 // control 별 차이 — 어느 쪽을 쓸지와 넘길 값을 먼저 보여 준다.
@@ -248,7 +277,9 @@ const CONTROL_ROWS = [
             <span key="state">
                 <code>SelectableCardGroup</code> 의 <code>value</code> · <code>onValueChange</code>
             </span>,
-            <code key="label">typo-title-l-bold</code>,
+            <span key="label">
+                <code>typo-title-l-bold</code> 고정
+            </span>,
         ],
     },
     {
@@ -268,6 +299,55 @@ const CONTROL_ROWS = [
     },
 ] as const
 
+const INSET_COLUMNS = [
+    {key: 'inset', header: 'inset', align: 'start', rowHeader: true},
+    {key: 'padding', header: '768px 이상 여백', align: 'start'},
+    {key: 'use', header: '쓰는 곳', align: 'start', wrap: true},
+] as const
+
+const INSET_ROWS = [
+    {
+        key: 'default',
+        cells: [
+            <span key="inset">
+                <code>default</code> (기본값)
+            </span>,
+            '좌우 40 · 상하 24px',
+            '일반 선택 카드',
+        ],
+    },
+    {key: 'compact', cells: [<code key="inset">compact</code>, '상하좌우 32px', '동의서 카드와 여백을 맞출 때']},
+] as const
+
+const STATE_COLUMNS = [
+    {key: 'state', header: '상태', align: 'start', rowHeader: true},
+    {key: 'look', header: '모습', align: 'start', wrap: true},
+    {key: 'how', header: '지정 방법', align: 'start', wrap: true},
+] as const
+
+const STATE_ROWS = [
+    {key: 'default', cells: ['미선택', '면 bg-surface, 테두리 없음', '기본']},
+    {
+        key: 'checked',
+        cells: [
+            '선택',
+            '테두리 border-primary · 면 bg-primary-subtle + 컨트롤 표시',
+            <span key="how">
+                radio 는 그룹 <code>value</code>, checkbox 는 <code>checked</code>
+            </span>,
+        ],
+    },
+    {
+        key: 'disabled',
+        cells: [
+            '비활성',
+            '면 bg-control-disabled · 글자 text-disabled. 선택돼 있으면 테두리 border-disabled-subtle',
+            <code key="how">disabled</code>,
+        ],
+    },
+    {key: 'focus', cells: ['포커스', '카드 바깥 2px 외곽선(outline-ring)', '키보드로 컨트롤에 포커스']},
+] as const
+
 const LINK_CLASS = 'text-primary-strong underline underline-offset-4'
 
 const CHOICE_COLUMNS = [
@@ -282,23 +362,33 @@ const CHOICE_ROWS = [
         cells: [
             '한 줄 라벨(+ 배지)을 카드째 눌러 선택',
             <code key="component">SelectableCard</code>,
-            '동의 범위, 확인 동의처럼 문장 하나가 선택지입니다. 컨트롤 표시(동그라미·체크)가 있습니다.',
+            '하나(radio) 또는 여러 개(checkbox). 컨트롤 표시가 있습니다.',
+        ],
+    },
+    {
+        key: 'list-card',
+        cells: [
+            '건수가 많은 검색 결과에서 한 건 선택',
+            <Link key="component" href="/component-guide/selectable-list-card" className={LINK_CLASS}>
+                SelectableListCard
+            </Link>,
+            '하나만. 1열 한 줄 카드에 라디오 표시가 있습니다.',
         ],
     },
     {
         key: 'info-card',
         cells: [
-            '이름·값 여러 줄을 담은 카드 중 하나 선택',
+            '이름 · 값 여러 줄을 나란히 비교해 선택',
             <Link key="component" href="/component-guide/selectable-info-card" className={LINK_CLASS}>
                 SelectableInfoCard
             </Link>,
-            '항목 이름 · 값 여러 줄로 된 정보 카드입니다. 컨트롤 표시 없이 테두리로 선택을 보입니다.',
+            '하나만. 2열 카드이고 컨트롤 표시 없이 테두리로 선택을 보입니다.',
         ],
     },
     {
         key: 'radio-card',
         cells: [
-            '일러스트·부가 정보가 있는 큰 선택지',
+            '일러스트 · 부가 정보가 있는 큰 선택지',
             <span key="component">
                 <Link href="/component-guide/radio-card" className={LINK_CLASS}>
                     RadioCard
@@ -308,13 +398,13 @@ const CHOICE_ROWS = [
                     OptionCard
                 </Link>
             </span>,
-            '라벨 한 줄보다 많은 내용을 담을 때 씁니다.',
+            '라벨 한 줄보다 많은 내용을 담습니다.',
         ],
     },
     {
         key: 'chip',
         cells: [
-            '짧은 값을 작게 고름',
+            '짧은 값을 작게 선택',
             <span key="component">
                 <Link href="/component-guide/chip" className={LINK_CLASS}>
                     Chip
@@ -345,211 +435,168 @@ const CHOICE_ROWS = [
     },
 ] as const
 
-// 소제목 블록 — 설명 · 미리보기 · 코드를 한 묶음으로 둔다.
-type GuideCaseProps = {title: string; description: ReactNode; code: string; children: ReactNode}
-
-const GuideCase = ({title, description, code, children}: GuideCaseProps) => (
-    <div className="flex flex-col gap-4 py-8 last:pb-0">
-        <h3 className="typo-title-m-bold text-foreground">{title}</h3>
-        <p className="typo-body-l-regular text-label-foreground">{description}</p>
-        {children}
-        <CodeBlock code={code} language="tsx" copyLabel="복사" />
-    </div>
-)
+const A11Y_ITEMS = [
+    <>
+        라벨 · 배지 글자가 <code>aria-labelledby</code> 로 컨트롤 이름이 됩니다[7.4.1].
+        <br />
+        <code>aria-label</code> 을 따로 넣지 않습니다.
+    </>,
+    <>
+        <code>SelectableCardGroup</code> 에는 <code>aria-label</code> 또는 <code>aria-labelledby</code> 로 그룹 이름을
+        줍니다[7.4.1].
+        <br />
+        checkbox 카드 여러 장은 <code>fieldset</code> · <code>legend</code> 로 묶습니다.
+    </>,
+    <>선택 상태는 테두리 · 면 색과 함께 컨트롤 표시로도 전합니다[5.3.1].</>,
+    <>
+        카드의 빈 영역을 눌러도 컨트롤이 눌립니다[6.1.3].
+        <br />
+        카드 안의 링크 · 버튼은 자기 동작만 합니다.
+    </>,
+    <>
+        radio 는 방향키, checkbox 는 <kbd>Space</kbd> 로 고릅니다[6.1.1].
+        <br />
+        포커스는 카드 외곽선으로 표시됩니다[6.1.2].
+    </>,
+]
 
 const SelectableCardGuidePage = () => (
     <GuidePageShell
-        title="선택 카드 (SelectableCard)"
-        description="카드 전체를 눌러 선택하는 컨트롤입니다. control 로 단일 선택(radio)과 독립 선택(checkbox)을 정합니다."
+        title="SelectableCard"
+        description="카드 전체를 눌러 고르는 선택 컨트롤입니다. control 로 단일 선택(radio)과 독립 선택(checkbox)을 정합니다."
+        related={[
+            '/component-guide/selectable-list-card',
+            '/component-guide/selectable-info-card',
+            '/component-guide/radio',
+            '/component-guide/checkbox',
+        ]}
     >
-        <BaseCard>
-            <section aria-labelledby="sc-usage" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="sc-usage" className="typo-h4-bold">
-                        기본 사용
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        라벨은 children, 오른쪽 끝 뱃지는 <code>badges</code> 로 넘깁니다. 카드의 빈 영역을 누르면
-                        컨트롤이 눌리고, 카드 안의 링크 · 버튼은 자체 동작만 합니다. 라디오와 체크박스는{' '}
-                        <code>control</code> 로 고릅니다.
-                    </p>
-                </div>
-                <Table caption="control 별 사용 기준" columns={CONTROL_COLUMNS} rows={CONTROL_ROWS} size="md" />
-                <CodeBlock code={USAGE_CODE} language="tsx" copyLabel="복사" />
-            </section>
-        </BaseCard>
+        <GuideSection
+            name="기본 사용"
+            description={
+                <>
+                    라벨은 <code>children</code>, 오른쪽 끝 배지는 <code>badges</code> 로 넘깁니다.
+                    <br />
+                    radio 는 <code>SelectableCardGroup</code> 으로 감싸고, checkbox 는 카드 하나씩 씁니다.
+                </>
+            }
+        >
+            <Table caption="control 별 사용 기준" columns={CONTROL_COLUMNS} rows={CONTROL_ROWS} size="md" />
+            <CodeBlock code={USAGE_CODE} language="tsx" copyLabel="복사" />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="sc-radio" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="sc-radio" className="typo-h4-bold">
-                        단일 선택 (radio)
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        반드시 <code>SelectableCardGroup</code> 으로 감싸고 카드에는 <code>value</code> 를 넘깁니다. 열
-                        수와 간격은 그룹 <code>className</code> 에 줍니다(예: <code>gap-4 xl:grid-cols-2</code>).
-                    </p>
-                </div>
+        <GuideSection name="변형">
+            <GuideSubBlockGroup>
+                <GuideSubBlock
+                    title="단일 선택 (radio)"
+                    description={
+                        <>
+                            제어(<code>value</code> · <code>onValueChange</code>) · 비제어(<code>defaultValue</code>)
+                            모두 됩니다.
+                            <br />열 수와 간격은 그룹 <code>className</code> 에 줍니다(예:{' '}
+                            <code>gap-4 xl:grid-cols-2</code>
+                            ).
+                        </>
+                    }
+                >
+                    <RadioBasicDemo />
+                    <CodeBlock code={RADIO_BASIC_CODE} language="tsx" copyLabel="복사" />
+                </GuideSubBlock>
 
-                <div className="border-subtle-3 divide-subtle-3 flex flex-col divide-y border-t">
-                    <GuideCase
-                        title="기본"
-                        description={
-                            <>
-                                선택값은 <code>value</code> · <code>onValueChange</code>(제어) 또는{' '}
-                                <code>defaultValue</code>(비제어)로 관리합니다.
-                            </>
-                        }
-                        code={RADIO_BASIC_CODE}
-                    >
-                        <RadioBasicDemo />
-                    </GuideCase>
+                <GuideSubBlock
+                    title="독립 선택 (checkbox)"
+                    description={
+                        <>
+                            그룹으로 감싸지 않고 카드마다 상태를 관리합니다.
+                            <br />
+                            여러 장은 <code>flex flex-col gap-4</code> 로 쌓습니다.
+                        </>
+                    }
+                >
+                    <CheckboxBasicDemo />
+                    <CodeBlock code={CHECKBOX_BASIC_CODE} language="tsx" copyLabel="복사" />
+                </GuideSubBlock>
 
-                    <GuideCase
-                        title="뱃지"
-                        description={
-                            <>
-                                <code>badges</code> 에 Badge 를 하나 또는 여러 개 넘깁니다.
-                            </>
-                        }
-                        code={RADIO_BADGE_CODE}
-                    >
-                        <RadioBadgeDemo />
-                    </GuideCase>
+                <GuideSubBlock
+                    title="배지"
+                    description={
+                        <>
+                            <code>badges</code> 에 Badge 를 하나 또는 여러 개 넘깁니다. radio · checkbox 모두 같습니다.
+                        </>
+                    }
+                >
+                    <RadioBadgeDemo />
+                    <CodeBlock code={RADIO_BADGE_CODE} language="tsx" copyLabel="복사" />
+                    <CheckboxBadgeDemo />
+                    <CodeBlock code={CHECKBOX_BADGE_CODE} language="tsx" copyLabel="복사" />
+                </GuideSubBlock>
 
-                    <GuideCase
-                        title="비활성"
-                        description={
-                            <>
-                                <code>disabled</code> 카드는 선택할 수 없고 폼 제출에서 빠집니다.
-                            </>
-                        }
-                        code={RADIO_DISABLED_CODE}
-                    >
-                        <RadioDisabledDemo />
-                    </GuideCase>
-                </div>
-            </section>
-        </BaseCard>
+                <GuideSubBlock title="안쪽 여백 (inset)" description="768px 이상에서만 달라집니다.">
+                    <Table caption="inset 별 안쪽 여백" columns={INSET_COLUMNS} rows={INSET_ROWS} size="md" />
+                    <CodeBlock code={INSET_CODE} language="tsx" copyLabel="복사" />
+                </GuideSubBlock>
+            </GuideSubBlockGroup>
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="sc-checkbox" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="sc-checkbox" className="typo-h4-bold">
-                        독립 선택 (checkbox)
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        그룹으로 감싸지 않고 카드마다 상태를 관리합니다. 여러 장은 <code>flex flex-col gap-4</code> 로
-                        쌓습니다.
-                    </p>
-                </div>
+        <GuideSection name="상태">
+            <GuideSubBlockGroup>
+                <GuideSubBlock title="상태 표">
+                    <Table caption="SelectableCard 상태" columns={STATE_COLUMNS} rows={STATE_ROWS} size="md" />
+                </GuideSubBlock>
 
-                <div className="border-subtle-3 divide-subtle-3 flex flex-col divide-y border-t">
-                    <GuideCase
-                        title="기본"
-                        description={
-                            <>
-                                <code>checked</code> · <code>onCheckedChange</code>(제어) 또는{' '}
-                                <code>defaultChecked</code>(비제어)로 관리합니다.
-                            </>
-                        }
-                        code={CHECKBOX_BASIC_CODE}
-                    >
-                        <CheckboxBasicDemo />
-                    </GuideCase>
+                <GuideSubBlock
+                    title="비활성"
+                    description={
+                        <>
+                            <code>disabled</code> 카드는 선택할 수 없고 폼 제출에서 빠집니다.
+                        </>
+                    }
+                >
+                    <RadioDisabledDemo />
+                    <CodeBlock code={RADIO_DISABLED_CODE} language="tsx" copyLabel="복사" />
+                    <CheckboxDisabledDemo />
+                    <CodeBlock code={CHECKBOX_DISABLED_CODE} language="tsx" copyLabel="복사" />
+                </GuideSubBlock>
+            </GuideSubBlockGroup>
+        </GuideSection>
 
-                    <GuideCase
-                        title="뱃지"
-                        description={
-                            <>
-                                radio 카드와 같은 <code>badges</code> 를 씁니다.
-                            </>
-                        }
-                        code={CHECKBOX_BADGE_CODE}
-                    >
-                        <CheckboxBadgeDemo />
-                    </GuideCase>
+        <GuideSection
+            name="데이터 연결"
+            description={
+                <>
+                    radio 는 그룹에 <code>name</code>, 카드에 <code>value</code> 를 줍니다.
+                    <br />
+                    checkbox 는 카드에 <code>name</code> · <code>value</code> 를 줍니다. 선택된 카드만 제출됩니다.
+                </>
+            }
+        >
+            <SelectableCardFormDemo />
+            <CodeBlock code={FORM_CODE} language="tsx" copyLabel="복사" />
+        </GuideSection>
 
-                    <GuideCase
-                        title="비활성"
-                        description={
-                            <>
-                                <code>disabled</code> 카드는 선택할 수 없고 폼 제출에서 빠집니다.
-                            </>
-                        }
-                        code={CHECKBOX_DISABLED_CODE}
-                    >
-                        <CheckboxDisabledDemo />
-                    </GuideCase>
-                </div>
-            </section>
-        </BaseCard>
+        <GuideSection name="컴포넌트 선택" description="담는 내용과 고르는 개수로 나눕니다.">
+            <Table caption="선택 컴포넌트 사용 기준" columns={CHOICE_COLUMNS} rows={CHOICE_ROWS} size="md" />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="sc-form" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="sc-form" className="typo-h4-bold">
-                        폼 제출
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        radio 는 그룹에 <code>name</code>, 카드에 <code>value</code> 를 줍니다. checkbox 는 카드에{' '}
-                        <code>name</code> 과 <code>value</code> 를 줍니다.
-                    </p>
-                </div>
-                <SelectableCardFormDemo />
-                <CodeBlock code={FORM_CODE} language="tsx" copyLabel="복사" />
-            </section>
-        </BaseCard>
+        <GuideSection
+            name="접근성"
+            description={
+                <>
+                    radio · checkbox 역할과 상태는 Radix 가 처리합니다.
+                    <br />
+                    사용처는 그룹 이름을 맡습니다.
+                </>
+            }
+        >
+            <GuideBulletList items={A11Y_ITEMS} />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="sc-choice" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="sc-choice" className="typo-h4-bold">
-                        컴포넌트 선택
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">선택 컴포넌트는 담는 내용으로 고릅니다.</p>
-                </div>
-                <Table caption="선택 컴포넌트 사용 기준" columns={CHOICE_COLUMNS} rows={CHOICE_ROWS} size="md" />
-            </section>
-        </BaseCard>
-
-        <BaseCard>
-            <section aria-labelledby="sc-accessibility" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="sc-accessibility" className="typo-h4-bold">
-                        접근성
-                    </h2>
-                </div>
-                <ul className="typo-body-l-regular text-label-foreground flex list-disc flex-col gap-2 pl-5">
-                    <li>
-                        라벨과 뱃지 글자는 <code>aria-labelledby</code> 로 컨트롤의 이름에 연결되므로 따로 넣지
-                        않습니다[7.4.1].
-                    </li>
-                    <li>선택 상태는 테두리 · 배경과 함께 컨트롤 표시로도 전달합니다[5.3.1].</li>
-                    <li>카드 어디에 포커스가 가도 카드 외곽선이 표시됩니다[6.1.2].</li>
-                    <li>
-                        <code className="text-foreground font-mono">SelectableCardGroup</code> 에는{' '}
-                        <code className="text-foreground font-mono">aria-label</code> 또는{' '}
-                        <code className="text-foreground font-mono">aria-labelledby</code> 로 그룹 이름을 줍니다[7.4.1].
-                    </li>
-                    <li>
-                        checkbox 카드를 여러 장 묶을 때는 <code className="text-foreground font-mono">fieldset</code> ·{' '}
-                        <code className="text-foreground font-mono">legend</code> 로 묶음 이름을 줍니다.
-                    </li>
-                </ul>
-            </section>
-        </BaseCard>
-
-        <BaseCard>
-            <section aria-labelledby="sc-props" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="sc-props" className="typo-h4-bold">
-                        Props API
-                    </h2>
-                </div>
-                <PropsTable items={PROPS_ITEMS} caption="SelectableCard Props 목록" />
-            </section>
-        </BaseCard>
+        <GuideSection
+            name="Props API"
+            description="SelectableCardGroup 의 그 밖의 속성은 Radix RadioGroup 과 같습니다."
+        >
+            <PropsTable items={PROPS_ITEMS} caption="SelectableCard Props 목록" />
+        </GuideSection>
     </GuidePageShell>
 )
 

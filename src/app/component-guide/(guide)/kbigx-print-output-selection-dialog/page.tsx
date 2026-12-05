@@ -2,11 +2,13 @@
 
 import type {Metadata} from 'next'
 import Link from 'next/link'
-import {BaseCard} from '@/components/composite/base-card'
 import {KbigxPrintOutputSelectionDialog} from '@/components/composite/k-bigx-print-output-selection-dialog'
 import CodeBlock from '@/components/custom/code-block'
 import {KBigxReportCard} from '@/components/custom/k-bigx-report-card'
+import {GuideBulletList} from '@/components/custom/guide-lists'
 import GuidePageShell from '@/components/custom/guide-page-shell'
+import GuideSection from '@/components/custom/guide-section'
+import GuideSubBlock, {GuideSubBlockGroup} from '@/components/custom/guide-sub-block'
 import PropsTable from '@/components/custom/props-table'
 import {Table} from '@/components/custom/table'
 import {Button} from '@/components/ui/button'
@@ -18,7 +20,7 @@ import {KBIGX_PRINT_CORP_PATH, KBIGX_PRINT_ORG_PATH} from '@/content/service/k-b
 import {getKBigxReportHistory, K_BIGX_REPORT_ROUTES} from '@/content/service/k-bigx-report-history'
 import {getOrgKBigxReportHistory} from '@/content/service/org-k-bigx-report-history'
 
-export const metadata: Metadata = {title: '보고서 내용 선택 (KbigxPrintOutputSelectionDialog)'}
+export const metadata: Metadata = {title: 'KbigxPrintOutputSelectionDialog'}
 
 const USAGE_CODE = `import {KbigxPrintOutputSelectionDialog} from '@/components/composite/k-bigx-print-output-selection-dialog'
 import {toPrintOutputSummary} from '@/content/service/k-bigx-print-output-selection'
@@ -70,7 +72,7 @@ const FLOW_ROWS = [
         key: 'open',
         cells: [
             '웹 보고서 · 보고서 이력',
-            '웹 보고서 머리의 [인쇄 · 다운로드], 또는 마이페이지 K-BIGx 보고서 이력 카드의 [인쇄 · 다운로드]를 누르면 이 모달이 열립니다.',
+            '웹 보고서 머리 또는 보고서 이력 카드의 [인쇄 · 다운로드]를 누르면 이 모달이 열립니다.',
         ],
     },
     {
@@ -96,11 +98,41 @@ const FLOW_ROWS = [
     },
 ] as const
 
+// 화면 구성 — 모달을 여는 화면. 기업(corp) · 기관(org) 경로가 같은 부품을 쓴다.
+const SCREEN_COLUMNS = [
+    {key: 'screen', header: '화면 (경로)', align: 'start', rowHeader: true, wrap: true},
+    {key: 'trigger', header: '여는 버튼', align: 'start', wrap: true},
+] as const
+
+const SCREEN_ROWS = [
+    {
+        key: 'web-report',
+        cells: [
+            'K-BIGx 웹 보고서 (/corp · /org/k-bigx-report/innovation-growth-report/diagnostic-briefing)',
+            '보고서 머리의 [인쇄 · 다운로드](tertiary · md) — InnovationGrowthReportDocument',
+        ],
+    },
+    {
+        key: 'history',
+        cells: [
+            '마이페이지 K-BIGx 보고서 이력 (/corp · /org/mypage/k-bigx-report-history)',
+            '카드의 [인쇄 · 다운로드](secondary · sm) — KBigxReportCard → KBigxReportDownloadButton',
+        ],
+    },
+    {
+        key: 'standalone',
+        cells: [
+            '모달 단독 확인 화면 (/corp · /org/k-bigx-report/innovation-growth-report/print-output-selection)',
+            '트리거 없음 — defaultOpen · MOCK_* 값으로 열어 둠',
+        ],
+    },
+] as const
+
 const PROPS_ITEMS = [
     [
         'KbigxPrintOutputSelectionDialog',
         'summary',
-        '대상 요약(항목명 · 값)입니다. 웹 보고서는 toPrintOutputSummary(report) 로, 보고서 이력 카드는 카드의 기업명 · 조회일시로 만듭니다.',
+        '대상 요약(항목명 · 값)입니다. 웹 보고서는 toPrintOutputSummary(report), 이력 카드는 기업명 · 조회일시로 만듭니다.',
         '-',
         'readonly {label: string; value: string}[]',
     ],
@@ -111,155 +143,178 @@ const PROPS_ITEMS = [
         '[]',
         'readonly PrintOutputSectionId[]',
     ],
-    ['KbigxPrintOutputSelectionDialog', 'children', '모달을 여는 버튼입니다.', '-', 'ReactNode'],
+    [
+        'KbigxPrintOutputSelectionDialog',
+        'children',
+        '모달을 여는 버튼입니다. 없으면 트리거를 그리지 않습니다.',
+        'undefined',
+        'ReactNode',
+    ],
     [
         'KbigxPrintOutputSelectionDialog',
         'defaultOpen',
         '트리거 없이 처음부터 열어 둡니다(모달 단독 화면).',
-        'false',
+        'undefined',
         'boolean',
     ],
     [
         'KbigxPrintOutputSelectionDialog',
         'onPrint',
-        '[보고서 미리보기]를 누르면 고른 항목을 넘기고 모달을 닫습니다. 없으면 모달만 열려 있습니다(확인 화면).',
-        '-',
+        '[보고서 미리보기]를 누르면 고른 항목을 넘기고 모달을 닫습니다. 없으면 눌러도 아무 일도 없습니다(확인 화면).',
+        'undefined',
         '(selected: PrintOutputSectionId[]) => void',
     ],
+    ...DOWNLOAD_BUTTON_PROPS_ITEMS,
 ] as const
 
 const KbigxPrintOutputSelectionDialogGuidePage = async () => {
     // 실제 이력 화면과 같은 목업 — 기업 첫 건([인쇄 · 다운로드])과 기관 대량정보조회 건(결과 파일 둘)을 나란히 보여 준다.
     const [historyItem] = await getKBigxReportHistory()
-    // 기관 이력 중 대량정보조회 건 — 결과 파일 버튼 둘을 보여 준다.
     const orgBulkItem = (await getOrgKBigxReportHistory()).find((item) => item.reportType === 'bulk-info')
 
     return (
         <GuidePageShell
-            title="보고서 내용 선택 (KbigxPrintOutputSelectionDialog)"
-            description="K-BIGx 웹 보고서와 마이페이지 K-BIGx 보고서 이력 카드의 [인쇄 · 다운로드]에서 여는 모달입니다. 한 부의 보고서에 넣을 내용을 고르고 미리보기를 엽니다."
+            title="KbigxPrintOutputSelectionDialog"
+            description={
+                <>
+                    K-BIGx 웹 보고서와 마이페이지 K-BIGx 보고서 이력 카드의 [인쇄 · 다운로드]에서 여는 모달입니다.
+                    <br />한 부의 보고서에 넣을 내용을 고르고 미리보기를 엽니다.
+                </>
+            }
+            related={[
+                '/component-guide/report-shell',
+                '/component-guide/kbigx-pdf-template',
+                '/component-guide/dialog',
+            ]}
         >
-            <BaseCard>
-                <section aria-labelledby="print-select-basic" className="flex flex-col gap-6">
-                    <div className="flex flex-col gap-2">
-                        <h2 id="print-select-basic" className="typo-h4-bold">
-                            기본 사용
-                        </h2>
-                        <p className="typo-body-l-regular text-label-foreground">
-                            전체선택은 항목을 모두 켜고 끄며, 일부만 골라지면 &apos;일부&apos; 상태가 됩니다. 아래
-                            데모는 onPrint 가 없어 [보고서 미리보기]를 눌러도 새 탭을 열지 않습니다.
-                        </p>
-                    </div>
-                    <div>
-                        <KbigxPrintOutputSelectionDialog
-                            summary={MOCK_PRINT_OUTPUT_SELECTION_SUMMARY}
-                            defaultSelected={MOCK_PRINT_OUTPUT_SELECTION_DEFAULT_SELECTED}
-                        >
-                            <Button type="button" variant="tertiary" size="md">
-                                인쇄 · 다운로드
-                            </Button>
-                        </KbigxPrintOutputSelectionDialog>
-                    </div>
-                    <CodeBlock code={USAGE_CODE} language="tsx" copyLabel="복사" />
-                </section>
-            </BaseCard>
+            <GuideSection name="화면 구성">
+                <GuideSubBlockGroup>
+                    <GuideSubBlock title="여는 화면">
+                        <Table caption="모달을 여는 화면" columns={SCREEN_COLUMNS} rows={SCREEN_ROWS} size="md" />
+                    </GuideSubBlock>
+                    <GuideSubBlock title="흐름">
+                        <Table caption="인쇄 · 다운로드 흐름" columns={FLOW_COLUMNS} rows={FLOW_ROWS} size="md" />
+                    </GuideSubBlock>
+                </GuideSubBlockGroup>
+            </GuideSection>
 
-            <BaseCard>
-                <section aria-labelledby="print-select-history" className="flex flex-col gap-6">
-                    <div className="flex flex-col gap-2">
-                        <h2 id="print-select-history" className="typo-h4-bold">
-                            보고서 이력 카드에서 쓰기
-                        </h2>
-                        <p className="typo-body-l-regular text-label-foreground">
-                            마이페이지 K-BIGx 보고서 이력(기업 · 기관)의 카드 버튼은 KBigxReportDownloadButton 이 이
-                            모달을 엽니다. 모달 요약은 카드의 기업명 · 조회일시의 날짜(조회기준일)이고, 미리보기는 카드
-                            id 로 보고서를 다시 조회합니다. 카드 값을 보고서로 넘기지 않으므로 카드와 PDF 의 같은 정보는
-                            보고서 API 가 맞춰 내려 줍니다. 버튼은 기업 · 기관 모두 보조(secondary) · 아이콘 ·
-                            왼쪽입니다 (CardActionBar). 기관의 대량정보조회 건은 [인쇄 · 다운로드] 대신 결과 파일 버튼
-                            둘입니다.
-                        </p>
-                    </div>
-                    {historyItem && orgBulkItem ? (
-                        <div className="grid gap-6 xl:grid-cols-2">
-                            <div className="flex min-w-0 flex-col gap-3">
-                                <h3 className="typo-title-m-bold text-foreground">
-                                    기업 —{' '}
-                                    <Link href="/corp/mypage/k-bigx-report-history" className={LINK_CLASS}>
-                                        마이페이지 &gt; K-BIGx 보고서 이력
-                                    </Link>
-                                </h3>
-                                <KBigxReportCard
-                                    item={historyItem}
-                                    routes={K_BIGX_REPORT_ROUTES}
-                                    printPath={KBIGX_PRINT_CORP_PATH}
-                                />
-                            </div>
-                            <div className="flex min-w-0 flex-col gap-3">
-                                <h3 className="typo-title-m-bold text-foreground">
-                                    기관 —{' '}
-                                    <Link href="/org/mypage/k-bigx-report-history" className={LINK_CLASS}>
-                                        마이페이지 &gt; K-BIGx 보고서 이력
-                                    </Link>
-                                </h3>
-                                <p className="typo-body-l-regular text-label-foreground">
-                                    대량정보조회 건 — [엑셀결과] · [HTML 압축파일](모달 없이 파일로 연결).
-                                </p>
-                                <KBigxReportCard
-                                    item={orgBulkItem}
-                                    routes={K_BIGX_REPORT_ROUTES}
-                                    printPath={KBIGX_PRINT_ORG_PATH}
-                                />
-                            </div>
-                        </div>
-                    ) : null}
-                    <p className="typo-body-l-regular text-label-foreground">
-                        위 카드의 [인쇄 · 다운로드]는 실제 화면과 같이 모달 → [보고서 미리보기] → 새 탭 보고서로
+            <GuideSection
+                name="기본 사용"
+                description={
+                    <>
+                        전체선택은 항목을 모두 켜고 끄며, 일부만 골라지면 &apos;일부&apos; 상태가 됩니다.
+                        <br />
+                        아래 데모는 onPrint 가 없어 [보고서 미리보기]를 눌러도 새 탭을 열지 않습니다.
+                    </>
+                }
+            >
+                <div>
+                    <KbigxPrintOutputSelectionDialog
+                        summary={MOCK_PRINT_OUTPUT_SELECTION_SUMMARY}
+                        defaultSelected={MOCK_PRINT_OUTPUT_SELECTION_DEFAULT_SELECTED}
+                    >
+                        <Button type="button" variant="tertiary" size="md">
+                            인쇄 · 다운로드
+                        </Button>
+                    </KbigxPrintOutputSelectionDialog>
+                </div>
+                <CodeBlock code={USAGE_CODE} language="tsx" copyLabel="복사" />
+            </GuideSection>
+
+            <GuideSection
+                name="상태"
+                description="열 때마다 defaultSelected 로 되돌립니다. 하나도 고르지 않으면 [보고서 미리보기]가 비활성입니다."
+            >
+                <GuideBulletList
+                    items={[
+                        '전체선택 — 모두 고름: 체크 / 일부: indeterminate / 없음: 해제',
+                        '[보고서 미리보기] — 고른 항목이 없으면 disabled',
+                    ]}
+                />
+            </GuideSection>
+
+            <GuideSection
+                name="조합 예시"
+                description={
+                    <>
+                        보고서 이력 카드는 KBigxReportDownloadButton 이 이 모달을 엽니다(기업 · 기관 같은 모양).
+                        <br />
+                        아래 카드의 [인쇄 · 다운로드]는 실제 화면과 같이 모달 → [보고서 미리보기] → 새 탭 보고서로
                         이어집니다.
-                    </p>
-                    <CodeBlock code={HISTORY_USAGE_CODE} language="tsx" copyLabel="복사" />
-                    <PropsTable items={DOWNLOAD_BUTTON_PROPS_ITEMS} caption="KBigxReportDownloadButton Props 목록" />
-                </section>
-            </BaseCard>
-
-            <BaseCard>
-                <section aria-labelledby="print-select-flow" className="flex flex-col gap-6">
-                    <div className="flex flex-col gap-2">
-                        <h2 id="print-select-flow" className="typo-h4-bold">
-                            흐름
-                        </h2>
+                    </>
+                }
+            >
+                {historyItem && orgBulkItem ? (
+                    <div className="grid gap-6 xl:grid-cols-2">
+                        <div className="flex min-w-0 flex-col gap-3">
+                            <p className="typo-title-m-bold text-foreground">
+                                기업 —{' '}
+                                <Link href="/corp/mypage/k-bigx-report-history" className={LINK_CLASS}>
+                                    마이페이지 &gt; K-BIGx 보고서 이력
+                                </Link>
+                            </p>
+                            <KBigxReportCard
+                                item={historyItem}
+                                routes={K_BIGX_REPORT_ROUTES}
+                                printPath={KBIGX_PRINT_CORP_PATH}
+                            />
+                        </div>
+                        <div className="flex min-w-0 flex-col gap-3">
+                            <p className="typo-title-m-bold text-foreground">
+                                기관 —{' '}
+                                <Link href="/org/mypage/k-bigx-report-history" className={LINK_CLASS}>
+                                    마이페이지 &gt; K-BIGx 보고서 이력
+                                </Link>
+                            </p>
+                            <p className="typo-body-l-regular text-label-foreground">
+                                대량정보조회 건 — [엑셀결과] · [HTML 압축파일](모달 없이 파일로 연결).
+                            </p>
+                            <KBigxReportCard
+                                item={orgBulkItem}
+                                routes={K_BIGX_REPORT_ROUTES}
+                                printPath={KBIGX_PRINT_ORG_PATH}
+                            />
+                        </div>
                     </div>
-                    <Table caption="인쇄 · 다운로드 흐름" columns={FLOW_COLUMNS} rows={FLOW_ROWS} size="md" />
-                </section>
-            </BaseCard>
+                ) : null}
+                <CodeBlock code={HISTORY_USAGE_CODE} language="tsx" copyLabel="복사" />
+            </GuideSection>
 
-            <BaseCard>
-                <section aria-labelledby="print-select-a11y" className="flex flex-col gap-6">
-                    <div className="flex flex-col gap-2">
-                        <h2 id="print-select-a11y" className="typo-h4-bold">
-                            접근성
-                        </h2>
-                    </div>
-                    <ul className="typo-body-l-regular text-label-foreground flex list-disc flex-col gap-2 pl-5">
-                        <li>
-                            항목 묶음은 fieldset · legend 로 이름을 갖고, 체크박스마다 보이는 이름표와
-                            연결됩니다[7.4.1].
-                        </li>
-                        <li>전체선택은 일부만 골라지면 &apos;일부&apos;(indeterminate) 상태로 읽힙니다[8.2.1].</li>
-                        <li>포커스 가두기 · Esc 닫기 · 포커스 복귀는 Dialog(Radix)가 처리합니다[8.2.1].</li>
-                    </ul>
-                </section>
-            </BaseCard>
+            <GuideSection name="데이터 연결">
+                <GuideBulletList
+                    items={[
+                        <>
+                            항목 id(<code>PrintOutputSectionId</code>)는 인쇄본 주소의 <code>?sections=</code> 값입니다.
+                            항목을 더하면 k-bigx-print-report.ts 의 <code>SECTION_PAGES</code> 도 더합니다.
+                        </>,
+                        <>
+                            미리보기 주소는 <code>getKbigxPrintHref(printPath, {'{reportId, sections}'})</code> 로
+                            만듭니다. 새 탭은 보고서 id 하나로 보고서를 다시 조회합니다.
+                        </>,
+                        '이력 카드의 값(기업명 등)은 모달 요약에만 쓰고 PDF 로 넘기지 않습니다. 카드와 PDF 의 같은 정보는 보고서 API 가 맞춰 내려 줍니다.',
+                        '이력 카드의 조회기준일 자리는 조회일시(inquiredAt)를 씁니다. 이력 API 가 조회기준일을 주면 그 값으로 바꿉니다.',
+                    ]}
+                />
+            </GuideSection>
 
-            <BaseCard>
-                <section aria-labelledby="print-select-props" className="flex flex-col gap-6">
-                    <div className="flex flex-col gap-2">
-                        <h2 id="print-select-props" className="typo-h4-bold">
-                            Props API
-                        </h2>
-                    </div>
-                    <PropsTable items={PROPS_ITEMS} caption="KbigxPrintOutputSelectionDialog Props 목록" />
-                </section>
-            </BaseCard>
+            <GuideSection name="접근성">
+                <GuideBulletList
+                    items={[
+                        '항목 묶음은 fieldset · legend(sr-only) 로 이름을 갖고, 체크박스마다 보이는 이름표를 aria-labelledby 로 연결합니다[7.4.1][5.1.1].',
+                        "전체선택은 일부만 골라지면 '일부'(indeterminate) 상태로 읽힙니다[8.2.1].",
+                        '대상 요약은 dl · dt · dd 로 항목명 · 값 쌍이 읽힙니다.',
+                        '이력 카드 버튼은 sr-only 로 기업명을 덧붙여 어느 건의 보고서인지 이름에 담습니다[6.4.3].',
+                        '포커스 가두기 · Esc 닫기 · 포커스 복귀는 Dialog(Radix)가 처리합니다[8.2.1].',
+                    ]}
+                />
+            </GuideSection>
+
+            <GuideSection name="Props API">
+                <PropsTable
+                    items={PROPS_ITEMS}
+                    caption="KbigxPrintOutputSelectionDialog · KBigxReportDownloadButton Props 목록"
+                />
+            </GuideSection>
         </GuidePageShell>
     )
 }

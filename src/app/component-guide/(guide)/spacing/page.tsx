@@ -1,7 +1,9 @@
 import type {Metadata} from 'next'
-import {BaseCard} from '@/components/composite/base-card'
 import CopyChip from '@/components/custom/copy-chip'
+import {GuideBulletList, GuideStepList} from '@/components/custom/guide-lists'
 import GuidePageShell from '@/components/custom/guide-page-shell'
+import GuideSection from '@/components/custom/guide-section'
+import GuideSubBlock, {GuideSubBlockGroup} from '@/components/custom/guide-sub-block'
 import {Table} from '@/components/custom/table'
 import tokens from '@tokens'
 
@@ -17,6 +19,36 @@ const SPACING_GROUPS = [
     {label: 'Margin', prefixes: ['m', 'mx', 'my', 'mt', 'mr', 'mb', 'ml']},
     {label: 'Gap', prefixes: ['gap', 'gap-x', 'gap-y']},
 ]
+
+// 메인 홈 안쪽 여백 단계 — 모서리 단계(/component-guide/radius '메인 홈 모서리 단계')와 짝. 정의는 globals.css § 2(@theme) · § 3(:root 화면 폭별 값).
+const MAIN_PADDING_ROWS = [
+    {
+        className: 'p-main-control',
+        values: '12',
+        usage: '말풍선 · 값 덩어리 · 그림 속 작은 판',
+        radius: 'rounded-main-control 12',
+    },
+    {
+        className: 'p-main-inset',
+        values: '16 · md 20 · xl 24',
+        usage: '카드 안 판(점수 카드) · PC 평가 카드 줄',
+        radius: 'rounded-main-inset',
+    },
+    {
+        className: 'p-main-card',
+        values: '24 · md 28',
+        usage: '낱장 카드 · 타일(태블릿 · 모바일 평가 카드)',
+        radius: 'rounded-main-card',
+    },
+    {className: 'p-main-panel', values: '28 · md 32 · xl 40', usage: '큰 판 · 상자', radius: 'rounded-main-panel'},
+    {className: 'py-main-section', values: '96 · md 128 · xl 180', usage: '구획 위아래 여백', radius: '—'},
+] as const
+const MAIN_PADDING_COLUMNS = [
+    {key: 'class', header: '클래스 (클릭 복사)', align: 'start', rowHeader: true},
+    {key: 'value', header: '여백(모바일 · 태블릿 · PC)', align: 'start'},
+    {key: 'usage', header: '쓰임', align: 'start'},
+    {key: 'radius', header: '짝 모서리', align: 'start'},
+] as const
 
 const SPACING_COLUMNS = [
     {key: 'preview', header: '미리보기', align: 'start'},
@@ -45,6 +77,50 @@ const resolveSizePx = (value: number | string, depth = 0): number | undefined =>
     return referenced === undefined ? undefined : resolveSizePx(referenced, depth + 1)
 }
 
+// 유리 재질 크기 — 유리 배지 안에서만 쓴다. 공용 표와 나눠 보여 준다.
+const GLASS_SIZE_USAGE: Readonly<Record<string, string>> = {
+    'glass-item-x': '유리 배지 좌우 여백',
+    'glass-badge-h': '유리 배지 높이',
+    'glass-badge-h-mobile': '유리 배지 높이(모바일)',
+}
+const isGlassSize = (name: string) => name.startsWith('glass-')
+const COMMON_SIZE_ENTRIES = Object.entries(SIZE_VALUES).filter(([name]) => !isGlassSize(name))
+const GLASS_SIZE_ENTRIES = Object.entries(SIZE_VALUES).filter(([name]) => isGlassSize(name))
+
+// 메인 홈 · 소개 화면 전용 간격 · 크기 — globals.css 의 @theme inline · @utility. 화면 높이 · 폭에 맞춘 계산식이라
+// 값 대신 이름과 쓰는 곳만 적는다(값은 globals.css 의 주석). 클래스 앞 접두사(p- · mt- · h- 등)는 이름에 붙어 있다.
+const SCREEN_SPACING_GROUPS = [
+    {
+        screen: '메인 홈',
+        where: 'theme/main-home*.variants',
+        names: [
+            'h-main-stage · w-main-stage-window',
+            'pr-main-feature-marquee',
+            'mt-main-services-list · py-main-service-item',
+            'pt-main-stats-gap · pt-main-stats-center',
+            'pb-main-stats-row · pb-main-stat-char',
+            'h-main-gallery',
+        ],
+    },
+    {
+        screen: '서비스 소개 4화면',
+        where: 'theme/intro-layout.variants · theme/intro-<화면>.variants',
+        names: [
+            '*-intro-split · *-bullet-dot(공용 배치)',
+            '*-intro-bx-deck · -deck-gap · -deck-wide · -head · -shot · mt-intro-bx-shot-scroll(K-BIGx 보고서)',
+        ],
+    },
+    {
+        screen: '메인 홈 · 서비스 소개 공용',
+        where: 'theme/scroll-text.variants',
+        names: ['*-split-rise(글자가 줄 단위로 떠오르는 거리)'],
+    },
+] as const
+const SCREEN_SPACING_COLUMNS = [
+    {key: 'name', header: '이름', align: 'start', rowHeader: true, wrap: true},
+    {key: 'where', header: '쓰는 곳', align: 'start'},
+] as const
+
 // 컨트롤 높이 한 줄 요약 — 큰 것부터. 문장에 숫자를 직접 적지 않고 토큰에서 뽑는다(2xs 처럼 단계가 늘어도 따라온다).
 const CONTROL_HEIGHT_PREFIX = 'control-h-'
 const CONTROL_HEIGHTS = Object.entries(SIZE_VALUES)
@@ -57,190 +133,323 @@ const SPECIAL_SIZE_TOKENS = [
     {name: 'action-check', description: 'ActionCheck와 ViewportFitLayout 장식의 최대 크기'},
     {name: 'viewport-fit-decorative-min', description: '낮은 화면에서 그 장식이 줄어드는 최소 크기'},
     {name: 'modal-max-h', description: '다이얼로그 최대 높이. 넘치는 내용은 안에서 스크롤됩니다'},
-    {name: 'header-top · sidebar-pl', description: '헤더 높이 · 사이드바 폭을 그대로 따라가는 참조 값'},
+    {
+        name: 'header-top · sidebar-pl',
+        description:
+            'SidebarLayout 헤더 높이 · 사이드바 폭의 참조 값. 서비스 화면의 사이트 헤더 높이는 top-site-header(--spacing-site-header — 모바일 56 · md 이상 64)를 씁니다',
+    },
 ] as const
 
-// 적용 규칙 카드 — 규칙마다 제목 · 핵심 코드 · 설명을 같은 자리에 둔다.
-const SPACING_RULES = [
+// 간격과 크기 구분 — 무엇을 쓰는지 한 표로 나란히 둔다.
+const KIND_COLUMNS = [
+    {key: 'kind', header: '구분', align: 'start', rowHeader: true},
+    {key: 'class', header: '쓰는 법', align: 'start'},
+    {key: 'note', header: '설명', align: 'start', wrap: true},
+] as const
+
+const KIND_ROWS = [
     {
-        title: '여백과 요소 간격',
-        code: 'p-4 · mx-6 · gap-8',
-        description: '숫자 유틸리티를 사용합니다.',
+        key: 'spacing',
+        cells: [
+            '여백 · 요소 간격',
+            <code key="class">p-4 · mx-6 · gap-8</code>,
+            `숫자 유틸리티. 1 = ${tokens.spacingBase}px`,
+        ],
     },
     {
-        title: '컴포넌트 고정 크기',
-        code: 'h-control-h-md · size-icon-md',
-        description: '의미가 있는 토큰을 사용합니다.',
+        key: 'size',
+        cells: [
+            '컴포넌트 고정 크기',
+            <code key="class">h-control-h-md · size-icon-md</code>,
+            '이름이 있는 크기 토큰. 접두사(size- · h- · w- · min-w- · max-h-) + 토큰명',
+        ],
     },
     {
-        title: '직접 쓰는 CSS',
-        code: '--spacing(4) · var(--ds-spacing-토큰명)',
-        description:
-            '간격은 --spacing(n), 크기 토큰은 var(--ds-spacing-토큰명)으로 적습니다. px · rem 값을 직접 적지 않습니다.',
+        key: 'css',
+        cells: [
+            '직접 쓰는 CSS',
+            <code key="class">--spacing(4) · var(--ds-spacing-토큰명)</code>,
+            '간격은 --spacing(n), 크기 토큰은 var(--ds-spacing-토큰명). px · rem 을 직접 적지 않습니다',
+        ],
     },
+] as const
+
+const RULE_ITEMS = [
+    <>간격은 {tokens.spacingBase}px 배수 유틸리티를 씁니다. 대괄호로 px 을 직접 적는 임의 값은 쓰지 않습니다.</>,
+    <>
+        요소 사이 간격은 margin 보다 Flex · Grid 의 <code>gap-*</code> 을 먼저 씁니다. [NA-010]
+    </>,
+    <>아이콘 · 컨트롤 높이처럼 의미가 있는 크기는 숫자 대신 크기 토큰을 씁니다. [PB-10]</>,
+    <>
+        손으로 쓰는 CSS 는 <code>--spacing(n)</code> 으로 적고 <code>{'/* 16px */'}</code> 처럼 px 주석을 함께 적습니다.
+        [PB-19]
+    </>,
+    <>유리 재질 · 메인 홈 · 소개 화면 전용 값은 그 화면 밖에서 쓰지 않습니다.</>,
+    <>
+        <code>src/app/tokens.css</code> 는 생성 파일이라 직접 고치지 않습니다.
+    </>,
+] as const
+
+const CHANGE_STEPS = [
+    {
+        command: 'tokens.json',
+        description: (
+            <>
+                간격 단위는 <code>spacingBase</code>, 크기 토큰은 <code>size</code> 를 고칩니다. 크기는 px 숫자로
+                적습니다.
+            </>
+        ),
+    },
+    {command: 'yarn tokens', description: <>CSS 를 다시 만듭니다.</>},
+    {
+        command: 'globals.css',
+        description: (
+            <>
+                메인 홈 여백 단계(<code>--spacing-main-*</code>)와 화면 배치 값만 여기서 바꿉니다.
+            </>
+        ),
+    },
+    {command: 'yarn verify', description: <>전체 검사를 통과시킵니다. 이 문서의 표는 tokens.json 에서 갱신됩니다.</>},
 ] as const
 
 const SpacingGuidePage = () => (
     <GuidePageShell
         title="간격 (Spacing)"
-        description={<>{tokens.spacingBase}px 배수 간격과 의미가 있는 고정 크기 토큰입니다.</>}
+        description={<>{tokens.spacingBase}px 배수 간격과 이름으로 부르는 고정 크기입니다.</>}
+        related={['/component-guide/grid', '/component-guide/radius']}
     >
-        <BaseCard variant="outlined">
-            <section aria-labelledby="spacing-usage" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="spacing-usage" className="typo-h4-bold text-foreground">
-                        간격과 크기 구분
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        여백은 숫자 유틸리티, 컴포넌트 크기는 이름이 있는 토큰을 사용합니다.
-                    </p>
-                </div>
-                {/* 규칙마다 같은 자리에 같은 항목(제목 · 핵심 코드 · 설명)을 둔다. */}
-                <div className="grid gap-4 md:grid-cols-3">
-                    {SPACING_RULES.map((rule) => (
-                        <div
-                            key={rule.title}
-                            className="border-foreground-subtle/30 bg-pastel-neutral/40 flex flex-col gap-3 rounded-sm border p-5"
-                        >
-                            <h3 className="typo-body-xl-bold text-foreground">{rule.title}</h3>
-                            <code className="bg-card text-foreground border-subtle-3 w-fit max-w-full rounded-xs border px-2 py-1 font-mono text-sm break-all">
-                                {rule.code}
-                            </code>
-                            <p className="text-label-foreground">{rule.description}</p>
-                        </div>
-                    ))}
-                </div>
-            </section>
-        </BaseCard>
+        <GuideSection name="적용 방식" description="여백은 숫자 유틸리티, 컴포넌트 크기는 이름이 있는 토큰을 씁니다.">
+            <Table size="md" caption="간격과 크기를 쓰는 법" columns={KIND_COLUMNS} rows={KIND_ROWS} />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="spacing-scale" className="flex flex-col gap-4">
-                <div className="flex flex-col gap-2">
-                    <h2 id="spacing-scale" className="typo-h4-bold text-foreground">
-                        간격 유틸리티
-                    </h2>
-                    <p className="typo-body-l-regular text-foreground-subtle">
-                        숫자 1이 {tokens.spacingBase}px입니다. padding·margin·gap·width·height 모두 같은 규칙이고, 표에
-                        없는
-                        {MAX_MULTIPLE} 초과 숫자도 그대로 씁니다(예: <code>w-96</code> = {96 * tokens.spacingBase}px).
-                    </p>
-                </div>
-                <Table
-                    size="md"
-                    caption="Spacing 1~20의 미리보기, 유틸리티와 px 값"
-                    columns={SPACING_COLUMNS}
-                    rows={multiples.map((n) => ({
-                        key: String(n),
-                        cells: [
-                            // 간격 값 크기의 정사각형(N × N) — 디자인 시스템 간격 토큰 표의 일반적인 표기다.
-                            <span
-                                key="preview"
-                                aria-hidden="true"
-                                className="bg-destructive/15 border-destructive/40 block border"
-                                style={{width: `calc(var(--spacing) * ${n})`, height: `calc(var(--spacing) * ${n})`}}
-                            />,
-                            <div key="class" className="flex flex-col gap-2">
-                                {SPACING_GROUPS.map((group) => (
-                                    <div key={group.label} className="flex flex-wrap items-center gap-2">
-                                        <span className="text-muted-foreground w-14 shrink-0">{group.label}</span>
-                                        {group.prefixes.map((prefix) => (
-                                            <CopyChip key={prefix} value={`${prefix}-${n}`} />
-                                        ))}
-                                    </div>
-                                ))}
-                            </div>,
-                            <span key="value" className="text-foreground-subtle font-mono">
-                                {n * tokens.spacingBase}px
-                            </span>,
-                        ],
-                    }))}
-                />
-            </section>
-        </BaseCard>
-
-        <BaseCard>
-            <section aria-labelledby="size-scale" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="size-scale" className="typo-h4-bold text-foreground">
-                        고정 크기 토큰
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        아이콘 · 컨트롤 · 레이아웃처럼 이름으로 부르는 크기입니다. 토큰명 앞에 접두사를 붙여 씁니다.
-                    </p>
-                </div>
-
-                {/* 쓰는 법 한 줄 — 접두사와 토큰명이 어떻게 합쳐지는지 먼저 보여 준다. */}
-                <p className="border-primary/30 bg-primary-subtle text-foreground overflow-x-auto rounded-sm border p-5 text-center font-mono text-sm font-semibold">
-                    size- · h- · w- · min-w- · max-h- + 토큰명 → h-control-h-md
-                </p>
-
-                <div className="grid gap-4 md:grid-cols-2">
-                    <div className="border-foreground-subtle/30 bg-pastel-neutral/40 flex flex-col gap-3 rounded-sm border p-5">
-                        <h3 className="typo-body-xl-bold text-foreground">컨트롤 높이</h3>
-                        <dl className="border-subtle-3 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 border-t pt-3">
-                            {CONTROL_HEIGHTS.map(({step, px}) => (
-                                <div key={step} className="contents">
-                                    <dt className="text-foreground font-mono text-sm font-semibold">
-                                        {CONTROL_HEIGHT_PREFIX}
-                                        {step}
-                                    </dt>
-                                    <dd className="text-label-foreground font-mono text-sm">{px}px</dd>
-                                </div>
-                            ))}
-                        </dl>
-                    </div>
-                    <div className="border-foreground-subtle/30 bg-pastel-neutral/40 flex flex-col gap-3 rounded-sm border p-5">
-                        <h3 className="typo-body-xl-bold text-foreground">쓰임이 정해진 토큰</h3>
-                        <dl className="border-subtle-3 flex flex-col gap-3 border-t pt-3">
-                            {SPECIAL_SIZE_TOKENS.map((token) => (
-                                <div key={token.name} className="flex flex-col gap-0.5">
-                                    <dt className="text-foreground font-mono text-sm font-semibold">{token.name}</dt>
-                                    <dd className="text-label-foreground">{token.description}</dd>
-                                </div>
-                            ))}
-                        </dl>
-                    </div>
-                </div>
-
-                <Table
-                    size="md"
-                    caption="명명 크기 토큰의 미리보기와 값"
-                    columns={SIZE_COLUMNS}
-                    rows={Object.entries(tokens.size).map(([name, value]) => {
-                        const px = resolveSizePx(value)
-
-                        return {
-                            key: name,
+        <GuideSection name="단계 (서비스 화면 공용)">
+            <GuideSubBlockGroup>
+                <GuideSubBlock
+                    title={`간격 · 1 ~ ${MAX_MULTIPLE}`}
+                    description={
+                        <>
+                            숫자 1이 {tokens.spacingBase}px입니다. padding · margin · gap · width · height 모두
+                            같습니다.
+                            <br />
+                            표에 없는 큰 숫자도 그대로 씁니다. 예: <code>w-96</code> = {96 * tokens.spacingBase}px
+                        </>
+                    }
+                >
+                    <Table
+                        size="md"
+                        caption="Spacing 1~20의 미리보기, 유틸리티와 px 값"
+                        columns={SPACING_COLUMNS}
+                        rows={multiples.map((n) => ({
+                            key: String(n),
                             cells: [
-                                // 미리보기 막대는 px 로 환산되는 값에만 그린다 — 화면 기준 값(80dvh 등)은
-                                // 표 안에서 길이를 비교할 기준이 없어 막대가 의미를 갖지 못한다.
-                                px === undefined ? (
-                                    <span key="preview" className="text-muted-foreground font-mono">
-                                        —
-                                    </span>
-                                ) : (
-                                    <span
-                                        key="preview"
-                                        aria-hidden="true"
-                                        className="bg-destructive/15 border-destructive/40 block h-3 max-w-full rounded-xs border"
-                                        style={{width: `var(--ds-spacing-${name})`}}
-                                    />
-                                ),
-                                <CopyChip key="token" value={name} />,
+                                // 간격 값 크기의 정사각형(N × N) — 디자인 시스템 간격 토큰 표의 일반적인 표기다.
+                                <span
+                                    key="preview"
+                                    aria-hidden="true"
+                                    className="bg-destructive/15 border-destructive/40 block border"
+                                    style={{
+                                        width: `calc(var(--spacing) * ${n})`,
+                                        height: `calc(var(--spacing) * ${n})`,
+                                    }}
+                                />,
+                                <div key="class" className="flex flex-col gap-2">
+                                    {SPACING_GROUPS.map((group) => (
+                                        <div key={group.label} className="flex flex-wrap items-center gap-2">
+                                            <span className="text-muted-foreground w-14 shrink-0">{group.label}</span>
+                                            {group.prefixes.map((prefix) => (
+                                                <CopyChip key={prefix} value={`${prefix}-${n}`} />
+                                            ))}
+                                        </div>
+                                    ))}
+                                </div>,
                                 <span key="value" className="text-foreground-subtle font-mono">
-                                    {px === undefined ? '' : `${px}px`}
-                                    {typeof value === 'string' ? (
-                                        <span className={px === undefined ? undefined : 'text-muted-foreground'}>
-                                            {isCssLiteral(value) ? value : ` · ${value} 참조`}
-                                        </span>
-                                    ) : null}
+                                    {n * tokens.spacingBase}px
                                 </span>,
                             ],
-                        }
-                    })}
-                />
-            </section>
-        </BaseCard>
+                        }))}
+                    />
+                </GuideSubBlock>
+                <GuideSubBlock
+                    title={`고정 크기 · ${COMMON_SIZE_ENTRIES.length}개`}
+                    description="아이콘 · 컨트롤 · 레이아웃처럼 이름으로 부르는 크기입니다. 토큰명 앞에 접두사를 붙여 씁니다."
+                >
+                    <p className="border-primary/30 bg-primary-subtle text-foreground overflow-x-auto rounded-sm border p-5 text-center font-mono text-sm font-semibold">
+                        size- · h- · w- · min-w- · max-h- + 토큰명 → h-control-h-md
+                    </p>
+                    <div className="grid gap-4 md:grid-cols-2">
+                        <div className="border-foreground-subtle/30 bg-pastel-neutral/40 flex flex-col gap-3 rounded-sm border p-5">
+                            <h4 className="typo-body-xl-bold text-foreground">컨트롤 높이</h4>
+                            <dl className="border-subtle-3 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 border-t pt-3">
+                                {CONTROL_HEIGHTS.map(({step, px}) => (
+                                    <div key={step} className="contents">
+                                        <dt className="text-foreground font-mono text-sm font-semibold">
+                                            {CONTROL_HEIGHT_PREFIX}
+                                            {step}
+                                        </dt>
+                                        <dd className="text-label-foreground font-mono text-sm">{px}px</dd>
+                                    </div>
+                                ))}
+                            </dl>
+                        </div>
+                        <div className="border-foreground-subtle/30 bg-pastel-neutral/40 flex flex-col gap-3 rounded-sm border p-5">
+                            <h4 className="typo-body-xl-bold text-foreground">쓰임이 정해진 토큰</h4>
+                            <dl className="border-subtle-3 flex flex-col gap-3 border-t pt-3">
+                                {SPECIAL_SIZE_TOKENS.map((token) => (
+                                    <div key={token.name} className="flex flex-col gap-0.5">
+                                        <dt className="text-foreground font-mono text-sm font-semibold">
+                                            {token.name}
+                                        </dt>
+                                        <dd className="text-label-foreground">{token.description}</dd>
+                                    </div>
+                                ))}
+                            </dl>
+                        </div>
+                    </div>
+                    <Table
+                        size="md"
+                        caption="고정 크기 토큰의 미리보기와 값"
+                        columns={SIZE_COLUMNS}
+                        rows={COMMON_SIZE_ENTRIES.map(([name, value]) => {
+                            const px = resolveSizePx(value)
+
+                            return {
+                                key: name,
+                                cells: [
+                                    // 미리보기 막대는 px 로 환산되는 값에만 그린다 — 화면 기준 값(80dvh 등)은
+                                    // 표 안에서 길이를 비교할 기준이 없어 막대가 의미를 갖지 못한다.
+                                    px === undefined ? (
+                                        <span key="preview" className="text-muted-foreground font-mono">
+                                            —
+                                        </span>
+                                    ) : (
+                                        <span
+                                            key="preview"
+                                            aria-hidden="true"
+                                            className="bg-destructive/15 border-destructive/40 block h-3 max-w-full rounded-xs border"
+                                            style={{width: `var(--ds-spacing-${name})`}}
+                                        />
+                                    ),
+                                    <CopyChip key="token" value={name} />,
+                                    <span key="value" className="text-foreground-subtle font-mono">
+                                        {px === undefined ? '' : `${px}px`}
+                                        {typeof value === 'string' ? (
+                                            <span className={px === undefined ? undefined : 'text-muted-foreground'}>
+                                                {isCssLiteral(value) ? value : ` · ${value} 참조`}
+                                            </span>
+                                        ) : null}
+                                    </span>,
+                                ],
+                            }
+                        })}
+                    />
+                </GuideSubBlock>
+            </GuideSubBlockGroup>
+        </GuideSection>
+
+        <GuideSection name="전용 값" description="적힌 곳에서만 씁니다. 서비스 화면에는 공용 단계 · 토큰을 씁니다.">
+            <GuideSubBlockGroup>
+                <GuideSubBlock
+                    title="유리 재질 (glass-*)"
+                    description={
+                        <>
+                            메인 홈 ③ 데이터 유리 배지 안에서만 씁니다. 값은 <code>tokens.json</code> 의{' '}
+                            <code>size</code> 에서 바꿉니다.
+                        </>
+                    }
+                >
+                    <Table
+                        size="md"
+                        caption="유리 재질 크기 토큰과 쓰는 곳"
+                        columns={[...SIZE_COLUMNS, {key: 'usage', header: '쓰는 곳', align: 'start'}]}
+                        rows={GLASS_SIZE_ENTRIES.map(([name, value]) => ({
+                            key: name,
+                            cells: [
+                                <span
+                                    key="preview"
+                                    aria-hidden="true"
+                                    className="bg-destructive/15 border-destructive/40 block h-3 max-w-full rounded-xs border"
+                                    style={{width: `var(--ds-spacing-${name})`}}
+                                />,
+                                <CopyChip key="token" value={name} />,
+                                <span key="value" className="text-foreground-subtle font-mono">
+                                    {resolveSizePx(value)}px
+                                </span>,
+                                <span key="usage" className="text-label-foreground">
+                                    {GLASS_SIZE_USAGE[name] ?? ''}
+                                </span>,
+                            ],
+                        }))}
+                    />
+                </GuideSubBlock>
+                <GuideSubBlock
+                    title={`메인 홈 안쪽 여백 (p-main-*) · ${MAIN_PADDING_ROWS.length}개`}
+                    description={
+                        <>
+                            모서리 단계(<code>rounded-main-*</code>)와 짝입니다. 요소가 클수록 모서리도 여백도 큽니다.
+                            <br />
+                            <code>px-</code> · <code>pt-</code> 등 방향형도 생성됩니다.
+                        </>
+                    }
+                >
+                    <Table
+                        size="md"
+                        caption="메인 홈 안쪽 여백 단계 — 클래스, 화면 폭별 여백, 쓰임과 짝 모서리"
+                        columns={MAIN_PADDING_COLUMNS}
+                        rows={MAIN_PADDING_ROWS.map((row) => ({
+                            key: row.className,
+                            cells: [
+                                <CopyChip key="class" value={row.className} />,
+                                <span key="value" className="text-muted-foreground font-mono">
+                                    {row.values}
+                                </span>,
+                                <span key="usage">{row.usage}</span>,
+                                <span key="radius" className="text-muted-foreground font-mono">
+                                    {row.radius}
+                                </span>,
+                            ],
+                        }))}
+                    />
+                </GuideSubBlock>
+                <GuideSubBlock
+                    title="화면 배치 값"
+                    description={
+                        <>
+                            화면 높이 · 폭에 맞춘 계산식이라 이름만 적습니다. <code>*</code> 자리에는 p · m · h · w ·
+                            top 같은 접두사가 붙습니다.
+                            <br />
+                            값과 설명은 <code>globals.css</code> 에 있습니다.
+                        </>
+                    }
+                >
+                    <Table
+                        size="md"
+                        caption="메인 홈 · 소개 화면 전용 간격 · 크기 이름과 쓰는 곳"
+                        columns={SCREEN_SPACING_COLUMNS}
+                        rows={SCREEN_SPACING_GROUPS.flatMap((group) =>
+                            group.names.map((name, index) => ({
+                                key: `${group.screen}-${name}`,
+                                cells: [
+                                    <code key="name" className="text-foreground font-mono break-all">
+                                        {name}
+                                    </code>,
+                                    <span key="where" className="text-label-foreground">
+                                        {index ? '' : `${group.screen} — ${group.where}`}
+                                    </span>,
+                                ],
+                            })),
+                        )}
+                    />
+                </GuideSubBlock>
+            </GuideSubBlockGroup>
+        </GuideSection>
+
+        <GuideSection name="사용 규칙">
+            <GuideBulletList items={RULE_ITEMS} />
+        </GuideSection>
+
+        <GuideSection name="바꾸는 법">
+            <GuideStepList steps={CHANGE_STEPS} />
+        </GuideSection>
     </GuidePageShell>
 )
 

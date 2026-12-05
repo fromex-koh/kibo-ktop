@@ -2,7 +2,6 @@
 
 import type {Metadata} from 'next'
 import Link from 'next/link'
-import {BaseCard} from '@/components/composite/base-card'
 import CodeBlock from '@/components/custom/code-block'
 import {ACTION_STYLE} from '@/components/custom/evaluation-card-action-style'
 import {
@@ -11,14 +10,17 @@ import {
     EvaluationDetail,
     EvaluationDetailList,
 } from '@/components/custom/evaluation-card'
+import {GuideBulletList} from '@/components/custom/guide-lists'
 import GuidePageShell from '@/components/custom/guide-page-shell'
+import GuideSection from '@/components/custom/guide-section'
+import GuideSubBlock, {GuideSubBlockGroup} from '@/components/custom/guide-sub-block'
 import PropsTable from '@/components/custom/props-table'
 import {Table} from '@/components/custom/table'
 import {VerificationApplicationCard} from '@/components/custom/verification-application-card'
 import {EVALUATION_RESULT_ACTION_LABEL, type EvaluationResultActionType} from '@/constants/evaluation-result'
 import type {VerificationApplicationItem} from '@/constants/verification-application'
 
-export const metadata: Metadata = {title: '평가 카드 (EvaluationCard)'}
+export const metadata: Metadata = {title: 'EvaluationCard'}
 
 // 가이드에서 보여 줄 예시 한 건 — 실제 화면은 조회 결과를 그대로 넘긴다.
 const DEMO_ITEM: VerificationApplicationItem = {
@@ -71,6 +73,7 @@ const DETAIL_CODE = `import {EvaluationDetail, EvaluationDetailList} from '@/com
 </EvaluationDetailList>`
 
 const ACTIONS_CODE = `import {EvaluationCardActions} from '@/components/custom/evaluation-card'
+import {GUARANTEE_RECOMMENDATION_FIELD} from '@/constants/evaluation-result'
 
 // 버튼 글자 · 아이콘 · 주요/보조 · 자리는 종류(type)가 정한다 — 응답은 type 만 준다
 <EvaluationCardActions
@@ -79,7 +82,7 @@ const ACTIONS_CODE = `import {EvaluationCardActions} from '@/components/custom/e
     {type: 'deep-result', href: '/…/deep-analysis/ktrs-fm?id=001', newWindow: true},
     {type: 'guarantee-recommendation', href: '#'}, // 모달을 연다
   ]}
-  guaranteeDefaults={{guaranteeCompanyName: '(주)테크놀로지'}}
+  guaranteeDefaults={{[GUARANTEE_RECOMMENDATION_FIELD.companyName]: '(주)테크놀로지'}}
   onGuaranteeCompleted={() => markRecommended(item.id)}
 />
 
@@ -93,6 +96,10 @@ const ACTIONS_CODE = `import {EvaluationCardActions} from '@/components/custom/e
     </Button>
   }
 />`
+
+const COMPLETED_CODE = `import {toGuaranteeCompletedActions} from '@/components/custom/evaluation-card'
+
+const actions = isGuaranteeRecommended ? toGuaranteeCompletedActions(item.actions) : item.actions`
 
 const HREF_CODE = `// 같은 모형 카드가 여럿이면 주소가 같아지므로 건을 가르는 id 를 쿼리로 넘긴다
 const generalResult = (model, id) => ({
@@ -226,7 +233,7 @@ const PROPS_ITEMS = [
     [
         'EvaluationCardActions',
         'guaranteeDefaults',
-        '[보증추천] 모달이 미리 채울 값입니다.',
+        '[보증추천] 모달이 미리 채울 값입니다. 키는 GUARANTEE_RECOMMENDATION_FIELD 의 필드 이름입니다.',
         'undefined',
         'Record<string, string>',
     ],
@@ -260,191 +267,253 @@ const PROPS_ITEMS = [
     ],
 ] as const
 
-const SUB_BLOCK = 'flex flex-col gap-4 py-8 last:pb-0'
-const SUB_LIST = 'border-subtle-3 divide-subtle-3 flex flex-col divide-y border-t'
+const LINK_CLASS = 'text-primary-strong underline underline-offset-4'
+
+// 화면 구성 — 조각을 쓰는 목록 컴포넌트와 그 화면. 사용처는 src/app/(user-type) 에서 확인한 것만 적는다.
+const SCREEN_COLUMNS = [
+    {key: 'screen', header: '화면 (경로)', align: 'start', rowHeader: true, wrap: true},
+    {key: 'list', header: '목록 컴포넌트', align: 'start'},
+    {key: 'parts', header: '쓰는 조각', align: 'start', wrap: true},
+] as const
+
+const SCREEN_ROWS = [
+    {
+        key: 'corp-results',
+        cells: [
+            '기업 평가결과 조회 (/corp/mypage/evaluation-results)',
+            <code key="l">EvaluationResultList</code>,
+            'EvaluationCardActions(값 배지 · 평가일 줄은 목록이 직접 그림)',
+        ],
+    },
+    {
+        key: 'org-history',
+        cells: [
+            '기관 평가결과 조회 (/org/mypage/evaluation-history)',
+            <code key="l">OrgEvaluationHistoryList</code>,
+            '개별평가 · 일괄평가 카드 모두 CountBadge · EvaluationDetailList · EvaluationCardActions',
+        ],
+    },
+    {
+        key: 'org-verification',
+        cells: [
+            '기관 평가검증 신청 조회 (/org/mypage/verification-application)',
+            <code key="l">OrgVerificationApplicationList</code>,
+            'VerificationApplicationCard(조각 세 개 + 검증 이력 펼침)',
+        ],
+    },
+] as const
 
 const EvaluationCardGuidePage = () => (
     <GuidePageShell
-        title="평가 카드 (EvaluationCard)"
-        description="기업·기관 평가결과 조회와 평가검증 신청 조회의 결과 카드를 이루는 조각(값 배지·상세 줄·동작 버튼)과 조립된 신청 카드입니다."
+        title="EvaluationCard"
+        description="기업·기관 평가결과 조회와 평가검증 신청 조회의 결과 카드를 이루는 조각(값 배지 · 상세 줄 · 동작 버튼)과 조립된 신청 카드입니다."
+        related={['/component-guide/card-action-bar', '/component-guide/base-card', '/component-guide/list-patterns']}
     >
-        <BaseCard>
-            <section aria-labelledby="ec-basic" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="ec-basic" className="typo-h4-bold">
-                        기본 사용
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        <code>VerificationApplicationCard</code> 는 모형명·결과값, 상세 줄, 동작 버튼(보조는 왼쪽 ·
-                        [평가검증 하기] 는 오른쪽 primary), 검증 이력 박스로 이루어집니다. 이력 박스는{' '}
-                        <code>item.history</code> 가 있을 때만 나오고, 펼치면 테두리가 생기며 그 안에 이력이 이어집니다.
-                    </p>
-                </div>
-                <div className="bg-background border-border rounded-md border p-6">
-                    <VerificationApplicationCard item={DEMO_ITEM} isGuaranteeRecommended={false} />
-                </div>
-                <CodeBlock code={CARD_CODE} language="tsx" copyLabel="복사" />
-            </section>
-        </BaseCard>
+        <GuideSection
+            name="화면 구성"
+            description={
+                <>
+                    조각은 <code>@/components/custom/evaluation-card</code> 에서 가져옵니다. 카드 틀(BaseCard · 제목
+                    h3)은 각 목록 컴포넌트가 그립니다.
+                </>
+            }
+        >
+            <Table caption="평가 카드 조각을 쓰는 화면" columns={SCREEN_COLUMNS} rows={SCREEN_ROWS} size="md" />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="ec-parts" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="ec-parts" className="typo-h4-bold">
-                        조각 컴포넌트
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        <code>@/components/custom/evaluation-card</code> 에서 가져옵니다. 평가결과 목록과 평가검증 신청
-                        카드가 함께 씁니다.
-                    </p>
-                </div>
-                <div className={SUB_LIST}>
-                    <div className={SUB_BLOCK}>
-                        <h3 className="typo-title-m-bold text-foreground">값 배지 (CountBadge)</h3>
-                        <p className="typo-body-l-regular text-label-foreground">
-                            등급·점수·기업 수를 같은 모양으로 보여 줍니다. 값은 크게, 단위는 작게 붙습니다. 카드
-                            머리에서 제목(모형명 · 팀 이름)과 배지는 한 줄에 들어가는 동안 좌우로 놓이고, 폭이 모자랄
-                            때만(모바일 · BBB+ 같은 긴 등급 · 긴 이름) 배지가 다음 줄로 내려갑니다. 말줄임으로 제목을
-                            자르지 않습니다.
-                        </p>
-                        <div className="border-border flex flex-wrap items-center gap-4 rounded-md border p-6">
-                            <CountBadge value="AA" unit="등급" />
-                            <CountBadge value="86.6" unit="점" />
-                            <CountBadge value="12" unit="개 기업" />
-                        </div>
-                        <CodeBlock code={BADGE_CODE} language="tsx" copyLabel="복사" />
+        <GuideSection
+            name="기본 사용"
+            description={
+                <>
+                    <code>VerificationApplicationCard</code> 는 모형명 · 결과값, 상세 줄, 동작 버튼(보조는 왼쪽 ·
+                    [평가검증 하기] 는 오른쪽 주요), 검증 이력 박스로 이루어집니다.
+                    <br />
+                    이력 박스는 <code>item.history</code> 가 있을 때만 나오고, 펼치면 테두리가 생기며 그 안에 이력이
+                    이어집니다.
+                </>
+            }
+        >
+            <div className="bg-background border-border rounded-md border p-6">
+                <VerificationApplicationCard item={DEMO_ITEM} isGuaranteeRecommended={false} />
+            </div>
+            <CodeBlock code={CARD_CODE} language="tsx" copyLabel="복사" />
+        </GuideSection>
+
+        <GuideSection name="조합 예시" description="목록 컴포넌트는 아래 세 조각을 카드 안에 조합합니다.">
+            <GuideSubBlockGroup>
+                <GuideSubBlock
+                    title="값 배지 (CountBadge)"
+                    description={
+                        <>
+                            등급 · 점수 · 기업 수를 같은 모양으로 보여 줍니다. 값은 크게, 단위는 작게 붙습니다.
+                            <br />
+                            카드 머리에서는 제목 옆에 놓이고, 폭이 모자라면 다음 줄로 내려갑니다(제목은 말줄임하지
+                            않음).
+                        </>
+                    }
+                >
+                    <div className="border-border flex flex-wrap items-center gap-4 rounded-md border p-6">
+                        <CountBadge value="AA" unit="등급" />
+                        <CountBadge value="86.6" unit="점" />
+                        <CountBadge value="12" unit="개 기업" />
                     </div>
+                    <CodeBlock code={BADGE_CODE} language="tsx" copyLabel="복사" />
+                </GuideSubBlock>
 
-                    <div className={SUB_BLOCK}>
-                        <h3 className="typo-title-m-bold text-foreground">상세 줄 (EvaluationDetailList)</h3>
-                        <p className="typo-body-l-regular text-label-foreground">
-                            라벨 위, 값 아래로 놓이며 가로 24·세로 16 간격으로 줄이 바뀝니다. 칸은 값 길이를 따르되 최대
-                            폭에서 멈추고, 긴 값은 그 칸 안에서 줄을 바꿉니다. 띄어쓸 곳이 없는 값은 낱말 안에서
-                            끊습니다.
-                        </p>
-                        <div className="border-border flex flex-col gap-6 rounded-md border p-6">
-                            <EvaluationDetailList>
-                                <EvaluationDetail label="접수일" value="2026-05-15 14:26" />
-                                <EvaluationDetail label="기업명" value="(주)테크놀로지" />
-                                <EvaluationDetail label="기업 사업자번호" value="683-68-00428" />
-                            </EvaluationDetailList>
-                            <EvaluationDetailList>
-                                <EvaluationDetail label="접수일" value="2026-05-15 14:26" />
-                                <EvaluationDetail
-                                    label="기업명"
-                                    value="주식회사 대한민국첨단기술융합연구개발센터글로벌지주"
-                                />
-                                <EvaluationDetail label="기업 사업자번호" value="683-68-00428" />
-                            </EvaluationDetailList>
-                        </div>
-                        <CodeBlock code={DETAIL_CODE} language="tsx" copyLabel="복사" />
+                <GuideSubBlock
+                    title="상세 줄 (EvaluationDetailList)"
+                    description={
+                        <>
+                            라벨 위, 값 아래로 놓이며 가로 24 · 세로 16 간격으로 줄이 바뀝니다.
+                            <br />
+                            칸은 값 길이를 따르되 최대 폭(max-w-40)에서 멈추고, 긴 값은 그 칸 안에서 줄을 바꿉니다.
+                            띄어쓸 곳이 없는 값은 낱말 안에서 끊습니다.
+                        </>
+                    }
+                >
+                    <div className="border-border flex flex-col gap-6 rounded-md border p-6">
+                        <EvaluationDetailList>
+                            <EvaluationDetail label="접수일" value="2026-05-15 14:26" />
+                            <EvaluationDetail label="기업명" value="(주)테크놀로지" />
+                            <EvaluationDetail label="기업 사업자번호" value="683-68-00428" />
+                        </EvaluationDetailList>
+                        <EvaluationDetailList>
+                            <EvaluationDetail label="접수일" value="2026-05-15 14:26" />
+                            <EvaluationDetail
+                                label="기업명"
+                                value="주식회사 대한민국첨단기술융합연구개발센터글로벌지주"
+                            />
+                            <EvaluationDetail label="기업 사업자번호" value="683-68-00428" />
+                        </EvaluationDetailList>
                     </div>
+                    <CodeBlock code={DETAIL_CODE} language="tsx" copyLabel="복사" />
+                </GuideSubBlock>
 
-                    <div className={SUB_BLOCK}>
-                        <h3 className="typo-title-m-bold text-foreground">동작 버튼 (EvaluationCardActions)</h3>
-                        <p className="typo-body-l-regular text-label-foreground">
-                            마이페이지 공통 버튼 배치(
-                            <Link
-                                href="/component-guide/card-action-bar"
-                                className="text-primary-strong underline underline-offset-4"
-                            >
+                <GuideSubBlock
+                    title="동작 버튼 (EvaluationCardActions)"
+                    description={
+                        <>
+                            <Link href="/component-guide/card-action-bar" className={LINK_CLASS}>
                                 CardActionBar
-                            </Link>
-                            ) 위에서 버튼 종류(<code>type</code>)마다 글자 · 아이콘 · 주요/보조 · 자리를 정합니다.
+                            </Link>{' '}
+                            위에서 버튼 종류(<code>type</code>)마다 글자 · 아이콘 · 주요/보조 · 자리를 정합니다.
+                            <br />
                             보조는 왼쪽, 주요는 오른쪽 끝이고 버튼 폭은 글자만큼입니다. 640 미만에서는 주요 버튼이 맨 위
                             한 줄을 채웁니다.
-                        </p>
-                        <div className="border-border flex flex-col gap-4 rounded-md border p-6">
-                            <EvaluationCardActions
-                                actions={[
-                                    {type: 'general-result', href: '#'},
-                                    {type: 'deep-result', href: '#'},
-                                    {type: 'guarantee-recommendation', href: '#'},
-                                ]}
-                            />
-                            <EvaluationCardActions
-                                actions={[
-                                    {type: 'cancel', href: '#', done: true},
-                                    {type: 'excel-result', href: '#'},
-                                    {type: 'html-archive', href: '#'},
-                                ]}
-                            />
-                        </div>
-                        <CodeBlock code={ACTIONS_CODE} language="tsx" copyLabel="복사" />
-                        <Table caption="actions 항목 필드" columns={ACTION_COLUMNS} rows={ACTION_ROWS} size="md" />
-                        <p className="typo-body-l-regular text-label-foreground">
-                            버튼 종류 — 글자는 <code>EVALUATION_RESULT_ACTION_LABEL</code>
-                            (constants/evaluation-result.ts), 아이콘 · 모양 · 자리는 <code>ACTION_STYLE</code>
-                            (evaluation-card.tsx)이 정합니다. 종류를 늘리면 두 표를 함께 채웁니다(빠뜨리면 타입 검사가
-                            알려 줍니다).
-                        </p>
-                        <Table
-                            caption="버튼 종류(type)별 글자 · 모양 · 쓰는 화면"
-                            columns={TYPE_COLUMNS}
-                            rows={TYPE_ROWS}
-                            size="md"
+                            <br />
+                            <code>hasPrimary={'{false}'}</code> 면 모든 데이터 버튼이 보조 · 왼쪽이 되고, 주요 버튼은{' '}
+                            <code>end</code> 로 붙입니다.
+                        </>
+                    }
+                >
+                    <div className="border-border flex flex-col gap-4 rounded-md border p-6">
+                        <EvaluationCardActions
+                            actions={[
+                                {type: 'general-result', href: '#'},
+                                {type: 'deep-result', href: '#'},
+                                {type: 'guarantee-recommendation', href: '#'},
+                            ]}
+                        />
+                        <EvaluationCardActions
+                            actions={[
+                                {type: 'cancel', href: '#', done: true},
+                                {type: 'excel-result', href: '#'},
+                                {type: 'html-archive', href: '#'},
+                            ]}
                         />
                     </div>
-                </div>
-            </section>
-        </BaseCard>
+                    <CodeBlock code={ACTIONS_CODE} language="tsx" copyLabel="복사" />
+                </GuideSubBlock>
+            </GuideSubBlockGroup>
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="ec-href" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="ec-href" className="typo-h4-bold">
-                        결과 링크 주소
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        리포트 화면은 모형마다 경로가 하나라, 같은 모형 카드가 여럿이면 이웃한 링크의 주소가 같아집니다.
-                        스크린리더가 같은 링크를 되풀이해 읽고 WAVE 가 Redundant link 로 잡으므로 건을 가르는 값을
-                        쿼리로 넘깁니다[6.4.3].
-                    </p>
-                </div>
-                <CodeBlock code={HREF_CODE} language="tsx" copyLabel="복사" />
-            </section>
-        </BaseCard>
+        <GuideSection name="데이터 연결" description="응답의 버튼은 글자가 아니라 종류 코드(type)로 받습니다.">
+            <GuideSubBlockGroup>
+                <GuideSubBlock title="actions 항목 필드">
+                    <Table caption="actions 항목 필드" columns={ACTION_COLUMNS} rows={ACTION_ROWS} size="md" />
+                </GuideSubBlock>
 
-        <BaseCard>
-            <section aria-labelledby="ec-a11y" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="ec-a11y" className="typo-h4-bold">
-                        접근성
-                    </h2>
-                </div>
-                <ul className="typo-body-l-regular text-label-foreground flex list-disc flex-col gap-2 pl-5">
-                    <li>
+                <GuideSubBlock
+                    title="버튼 종류 (type)"
+                    description={
+                        <>
+                            글자는 <code>EVALUATION_RESULT_ACTION_LABEL</code>(constants/evaluation-result.ts), 아이콘 ·
+                            모양 · 자리는 <code>ACTION_STYLE</code>(custom/evaluation-card-action-style.ts)이 정합니다.
+                            <br />
+                            종류를 늘리면 두 표를 함께 채웁니다(빠뜨리면 타입 검사가 알려 줍니다).
+                        </>
+                    }
+                >
+                    <Table
+                        caption="버튼 종류(type)별 글자 · 모양 · 쓰는 화면"
+                        columns={TYPE_COLUMNS}
+                        rows={TYPE_ROWS}
+                        size="md"
+                    />
+                </GuideSubBlock>
+
+                <GuideSubBlock
+                    title="보증추천을 마친 건"
+                    description={
+                        <>
+                            <code>toGuaranteeCompletedActions(actions)</code> 가 [보증추천] 을 [보증이력] 으로
+                            바꿉니다(주소 · 잠김은 그대로).
+                            <br />
+                            <code>VerificationApplicationCard</code> 는 <code>isGuaranteeRecommended</code> 가 true 일
+                            때 이 함수를 씁니다.
+                        </>
+                    }
+                >
+                    <CodeBlock code={COMPLETED_CODE} language="tsx" copyLabel="복사" />
+                </GuideSubBlock>
+
+                <GuideSubBlock
+                    title="결과 링크 주소"
+                    description={
+                        <>
+                            리포트 경로는 모형마다 하나입니다.
+                            <br />
+                            같은 모형 카드가 여럿이면 링크 주소가 겹치므로, 건을 가르는 id 를 쿼리로 넘깁니다[6.4.3].
+                        </>
+                    }
+                >
+                    <CodeBlock code={HREF_CODE} language="tsx" copyLabel="복사" />
+                </GuideSubBlock>
+            </GuideSubBlockGroup>
+        </GuideSection>
+
+        <GuideSection name="접근성">
+            <GuideBulletList
+                items={[
+                    <>
                         <code>CountBadge</code> 는 보이는 두 조각을 <code>aria-hidden</code> 으로 감추고 “AA 등급” 한
                         문장을 <code>sr-only</code> 로 읽게 합니다[8.1.1].
-                    </li>
-                    <li>
+                    </>,
+                    <>
                         버튼 아이콘은 꾸밈이라 <code>aria-hidden</code> 이고, 버튼 이름은 글자입니다[5.1.1].
-                    </li>
-                    <li>
+                    </>,
+                    <>
                         <code>EvaluationDetail</code> 은 <code>dl</code> · <code>dt</code> · <code>dd</code> 로 “라벨:
                         값” 쌍이 읽힙니다[7.3.2].
-                    </li>
-                    <li>
+                    </>,
+                    <>
                         <code>done</code> 버튼은 <code>disabled</code> button 이라 포커스되지 않습니다[6.1.1].
-                    </li>
-                    <li>
-                        검증 이력 펼침 버튼은 <code>aria-expanded</code> · <code>aria-controls</code> 를 갖고, 이력
-                        제목은 카드 제목(h3) 아래 h4(숨김)·h5 로 단계를 건너뛰지 않습니다[8.2.1][6.4.2].
-                    </li>
-                </ul>
-            </section>
-        </BaseCard>
+                    </>,
+                    <>
+                        <code>newWindow</code> 링크는 NewWindowLink 가 새 창 안내를 붙입니다.
+                    </>,
+                    <>
+                        검증 이력 펼침 버튼은 <code>aria-expanded</code> · <code>aria-controls</code> 를 갖습니다. 이력
+                        제목은 카드 제목(h3) 아래 h4(숨김) · h5 로 단계를 건너뛰지 않습니다[8.2.1][6.4.2].
+                    </>,
+                    <>펼치면 이력 목록이 화면에 들어오도록 굴립니다(reduced-motion 이면 애니메이션 없이 이동).</>,
+                ]}
+            />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="ec-props" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="ec-props" className="typo-h4-bold">
-                        Props API
-                    </h2>
-                </div>
-                <PropsTable items={PROPS_ITEMS} caption="평가 카드 조각들의 Props 목록" />
-            </section>
-        </BaseCard>
+        <GuideSection name="Props API">
+            <PropsTable items={PROPS_ITEMS} caption="평가 카드 조각들의 Props 목록" />
+        </GuideSection>
     </GuidePageShell>
 )
 

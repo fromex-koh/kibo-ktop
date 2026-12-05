@@ -2,25 +2,23 @@
 
 import type {Metadata} from 'next'
 import Link from 'next/link'
-import {BaseCard} from '@/components/composite/base-card'
 import {FileUpload} from '@/components/composite/file-upload'
 import {FileUploadField} from '@/components/composite/file-upload-field'
 import {FormCard} from '@/components/composite/form-card'
 import {Button} from '@/components/ui/button'
 import CodeBlock from '@/components/custom/code-block'
+import {GuideBulletList} from '@/components/custom/guide-lists'
 import GuidePageShell from '@/components/custom/guide-page-shell'
+import GuideSection from '@/components/custom/guide-section'
+import GuideSubBlock, {GuideSubBlockGroup} from '@/components/custom/guide-sub-block'
 import PropsTable from '@/components/custom/props-table'
 import {Table} from '@/components/custom/table'
 import FileUploadFormDemo from './file-upload-form-demo'
 import {FileUploadResultDemo} from './file-upload-result-demo'
 
-export const metadata: Metadata = {title: '파일 업로드 (FileUpload)'}
+export const metadata: Metadata = {title: 'FileUpload'}
 
 const LINK_CLASS = 'text-primary-strong underline underline-offset-4'
-const SECTION_HEAD = 'flex flex-col gap-2'
-const SUB_LIST = 'border-subtle-3 divide-subtle-3 flex flex-col divide-y border-t'
-const SUB_BLOCK = 'flex flex-col gap-4 py-8 last:pb-0'
-const LIST_CLASS = 'typo-body-l-regular text-label-foreground flex list-disc flex-col gap-2 pl-5'
 
 const USAGE_CODE = `<FormCard title="정보이용동의서 업로드">
   <FileUpload
@@ -68,8 +66,14 @@ const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
 />`
 
 const PROPS_ITEMS = [
-    ['FileUpload', 'name', '폼에 담길 이름입니다. 이 이름으로 선택된 File 이 전송됩니다.', '—', 'string'],
-    ['FileUpload', 'inputLabel', '숨은 file input 의 이름(스크린리더 · 자동 검사용).', "'첨부파일'", 'string'],
+    ['FileUpload', 'name', '폼에 담길 이름입니다. 이 이름으로 선택된 File 이 전송됩니다.', '-', 'string'],
+    [
+        'FileUpload',
+        'inputLabel',
+        '숨은 file input 의 이름. 브라우저 검사 · 자동 점검 도구가 읽습니다. 스크린리더는 [파일선택] 버튼을 읽습니다.',
+        "'첨부파일'",
+        'string',
+    ],
     [
         'FileUpload',
         'accept',
@@ -84,7 +88,7 @@ const PROPS_ITEMS = [
         'undefined',
         'number',
     ],
-    ['FileUpload', 'required', '숨은 input 의 필수 여부입니다.', 'false', 'boolean'],
+    ['FileUpload', 'required', '숨은 input 의 필수 여부입니다.', 'undefined', 'boolean'],
     [
         'FileUpload',
         'description',
@@ -210,10 +214,11 @@ const RESULT_PROPS_ITEMS = [
         'false',
         'boolean',
     ],
+    ['FileUploadSuccess · FileUploadError', 'className', '패널에 덧붙일 클래스입니다.', 'undefined', 'string'],
 ] as const
 
 const FIELD_PROPS_ITEMS = [
-    ['FileUploadField', 'label', '업로드 자리의 이름입니다. 상자 위에 놓입니다.', '—', 'ReactNode'],
+    ['FileUploadField', 'label', '업로드 자리의 이름입니다. 상자 위에 놓입니다.', '-', 'ReactNode'],
     [
         'FileUploadField',
         'action',
@@ -221,7 +226,7 @@ const FIELD_PROPS_ITEMS = [
         'undefined',
         'ReactNode',
     ],
-    ['FileUploadField', 'name', '폼에 담길 이름입니다. 이 이름으로 선택된 File 이 전송됩니다.', '—', 'string'],
+    ['FileUploadField', 'name', '폼에 담길 이름입니다. 이 이름으로 선택된 File 이 전송됩니다.', '-', 'string'],
     [
         'FileUploadField',
         'accept · maxSizeMb',
@@ -232,17 +237,18 @@ const FIELD_PROPS_ITEMS = [
     [
         'FileUploadField',
         'required',
-        '필수 여부입니다. 레이블에 * 를 붙이고 입력에도 그대로 전달합니다.',
-        'false',
+        '필수 여부입니다. 레이블에 필수 표시를 붙이고 숨은 input 에도 전달합니다.',
+        'undefined',
         'boolean',
     ],
     [
         'FileUploadField',
-        'description · hint',
-        '비어 있을 때 상자 안 안내 문구와 그 아래 보조 문구(지원 형식 등)입니다.',
-        '기본 문구',
+        'description',
+        '비어 있을 때 상자 안 안내 문구입니다. [파일선택] 버튼의 aria-describedby 로 이어집니다.',
+        "'첨부할 파일을 여기에 끌어다 놓거나, …'",
         'ReactNode',
     ],
+    ['FileUploadField', 'hint', '안내 문구 아래 보조 문구(지원 형식 등)입니다.', 'undefined', 'ReactNode'],
     [
         'FileUploadField',
         'completeDescription · completeDetails',
@@ -285,6 +291,7 @@ const FIELD_PROPS_ITEMS = [
         'undefined',
         'string',
     ],
+    ['FileUploadField', 'className', '바깥 그룹에 덧붙일 클래스입니다.', 'undefined', 'string'],
 ] as const
 
 const CHOICE_COLUMNS = [
@@ -317,7 +324,7 @@ const CHOICE_ROWS = [
         cells: [
             <code key="part">FileUploadField</code>,
             '레이블 · 보조 액션 + 큰 상자 + 결과 패널',
-            '표준 양식 파일을 받는 기관 화면(평가내역조회 · 일괄평가 신청 · 대량정보조회). FileUpload 와는 별개 컴포넌트입니다.',
+            '표준 양식 파일을 받고 검증 결과를 보여 주는 기관 화면(평가내역조회 · 일괄평가 신청 · 대량정보조회).',
         ],
     },
     {
@@ -359,6 +366,14 @@ const STATE_ROWS = [
             '업로드 완료',
             <code key="surface">bg-file-upload-complete · border-file-upload-complete-border</code>,
             '완료 표식 + 완료 문구 + 첨부된 파일 한 줄(삭제 버튼)',
+        ],
+    },
+    {
+        key: 'error',
+        cells: [
+            '오류',
+            <code key="surface">bg-surface · border-destructive</code>,
+            '비어 있음과 같음 + 상자 아래 문구(정책 사유가 error 보다 먼저)',
         ],
     },
 ] as const
@@ -420,255 +435,276 @@ const BULK_CASE_COLUMNS = [
 
 const FileUploadGuidePage = () => (
     <GuidePageShell
-        title="파일 업로드 (FileUpload)"
-        description="끌어다 놓기와 [파일선택] 버튼으로 파일을 받는 첨부 영역입니다."
+        title="FileUpload"
+        description="끌어다 놓기와 [파일선택] 버튼으로 파일 하나를 받는 첨부 영역입니다."
+        related={['/component-guide/attach-field', '/component-guide/form-card', '/component-guide/loading-state']}
     >
-        <BaseCard>
-            <section aria-labelledby="file-upload-demo" className="flex flex-col gap-6">
-                <div className={SECTION_HEAD}>
-                    <h2 id="file-upload-demo" className="typo-h4-bold">
-                        기본 사용
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        파일을 끌어다 놓거나 [파일선택]을 누르면 완료 상태로 바뀌고, 삭제 버튼으로 되돌립니다. 파일은 한
-                        개만 받습니다.
-                    </p>
-                </div>
-                <FormCard title="정보이용동의서 업로드">
-                    <FileUpload
-                        name="guideConsentFile"
-                        accept=".pdf,.zip,.rar,.7z"
-                        maxSizeMb={50}
-                        hint="PDF, ZIP, RAR, 7Z 파일 1개 첨부 가능 (파일당 최대 50MB)"
-                    />
-                </FormCard>
-                <CodeBlock code={USAGE_CODE} language="tsx" copyLabel="복사" />
-            </section>
-        </BaseCard>
+        <GuideSection
+            name="기본 사용"
+            description={
+                <>
+                    끌어다 놓거나 [파일선택]으로 고르면 같은 상자가 완료 상태로 바뀝니다.
+                    <br />
+                    삭제 버튼으로 되돌리며, 파일은 한 개만 받습니다.
+                </>
+            }
+        >
+            <FormCard titleAs="h3" title="정보이용동의서 업로드">
+                <FileUpload
+                    name="guideConsentFile"
+                    accept=".pdf,.zip,.rar,.7z"
+                    maxSizeMb={50}
+                    hint="PDF, ZIP, RAR, 7Z 파일 1개 첨부 가능 (파일당 최대 50MB)"
+                />
+            </FormCard>
+            <CodeBlock code={USAGE_CODE} language="tsx" copyLabel="복사" />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="file-upload-variants" className="flex flex-col gap-6">
-                <div className={SECTION_HEAD}>
-                    <h2 id="file-upload-variants" className="typo-h4-bold">
-                        상태와 예시
-                    </h2>
-                </div>
-                <div className={SUB_LIST}>
-                    <div className={SUB_BLOCK}>
-                        <h3 className="typo-title-m-bold text-foreground">FileUpload 상태</h3>
-                        <Table
-                            caption="파일 선택 여부에 따른 상자의 상태"
-                            columns={STATE_COLUMNS}
-                            rows={STATE_ROWS}
-                            size="md"
-                        />
-                    </div>
-                    <div className={SUB_BLOCK}>
-                        <h3 className="typo-title-m-bold text-foreground">첨부 정책</h3>
-                        <p className="typo-body-l-regular text-label-foreground">
-                            <code>accept</code> 는 파일 선택창의 필터일 뿐이라 고른 뒤 한 번 더 검사합니다. 걸린 파일은
-                            첨부하지 않고 상자 아래에 이유를 띄웁니다.
-                        </p>
-                        <Table
-                            caption="첨부 정책과 걸렸을 때의 안내"
-                            columns={POLICY_COLUMNS}
-                            rows={POLICY_ROWS}
-                            size="md"
-                        />
-                        <ul className={LIST_CLASS}>
-                            <li>
-                                <code>accept</code> 에는 MIME 이 아니라 확장자(<code>.zip</code> 형태)로 적습니다.
-                                확장자 안내 문구는 여기서 자동으로 만듭니다.
-                            </li>
-                            <li>화면의 검사는 1차 확인입니다. 서버에서 다시 확인합니다.</li>
-                        </ul>
-                    </div>
-                    <div className={SUB_BLOCK}>
-                        <h3 className="typo-title-m-bold text-foreground">폼 제출과 서버 전송</h3>
-                        <p className="typo-body-l-regular text-label-foreground">
-                            파일은 <code>name</code> 으로 제출되며 끌어다 놓은 파일도 같습니다. 비어 있으면{' '}
-                            <code>error</code> 로 넘긴 안내가 상자 아래에 붙습니다.
-                        </p>
-                        <FileUploadFormDemo />
-                        <CodeBlock code={SUBMIT_CODE} language="tsx" copyLabel="복사" />
-                        <ul className={LIST_CLASS}>
-                            <li>여러 개를 받아야 하면 컴포넌트를 여러 번 놓습니다.</li>
-                            <li>업로드 API 는 붙어 있지 않습니다. 연동할 때 폼 제출 쪽에서 파일을 보냅니다.</li>
-                        </ul>
-                    </div>
-                    <div className={SUB_BLOCK}>
-                        <h3 className="typo-title-m-bold text-foreground">FileUploadField</h3>
-                        <p className="typo-body-l-regular text-label-foreground">
-                            레이블 · 보조 액션(양식 다운로드 등) 아래에 첨부 상자를 두고, 파일을 고르면 성공 · 오류 결과
-                            패널로 바뀝니다. 정책에 걸린 파일도 상자 아래 문구가 아니라 오류 결과 패널로 알립니다.
-                        </p>
-                        <FormCard title="평가내역조회 필수 양식">
-                            <div className="flex flex-col gap-10">
-                                <FileUploadField
-                                    label="평가내역조회용 표준엑셀 업로드"
-                                    required
-                                    action={
-                                        <Button type="button" variant="secondary" size="xs">
-                                            표준양식 다운로드
-                                        </Button>
-                                    }
-                                    name="guideBulkDataStandardExcel"
-                                    accept=".xlsx,.xls,.csv"
-                                    maxSizeMb={50}
-                                    hint="지원 형식: XLSX, XLS, CSV (최대 50MB)"
-                                />
-                                <FileUploadField
-                                    label="정보 제공 동의서 압축파일 업로드"
-                                    required
-                                    action={
-                                        <Button type="button" variant="secondary" size="xs">
-                                            동의서 양식 다운로드
-                                        </Button>
-                                    }
-                                    name="guideInformationConsentArchive"
-                                    accept=".zip,.rar,.7z"
-                                    maxSizeMb={1024}
-                                    hint="지원 형식: ZIP, RAR, 7Z (최대 1GB)"
-                                />
-                            </div>
-                        </FormCard>
-                        <CodeBlock code={FIELD_CODE} language="tsx" copyLabel="복사" />
-                    </div>
-                    <div className={SUB_BLOCK}>
-                        <h3 className="typo-title-m-bold text-foreground">업로드 결과 패널</h3>
-                        <p className="typo-body-l-regular text-label-foreground">
-                            서버 검증 결과(용량 · 건수 · 오류 상세)는 화면이 <code>result</code> 로 넘깁니다. 넘기면
-                            컴포넌트가 만든 상태보다 우선합니다.
-                        </p>
-                        <FormCard title="평가내역조회 필수 양식">
-                            <FileUploadResultDemo />
-                        </FormCard>
-                        <CodeBlock code={RESULT_CODE} language="tsx" copyLabel="복사" />
-                        <ul className={LIST_CLASS}>
-                            <li>
-                                오류는 두 갈래이고 섞지 않습니다. 첨부 정책 위반(종류 · 용량 · 개수)은 설명 줄에 사유만
-                                적습니다.
-                            </li>
-                            <li>
-                                표준 양식 위반(행 · 열 단위)은 <code>details</code> 에 위치와 사유를 넘깁니다. 제목은
-                                &quot;N건의 문제가 발견되었어요&quot;가 됩니다.
-                            </li>
-                            <li>
-                                <code>hasFormatError</code> 는 검증 API 연동 전에 양식 위반 화면을 확인하는
-                                스위치입니다. 연동 후에는 실제 결과를 <code>result</code> 로 넘깁니다.
-                            </li>
-                            <li>
+        <GuideSection
+            name="변형"
+            description={
+                <>
+                    표준 양식 파일을 받고 검증 결과를 보여 줘야 하면 <code>FileUploadField</code> 를 씁니다.
+                    <br />
+                    <code>FileUpload</code> 와 겉모습 · 첨부 정책은 같지만 별개 컴포넌트입니다.
+                </>
+            }
+        >
+            <GuideSubBlockGroup>
+                <GuideSubBlock
+                    title="FileUploadField"
+                    description="레이블 · 보조 액션 아래 첨부 상자를 둡니다. 고르면 성공 · 오류 결과 패널로 바뀝니다."
+                >
+                    <FormCard titleAs="h4" title="평가내역조회 필수 양식">
+                        <div className="flex flex-col gap-10">
+                            <FileUploadField
+                                label="평가내역조회용 표준엑셀 업로드"
+                                required
+                                action={
+                                    <Button type="button" variant="secondary" size="xs">
+                                        표준양식 다운로드
+                                    </Button>
+                                }
+                                name="guideBulkDataStandardExcel"
+                                accept=".xlsx,.xls,.csv"
+                                maxSizeMb={50}
+                                hint="지원 형식: XLSX, XLS, CSV (최대 50MB)"
+                            />
+                            <FileUploadField
+                                label="정보 제공 동의서 압축파일 업로드"
+                                required
+                                action={
+                                    <Button type="button" variant="secondary" size="xs">
+                                        동의서 양식 다운로드
+                                    </Button>
+                                }
+                                name="guideInformationConsentArchive"
+                                accept=".zip,.rar,.7z"
+                                maxSizeMb={1024}
+                                hint="지원 형식: ZIP, RAR, 7Z (최대 1GB)"
+                            />
+                        </div>
+                    </FormCard>
+                    <CodeBlock code={FIELD_CODE} language="tsx" copyLabel="복사" />
+                </GuideSubBlock>
+
+                <GuideSubBlock
+                    title="결과 패널"
+                    description={
+                        <>
+                            서버 검증 결과는 화면이 <code>result</code> 로 넘기며, 넘기면 컴포넌트가 만든 상태보다
+                            우선합니다.
+                        </>
+                    }
+                >
+                    <FormCard titleAs="h4" title="평가내역조회 필수 양식">
+                        <FileUploadResultDemo />
+                    </FormCard>
+                    <CodeBlock code={RESULT_CODE} language="tsx" copyLabel="복사" />
+                    <GuideBulletList
+                        items={[
+                            '오류는 두 갈래이고 섞지 않습니다. 첨부 정책 위반(종류 · 용량 · 개수)은 설명 줄에 사유만 적습니다.',
+                            <>
+                                표준 양식 위반(행 · 열 단위)은 <code>details</code> 에 위치와 사유를 넘기고, 제목을
+                                &quot;N건의 문제가 발견되었어요&quot;로 씁니다.
+                            </>,
+                            <>
+                                <code>hasFormatError</code> 는 양식 위반 화면을 확인하는 스위치입니다. 실제 검증 결과는{' '}
+                                <code>result</code> 로 넘깁니다.
+                            </>,
+                            <>
                                 <code>downloadHref</code> · <code>onReupload</code> 를 주지 않으면 그 버튼은 나오지
-                                않습니다.
-                            </li>
-                        </ul>
-                    </div>
-                    <div className={SUB_BLOCK}>
-                        <h3 className="typo-title-m-bold text-foreground">대량정보조회 상태별 구성</h3>
-                        <p className="typo-body-l-regular text-label-foreground">
-                            올린 뒤 [조회 실행]을 눌러야 처리가 시작되는 화면입니다. ② 는 아래 상자에 파일을 골라
-                            확인합니다.
-                        </p>
-                        <FileUploadField
-                            label="대량정보조회 표준양식 업로드"
-                            required
-                            name="guideBulkDataSearchExcel"
-                            accept=".xlsx,.xls,.csv"
-                            maxSizeMb={50}
-                            hint="지원 형식: XLSX, XLS, CSV (최대 50MB)"
-                            attachedView="file"
-                        />
-                        <Table
-                            caption="대량정보조회 상태별 컴포넌트와 버튼"
-                            columns={BULK_CASE_COLUMNS}
-                            rows={BULK_DATA_SEARCH_CASES.map((item) => ({
-                                key: item.state,
-                                cells: [
-                                    item.state,
-                                    item.component,
-                                    item.cta,
-                                    <Link key="link" href={item.href} className={LINK_CLASS}>
-                                        {item.state} 화면 열기
-                                    </Link>,
-                                ],
-                            }))}
-                            size="md"
-                        />
-                    </div>
-                </div>
-            </section>
-        </BaseCard>
+                                않습니다. <code>FileUploadField</code> 안에서는 [다시 업로드]가 기본으로 붙습니다.
+                            </>,
+                        ]}
+                    />
+                </GuideSubBlock>
+            </GuideSubBlockGroup>
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="file-upload-choice" className="flex flex-col gap-6">
-                <div className={SECTION_HEAD}>
-                    <h2 id="file-upload-choice" className="typo-h4-bold">
-                        컴포넌트 선택
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        파일 첨부 컴포넌트가 여럿이라 화면 구성으로 고릅니다. 일반 화면은 FileUpload 를 씁니다.
-                    </p>
-                </div>
-                <Table caption="파일 첨부 컴포넌트 사용 기준" columns={CHOICE_COLUMNS} rows={CHOICE_ROWS} size="md" />
-            </section>
-        </BaseCard>
+        <GuideSection name="상태">
+            <GuideSubBlockGroup>
+                <GuideSubBlock title="FileUpload 상태">
+                    <Table
+                        caption="파일 선택 여부에 따른 상자의 상태"
+                        columns={STATE_COLUMNS}
+                        rows={STATE_ROWS}
+                        size="md"
+                    />
+                </GuideSubBlock>
+                <GuideSubBlock
+                    title="첨부 정책"
+                    description={
+                        <>
+                            <code>accept</code> 는 파일 선택창의 필터일 뿐이라 고른 뒤 한 번 더 검사합니다.
+                            <br />
+                            걸린 파일은 첨부하지 않습니다. <code>FileUpload</code> 는 상자 아래 문구로,{' '}
+                            <code>FileUploadField</code> 는 오류 결과 패널로 알립니다.
+                        </>
+                    }
+                >
+                    <Table
+                        caption="첨부 정책과 걸렸을 때의 안내"
+                        columns={POLICY_COLUMNS}
+                        rows={POLICY_ROWS}
+                        size="md"
+                    />
+                    <GuideBulletList
+                        items={[
+                            <>
+                                <code>accept</code> 에는 MIME 이 아니라 확장자(<code>.zip</code> 형태)로 적습니다.
+                                확장자 안내 문구는 여기서 만듭니다.
+                            </>,
+                            '화면의 검사는 1차 확인입니다. 서버에서 다시 확인합니다.',
+                        ]}
+                    />
+                </GuideSubBlock>
+            </GuideSubBlockGroup>
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="file-upload-a11y" className="flex flex-col gap-6">
-                <div className={SECTION_HEAD}>
-                    <h2 id="file-upload-a11y" className="typo-h4-bold">
-                        접근성
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        아래는 컴포넌트가 처리하므로 사용처에서 따로 넣지 않습니다.
-                    </p>
-                </div>
-                <ul className={LIST_CLASS}>
-                    <li>끌어다 놓기와 같은 일을 [파일선택] 버튼으로 키보드만으로 할 수 있습니다[6.1.1].</li>
-                    <li>
+        <GuideSection
+            name="조합 예시"
+            description="대량정보조회는 올린 뒤 [조회 실행]을 눌러야 처리가 시작되어, 같은 카드가 상태마다 다른 컴포넌트로 바뀝니다."
+        >
+            <GuideSubBlockGroup>
+                <GuideSubBlock
+                    title="대량정보조회 상태별 구성"
+                    description={
+                        <>
+                            ② 는 <code>attachedView=&quot;file&quot;</code> 입니다. 아래 상자에 파일을 골라 확인합니다.
+                        </>
+                    }
+                >
+                    <FileUploadField
+                        label="대량정보조회 표준양식 업로드"
+                        required
+                        name="guideBulkDataSearchExcel"
+                        accept=".xlsx,.xls,.csv"
+                        maxSizeMb={50}
+                        hint="지원 형식: XLSX, XLS, CSV (최대 50MB)"
+                        attachedView="file"
+                    />
+                    <Table
+                        caption="대량정보조회 상태별 컴포넌트와 버튼"
+                        columns={BULK_CASE_COLUMNS}
+                        rows={BULK_DATA_SEARCH_CASES.map((item) => ({
+                            key: item.state,
+                            cells: [
+                                item.state,
+                                item.component,
+                                item.cta,
+                                <Link key="link" href={item.href} className={LINK_CLASS}>
+                                    {item.state} 화면 열기
+                                </Link>,
+                            ],
+                        }))}
+                        size="md"
+                    />
+                </GuideSubBlock>
+            </GuideSubBlockGroup>
+        </GuideSection>
+
+        <GuideSection
+            name="데이터 연결"
+            description={
+                <>
+                    파일은 숨은 <code>&lt;input type=&quot;file&quot;&gt;</code> 이 들고 있어 <code>name</code> 으로
+                    제출됩니다. 끌어다 놓은 파일도 같습니다.
+                    <br />
+                    필수 검사는 <code>onFileChange</code> 로 받아 둔 파일로 화면이 하고, 결과를 <code>error</code> 로
+                    넘깁니다.
+                </>
+            }
+        >
+            <FileUploadFormDemo />
+            <CodeBlock code={SUBMIT_CODE} language="tsx" copyLabel="복사" />
+            <GuideBulletList
+                items={[
+                    '서버 업로드는 하지 않습니다. 폼 제출 쪽에서 파일을 보냅니다.',
+                    <>
+                        파일 여러 개를 받으면 칸마다 레이블이 있는 <code>FileUploadField</code> 나{' '}
+                        <Link href="/component-guide/attach-field" className={LINK_CLASS}>
+                            AttachField
+                        </Link>
+                        를 놓습니다.
+                    </>,
+                ]}
+            />
+        </GuideSection>
+
+        <GuideSection
+            name="컴포넌트 선택"
+            description="화면 구성으로 고릅니다. 파일 하나를 받는 일반 화면은 FileUpload 를 씁니다."
+        >
+            <Table caption="파일 첨부 컴포넌트 사용 기준" columns={CHOICE_COLUMNS} rows={CHOICE_ROWS} size="md" />
+        </GuideSection>
+
+        <GuideSection name="접근성" description="아래는 컴포넌트가 처리하므로 사용처에서 따로 넣지 않습니다.">
+            <GuideBulletList
+                items={[
+                    '끌어다 놓기와 같은 일을 [파일선택] 버튼으로 키보드만으로 할 수 있습니다[6.1.1].',
+                    <>
+                        상자 안 안내 문구(<code>description</code>)는 [파일선택] 버튼의 <code>aria-describedby</code> 로
+                        이어집니다.
+                    </>,
+                    <>
                         <code>FileUploadField</code> 는 레이블을 <code>role=&quot;group&quot;</code> 의 이름으로 이어
-                        여러 업로드 칸의 [파일선택]을 구분하고, 필수 표시는 &quot;(필수)&quot; 문구로 읽힙니다[7.4.1 ·
-                        5.3.1].
-                    </li>
-                    <li>
-                        업로드 결과는 <code>role=&quot;status&quot;</code>(오류 결과는{' '}
-                        <code>role=&quot;alert&quot;</code>)로 알립니다[8.2.1].
-                    </li>
-                    <li>삭제하면 포커스가 [파일선택] 버튼으로 돌아갑니다[6.1.2].</li>
-                    <li>
-                        <code>error</code> 를 주면 문구가 버튼의 <code>aria-describedby</code> 로 이어지고{' '}
+                        여러 칸의 [파일선택]을 구분하고, 필수 표시는 &quot;(필수)&quot; 문구로 읽힙니다[7.4.1 · 5.3.1].
+                    </>,
+                    <>
+                        완료 상태는 <code>role=&quot;status&quot;</code>, 오류 결과 패널은{' '}
+                        <code>role=&quot;alert&quot;</code> 로 알립니다[8.2.1].
+                    </>,
+                    '삭제 · [다시 업로드]를 누르면 포커스가 [파일선택] 버튼으로 돌아갑니다[6.1.2].',
+                    <>
+                        <code>error</code> 나 정책 사유가 있으면 문구가 버튼의 <code>aria-describedby</code> 로 이어지고{' '}
                         <code>aria-invalid</code> 가 걸립니다[7.4.2].
-                    </li>
-                </ul>
-            </section>
-        </BaseCard>
+                    </>,
+                ]}
+            />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="file-upload-props" className="flex flex-col gap-6">
-                <div className={SECTION_HEAD}>
-                    <h2 id="file-upload-props" className="typo-h4-bold">
-                        Props API
-                    </h2>
-                </div>
-                <div className={SUB_LIST}>
-                    <div className={SUB_BLOCK}>
-                        <h3 className="typo-title-m-bold text-foreground">FileUpload</h3>
-                        <PropsTable items={PROPS_ITEMS} caption="FileUpload Props 목록" />
-                    </div>
-                    <div className={SUB_BLOCK}>
-                        <h3 className="typo-title-m-bold text-foreground">FileUploadField</h3>
-                        <PropsTable items={FIELD_PROPS_ITEMS} caption="FileUploadField Props 목록" />
-                    </div>
-                    <div className={SUB_BLOCK}>
-                        <h3 className="typo-title-m-bold text-foreground">FileUploadSuccess · FileUploadError</h3>
-                        <PropsTable
-                            items={RESULT_PROPS_ITEMS}
-                            caption="FileUploadSuccess / FileUploadError Props 목록"
-                        />
-                    </div>
-                </div>
-            </section>
-        </BaseCard>
+        <GuideSection
+            name="Props API"
+            description={
+                <>
+                    <code>@/components/composite/file-upload</code> · <code>file-upload-field</code> ·{' '}
+                    <code>file-upload-result</code> 에서 가져옵니다.
+                </>
+            }
+        >
+            <GuideSubBlockGroup>
+                <GuideSubBlock title="FileUpload">
+                    <PropsTable items={PROPS_ITEMS} caption="FileUpload Props 목록" />
+                </GuideSubBlock>
+                <GuideSubBlock title="FileUploadField">
+                    <PropsTable items={FIELD_PROPS_ITEMS} caption="FileUploadField Props 목록" />
+                </GuideSubBlock>
+                <GuideSubBlock title="FileUploadSuccess · FileUploadError">
+                    <PropsTable items={RESULT_PROPS_ITEMS} caption="FileUploadSuccess / FileUploadError Props 목록" />
+                </GuideSubBlock>
+            </GuideSubBlockGroup>
+        </GuideSection>
     </GuidePageShell>
 )
 

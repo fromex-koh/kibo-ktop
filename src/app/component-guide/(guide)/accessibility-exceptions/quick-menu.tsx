@@ -5,12 +5,12 @@ import {Compass} from 'lucide-react'
 import {Button} from '@/components/ui/button'
 import {Popover, PopoverContent, PopoverTrigger} from '@/components/ui/popover'
 import {cn} from '@/lib/utils'
+import {SCROLL_THRESHOLD_PX as SCROLL_TO_TOP_THRESHOLD_PX} from '@/components/composite/scroll-to-top-button'
 
 // 화면 우측 하단에 떠 있는 퀵메뉴 — 검수자가 화면별 기록과 원인 절을 오갈 때 어디서든 연다.
 // 가이드 레이아웃의 "맨 위로" 버튼(right-6 bottom-6)이 보이는 동안에는 그 위에 쌓이고,
 // 맨 위로 버튼이 사라지면 그 자리로 내려온다.
-// 맨 위로 버튼이 나타나는 기준(scroll-to-top-button.tsx 의 SCROLL_THRESHOLD_PX)과 같은 값이어야 한다.
-const SCROLL_TO_TOP_THRESHOLD_PX = 400
+// 맨 위로 버튼이 나타나는 기준은 그 버튼의 값을 그대로 가져와 어긋나지 않게 한다.
 type QuickMenuGroup = {label: string; links: readonly {href: string; label: string}[]}
 
 type QuickMenuProps = {

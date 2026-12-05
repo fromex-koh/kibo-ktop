@@ -2,31 +2,34 @@
 
 import type {Metadata} from 'next'
 import Link from 'next/link'
-import {BaseCard} from '@/components/composite/base-card'
 import {LoadingState} from '@/components/composite/loading-state'
 import CodeBlock from '@/components/custom/code-block'
+import {GuideBulletList} from '@/components/custom/guide-lists'
 import GuidePageShell from '@/components/custom/guide-page-shell'
+import GuideSection from '@/components/custom/guide-section'
+import GuideSubBlock, {GuideSubBlockGroup} from '@/components/custom/guide-sub-block'
 import PropsTable from '@/components/custom/props-table'
 import {Table} from '@/components/custom/table'
 
-export const metadata: Metadata = {title: '로딩 상태 (LoadingState)'}
+export const metadata: Metadata = {title: 'LoadingState'}
 
 const LINK_CLASS = 'text-primary-strong underline underline-offset-4'
 
 const USAGE_CODE = `import {LoadingState} from '@/components/composite/loading-state'
+import {EmptyState} from '@/components/composite/empty-state'
 
 {isLoading ? (
   <LoadingState className="bg-card rounded-lg" />
-) : items.length > 0 ? (
+) : items.length ? (
   <ul>…</ul>
 ) : (
   <EmptyState className="bg-card rounded-lg" />
 )}`
 
-const VARIANT_CODE = `{/* 제목만 바꾸기, 좁은 자리 */}
-<LoadingState title="검색 결과를 불러오는 중입니다." className="min-h-0 py-10" />
+const NARROW_CODE = `{/* 제목만 바꾸고 높이를 줄임 — 모달처럼 좁은 자리 */}
+<LoadingState title="검색 결과를 불러오는 중입니다." className="min-h-0 py-10" />`
 
-{/* 제목 + 설명 — 오래 걸리는 처리 */}
+const DESCRIPTION_CODE = `{/* 제목 + 설명 — 오래 걸리는 처리 */}
 <LoadingState title="대량 조회 처리 중입니다." description="파일을 분석하여 평가 데이터를 조회하고 있습니다." />`
 
 const CHOICE_COLUMNS = [
@@ -66,12 +69,24 @@ const CHOICE_ROWS = [
     },
 ] as const
 
+const A11Y_ITEMS = [
+    <>
+        <code>role=&quot;status&quot;</code> · <code>aria-live=&quot;polite&quot;</code> 로 불러오는 중임을
+        알립니다[8.2.1].
+    </>,
+    <>
+        도는 아이콘은 장식이라 <code>aria-hidden</code> 입니다.
+        <br />
+        동작 줄이기 설정에서는 돌지 않습니다(<code>motion-reduce:animate-none</code>)[6.3.1].
+    </>,
+]
+
 const PROPS_ITEMS = [
     ['LoadingState', 'title', '안내 문구입니다.', "'불러오는 중입니다.'", 'ReactNode'],
     [
         'LoadingState',
         'description',
-        '제목 아래 보조 설명입니다. 주면 제목이 굵은 본문 색으로 바뀝니다.',
+        '제목 아래 보조 설명입니다. 주면 제목이 굵은 글(typo-body-xl-bold · text-label-foreground)로 바뀝니다.',
         'undefined',
         'ReactNode',
     ],
@@ -80,113 +95,81 @@ const PROPS_ITEMS = [
         'LoadingState',
         '...props',
         '나머지 div 속성을 전달합니다.',
-        '-',
+        'undefined',
         "Omit<ComponentPropsWithoutRef<'div'>, 'title'>",
     ],
 ] as const
 
 const LoadingStateGuidePage = () => (
     <GuidePageShell
-        title="로딩 상태 (LoadingState)"
+        title="LoadingState"
         description="목록이나 검색 결과를 불러오는 동안 그 자리를 대신하는 안내 영역입니다."
+        related={['/component-guide/empty-state', '/component-guide/skeleton']}
     >
-        <BaseCard>
-            <section aria-labelledby="loading-state-basic" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="loading-state-basic" className="typo-h4-bold">
-                        기본 사용
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        최소 높이는 <code>min-h-90</code> 이고 카드 면 · 모서리는 사용처가 <code>className</code> 으로
-                        줍니다. 로딩이 끝나면 이 영역을 결과나 <code>EmptyState</code> 로 바꿉니다.
-                    </p>
-                </div>
-                <LoadingState className="bg-card min-h-52 rounded-lg" />
-                <CodeBlock code={USAGE_CODE} language="tsx" copyLabel="복사" />
-            </section>
-        </BaseCard>
+        <GuideSection
+            name="기본 사용"
+            description={
+                <>
+                    최소 높이는 <code>min-h-90</code>(360px)이고 카드 면 · 모서리는 사용처가 <code>className</code> 으로
+                    줍니다.
+                    <br />
+                    로딩이 끝나면 이 영역을 결과나 <code>EmptyState</code> 로 바꿉니다.
+                </>
+            }
+        >
+            <LoadingState className="bg-card min-h-52 rounded-lg" />
+            <CodeBlock code={USAGE_CODE} language="tsx" copyLabel="복사" />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="loading-state-variants" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="loading-state-variants" className="typo-h4-bold">
-                        변형
-                    </h2>
-                </div>
-                <div className="border-subtle-3 divide-subtle-3 flex flex-col divide-y border-t">
-                    <div className="flex flex-col gap-4 py-8 last:pb-0">
-                        <h3 className="typo-title-m-bold text-foreground">제목 바꾸기 · 좁은 자리</h3>
-                        <p className="typo-body-l-regular text-label-foreground">
+        <GuideSection name="변형">
+            <GuideSubBlockGroup>
+                <GuideSubBlock
+                    title="제목 바꾸기 · 좁은 자리"
+                    description={
+                        <>
                             모달처럼 좁은 자리는 <code>min-h-0 py-10</code> 으로 높이를 줄입니다.
-                        </p>
-                        <LoadingState
-                            title="검색 결과를 불러오는 중입니다."
-                            className="bg-card min-h-0 rounded-lg py-10"
-                        />
-                    </div>
-                    <div className="flex flex-col gap-4 py-8 last:pb-0">
-                        <h3 className="typo-title-m-bold text-foreground">제목 + 설명</h3>
-                        <p className="typo-body-l-regular text-label-foreground">
+                        </>
+                    }
+                >
+                    <LoadingState title="검색 결과를 불러오는 중입니다." className="bg-card min-h-0 rounded-lg py-10" />
+                    <CodeBlock code={NARROW_CODE} language="tsx" copyLabel="복사" />
+                </GuideSubBlock>
+                <GuideSubBlock
+                    title="제목 + 설명"
+                    description={
+                        <>
                             오래 걸리는 처리를 안내할 때 <code>description</code> 을 줍니다.
-                        </p>
-                        <LoadingState
-                            title="대량 조회 처리 중입니다."
-                            description="파일을 분석하여 평가 데이터를 조회하고 있습니다."
-                            className="bg-card rounded-lg"
-                        />
-                        <CodeBlock code={VARIANT_CODE} language="tsx" copyLabel="복사" />
-                    </div>
-                </div>
-            </section>
-        </BaseCard>
+                            <br />
+                            제목은 굵게, 설명은 보조 색 한 단계 작은 글로 나옵니다.
+                        </>
+                    }
+                >
+                    <LoadingState
+                        title="대량 조회 처리 중입니다."
+                        description="파일을 분석하여 평가 데이터를 조회하고 있습니다."
+                        className="bg-card rounded-lg"
+                    />
+                    <CodeBlock code={DESCRIPTION_CODE} language="tsx" copyLabel="복사" />
+                </GuideSubBlock>
+            </GuideSubBlockGroup>
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="loading-state-choice" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="loading-state-choice" className="typo-h4-bold">
-                        컴포넌트 선택
-                    </h2>
-                </div>
-                <Table
-                    caption="LoadingState · EmptyState · Skeleton 사용 기준"
-                    columns={CHOICE_COLUMNS}
-                    rows={CHOICE_ROWS}
-                    size="md"
-                />
-            </section>
-        </BaseCard>
+        <GuideSection name="컴포넌트 선택">
+            <Table
+                caption="LoadingState · EmptyState · Skeleton 사용 기준"
+                columns={CHOICE_COLUMNS}
+                rows={CHOICE_ROWS}
+                size="md"
+            />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="loading-state-a11y" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="loading-state-a11y" className="typo-h4-bold">
-                        접근성
-                    </h2>
-                </div>
-                <ul className="typo-body-l-regular text-label-foreground flex list-disc flex-col gap-2 pl-5">
-                    <li>
-                        <code>role=&quot;status&quot;</code> · <code>aria-live=&quot;polite&quot;</code> 로 불러오는
-                        중임을 알립니다[8.2.1].
-                    </li>
-                    <li>
-                        도는 아이콘은 장식이라 <code>aria-hidden</code> 이며, 동작 줄이기 설정에서는 돌지
-                        않습니다[6.3.1].
-                    </li>
-                </ul>
-            </section>
-        </BaseCard>
+        <GuideSection name="접근성">
+            <GuideBulletList items={A11Y_ITEMS} />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="loading-state-props" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="loading-state-props" className="typo-h4-bold">
-                        Props API
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">모든 속성이 선택입니다.</p>
-                </div>
-                <PropsTable items={PROPS_ITEMS} caption="LoadingState Props 목록" />
-            </section>
-        </BaseCard>
+        <GuideSection name="Props API" description="모든 속성이 선택입니다.">
+            <PropsTable items={PROPS_ITEMS} caption="LoadingState Props 목록" />
+        </GuideSection>
     </GuidePageShell>
 )
 

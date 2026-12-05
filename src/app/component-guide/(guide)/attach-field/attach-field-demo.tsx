@@ -50,7 +50,7 @@ const AttachFieldDemoBody = ({onReset}: FormResetProps) => {
             }}
             className="flex flex-col gap-6"
         >
-            <FormCard title="첨부파일" subtitle="평가 신청에 필요한 서류를 첨부해 주세요.">
+            <FormCard titleAs="h3" title="첨부파일" subtitle="평가 신청에 필요한 서류를 첨부해 주세요.">
                 <div className="flex flex-col gap-10">
                     {DEMO_ATTACHMENTS.map((attachment) => (
                         <AttachField

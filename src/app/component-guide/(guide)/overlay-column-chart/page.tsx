@@ -1,10 +1,12 @@
 // [퍼블리싱 가이드 전용] 이 파일은 /component-guide 문서 화면이다. 서비스 화면과 무관하며 이식하지 않아도 된다.
 import type {Metadata} from 'next'
 import Link from 'next/link'
-import {BaseCard} from '@/components/composite/base-card'
 import {ChartSkeleton} from '@/components/composite/chart-skeleton'
 import CodeBlock from '@/components/custom/code-block'
+import {GuideBulletList} from '@/components/custom/guide-lists'
 import GuidePageShell from '@/components/custom/guide-page-shell'
+import GuideSection from '@/components/custom/guide-section'
+import GuideSubBlock, {GuideSubBlockGroup} from '@/components/custom/guide-sub-block'
 import {LicenseNotice, type LicenseLink} from '@/components/custom/license-notice'
 import {
     OverlayColumnChart,
@@ -14,7 +16,7 @@ import {
 import PropsTable from '@/components/custom/props-table'
 import {Table} from '@/components/custom/table'
 
-export const metadata: Metadata = {title: '겹친 막대 (OverlayColumnChart)'}
+export const metadata: Metadata = {title: 'OverlayColumnChart'}
 
 const RECHARTS_LICENSE: LicenseLink = {
     name: 'Recharts',
@@ -22,9 +24,7 @@ const RECHARTS_LICENSE: LicenseLink = {
 }
 
 const LINK_CLASS = 'text-primary-strong underline underline-offset-4'
-const SECTION_HEAD = 'flex flex-col gap-2'
-const BLOCKS = 'border-subtle-3 divide-subtle-3 flex flex-col divide-y border-t'
-const BLOCK = 'flex flex-col gap-4 py-8 last:pb-0'
+const DEMO_CARD = 'border-subtle-3 bg-card flex min-w-0 flex-col gap-4 rounded-sm border p-6'
 
 const BASE_COLOR = 'var(--ds-muted)'
 const SERIES_COLORS = ['var(--ds-blue-500)', 'var(--ds-purple-500)'] as const
@@ -118,10 +118,11 @@ const USAGE_CODE = `import {OverlayColumnChart} from '@/components/custom/overla
 
 const DATA_CODE = `// 항목(연도)마다 key 별 값으로 바꿔 넘긴다.
 // values 의 키는 base · series 의 key 와 같아야 막대가 그려진다.
+// 값이 없으면 NaN 을 넣는다 — 막대 자리에 '-' 가 적힌다(0 은 0 으로 적힌다).
 const data = years.map((year, index) => ({
   id: year,
   label: year,
-  values: Object.fromEntries(rows.map((row) => [row.key, row.values[index] ?? 0])),
+  values: Object.fromEntries(rows.map((row) => [row.key, row.values[index] ?? Number.NaN])),
 }))`
 
 const CHOICE_COLUMNS = [
@@ -141,6 +142,15 @@ const CHOICE_ROWS = [
         ],
     },
     {
+        key: 'nested',
+        cells: [
+            '인쇄용 문서에서 같은 겹친 막대를 움직임 없이',
+            <Link key="c" href="/component-guide/nested-column-chart" className={LINK_CLASS}>
+                NestedColumnChart
+            </Link>,
+        ],
+    },
+    {
         key: 'column',
         cells: [
             '항목마다 값 하나',
@@ -156,18 +166,18 @@ const PROPS_ITEMS = [
         'OverlayColumnChart',
         'data',
         '항목(연도 등) 목록입니다. 항목마다 고유한 id · 이름 · key 별 값이 필요합니다.',
-        '-',
+        '필수',
         'OverlayColumnItem[]',
     ],
-    ['OverlayColumnChart', 'base', '뒤에 깔리는 기준 값(넓고 옅은 막대)입니다.', '-', 'OverlayColumnSeries'],
+    ['OverlayColumnChart', 'base', '뒤에 깔리는 기준 값(넓고 옅은 막대)입니다.', '필수', 'OverlayColumnSeries'],
     [
         'OverlayColumnChart',
         'series',
         '앞에 서는 세부 값(좁은 막대) 목록입니다. 왼쪽부터 순서대로 섭니다.',
-        '-',
+        '필수',
         'OverlayColumnSeries[]',
     ],
-    ['OverlayColumnChart', 'ariaLabel', '차트 이름입니다. 숨김 표의 캡션으로도 쓰입니다.', '-', 'string'],
+    ['OverlayColumnChart', 'ariaLabel', '차트 이름입니다. 숨김 표의 캡션으로도 쓰입니다.', '필수', 'string'],
     ['OverlayColumnChart', 'showLegend', '오른쪽 위 범례입니다.', 'true', 'boolean'],
     [
         'OverlayColumnChart',
@@ -176,25 +186,31 @@ const PROPS_ITEMS = [
         '0',
         'number',
     ],
-    ['OverlayColumnChart', 'unit', '숨김 표 머리의 단위입니다. 화면 단위는 카드 머리에 둡니다.', '-', 'string'],
+    ['OverlayColumnChart', 'unit', '숨김 표 머리의 단위입니다. 화면 단위는 카드 머리에 둡니다.', 'undefined', 'string'],
     [
         'OverlayColumnChart',
         'animate',
         '그리는 움직임입니다. 안 주면 문서 설정을 따르고(접근성 항목 참고), 인쇄용 문서처럼 즉시 찍혀야 하면 끕니다.',
-        '문서 설정',
+        'undefined (문서 설정)',
         'boolean',
     ],
-    ['OverlayColumnChart', 'className', '바깥 div 에 덧붙일 클래스입니다. 그 밖의 div 속성도 받습니다.', '-', 'string'],
-    ['OverlayColumnSeries', 'key', 'data 의 values 키와 같아야 막대가 그려집니다.', '-', 'string'],
-    ['OverlayColumnSeries', 'label', '범례 · 숨김 표에 쓰는 이름입니다.', '-', 'string'],
-    ['OverlayColumnSeries', 'color', '막대 색입니다. 다크에서도 보이게 var(--ds-*) 를 넘깁니다.', '-', 'string'],
-    ['OverlayColumnItem', 'id', '항목을 구분하는 고유 값입니다.', '-', 'string'],
-    ['OverlayColumnItem', 'label', '칸 아래 항목 이름입니다.', '-', 'string'],
+    [
+        'OverlayColumnChart',
+        'className',
+        '바깥 div 에 덧붙일 클래스입니다. 그 밖의 div 속성도 받습니다.',
+        'undefined',
+        'string',
+    ],
+    ['OverlayColumnSeries', 'key', 'data 의 values 키와 같아야 막대가 그려집니다.', '필수', 'string'],
+    ['OverlayColumnSeries', 'label', '범례 · 숨김 표에 쓰는 이름입니다.', '필수', 'string'],
+    ['OverlayColumnSeries', 'color', '막대 색입니다. 다크에서도 보이게 var(--ds-*) 를 넘깁니다.', '필수', 'string'],
+    ['OverlayColumnItem', 'id', '항목을 구분하는 고유 값입니다.', '필수', 'string'],
+    ['OverlayColumnItem', 'label', '칸 아래 항목 이름입니다.', '필수', 'string'],
     [
         'OverlayColumnItem',
         'values',
         "key 별 값입니다. 값이 없으면(없는 키 · 숫자 아님) 막대 없이 바닥선 바로 위에 '-' 를 적고, 한 항목의 막대가 모두 없으면 가운데에 '-' 하나만 적습니다.",
-        '-',
+        '필수',
         'Record<string, number>',
     ],
 ] as const
@@ -268,157 +284,150 @@ const SPECIAL_CASES = [
     },
 ] as const
 
+const A11Y_ITEMS = [
+    <>
+        그림은 <code>role=&quot;img&quot;</code> 와 <code>ariaLabel</code> 로 이름을 갖습니다.
+        <br />
+        같은 값이 숨김 표(<code>caption</code> · <code>th scope</code>)로 들어 있어 스크린리더가 표로 읽습니다. 줄여
+        적은 긴 숫자도 표에는 원래 값이 있습니다[5.1.1].
+    </>,
+    <>값은 막대마다 글자로 적고, 막대는 범례 이름으로 구분합니다. 색만으로 전하지 않습니다[5.3.1].</>,
+    '툴팁은 없습니다.',
+    <>
+        움직이는 시점은{' '}
+        <Link href="/component-guide/chart-reveal" className={LINK_CLASS}>
+            ChartReveal
+        </Link>{' '}
+        규칙을 따르고, 동작 줄이기 설정이면 움직이지 않습니다[6.3.1].
+    </>,
+    <>
+        recharts 키보드 탐색 층(<code>accessibilityLayer</code>)은 끕니다. 값은 숨김 표가 읽어 줍니다[8.1.1].
+    </>,
+]
+
 const OverlayColumnChartGuidePage = () => (
     <GuidePageShell
-        title="겹친 막대 (OverlayColumnChart)"
-        description="기준 값(예: 총자산)을 넓고 옅은 막대로 깔고 그 앞에 세부 값(예: 부채 · 자본)을 좁은 막대로 세워 한 칸에서 견줍니다. 세로축 없이 막대마다 값을 바로 적는 PDF 템플릿용 겹친 막대는 NestedColumnChart 입니다."
+        title="OverlayColumnChart"
+        description="기준 값(예: 총자산)을 넓고 옅은 막대로 깔고, 그 앞에 세부 값(예: 부채 · 자본)을 좁은 막대로 세워 한 칸에서 견줍니다."
+        related={[
+            '/component-guide/nested-column-chart',
+            '/component-guide/grouped-column-chart',
+            '/component-guide/column-chart',
+            '/component-guide/chart-reveal',
+        ]}
     >
-        <BaseCard>
-            <section aria-labelledby="occ-basic" className="flex flex-col gap-6">
-                <div className={SECTION_HEAD}>
-                    <h2 id="occ-basic" className="typo-h4-bold">
-                        기본 사용
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        <code>data</code> 의 <code>values</code> 키는 <code>base</code> · <code>series</code> 의{' '}
-                        <code>key</code> 와 같아야 막대가 그려집니다. 단위는 카드 머리에 둡니다.
-                    </p>
+        <GuideSection
+            name="기본 사용"
+            description={
+                <>
+                    <code>data</code> 의 <code>values</code> 키는 <code>base</code> · <code>series</code> 의{' '}
+                    <code>key</code> 와 같아야 막대가 그려집니다.
+                    <br />
+                    세로축 없이 막대마다 값을 적습니다. 단위는 카드 머리에 둡니다.
+                </>
+            }
+        >
+            <div className="grid gap-6 xl:grid-cols-2">
+                <div className={DEMO_CARD}>
+                    <h3 className="typo-title-m-bold text-foreground">재무상태</h3>
+                    <OverlayColumnChart
+                        ariaLabel="연도별 재무상태 — 총자산 대비 부채총계 · 자본총계"
+                        unit="백만원"
+                        data={BALANCE_DATA}
+                        base={BALANCE_BASE}
+                        series={BALANCE_SERIES}
+                    />
                 </div>
-                <div className="grid gap-6 xl:grid-cols-2">
-                    <div className="border-subtle-3 bg-card flex min-w-0 flex-col gap-4 rounded-sm border p-6">
-                        <h3 className="typo-title-m-bold text-foreground">재무상태</h3>
+                <div className={DEMO_CARD}>
+                    <h3 className="typo-title-m-bold text-foreground">손익현황</h3>
+                    <OverlayColumnChart
+                        ariaLabel="연도별 손익현황 — 매출액 대비 영업이익 · 당기순이익"
+                        unit="백만원"
+                        data={INCOME_DATA}
+                        base={INCOME_BASE}
+                        series={INCOME_SERIES}
+                    />
+                </div>
+            </div>
+            <CodeBlock code={USAGE_CODE} language="tsx" copyLabel="복사" />
+        </GuideSection>
+
+        <GuideSection
+            name="상태"
+            description="값 글자가 겹치거나 막대가 칸을 넘을 수 있는 경우는 컴포넌트가 처리합니다."
+        >
+            <GuideSubBlockGroup>
+                <GuideSubBlock title="특이 값">
+                    <ul className="grid list-none gap-6 xl:grid-cols-2">
+                        {SPECIAL_CASES.map((item) => (
+                            <li key={item.title} className="flex min-w-0 flex-col gap-2">
+                                <h4 className="typo-body-l-bold text-foreground">{item.title}</h4>
+                                <p className="typo-body-m-regular text-label-foreground">{item.description}</p>
+                                <OverlayColumnChart
+                                    ariaLabel={item.title}
+                                    data={[...item.data]}
+                                    base={item.base}
+                                    series={[...item.series]}
+                                />
+                            </li>
+                        ))}
+                    </ul>
+                </GuideSubBlock>
+                <GuideSubBlock
+                    title="로딩"
+                    description={
+                        <>
+                            <code>isLoading</code> 이 없습니다. 값을 기다리는 동안 같은 자리에{' '}
+                            <code>ChartSkeleton type=&quot;overlay-column&quot;</code> 을 둡니다.
+                        </>
+                    }
+                >
+                    <div className="grid gap-6 xl:grid-cols-2">
+                        <ChartSkeleton type="overlay-column" label="재무상태를 불러오는 중입니다." />
                         <OverlayColumnChart
-                            ariaLabel="연도별 재무상태 — 총자산 대비 부채총계 · 자본총계"
-                            unit="백만원"
+                            ariaLabel="연도별 재무상태"
                             data={BALANCE_DATA}
                             base={BALANCE_BASE}
                             series={BALANCE_SERIES}
                         />
                     </div>
-                    <div className="border-subtle-3 bg-card flex min-w-0 flex-col gap-4 rounded-sm border p-6">
-                        <h3 className="typo-title-m-bold text-foreground">손익현황</h3>
-                        <OverlayColumnChart
-                            ariaLabel="연도별 손익현황 — 매출액 대비 영업이익 · 당기순이익"
-                            unit="백만원"
-                            data={INCOME_DATA}
-                            base={INCOME_BASE}
-                            series={INCOME_SERIES}
-                        />
-                    </div>
-                </div>
-                <CodeBlock code={USAGE_CODE} language="tsx" copyLabel="복사" />
-                <CodeBlock code={DATA_CODE} language="tsx" copyLabel="데이터 연결 코드 복사" />
-            </section>
-        </BaseCard>
+                </GuideSubBlock>
+            </GuideSubBlockGroup>
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="occ-variants" className="flex flex-col gap-6">
-                <div className={SECTION_HEAD}>
-                    <h2 id="occ-variants" className="typo-h4-bold">
-                        상태
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        값 글자가 겹치거나 막대가 칸을 넘을 수 있는 경우는 컴포넌트가 처리합니다.
-                    </p>
-                </div>
-                <div className={BLOCKS}>
-                    <div className={BLOCK}>
-                        <h3 className="typo-title-m-bold text-foreground">특이 값</h3>
-                        <ul className="grid list-none gap-6 xl:grid-cols-2">
-                            {SPECIAL_CASES.map((item) => (
-                                <li key={item.title} className="flex min-w-0 flex-col gap-2">
-                                    <h4 className="typo-body-l-bold text-foreground">{item.title}</h4>
-                                    <p className="typo-body-m-regular text-label-foreground">{item.description}</p>
-                                    <OverlayColumnChart
-                                        ariaLabel={item.title}
-                                        data={[...item.data]}
-                                        base={item.base}
-                                        series={[...item.series]}
-                                    />
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
-                    <div className={BLOCK}>
-                        <h3 className="typo-title-m-bold text-foreground">로딩</h3>
-                        <p className="typo-body-l-regular text-label-foreground">
-                            이 컴포넌트에는 <code>isLoading</code> 이 없습니다. 값을 기다리는 동안 같은 자리에{' '}
-                            <code>ChartSkeleton type=&quot;overlay-column&quot;</code> 을 둡니다.
-                        </p>
-                        <div className="grid gap-6 xl:grid-cols-2">
-                            <ChartSkeleton type="overlay-column" label="재무상태를 불러오는 중입니다." />
-                            <OverlayColumnChart
-                                ariaLabel="연도별 재무상태"
-                                data={BALANCE_DATA}
-                                base={BALANCE_BASE}
-                                series={BALANCE_SERIES}
-                            />
-                        </div>
-                    </div>
-                </div>
-            </section>
-        </BaseCard>
+        <GuideSection
+            name="데이터 연결"
+            description={
+                <>
+                    API 의 연도별 행을 항목(<code>OverlayColumnItem</code>) 목록으로 바꿉니다.
+                    <br />
+                    막대 색은 다크에서도 보이게 <code>var(--ds-*)</code> 를 넘기고, 기준 막대의 옅은 회색은{' '}
+                    <code>var(--ds-muted)</code> 를 씁니다.
+                </>
+            }
+        >
+            <CodeBlock code={DATA_CODE} language="tsx" copyLabel="복사" />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="occ-choice" className="flex flex-col gap-6">
-                <div className={SECTION_HEAD}>
-                    <h2 id="occ-choice" className="typo-h4-bold">
-                        컴포넌트 선택
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">비교할 값의 짜임으로 고릅니다.</p>
-                </div>
-                <Table caption="막대 차트 선택 기준" columns={CHOICE_COLUMNS} rows={CHOICE_ROWS} size="md" />
-            </section>
-        </BaseCard>
+        <GuideSection name="컴포넌트 선택" description="비교할 값의 짜임으로 고릅니다.">
+            <Table caption="막대 차트 선택 기준" columns={CHOICE_COLUMNS} rows={CHOICE_ROWS} size="md" />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="occ-a11y" className="flex flex-col gap-6">
-                <div className={SECTION_HEAD}>
-                    <h2 id="occ-a11y" className="typo-h4-bold">
-                        접근성
-                    </h2>
-                </div>
-                <ul className="typo-body-l-regular text-label-foreground flex list-disc flex-col gap-2 pl-5">
-                    <li>
-                        그림은 <code>role=&quot;img&quot;</code> 와 <code>ariaLabel</code> 로 이름을 갖고, 같은 값이
-                        숨김 표(<code>caption</code> · <code>th scope</code>)로 들어 있어 스크린리더가 표로 읽습니다. 긴
-                        숫자를 줄여 적어도 표에는 원래 값이 있습니다[5.1.1].
-                    </li>
-                    <li>
-                        값은 막대마다 글자로 적혀 있고, 막대는 범례 이름으로 구분합니다. 색만으로 전하지
-                        않습니다[5.3.1].
-                    </li>
-                    <li>툴팁은 없습니다.</li>
-                    <li>
-                        움직이는 시점은{' '}
-                        <Link href="/component-guide/chart-reveal" className={LINK_CLASS}>
-                            ChartReveal
-                        </Link>{' '}
-                        규칙을 따르고, 동작 줄이기 설정이면 움직이지 않습니다[6.3.1].
-                    </li>
-                    <li>
-                        recharts 키보드 탐색 층(<code>accessibilityLayer</code>)은 끕니다. 값은 숨김 표가 읽어
-                        줍니다[8.1.1].
-                    </li>
-                </ul>
-            </section>
-        </BaseCard>
+        <GuideSection name="접근성">
+            <GuideBulletList items={A11Y_ITEMS} />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="occ-props" className="flex flex-col gap-6">
-                <div className={SECTION_HEAD}>
-                    <h2 id="occ-props" className="typo-h4-bold">
-                        Props API
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        <code>data</code> · <code>base</code> · <code>series</code> · <code>ariaLabel</code> 이
-                        필수입니다.
-                    </p>
-                </div>
-                <PropsTable items={PROPS_ITEMS} caption="OverlayColumnChart Props 목록" />
-                <LicenseNotice libraries={[RECHARTS_LICENSE]} />
-            </section>
-        </BaseCard>
+        <GuideSection
+            name="Props API"
+            description={
+                <>
+                    <code>data</code> · <code>base</code> · <code>series</code> · <code>ariaLabel</code> 이 필수입니다.
+                </>
+            }
+        >
+            <PropsTable items={PROPS_ITEMS} caption="OverlayColumnChart Props 목록" />
+            <LicenseNotice libraries={[RECHARTS_LICENSE]} />
+        </GuideSection>
     </GuidePageShell>
 )
 

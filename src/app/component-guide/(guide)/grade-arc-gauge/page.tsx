@@ -2,14 +2,16 @@
 
 import type {Metadata} from 'next'
 import Link from 'next/link'
-import {BaseCard} from '@/components/composite/base-card'
 import CodeBlock from '@/components/custom/code-block'
 import {GradeArcGauge} from '@/components/custom/grade-arc-gauge'
+import {GuideBulletList} from '@/components/custom/guide-lists'
 import GuidePageShell from '@/components/custom/guide-page-shell'
+import GuideSection from '@/components/custom/guide-section'
+import GuideSubBlock, {GuideSubBlockGroup} from '@/components/custom/guide-sub-block'
 import PropsTable from '@/components/custom/props-table'
 import {Table} from '@/components/custom/table'
 
-export const metadata: Metadata = {title: '등급 반원 게이지 (GradeArcGauge)'}
+export const metadata: Metadata = {title: 'GradeArcGauge'}
 
 const LINK_CLASS = 'text-primary-strong underline underline-offset-4'
 
@@ -18,23 +20,24 @@ const USAGE_CODE = `import {GradeArcGauge} from '@/components/custom/grade-arc-g
 <GradeArcGauge grade="TI3" label="최종등급" stepIndex={2} totalSteps={14} size="lg" />
 <GradeArcGauge grade="G3" label="성장등급" stepIndex={2} totalSteps={14} />`
 
-const DATA_CODE = `// grades 는 좋은 등급부터 담고, stepIndex 는 받은 등급의 자리(0부터)입니다.
+const DATA_CODE = `// investment-model-report.tsx — grades 는 좋은 등급부터, stepIndex 는 받은 등급의 자리(0부터)입니다.
 <GradeArcGauge
-  grade={row.grades[row.stepIndex]}
+  grade={row.grades[row.stepIndex] ?? ''}
   label={row.gaugeLabel}
   stepIndex={row.stepIndex}
   totalSteps={row.grades.length}
-  size={row.id === 'final' ? 'lg' : 'md'}
+  size={row.isPrimary ? 'lg' : 'md'}
+  isLoading={isLoading}
 />`
 
 const LOADING_CODE = `<GradeArcGauge grade="" label="최종등급" stepIndex={0} totalSteps={14} isLoading />`
 
 const SIZE_CASES = [
-    {size: 'lg', title: 'lg', description: '채움 색이 primary 입니다. 문서의 대표 등급(최종등급)에 씁니다.'},
+    {size: 'lg', title: 'lg', description: '채움 색 var(--ds-primary). 대표 등급(최종등급)에 씁니다.'},
     {
         size: 'md',
         title: 'md (기본)',
-        description: '채움 색이 purple.500 입니다. 곁들이는 등급(성장 · 밸류업)에 씁니다.',
+        description: '채움 색 var(--ds-purple-500). 곁들이는 등급(성장 · 밸류업)에 씁니다.',
     },
 ] as const
 
@@ -91,6 +94,33 @@ const CHOICE_ROWS = [
     },
 ] as const
 
+const DATA_ITEMS = [
+    <>
+        넘기는 값은 등급 이름(<code>grade</code>)과 그 자리(<code>stepIndex</code> · <code>totalSteps</code>)뿐입니다.
+        <br />
+        채움 길이는 자리에서 계산하므로 따로 넘기지 않습니다.
+    </>,
+    <>
+        색은 <code>size</code> 가 정합니다(lg <code>var(--ds-primary)</code> · md <code>var(--ds-purple-500)</code>).
+        <br />둘 다 다크에서 반사되는 값이라 사용처에서 색을 넘기지 않습니다[PB-20].
+    </>,
+    <>
+        불러오는 동안에는 <code>isLoading</code> 을 켭니다. <code>grade</code> 는 빈 문자열로 넘겨도 됩니다.
+    </>,
+]
+
+const A11Y_ITEMS = [
+    <>
+        원호는 <code>aria-hidden</code> 그림입니다. 이름과 등급은 값 한 쌍(<code>dl</code>)으로 읽혀 &apos;최종등급
+        TI3&apos; 처럼 전달됩니다[5.1.1].
+    </>,
+    '등급이 글자로도 있어 색만으로 뜻을 전하지 않습니다[5.3.1].',
+    <>
+        스켈레톤은 <code>role=&quot;status&quot;</code> 와 <code>loadingLabel</code> 로 불러오는 중임을 알립니다.
+    </>,
+    '원호는 움직임 없이 그려집니다[6.3.1].',
+]
+
 const PROPS_ITEMS = [
     ['GradeArcGauge', 'grade', '가운데에 크게 서는 등급입니다(예: TI3).', '-', 'string'],
     ['GradeArcGauge', 'label', '원호 아래 이름입니다(예: 최종등급).', '-', 'string'],
@@ -107,7 +137,7 @@ const PROPS_ITEMS = [
     [
         'GradeArcGauge',
         'loadingLabel',
-        '불러오는 중에 스크린리더가 읽을 말입니다.',
+        '불러오는 중에 화면 낭독기가 읽을 말입니다.',
         "'등급을 불러오는 중입니다.'",
         'string',
     ],
@@ -115,152 +145,123 @@ const PROPS_ITEMS = [
         'GradeArcGauge',
         'className · div props',
         '바깥 div 에 전달됩니다. children 은 받지 않습니다.',
-        '-',
+        'undefined',
         'HTMLAttributes',
     ],
 ] as const
 
 const GradeArcGaugeGuidePage = () => (
     <GuidePageShell
-        title="등급 반원 게이지 (GradeArcGauge)"
+        title="GradeArcGauge"
         description="위가 열린 반원을 등급의 자리만큼 채우고, 가운데에 등급과 이름을 두는 게이지입니다."
+        related={[
+            '/component-guide/grade-scale-gauge',
+            '/component-guide/semicircle-rating-gauge',
+            '/component-guide/score-gauge',
+        ]}
     >
-        <BaseCard>
-            <section aria-labelledby="gag-basic" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="gag-basic" className="typo-h4-bold">
-                        기본 사용
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        등급 이름(<code>grade</code>)과 그 자리(<code>stepIndex</code> · <code>totalSteps</code>)만
-                        넘깁니다. 채움 길이는 자리에서 계산되며, 1등급이 가장 많이 채워지고 마지막 등급은 한 칸만
-                        채워집니다. 고정 좌표 SVG 라 브라우저가 크기를 재지 않습니다.
-                    </p>
-                </div>
-                <div className="flex flex-wrap items-end gap-8">
-                    <GradeArcGauge grade="G3" label="성장등급" stepIndex={2} totalSteps={14} />
-                    <GradeArcGauge grade="TI3" label="최종등급" stepIndex={2} totalSteps={14} size="lg" />
-                    <GradeArcGauge grade="V3" label="밸류업등급" stepIndex={2} totalSteps={14} />
-                </div>
-                <CodeBlock code={USAGE_CODE} language="tsx" copyLabel="복사" />
-                <CodeBlock code={DATA_CODE} language="tsx" copyLabel="데이터 연결 코드 복사" />
-            </section>
-        </BaseCard>
+        <GuideSection
+            name="기본 사용"
+            description={
+                <>
+                    등급 이름(<code>grade</code>)과 그 자리(<code>stepIndex</code> · <code>totalSteps</code>)만
+                    넘깁니다.
+                    <br />
+                    1등급이 가장 많이 채워지고 마지막 등급은 한 칸만 채워집니다.
+                </>
+            }
+        >
+            <div className="flex flex-wrap items-end gap-8">
+                <GradeArcGauge grade="G3" label="성장등급" stepIndex={2} totalSteps={14} />
+                <GradeArcGauge grade="TI3" label="최종등급" stepIndex={2} totalSteps={14} size="lg" />
+                <GradeArcGauge grade="V3" label="밸류업등급" stepIndex={2} totalSteps={14} />
+            </div>
+            <CodeBlock code={USAGE_CODE} language="tsx" copyLabel="복사" />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="gag-variants" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="gag-variants" className="typo-h4-bold">
-                        크기와 상태
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        색은 <code>size</code> 가 정하므로 사용처에서 색을 넘기지 않습니다.
-                    </p>
-                </div>
-                <div className="border-subtle-3 divide-subtle-3 flex flex-col divide-y border-t">
-                    <div className="flex flex-col gap-4 py-8 last:pb-0">
-                        <h3 className="typo-title-m-bold text-foreground">크기 (size)</h3>
-                        <ul className="flex flex-wrap items-end gap-8">
-                            {SIZE_CASES.map((item) => (
-                                <li key={item.size} className="flex max-w-60 min-w-0 flex-col items-center gap-2">
-                                    <GradeArcGauge
-                                        grade="TI3"
-                                        label="최종등급"
-                                        stepIndex={2}
-                                        totalSteps={14}
-                                        size={item.size}
-                                    />
-                                    <p className="typo-body-xl-bold text-foreground">{item.title}</p>
-                                    <p className="typo-body-m-regular text-label-foreground text-center break-keep">
-                                        {item.description}
-                                    </p>
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
-
-                    <div className="flex flex-col gap-4 py-8 last:pb-0">
-                        <h3 className="typo-title-m-bold text-foreground">등급 자리 (stepIndex)</h3>
-                        <p className="typo-body-l-regular text-label-foreground">
-                            14단계를 모두 늘어놓았습니다. 한 단계 내려갈 때마다 채움이 같은 길이만큼 줄어듭니다.
+        <GuideSection
+            name="변형"
+            description={
+                <>
+                    <code>size</code> 가 크기와 채움 색을 함께 정합니다. 사용처에서 색을 넘기지 않습니다.
+                </>
+            }
+        >
+            <ul className="flex flex-wrap items-end gap-8">
+                {SIZE_CASES.map((item) => (
+                    <li key={item.size} className="flex max-w-60 min-w-0 flex-col items-center gap-2">
+                        <GradeArcGauge grade="TI3" label="최종등급" stepIndex={2} totalSteps={14} size={item.size} />
+                        <code className="typo-body-xl-bold text-foreground">{item.title}</code>
+                        <p className="typo-body-m-regular text-label-foreground text-center break-keep">
+                            {item.description}
                         </p>
-                        <ul className="flex flex-wrap gap-6">
-                            {STEP_CASES.map((item) => (
-                                <li key={item.grade}>
-                                    <GradeArcGauge
-                                        grade={item.grade}
-                                        label="최종등급"
-                                        stepIndex={item.stepIndex}
-                                        totalSteps={TOTAL_STEPS}
-                                    />
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
-
-                    <div className="flex flex-col gap-4 py-8 last:pb-0">
-                        <h3 className="typo-title-m-bold text-foreground">불러오는 중 (isLoading)</h3>
-                        <p className="typo-body-l-regular text-label-foreground">
-                            같은 크기의 스켈레톤이 대신 서고 스크린리더가 <code>loadingLabel</code> 을 읽습니다.
-                            하이드레이션 전에도 같은 스켈레톤을 보입니다.
-                        </p>
-                        <div className="flex flex-wrap items-end gap-8">
-                            <GradeArcGauge grade="" label="성장등급" stepIndex={0} totalSteps={14} isLoading />
-                            <GradeArcGauge
-                                grade=""
-                                label="최종등급"
-                                stepIndex={0}
-                                totalSteps={14}
-                                size="lg"
-                                isLoading
-                            />
-                        </div>
-                        <CodeBlock code={LOADING_CODE} language="tsx" copyLabel="로딩 코드 복사" />
-                    </div>
-                </div>
-            </section>
-        </BaseCard>
-
-        <BaseCard>
-            <section aria-labelledby="gag-choice" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="gag-choice" className="typo-h4-bold">
-                        컴포넌트 선택
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">무엇을 채움으로 보이는지로 고릅니다.</p>
-                </div>
-                <Table caption="등급 · 점수 게이지 선택 기준" columns={CHOICE_COLUMNS} rows={CHOICE_ROWS} size="md" />
-            </section>
-        </BaseCard>
-
-        <BaseCard>
-            <section aria-labelledby="gag-a11y" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="gag-a11y" className="typo-h4-bold">
-                        접근성
-                    </h2>
-                </div>
-                <ul className="typo-body-l-regular text-label-foreground flex list-disc flex-col gap-2 pl-5">
-                    <li>
-                        원호는 <code>aria-hidden</code> 그림이고, 이름과 등급은 값 한 쌍(<code>dl</code>)으로 읽혀
-                        &apos;최종등급 TI3&apos; 처럼 전달됩니다[5.1.1].
                     </li>
-                    <li>등급이 글자로도 있어 색만으로 뜻을 전하지 않습니다[5.3.1].</li>
-                    <li>원호는 움직임 없이 그려집니다[6.3.1].</li>
-                </ul>
-            </section>
-        </BaseCard>
+                ))}
+            </ul>
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="gag-props" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="gag-props" className="typo-h4-bold">
-                        Props API
-                    </h2>
-                </div>
-                <PropsTable items={PROPS_ITEMS} caption="GradeArcGauge Props 목록" />
-            </section>
-        </BaseCard>
+        <GuideSection name="상태">
+            <GuideSubBlockGroup>
+                <GuideSubBlock
+                    title="등급 자리 (stepIndex)"
+                    description="14단계를 모두 늘어놓았습니다. 한 단계 내려갈 때마다 채움이 같은 길이만큼 줄어듭니다."
+                >
+                    <ul className="flex flex-wrap gap-6">
+                        {STEP_CASES.map((item) => (
+                            <li key={item.grade}>
+                                <GradeArcGauge
+                                    grade={item.grade}
+                                    label="최종등급"
+                                    stepIndex={item.stepIndex}
+                                    totalSteps={TOTAL_STEPS}
+                                />
+                            </li>
+                        ))}
+                    </ul>
+                </GuideSubBlock>
+                <GuideSubBlock
+                    title="불러오는 중 (isLoading)"
+                    description={
+                        <>
+                            같은 크기의 스켈레톤이 대신 서고 화면 낭독기가 <code>loadingLabel</code> 을 읽습니다.
+                            <br />
+                            하이드레이션 전에도 같은 스켈레톤을 보입니다.
+                        </>
+                    }
+                >
+                    <div className="flex flex-wrap items-end gap-8">
+                        <GradeArcGauge grade="" label="성장등급" stepIndex={0} totalSteps={14} isLoading />
+                        <GradeArcGauge grade="" label="최종등급" stepIndex={0} totalSteps={14} size="lg" isLoading />
+                    </div>
+                    <CodeBlock code={LOADING_CODE} language="tsx" copyLabel="로딩 코드 복사" />
+                </GuideSubBlock>
+            </GuideSubBlockGroup>
+        </GuideSection>
+
+        <GuideSection name="데이터 연결">
+            <GuideBulletList items={DATA_ITEMS} />
+            <CodeBlock code={DATA_CODE} language="tsx" copyLabel="데이터 연결 코드 복사" />
+        </GuideSection>
+
+        <GuideSection name="컴포넌트 선택" description="무엇을 채움으로 보이는지로 고릅니다.">
+            <Table caption="등급 · 점수 게이지 선택 기준" columns={CHOICE_COLUMNS} rows={CHOICE_ROWS} size="md" />
+        </GuideSection>
+
+        <GuideSection name="접근성">
+            <GuideBulletList items={A11Y_ITEMS} />
+        </GuideSection>
+
+        <GuideSection
+            name="Props API"
+            description={
+                <>
+                    <code>grade</code> · <code>label</code> · <code>stepIndex</code> · <code>totalSteps</code> 가
+                    필수입니다.
+                </>
+            }
+        >
+            <PropsTable items={PROPS_ITEMS} caption="GradeArcGauge Props 목록" />
+        </GuideSection>
     </GuidePageShell>
 )
 

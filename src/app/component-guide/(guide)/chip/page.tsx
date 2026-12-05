@@ -4,10 +4,12 @@ import type {Metadata} from 'next'
 import Link from 'next/link'
 import {ChevronRight} from 'lucide-react'
 import CodeBlock from '@/components/custom/code-block'
+import {GuideBulletList} from '@/components/custom/guide-lists'
 import GuidePageShell from '@/components/custom/guide-page-shell'
+import GuideSection from '@/components/custom/guide-section'
+import GuideSubBlock, {GuideSubBlockGroup} from '@/components/custom/guide-sub-block'
 import PropsTable from '@/components/custom/props-table'
 import {Table} from '@/components/custom/table'
-import {BaseCard} from '@/components/composite/base-card'
 import {ChipCheckbox, ChipCheckboxGroup, ChipRadio, ChipRadioGroup} from '@/components/composite/chip'
 import {QuestionItem, QuestionList} from '@/components/composite/question-list'
 import {ListMarker} from '@/components/custom/list-marker'
@@ -15,7 +17,7 @@ import {Badge} from '@/components/ui/badge'
 import {Button} from '@/components/ui/button'
 import ChipFormDemo from './chip-form-demo'
 
-export const metadata: Metadata = {title: '칩 (Chip)'}
+export const metadata: Metadata = {title: 'Chip'}
 
 const KINDS_CODE = `import {ChipCheckbox, ChipCheckboxGroup, ChipRadio, ChipRadioGroup} from '@/components/composite/chip'
 
@@ -52,7 +54,7 @@ const SIZE_COMPARISON_CODE = `{/* size 는 높이만 바꾼다 — lg(기본, 48
   <ChipCheckbox size="md" value="b">프리미엄형</ChipCheckbox>
 </ChipCheckboxGroup>`
 
-const DISABLED_CODE = `{/* 칩마다 disabled — 그룹에 주면 전체가 잠긴다 */}
+const DISABLED_CODE = `{/* 칩마다 disabled — 라디오는 그룹에 주면 전체가 잠긴다 */}
 <ChipRadioGroup name="disabled-radio" defaultValue="agree" aria-label="비활성 라디오 칩">
   <ChipRadio value="agree" disabled>동의함</ChipRadio>
   <ChipRadio value="disagree" disabled>동의하지 않음</ChipRadio>
@@ -71,9 +73,8 @@ const CONSENT_USAGE_CODE = `{/* 동의 항목처럼 하나만 고르는 자리 �
   <ChipRadio value="disagree" className="flex-1">동의하지 않음</ChipRadio>
 </ChipRadioGroup>`
 
-const CHECKBOX_USAGE_CODE = `{/* 문장 인라인 — 번호·Badge·본문 열 정렬은 QuestionList가 담당한다.
-    align="control"로 번호·배지가 40px 칩 라인 중앙에 맞고, 문장+칩을 ChipCheckboxGroup
-    하나로 감싸 줄바꿈 시 두 번째 줄이 배지 뒤부터 정렬(hanging indent)된다. */}
+const CHECKBOX_USAGE_CODE = `{/* 문장 + 칩을 ChipCheckboxGroup 하나로 감싼다. 번호 · 배지 정렬은 QuestionList 가 맡고,
+    align="control" 이면 번호 · 배지가 40px 칩 줄 가운데에 맞는다. */}
 <QuestionList>
   <QuestionItem
     align="control"
@@ -141,11 +142,11 @@ const CHOICE_ROWS = [
     {
         key: 'radio-chip',
         cells: [
-            '제목과 설명이 붙는 낮은 선택 상자',
+            '제목 + 설명 한두 줄 중 하나를 고름',
             <Link key="component" href="/component-guide/radio-chip" className={LINK_CLASS}>
                 RadioChip
             </Link>,
-            '제목 아래 설명 한두 줄을 담는 단일 선택입니다.',
+            '글만 담는 낮은 상자입니다. 단일 선택만 됩니다.',
         ],
     },
     {
@@ -192,338 +193,364 @@ const CHOICE_ROWS = [
     },
 ] as const
 
+const STATE_COLUMNS = [
+    {key: 'state', header: '상태', align: 'start', rowHeader: true},
+    {key: 'look', header: '모양', align: 'start', wrap: true},
+    {key: 'prop', header: '지정 방법', align: 'start', wrap: true},
+] as const
+
+const STATE_ROWS = [
+    {key: 'unchecked', cells: ['미선택', '회색 테두리 1px · 흰 면 · 회색 글자', '기본']},
+    {
+        key: 'checked',
+        cells: [
+            '선택',
+            '파란 테두리 2px · 파란 글자(Bold). ChipCheckbox 는 오른쪽에 체크 아이콘이 붙습니다.',
+            <code key="prop">ChipRadioGroup 의 value · ChipCheckbox 의 checked</code>,
+        ],
+    },
+    {
+        key: 'disabled',
+        cells: [
+            '비활성',
+            '회색 면 · 회색 테두리 · 흐린 글자. 고를 수 없고 폼 제출에서 빠집니다.',
+            <code key="prop">disabled</code>,
+        ],
+    },
+] as const
+
+const A11Y_ITEMS = [
+    <>
+        동작은 Radix RadioGroup · Checkbox 가 맡습니다[8.2.1].
+        <br />
+        ChipRadio 는 묶음에 <kbd>Tab</kbd> 한 번으로 들어가 방향키로 옮기고, ChipCheckbox 는 칩마다 <kbd>Tab</kbd> 으로
+        옮겨 <kbd>Space</kbd> 로 토글합니다[6.1.1].
+    </>,
+    <>
+        묶음 이름은 필수입니다[7.4.1].
+        <br />
+        <code>ChipRadioGroup</code> 은 <code>aria-label</code> · <code>aria-labelledby</code> 로 줍니다.
+        <br />
+        <code>ChipCheckboxGroup</code> 은 <code>fieldset</code> 이고, <code>legend</code> 또는 <code>aria-label</code>{' '}
+        값이 화면에 안 보이는 <code>legend</code> 로 들어갑니다.
+    </>,
+    <>선택은 색 외에 굵은 글자 · 두꺼운 테두리로, ChipCheckbox 는 체크 아이콘으로도 표시합니다[5.3.1].</>,
+    <>
+        포커스는 <code>focus-visible</code> 외곽선으로 표시됩니다[6.1.2].
+    </>,
+]
+
 const PROPS = [
-    ['ChipRadioGroup', 'value / defaultValue', '선택된 칩의 value 입니다(제어 · 비제어).', '-', 'string'],
-    ['ChipRadioGroup', 'onValueChange', '선택값이 바뀔 때 호출됩니다.', '-', '(value: string) => void'],
-    ['ChipRadioGroup', 'name', '폼 제출 필드 이름입니다.', '-', 'string'],
-    ['ChipRadio', 'value', '칩을 구분하는 값입니다.', '-', 'string'],
-    ['ChipRadio · ChipCheckbox', 'size', '칩 최소 높이입니다. lg 48px · md 40px.', '"lg"', '"lg" | "md"'],
+    ['ChipRadioGroup', 'value', '선택된 칩의 value 입니다. 제어 방식에 씁니다.', 'undefined', 'string'],
+    ['ChipRadioGroup', 'defaultValue', '비제어 초기 선택값입니다.', 'undefined', 'string'],
+    ['ChipRadioGroup', 'onValueChange', '선택이 바뀔 때 호출됩니다.', 'undefined', '(value: string) => void'],
+    ['ChipRadioGroup', 'name', '폼 필드 이름입니다. 선택된 value 하나가 제출됩니다.', 'undefined', 'string'],
+    ['ChipRadioGroup', 'required', '필수 여부입니다.', 'false', 'boolean'],
+    ['ChipRadioGroup', 'aria-label / aria-labelledby', '묶음 이름입니다.', 'undefined', 'string'],
+    ['ChipRadio', 'value', '칩의 값입니다. 묶음 안에서 고유해야 합니다.', '필수', 'string'],
+    ['ChipRadio · ChipCheckbox', 'size', '최소 높이입니다. lg 48px · md 40px.', "'lg'", "'lg' | 'md'"],
     [
         'ChipCheckboxGroup',
-        'aria-label / legend',
-        '묶음 이름입니다. 화면에는 보이지 않는 legend 로 렌더링됩니다.',
-        '"항목 선택"',
-        'string / ReactNode',
+        'legend / aria-label',
+        '묶음 이름입니다. 화면에 안 보이는 legend 로 들어가며, legend 가 우선합니다.',
+        "'항목 선택'",
+        'ReactNode / string',
+    ],
+    ['ChipCheckbox', 'checked', '선택 상태입니다. 제어 방식에 씁니다.', 'undefined', "boolean | 'indeterminate'"],
+    [
+        'ChipCheckbox',
+        'defaultChecked',
+        '비제어 초기 선택 상태입니다.',
+        'undefined (미선택)',
+        "boolean | 'indeterminate'",
     ],
     [
         'ChipCheckbox',
-        'checked / defaultChecked',
-        '선택 상태입니다(제어 · 비제어).',
-        'false',
-        'boolean | "indeterminate"',
+        'onCheckedChange',
+        '선택 상태가 바뀔 때 호출됩니다.',
+        'undefined',
+        "(checked: boolean | 'indeterminate') => void",
     ],
-    ['ChipCheckbox', 'onCheckedChange', '선택 상태가 바뀔 때 호출됩니다.', '-', '(checked) => void'],
-    ['ChipCheckbox', 'name / value', '체크된 칩이 제출될 때의 필드 이름과 값입니다.', 'value="on"', 'string'],
-    ['ChipRadioGroup · ChipRadio · ChipCheckbox', 'disabled', '그룹 전체 또는 칩 하나를 잠급니다.', 'false', 'boolean'],
-    ['모든 구성요소', 'className', '폭 · 배치 등 사용처 스타일입니다.', '-', 'string'],
+    ['ChipCheckbox', 'name / value', '체크됐을 때 제출되는 필드 이름과 값입니다.', "undefined / 'on'", 'string'],
+    [
+        'ChipRadioGroup · ChipRadio · ChipCheckbox',
+        'disabled',
+        '그룹 전체 또는 칩 하나를 잠급니다. ChipCheckboxGroup 에는 없습니다.',
+        'false',
+        'boolean',
+    ],
+    ['모든 구성요소', 'className', '폭 · 배치 등 사용처 스타일입니다.', 'undefined', 'string'],
 ] as const
-
-const SubHeading = ({children}: {children: string}) => <h3 className="typo-title-m-bold text-foreground">{children}</h3>
-
-const BLOCK = 'flex flex-col gap-4 py-8 last:pb-0'
-const BLOCKS = 'border-subtle-3 divide-subtle-3 flex flex-col divide-y border-t'
 
 const ChipGuidePage = () => (
     <GuidePageShell
-        title="칩 (Chip)"
+        title="Chip"
         description="눌러서 고르는 칩 모양 선택 컨트롤입니다. 하나만 고르는 ChipRadio 와 여러 개를 고르는 ChipCheckbox 가 있습니다."
+        related={[
+            '/component-guide/radio-chip',
+            '/component-guide/radio',
+            '/component-guide/checkbox',
+            '/component-guide/question-list',
+        ]}
     >
-        <BaseCard>
-            <section aria-labelledby="chip-basic" className="flex flex-col gap-6">
+        <GuideSection
+            name="기본 사용"
+            description={
+                <>
+                    모양은 같고 기능이 다릅니다.
+                    <br />
+                    그룹(<code>ChipRadioGroup</code> · <code>ChipCheckboxGroup</code>) 안에 칩을 넣고 묶음 이름을
+                    줍니다.
+                    <br />
+                    칩은 한 줄에 놓이고 넘치면 다음 줄로 넘어갑니다.
+                </>
+            }
+        >
+            <div className="grid gap-6 md:grid-cols-2">
                 <div className="flex flex-col gap-2">
-                    <h2 id="chip-basic" className="typo-h4-bold">
-                        기본 사용
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        모양은 같고 기능이 다릅니다. 그룹(<code>ChipRadioGroup</code> · <code>ChipCheckboxGroup</code>)
-                        안에 칩을 넣고 묶음 이름을 <code>aria-label</code> 로 줍니다.
-                    </p>
+                    <h3 className="typo-title-m-bold text-foreground">ChipRadio · 단일 선택</h3>
+                    <ChipRadioGroup name="kind-radio-demo" defaultValue="basic" aria-label="요금제(단일 선택)">
+                        <ChipRadio value="basic">기본형</ChipRadio>
+                        <ChipRadio value="premium">프리미엄형</ChipRadio>
+                        <ChipRadio value="custom">맞춤형</ChipRadio>
+                    </ChipRadioGroup>
                 </div>
-                <div className="grid gap-6 md:grid-cols-2">
-                    <div className="flex flex-col gap-2">
-                        <SubHeading>ChipRadio · 단일 선택</SubHeading>
-                        <ChipRadioGroup name="kind-radio-demo" defaultValue="basic" aria-label="요금제(단일 선택)">
-                            <ChipRadio value="basic">기본형</ChipRadio>
-                            <ChipRadio value="premium">프리미엄형</ChipRadio>
-                            <ChipRadio value="custom">맞춤형</ChipRadio>
-                        </ChipRadioGroup>
-                    </div>
-                    <div className="flex flex-col gap-2">
-                        <SubHeading>ChipCheckbox · 다중 선택</SubHeading>
-                        <ChipCheckboxGroup aria-label="관심 분야(다중 선택)">
-                            <ChipCheckbox name="interest" value="ai" defaultChecked>
-                                AI
-                            </ChipCheckbox>
-                            <ChipCheckbox name="interest" value="cloud">
-                                클라우드
-                            </ChipCheckbox>
-                            <ChipCheckbox name="interest" value="security" defaultChecked>
-                                보안
-                            </ChipCheckbox>
-                        </ChipCheckboxGroup>
-                    </div>
-                </div>
-                <CodeBlock code={KINDS_CODE} language="tsx" copyLabel="복사" />
-            </section>
-        </BaseCard>
-
-        <BaseCard>
-            <section aria-labelledby="chip-variants" className="flex flex-col gap-6">
                 <div className="flex flex-col gap-2">
-                    <h2 id="chip-variants" className="typo-h4-bold">
-                        크기와 상태
-                    </h2>
+                    <h3 className="typo-title-m-bold text-foreground">ChipCheckbox · 다중 선택</h3>
+                    <ChipCheckboxGroup aria-label="관심 분야(다중 선택)">
+                        <ChipCheckbox name="interest" value="ai" defaultChecked>
+                            AI
+                        </ChipCheckbox>
+                        <ChipCheckbox name="interest" value="cloud">
+                            클라우드
+                        </ChipCheckbox>
+                        <ChipCheckbox name="interest" value="security" defaultChecked>
+                            보안
+                        </ChipCheckbox>
+                    </ChipCheckboxGroup>
                 </div>
-                <div className={BLOCKS}>
-                    <div className={BLOCK}>
-                        <SubHeading>크기 (size)</SubHeading>
-                        <p className="typo-body-l-regular text-label-foreground">
-                            <code>lg</code>(기본)는 최소 높이 48px, <code>md</code> 는 40px 입니다. 두 종류에 공통이며
-                            글이 두 줄 이상이면 높이가 늘어납니다.
-                        </p>
-                        <div className="grid gap-6 md:grid-cols-2">
-                            <div className="flex flex-col gap-3">
-                                <ChipRadioGroup name="size-lg-radio" defaultValue="agree" aria-label="lg 라디오 칩">
-                                    <ChipRadio size="lg" value="agree">
-                                        동의함
-                                    </ChipRadio>
-                                    <ChipRadio size="lg" value="disagree">
-                                        동의하지 않음
-                                    </ChipRadio>
-                                </ChipRadioGroup>
-                                <ChipCheckboxGroup aria-label="lg 체크박스 칩">
-                                    <ChipCheckbox size="lg" value="basic" defaultChecked>
-                                        기본형
-                                    </ChipCheckbox>
-                                    <ChipCheckbox size="lg" value="premium">
-                                        프리미엄형
-                                    </ChipCheckbox>
-                                </ChipCheckboxGroup>
-                            </div>
-                            <div className="flex flex-col gap-3">
-                                <ChipRadioGroup name="size-md-radio" defaultValue="agree" aria-label="md 라디오 칩">
-                                    <ChipRadio size="md" value="agree">
-                                        동의함
-                                    </ChipRadio>
-                                    <ChipRadio size="md" value="disagree">
-                                        동의하지 않음
-                                    </ChipRadio>
-                                </ChipRadioGroup>
-                                <ChipCheckboxGroup aria-label="md 체크박스 칩">
-                                    <ChipCheckbox size="md" value="basic" defaultChecked>
-                                        기본형
-                                    </ChipCheckbox>
-                                    <ChipCheckbox size="md" value="premium">
-                                        프리미엄형
-                                    </ChipCheckbox>
-                                </ChipCheckboxGroup>
-                            </div>
-                        </div>
-                        <CodeBlock code={SIZE_COMPARISON_CODE} language="tsx" copyLabel="복사" />
-                    </div>
+            </div>
+            <CodeBlock code={KINDS_CODE} language="tsx" copyLabel="복사" />
+        </GuideSection>
 
-                    <div className={BLOCK}>
-                        <SubHeading>비활성 (disabled)</SubHeading>
-                        <p className="typo-body-l-regular text-label-foreground">
-                            그룹에 주면 전체가, 칩에 주면 그 칩만 잠깁니다. 비활성 칩은 폼 제출에서 빠집니다.
-                        </p>
-                        <div className="grid gap-6 md:grid-cols-2">
-                            <ChipRadioGroup
-                                name="disabled-radio-demo"
-                                defaultValue="agree"
-                                aria-label="비활성 라디오 칩"
+        <GuideSection
+            name="변형"
+            description={
+                <>
+                    <code>size</code> 는 최소 높이만 바꿉니다. <code>lg</code>(기본) 48px, <code>md</code> 40px 입니다.
+                    <br />
+                    글이 두 줄 이상이면 칩이 그만큼 높아집니다.
+                </>
+            }
+        >
+            <div className="grid gap-6 md:grid-cols-2">
+                <div className="flex flex-col gap-3">
+                    <ChipRadioGroup name="size-lg-radio" defaultValue="agree" aria-label="lg 라디오 칩">
+                        <ChipRadio size="lg" value="agree">
+                            동의함
+                        </ChipRadio>
+                        <ChipRadio size="lg" value="disagree">
+                            동의하지 않음
+                        </ChipRadio>
+                    </ChipRadioGroup>
+                    <ChipCheckboxGroup aria-label="lg 체크박스 칩">
+                        <ChipCheckbox size="lg" value="basic" defaultChecked>
+                            기본형
+                        </ChipCheckbox>
+                        <ChipCheckbox size="lg" value="premium">
+                            프리미엄형
+                        </ChipCheckbox>
+                    </ChipCheckboxGroup>
+                </div>
+                <div className="flex flex-col gap-3">
+                    <ChipRadioGroup name="size-md-radio" defaultValue="agree" aria-label="md 라디오 칩">
+                        <ChipRadio size="md" value="agree">
+                            동의함
+                        </ChipRadio>
+                        <ChipRadio size="md" value="disagree">
+                            동의하지 않음
+                        </ChipRadio>
+                    </ChipRadioGroup>
+                    <ChipCheckboxGroup aria-label="md 체크박스 칩">
+                        <ChipCheckbox size="md" value="basic" defaultChecked>
+                            기본형
+                        </ChipCheckbox>
+                        <ChipCheckbox size="md" value="premium">
+                            프리미엄형
+                        </ChipCheckbox>
+                    </ChipCheckboxGroup>
+                </div>
+            </div>
+            <CodeBlock code={SIZE_COMPARISON_CODE} language="tsx" copyLabel="복사" />
+        </GuideSection>
+
+        <GuideSection
+            name="상태"
+            description={
+                <>
+                    미선택 · 선택 · 비활성 세 가지입니다.
+                    <br />
+                    <code>disabled</code> 는 칩 하나에, ChipRadio 는 그룹 전체에도 줄 수 있습니다.
+                </>
+            }
+        >
+            <Table caption="Chip 상태별 모양과 지정 방법" columns={STATE_COLUMNS} rows={STATE_ROWS} size="md" />
+            <div className="grid gap-6 md:grid-cols-2">
+                <ChipRadioGroup name="disabled-radio-demo" defaultValue="agree" aria-label="비활성 라디오 칩">
+                    <ChipRadio value="agree" disabled>
+                        동의함
+                    </ChipRadio>
+                    <ChipRadio value="disagree" disabled>
+                        동의하지 않음
+                    </ChipRadio>
+                </ChipRadioGroup>
+                <ChipCheckboxGroup aria-label="비활성 체크박스 칩">
+                    <ChipCheckbox name="disabled-chip-demo" value="ai" defaultChecked disabled>
+                        AI
+                    </ChipCheckbox>
+                    <ChipCheckbox name="disabled-chip-demo" value="cloud" disabled>
+                        클라우드
+                    </ChipCheckbox>
+                </ChipCheckboxGroup>
+            </div>
+            <CodeBlock code={DISABLED_CODE} language="tsx" copyLabel="복사" />
+        </GuideSection>
+
+        <GuideSection name="조합 예시">
+            <GuideSubBlockGroup>
+                <GuideSubBlock
+                    title="동의 항목 (ChipRadio)"
+                    description={
+                        <>
+                            질문을 <code>aria-labelledby</code> 로 그룹 이름에 연결합니다.
+                            <br />
+                            칩에 <code>flex-1</code> 을 주어 폭을 나눕니다.
+                        </>
+                    }
+                >
+                    <div className="border-border rounded-xl border p-6">
+                        <div className="flex flex-col gap-3">
+                            <div className="flex items-center justify-between gap-4">
+                                <div className="flex items-center gap-2">
+                                    <Badge variant="outline" color="info" shape="round">
+                                        필수
+                                    </Badge>
+                                    <h4 className="typo-title-m-bold text-foreground">1. 수집·이용에 관한 사항</h4>
+                                </div>
+                                <Button type="button" variant="text" size="md">
+                                    내용보기
+                                    <ChevronRight aria-hidden="true" />
+                                </Button>
+                            </div>
+                            <p
+                                id="consent-1-label"
+                                className="typo-body-xl-regular text-foreground-subtle flex items-start"
                             >
-                                <ChipRadio value="agree" disabled>
+                                <ListMarker type="unordered" level={2} />위 고유식별정보 수집·이용에 동의하십니까?
+                            </p>
+                            <ChipRadioGroup
+                                name="consent-1"
+                                defaultValue="agree"
+                                aria-labelledby="consent-1-label"
+                                className="w-full"
+                            >
+                                <ChipRadio value="agree" className="flex-1">
                                     동의함
                                 </ChipRadio>
-                                <ChipRadio value="disagree" disabled>
+                                <ChipRadio value="disagree" className="flex-1">
                                     동의하지 않음
                                 </ChipRadio>
                             </ChipRadioGroup>
-                            <ChipCheckboxGroup aria-label="비활성 체크박스 칩">
-                                <ChipCheckbox name="disabled-chip-demo" value="ai" defaultChecked disabled>
-                                    AI
-                                </ChipCheckbox>
-                                <ChipCheckbox name="disabled-chip-demo" value="cloud" disabled>
-                                    클라우드
-                                </ChipCheckbox>
-                            </ChipCheckboxGroup>
                         </div>
-                        <CodeBlock code={DISABLED_CODE} language="tsx" copyLabel="복사" />
                     </div>
-                </div>
-            </section>
-        </BaseCard>
+                    <CodeBlock code={CONSENT_USAGE_CODE} language="tsx" copyLabel="복사" />
+                </GuideSubBlock>
 
-        <BaseCard>
-            <section aria-labelledby="chip-examples" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="chip-examples" className="typo-h4-bold">
-                        사용 예
-                    </h2>
-                </div>
-                <div className={BLOCKS}>
-                    <div className={BLOCK}>
-                        <SubHeading>동의 항목 (ChipRadio)</SubHeading>
-                        <p className="typo-body-l-regular text-label-foreground">
-                            둘 중 하나를 고르는 자리입니다. 질문을 <code>aria-labelledby</code> 로 그룹 이름에 연결하고
-                            칩에 <code>flex-1</code> 을 주어 폭을 나눕니다.
-                        </p>
-                        <div className="border-border rounded-xl border p-6">
-                            <div className="flex flex-col gap-3">
-                                <div className="flex items-center justify-between gap-4">
-                                    <div className="flex items-center gap-2">
-                                        <Badge variant="outline" color="info" shape="round">
-                                            필수
-                                        </Badge>
-                                        <h4 className="typo-title-m-bold text-foreground">1. 수집·이용에 관한 사항</h4>
-                                    </div>
-                                    <Button type="button" variant="text" size="md">
-                                        내용보기
-                                        <ChevronRight aria-hidden="true" />
-                                    </Button>
-                                </div>
-                                <p
-                                    id="consent-1-label"
-                                    className="typo-body-xl-regular text-foreground-subtle flex items-start"
-                                >
-                                    <ListMarker type="unordered" level={2} />위 고유식별정보 수집·이용에 동의하십니까?
-                                </p>
-                                <ChipRadioGroup
-                                    name="consent-1"
-                                    defaultValue="agree"
-                                    aria-labelledby="consent-1-label"
-                                    className="w-full"
-                                >
-                                    <ChipRadio value="agree" className="flex-1">
-                                        동의함
-                                    </ChipRadio>
-                                    <ChipRadio value="disagree" className="flex-1">
-                                        동의하지 않음
-                                    </ChipRadio>
-                                </ChipRadioGroup>
-                            </div>
-                        </div>
-                        <CodeBlock code={CONSENT_USAGE_CODE} language="tsx" copyLabel="복사" />
+                <GuideSubBlock
+                    title="문장 안의 선택 (ChipCheckbox)"
+                    description={
+                        <>
+                            문장과 칩을 <code>ChipCheckboxGroup</code> 하나로 감쌉니다.
+                            <br />
+                            번호 · 배지 · 본문 정렬은 <code>QuestionList</code> 가 맡습니다.
+                        </>
+                    }
+                >
+                    <div className="border-border rounded-xl border p-6">
+                        <QuestionList>
+                            <QuestionItem
+                                align="control"
+                                badge={
+                                    <Badge variant="solid-pastel" color="secondary-green" shape="round">
+                                        제조
+                                    </Badge>
+                                }
+                            >
+                                <ChipCheckboxGroup aria-label="생산과정 방식 선택" className="flex-1 items-center">
+                                    신청기술이 적용된 제품 생산 시, 생산과정이
+                                    <ChipCheckbox size="md" name="prod-1" value="outsourced" defaultChecked>
+                                        외주가공
+                                    </ChipCheckbox>
+                                    또는
+                                    <ChipCheckbox size="md" name="prod-1" value="inhouse">
+                                        자체제작
+                                    </ChipCheckbox>
+                                    을 통해 이루어진다.
+                                </ChipCheckboxGroup>
+                            </QuestionItem>
+                            <QuestionItem
+                                align="control"
+                                badge={
+                                    <Badge variant="solid-pastel" color="secondary-purple" shape="round">
+                                        서비스
+                                    </Badge>
+                                }
+                            >
+                                <ChipCheckboxGroup aria-label="제작과정 방식 선택" className="flex-1 items-center">
+                                    신청기술이 적용된 제품/서비스 제작 시, 제작과정이
+                                    <ChipCheckbox size="md" name="prod-2" value="outsourced">
+                                        외주인력
+                                    </ChipCheckbox>
+                                    또는
+                                    <ChipCheckbox size="md" name="prod-2" value="inhouse">
+                                        자체인력
+                                    </ChipCheckbox>
+                                    을 통해 이루어진다.
+                                </ChipCheckboxGroup>
+                            </QuestionItem>
+                        </QuestionList>
                     </div>
+                    <CodeBlock code={CHECKBOX_USAGE_CODE} language="tsx" copyLabel="복사" />
+                </GuideSubBlock>
+            </GuideSubBlockGroup>
+        </GuideSection>
 
-                    <div className={BLOCK}>
-                        <SubHeading>문장 안의 선택 (ChipCheckbox)</SubHeading>
-                        <p className="typo-body-l-regular text-label-foreground">
-                            문장과 칩을 <code>ChipCheckboxGroup</code> 하나로 감쌉니다. 번호 · 배지 · 본문 정렬은{' '}
-                            <code>QuestionList</code> 가 맡습니다.
-                        </p>
-                        <div className="border-border rounded-xl border p-6">
-                            <QuestionList>
-                                <QuestionItem
-                                    align="control"
-                                    badge={
-                                        <Badge variant="solid-pastel" color="secondary-green" shape="round">
-                                            제조
-                                        </Badge>
-                                    }
-                                >
-                                    <ChipCheckboxGroup aria-label="생산과정 방식 선택" className="flex-1 items-center">
-                                        신청기술이 적용된 제품 생산 시, 생산과정이
-                                        <ChipCheckbox size="md" name="prod-1" value="outsourced" defaultChecked>
-                                            외주가공
-                                        </ChipCheckbox>
-                                        또는
-                                        <ChipCheckbox size="md" name="prod-1" value="inhouse">
-                                            자체제작
-                                        </ChipCheckbox>
-                                        을 통해 이루어진다.
-                                    </ChipCheckboxGroup>
-                                </QuestionItem>
-                                <QuestionItem
-                                    align="control"
-                                    badge={
-                                        <Badge variant="solid-pastel" color="secondary-purple" shape="round">
-                                            서비스
-                                        </Badge>
-                                    }
-                                >
-                                    <ChipCheckboxGroup aria-label="제작과정 방식 선택" className="flex-1 items-center">
-                                        신청기술이 적용된 제품/서비스 제작 시, 제작과정이
-                                        <ChipCheckbox size="md" name="prod-2" value="outsourced">
-                                            외주인력
-                                        </ChipCheckbox>
-                                        또는
-                                        <ChipCheckbox size="md" name="prod-2" value="inhouse">
-                                            자체인력
-                                        </ChipCheckbox>
-                                        을 통해 이루어진다.
-                                    </ChipCheckboxGroup>
-                                </QuestionItem>
-                            </QuestionList>
-                        </div>
-                        <CodeBlock code={CHECKBOX_USAGE_CODE} language="tsx" copyLabel="복사" />
-                    </div>
+        <GuideSection
+            name="데이터 연결"
+            description={
+                <>
+                    ChipRadio 는 그룹에 <code>name</code>, 칩에 <code>value</code> 를 주면 값 하나가 제출됩니다.
+                    <br />
+                    ChipCheckbox 는 칩마다 같은 <code>name</code> 과 각자의 <code>value</code> 를 주고{' '}
+                    <code>FormData.getAll()</code> 로 읽습니다.
+                </>
+            }
+        >
+            <ChipFormDemo />
+            <CodeBlock code={FORM_SUBMIT_CODE} language="tsx" copyLabel="복사" />
+        </GuideSection>
 
-                    <div className={BLOCK}>
-                        <SubHeading>폼 제출</SubHeading>
-                        <p className="typo-body-l-regular text-label-foreground">
-                            라디오는 그룹에 <code>name</code>, 칩에 <code>value</code> 를 주면 값 하나가 제출됩니다.
-                            체크박스는 칩마다 같은 <code>name</code> 과 각자의 <code>value</code> 를 주고{' '}
-                            <code>FormData.getAll()</code> 로 읽습니다.
-                        </p>
-                        <ChipFormDemo />
-                        <CodeBlock code={FORM_SUBMIT_CODE} language="tsx" copyLabel="복사" />
-                    </div>
-                </div>
-            </section>
-        </BaseCard>
+        <GuideSection name="컴포넌트 선택" description="선택 컨트롤은 담는 내용과 크기로 고릅니다.">
+            <Table caption="선택 컨트롤 사용 기준" columns={CHOICE_COLUMNS} rows={CHOICE_ROWS} size="md" />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="chip-choice" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="chip-choice" className="typo-h4-bold">
-                        컴포넌트 선택
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        선택 컨트롤은 모양이 비슷해 헷갈리기 쉽습니다. 담는 내용과 크기로 고릅니다.
-                    </p>
-                </div>
-                <Table caption="선택 컨트롤 사용 기준" columns={CHOICE_COLUMNS} rows={CHOICE_ROWS} size="md" />
-            </section>
-        </BaseCard>
+        <GuideSection name="접근성">
+            <GuideBulletList items={A11Y_ITEMS} />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="chip-a11y" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="chip-a11y" className="typo-h4-bold">
-                        접근성
-                    </h2>
-                </div>
-                <ul className="typo-body-l-regular text-label-foreground flex list-disc flex-col gap-2 pl-5">
-                    <li>
-                        동작은 Radix RadioGroup · Checkbox 가 제공합니다. 라디오 칩은 방향키로 이동하고 그룹 안에서 Tab
-                        한 번에 들어갑니다[6.1.1][8.2.1].
-                    </li>
-                    <li>
-                        그룹 이름은 필수입니다. <code>aria-label</code> 이나 <code>aria-labelledby</code> 로 주고,{' '}
-                        <code>ChipCheckboxGroup</code> 은 <code>fieldset</code> + 숨김 <code>legend</code> 로
-                        렌더링합니다[7.4.1].
-                    </li>
-                    <li>체크박스 칩은 선택 시 체크 아이콘이 나타나 색만으로 선택을 전하지 않습니다[5.3.1].</li>
-                    <li>키보드 포커스는 외곽선으로 표시됩니다[6.1.2].</li>
-                </ul>
-            </section>
-        </BaseCard>
-
-        <BaseCard>
-            <section aria-labelledby="chip-props" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="chip-props" className="typo-h4-bold">
-                        Props API
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        그 밖의 Radix RadioGroup · Checkbox 속성도 그대로 받습니다.
-                    </p>
-                </div>
-                <PropsTable items={PROPS} caption="Chip Props 목록" />
-            </section>
-        </BaseCard>
+        <GuideSection name="Props API" description="그 밖의 속성은 Radix RadioGroup · Checkbox 와 같습니다.">
+            <PropsTable items={PROPS} caption="Chip Props 목록" />
+        </GuideSection>
     </GuidePageShell>
 )
 
