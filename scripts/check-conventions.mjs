@@ -93,9 +93,8 @@ const RULES = [
 // 프로젝트 스타일(components/theme/)은 항상 전체 검사 대상이다.
 const norm = (p) => p.replace(/^src[/\\]/, '').replace(/\\/g, '/')
 const SKIP_FILES = new Set(['lib/utils.ts', 'hooks/use-mobile.ts'])
-// 메인페이지는 풀스크린 스택·뷰포트 비례 레이아웃이라 토큰만으로 표현할 수 없는 페이지 전용 계산을 허용한다.
-// 다른 규칙과 다른 파일의 SC-01 검사는 그대로 유지한다.
-const RULE_FILE_EXCEPTIONS = new Map([['SC-01', new Set(['app/component-guide/(demo)/main-page/page.tsx'])]])
+// 규칙별로 검사에서 뺄 파일 — 지금은 없다. 넣을 때는 [규칙 id, Set(파일)] 쌍으로 적고 사유를 주석으로 남긴다.
+const RULE_FILE_EXCEPTIONS = new Map()
 const UI_DIR_PREFIX = 'components/ui/'
 const isVanillaUiFile = (full) =>
     norm(full).startsWith(UI_DIR_PREFIX) && !readFileSync(full, 'utf8').includes("from '@/components/theme/")
@@ -132,7 +131,7 @@ const violations = files.flatMap((file) => {
 })
 
 // 화면 전용 CSS 가드 — src/styles/*.css 는 globals.css 를 거치지 않고 라우트에서 직접 import 되므로,
-// @reference 가 없으면 --spacing()·pager-on: 같은 토큰·변형을 해석할 수 없다(빌드는 통과하고 화면만 깨진다).
+// @reference 가 없으면 --spacing()·short: 같은 토큰·변형을 해석할 수 없다(빌드는 통과하고 화면만 깨진다).
 // 화면 전용 CSS 가 하나도 없으면 디렉터리 자체가 없다(git 은 빈 디렉터리를 추적하지 않는다) — 없으면 검사 대상 0개.
 const STYLES_DIR = 'src/styles'
 const styleFiles = existsSync(STYLES_DIR) ? readdirSync(STYLES_DIR).filter((f) => f.endsWith('.css')) : []

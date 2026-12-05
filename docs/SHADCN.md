@@ -232,7 +232,7 @@ theme 스타일에서 shadcn 바닐라와 다른 값을 남겨야 할 때는 코
   shadcn 에 대응 primitive 가 없어 직접 만든 것도 여기 둔다(스타일이 크면 cva 를 `theme/` 로 분리해도 된다 —
   예: `chip.variants.ts`·`segmented-control.variants.ts`).
 - **`custom/` 에 두는 것** — shadcn primitive를 사용하지 않는 자체 구현. `icon`·`list-marker`·`publishing-index`·
-  차트류에 더해, 화면 전용 요소(`hero-section`·`stack-pager` 등)와 가이드/데모 전용 요소(`code-block`·`copy-chip`·
+  차트류에 더해, 화면 전용 요소(`main-home-hero`·`intro-layout` 등)와 가이드/데모 전용 요소(`code-block`·`copy-chip`·
   `guide-page-shell` 등)도 여기 둔다. provider(`theme-provider`)만 `src/components` 최상위에 둔다.
 - **import 규칙** — 화면·도메인 코드는 `@/components/composite/<name>` 또는 `@/components/ui/<name>` 을 그대로
   import 한다. composite 내부에서 primitive 는 `@/components/ui/*` 로 가져온다.
@@ -342,12 +342,6 @@ shadcn 이 함께 내려주는 `src/lib/utils.ts`(cn)·`src/hooks/use-mobile.ts`
 
 - `ui/**` 셸과 `theme/**` variants 안에서만 `text-*`/`font-*` 유틸 허용 — `typo-*` 단독 규칙([PB-07/08])의
   예외(shadcn 원형 유지·theme 스타일은 원형에서 파생). **일반 화면(페이지/도메인 컴포넌트)** 에서는 `typo-*` 를 쓴다.
-- **메인페이지 예외(한시적)** — `src/app/component-guide/main-page/` 의 풀스크린 목업(`hero-section`·`tech-eval-section`
-  의 제목 등)에 한해, 해상도별 제목 크기 축소를 위한 반응형 `text-*`/`font-*`(예: `text-4xl md:text-5xl font-bold`)를
-  허용한다. `typo-*` 는 생성기가 찍는 plain 클래스라 `md:` 같은 반응형 variant 를 못 받고(타이포 가이드가
-  `typo-${name}` 을 동적 조합해 `@utility` 를 못 씀), 프로젝트 반응형 타이포 방침(토큰 `typography.size.{mobile,pc}`
-  분기)이 아직 미정이기 때문이다. 방침이 정해지면 이 예외는 걷어내고 typo 토큰으로 승격/재검토한다. 사용처에는
-  근거 주석을 남긴다.
 
 ---
 
