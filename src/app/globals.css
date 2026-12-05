@@ -3,64 +3,48 @@
 @import 'tw-animate-css'; /* shadcn 애니메이션 */
 @import 'shadcn/tailwind.css'; /* shadcn 상태 변형 */
 
-/* ═════ § 1 · 커스텀 변형 — JSX 프리픽스(pager-on:z-1). 추가하면 /component-guide/breakpoint 에 기록 ═══ */
+/* ═════ § 1 · 커스텀 변형 — JSX 프리픽스(main-split:grid-cols-2). 추가하면 /component-guide/breakpoint 에 기록 ═══ */
 
-/* 색은 .light/.dark/.mainpage 스코프가 토큰으로 내려주므로 사용처에서 dark: 로 다시 분기하지 않는다.
+/* 색은 .light/.dark 스코프가 토큰으로 내려주므로 사용처에서 dark: 로 다시 분기하지 않는다.
    이 두 변형은 로고 이미지 교체처럼 토큰으로 표현할 수 없는 경우에만 쓴다. [PB-06] */
 @custom-variant dark (&:where(.dark, .dark *));
-@custom-variant mainpage (&:where(.mainpage, .mainpage *));
 @custom-variant interactive (&:not(:disabled):not([aria-disabled='true'])); /* enabled: 가 못 거르는 aria-disabled 제외 */
-/* 높이 기준 변형(pager-on·pager-off·short·landscape·stack-fallback)은 tokens.json 의
-   breakpoint.md · breakpointHeight 에서 생성된다 — 임계값은 거기서만 바꾼다. */
+/* 메인 홈 서비스 목록 배치 — 두 칸(왼쪽 글 | 오른쪽 화면 카드)은 lg(1024) 이상 또는 가로로 눕힌 태블릿(768 이상 · 가로 화면),
+   그 밖(세로 태블릿 · 모바일)은 한 칸(위 화면 카드 · 아래 글). 두 변형은 서로 반대 조건이다(바꿀 때 함께 바꾼다).
+   사용처: styles/main-home.css(main-stage-services 등) · theme/main-home.variants
+   (한 줄 축약형은 쉼표로 이은 미디어 조건을 첫 조건만 남기므로 블록 문법으로 조건마다 @slot 을 둔다.) */
+@custom-variant main-split {
+    @media (width >= 64rem) {
+        @slot;
+    }
+    @media (width >= 48rem) and (orientation: landscape) {
+        @slot;
+    }
+}
+@custom-variant main-stack {
+    @media (width < 48rem) {
+        @slot;
+    }
+    @media (width < 64rem) and (orientation: portrait) {
+        @slot;
+    }
+}
+/* 높이 기준 변형(short)은 tokens.json 의 breakpointHeight 에서 생성된다 — 임계값은 거기서만 바꾼다. */
 
 /* ═════ § 2 · 테마 값 확장 — tokens.json 이 다루지 않는 값만 ══════════════════════════════════════ */
 
 @theme {
-    /* 섹션 전환·지표 롤러 가속도 — ease-stack · ease-roll 유틸리티로 생성된다 */
-    --ease-stack: cubic-bezier(0.5, 0, 0, 1);
+    /* 빠르게 출발해 길게 감속 — 등장 · 카드 줄 이동. ease-roll 유틸리티로 생성된다 */
     --ease-roll: cubic-bezier(0.22, 1, 0.36, 1);
+    /* 톡 튀며 커짐(살짝 넘쳤다 돌아옴) — 메인 홈 평가 카드 · 스크롤 안내 배지 등장 */
+    --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+    /* 사이트 헤더(composite/header.tsx) 높이 → top-site-header · pt-site-header 등 유틸리티로 생성된다.
+       모바일 56 · md 이상 64(한 줄 — 아래 § 3 에서 덮는다).
+       헤더 아래 sticky 요소의 top · 헤더만큼 비우는 여백은 숫자 대신 이 값을 쓴다. 헤더 줄 높이(theme/header.variants.ts)를 바꾸면 함께 고친다. */
+    --spacing-site-header: --spacing(14); /* 56px — 모바일 */
 
-    /* 메인페이지 애니메이션 — animate-* 유틸리티로 생성된다. 사용처는 각 컴포넌트 className. */
-    /* scale 프로퍼티를 쓰는 이유 — 사용처가 scale-120 으로 시작 배율을 잡는데, Tailwind 의 scale-*
-       는 transform 이 아니라 scale 을 세팅한다. 키프레임이 transform 이면 둘이 곱해져 1.44 로 커진다. */
-    --animate-hero-zoom-out: main-hero-zoom-out 7s ease both;
-    @keyframes main-hero-zoom-out {
-        0% {
-            scale: 1.2;
-        }
-        95%,
-        100% {
-            scale: 1;
-        }
-    }
-
-    /* 시간은 비워 둔다 — animated-counter.tsx 가 인라인 animation-duration/delay 로 주입한다.
-       theme 변수 안의 var() 는 :root 에서 해석돼 요소별 값을 받을 수 없다. */
-    --animate-counter-roll: animated-counter-roll ease both;
-    @keyframes animated-counter-roll {
-        0% {
-            transform: translateY(0);
-        }
-        100% {
-            transform: translateY(var(--counter-end));
-        }
-    }
-
-    --animate-scroll-line: main-scroll-line-fill 1.5s ease-in-out infinite;
-    @keyframes main-scroll-line-fill {
-        0% {
-            opacity: 1;
-            transform: scaleY(0);
-        }
-        80% {
-            opacity: 1;
-            transform: scaleY(1);
-        }
-        100% {
-            opacity: 0;
-            transform: scaleY(1);
-        }
-    }
+    /* 헤더 메가 메뉴 등장 — ease-menu 유틸리티로 생성된다. 사용처: theme/header.variants.ts */
+    --ease-menu: cubic-bezier(0.44, 0, 0.56, 1);
 
     /* 차트 등장 — 보고서 차트가 화면에 들어올 때 한 번 움직인다(custom/chart-reveal.tsx 가 시점을 정한다).
        wipe 는 막대가 자라는 방향(왼→오 · 오→왼), pop 은 칸·점이 커지며 나타남, rise 는 아래에서 떠오르며 나타남.
@@ -82,18 +66,6 @@
         }
         100% {
             clip-path: inset(0);
-        }
-    }
-
-    /* 호 · 선이 처음부터 끝까지 그려짐 — SVG 선(path · circle)에 pathLength={1} · strokeDasharray="1 2" 를 함께 준다.
-       선 길이를 1 로 두어 어떤 길이의 선이든 같은 키프레임으로 그린다. */
-    --animate-chart-draw: chart-draw 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
-    @keyframes chart-draw {
-        0% {
-            stroke-dashoffset: 1;
-        }
-        100% {
-            stroke-dashoffset: 0;
         }
     }
 
@@ -167,31 +139,9 @@
         }
     }
 
-    --animate-tech-progress: tech-service-progress 5s linear forwards;
-    @keyframes tech-service-progress {
-        from {
-            transform: scaleY(0);
-        }
-        to {
-            transform: scaleY(1);
-        }
-    }
-
-    --animate-tech-enter: tech-service-content-enter 600ms ease both;
-    @keyframes tech-service-content-enter {
-        from {
-            opacity: 0;
-            transform: translateY(1rem);
-        }
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
-    }
-
     /* 칩 줄이 왼쪽으로 끊김 없이 계속 흐름(마퀴) — 같은 목록을 여러 벌 이어 붙이고 절반(-50%)만큼 같은 속도로 옮긴 뒤 처음으로
        돌아가 이음매가 보이지 않는다(가속 없음 — 멈췄다 다시 시작하는 느낌이 없다). 멈춤 · 동작 줄이기는 사용처가 맡는다.
-       사용처: custom/chip-marquee.tsx(네 벌 — 절반이 두 벌 길이라 넓은 화면에서도 끝 빈자리가 없음). */
+       사용처: theme/main-home-features.variants.ts(메인 홈 평가 카드 줄). */
     --animate-marquee: marquee 60s linear infinite;
     @keyframes marquee {
         from {
@@ -202,49 +152,19 @@
         }
     }
 
-    /* 배경 번짐 원이 천천히 떠다님(앰비언트) — 위치가 크게 옮겨 가고 크기가 커졌다 작아진다. 끝없이 오가지만
-       느리고(14 · 18초) 꾸밈 배경이라 정지 버튼 대신 동작 줄이기 설정(motion-safe)에서만 움직인다.
-       두 원을 다른 경로 · 주기로 두어 같은 박자로 움직여 보이지 않게 한다. 오른쪽 원(b)은 중심이 카드 뒤라
-       카드 밖 빈 공간(왼쪽 위)으로 더 크게 돈다. 사용처: custom/platform-k-bigx-report.tsx 히어로. */
-    --animate-ambient-drift-a: ambient-drift-a 14s ease-in-out infinite alternate;
-    @keyframes ambient-drift-a {
-        0% {
-            translate: 0 0;
-            scale: 1;
-        }
-        33% {
-            translate: 14% 10%;
-            scale: 1.15;
-        }
-        66% {
-            translate: 4% 22%;
-            scale: 0.9;
-        }
-        100% {
-            translate: 18% -6%;
-            scale: 1.1;
-        }
-    }
-
-    --animate-ambient-drift-b: ambient-drift-b 18s ease-in-out infinite alternate;
-    @keyframes ambient-drift-b {
-        0% {
-            translate: 0 0;
-            scale: 1;
-        }
-        33% {
-            translate: -22% -14%;
-            scale: 1.15;
-        }
-        66% {
-            translate: -8% -30%;
-            scale: 0.9;
-        }
-        100% {
-            translate: -28% -4%;
-            scale: 1.1;
-        }
-    }
+    /* 등장(reveal) — 묶음이 나타날 차례가 되면 안쪽 조각이 아래에서 떠오르며 나타난다(아래 § 4 의 reveal-line · reveal-item).
+       나타남은 ease-roll 로 길게 감속하고, 다시 숨을 때는 out 시간에 바로 빠진다. 사용처는 § 4 의 유틸리티 머리 주석. */
+    --reveal-out: 350ms;
+    /* 제목 줄 — 아래 24 · 흐림 16 에서 1초 동안 제자리 · 선명으로. 줄마다 0.1초씩 늦게. */
+    --reveal-line-in: 1s;
+    --reveal-line-rise: --spacing(6); /* 24px */
+    --reveal-line-blur: --spacing(4); /* 16px */
+    --reveal-line-step: 100ms;
+    /* 목록 항목 — 아래 60 에서 0.8초 동안 제자리로. 제목보다 0.3초 늦게 시작해 위 항목부터 0.12초 간격. */
+    --reveal-item-in: 800ms;
+    --reveal-item-rise: --spacing(15); /* 60px */
+    --reveal-item-delay: 300ms;
+    --reveal-item-step: 120ms;
 }
 
 @theme inline {
@@ -255,6 +175,92 @@
     --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
+/* 서비스 소개 화면 배치 값 — 화면에서 [임의값] 을 쓰지 않도록 이름을 붙인다.
+   tokens.json size 로 표현할 수 없는 계산식(헤더 높이 · 화면 높이 · cqw 조합)과 비율 · 열 격자만 둔다.
+   inline — var(--i) 처럼 요소마다 다른 값을 그 요소에서 풀어야 해서 테마 변수에 담지 않고 유틸에 펼친다.
+   사용처: theme/intro-layout.variants · theme/intro-<화면>.variants · custom/scroll-text */
+@theme inline {
+    /* 서비스 소개 공용 배치 */
+    /* 기술평가 03 투자용 등급 특징 목록 사이(PC 한 줄 쌓기) */
+    --spacing-intro-te-features: clamp(--spacing(9), 5vw, --spacing(18)); /* clamp(36px, 5vw, 72px) */
+    /* 고정 제목 2단(IntroSplit) — 왼쪽 머리 고정 위치(네 화면 공용) */
+    --spacing-intro-split-head: calc(var(--spacing-site-header) + clamp(--spacing(10), 10vh, --spacing(25)));
+    --spacing-bullet-dot: --spacing(2.875); /* 11.5px — 글머리 점: 글자(16) 첫 줄 가운데 */
+    /* 행 목록(IntroRows) — 위 여백 · 행 위아래 여백 · 칸 사이 간격이 화면 폭에 비례한다 */
+    --spacing-intro-rows-top: clamp(--spacing(7), 3.4vw, --spacing(12)); /* clamp(28px, 3.4vw, 48px) */
+    --spacing-intro-row-y: clamp(--spacing(7), 3.6vw, --spacing(13)); /* clamp(28px, 3.6vw, 52px) */
+    --spacing-intro-row-gap: clamp(
+        --spacing(5),
+        3vw,
+        --spacing(11)
+    ); /* clamp(20px, 3vw, 44px) — 번호 · 글 · 그림 칸 사이 */
+    /* 기술평가 신청 절차 — 제목 · 화면 · 단계 목록 사이 */
+    --spacing-intro-demo-gap: clamp(--spacing(6), 3vw, --spacing(11)); /* clamp(24px, 3vw, 44px) */
+    --spacing-split-rise: clamp(
+        --spacing(3.5),
+        1.6vw,
+        --spacing(6)
+    ); /* clamp(14px, 1.6vw, 24px) — 글자 떠오름 시작 위치(제목 28 ~ 52 의 절반 남짓) */
+
+    /* 기술평가 기업 · 기관 카드 — lg 미만 위쪽 사진 띠 높이 */
+    --spacing-intro-te-photo-band: clamp(--spacing(45), 40vw, --spacing(75)); /* clamp(180px, 40vw, 300px) */
+
+    /* 비율(aspect-*) — 사진 · 그림 원본 비율 */
+    --aspect-intro-hero: 1218 / 557;
+    --aspect-intro-hero-mobile: 4 / 4.4;
+    --aspect-intro-more: 597 / 360;
+    --aspect-intro-screen: 1440 / 888;
+    /* 기술평가 신청 절차 화면 캡처 모서리 */
+    --radius-intro-shot: clamp(--spacing(5.5), 2.6vw, --spacing(9)); /* clamp(22px, 2.6vw, 36px) */
+    /* 기술평가 그림 판 모서리 — 01 평가모형 판 / 02 지수 · 03 투자용 등급 판(화면 폭 비례) */
+    --radius-intro-te-model: clamp(--spacing(7), 3.4vw, --spacing(12)); /* clamp(28px, 3.4vw, 48px) */
+    --radius-intro-te-panel: clamp(--spacing(7), 3.6vw, --spacing(13)); /* clamp(28px, 3.6vw, 52px) */
+    --aspect-intro-te-model: 393 / 291;
+    --aspect-intro-te-strands: 548 / 661;
+    /* 서비스 소개 그림 카드(특허평가 세 조각 원 · K-BIGx 보고서 판 · 탄소중립 01 그림) 595 × 396 */
+    --aspect-intro-art: 595 / 396;
+    --aspect-intro-wide: 1213 / 469; /* 넓은 그림 — 특허평가 03 결과 보고서 · 탄소중립 03 진단 카드 */
+    --aspect-intro-pe-report-mobile: 660 / 469;
+    /* 탄소중립 03 진단 카드(xl 미만) — 무대 2400 × 930 중 가운데 1920 폭(카드 2장 1720 + 양옆 100)이 보이게, 위아래 여백 80 과 맞춘다 */
+    --aspect-intro-cn-diag-mobile: 1920 / 930;
+    --aspect-intro-cn-check: 814 / 539;
+    --aspect-intro-cn-check-mobile: 640 / 539;
+    --aspect-intro-bx-fan: 512 / 339;
+    --aspect-intro-bx-card: 332 / 397;
+
+    /* 소개 히어로 제목 | 설명(xl) — 콘텐츠 폭 1200 · 칸 간격 64 에서 설명 칸 454px: 특허평가 설명 첫 줄이 들어가는 폭. 기술평가 제목 첫 줄(56px · 668px)도 제목 칸(682px)에 들어간다. */
+    --grid-template-columns-intro-hero: minmax(0, 1.5fr) minmax(0, 1fr);
+    --grid-template-columns-intro-hero-compact: minmax(0, 2.2fr) minmax(0, 1fr);
+    --grid-template-columns-intro-row-compact: --spacing(11) minmax(0, 1fr);
+    /* 행 목록(xl) 번호 | 글 | 그림 — 번호 156 · 그림 395. 콘텐츠 폭 1200 에서 글 칸이 약 562px 가 되어 설명(최대 560)이 한 줄 폭을 다 쓴다. */
+    --grid-template-columns-intro-row: --spacing(39) minmax(0, 1fr) minmax(0, --spacing(98.75));
+    /* 고정 제목 2단(IntroSplit) — 오른쪽 목록 열은 시안과 같이 600px(좁은 화면은 화면 폭 - 120 의 절반), 남는 폭은 왼쪽 */
+    --grid-template-columns-intro-split: minmax(0, 1fr) min(--spacing(150), calc((100vw - --spacing(30)) / 2)); /* 1fr | min(600px, (100vw - 120px) / 2) */
+    --grid-template-columns-intro-5-7: minmax(0, 5fr) minmax(0, 7fr);
+    --grid-template-columns-intro-4-7: minmax(0, 4fr) minmax(0, 7fr);
+    --grid-template-columns-intro-cn-check: minmax(0, 1fr) minmax(0, 1.1fr);
+    --grid-template-columns-intro-te-check: --spacing(3.5) --spacing(7.5) minmax(0, 1fr) --spacing(5.5);
+    --grid-template-columns-intro-te-check-wide: --spacing(4) --spacing(8.5) minmax(0, 1fr) --spacing(5.5);
+    --grid-template-columns-intro-te-ring: --spacing(18) minmax(0, 1fr); /* 72px | 나머지 */
+    --grid-template-columns-intro-te-figure-side: max-content minmax(0, 1fr); /* 글 내용 폭 | 나머지 — 기술평가 지수 분포(태블릿 [점수 | 점 분포]) · 4대 부문(모바일 [목록 | 원] · 목록 [부문 | 점수]) */
+    --grid-template-columns-intro-te-compare: --spacing(22) minmax(0, 1fr) --spacing(13); /* 88px | 선 | 52px */
+    --grid-template-columns-intro-te-compare-compact: --spacing(14) minmax(0, 1fr) --spacing(11); /* 모바일 56px | 선 | 44px */
+    --grid-template-columns-intro-te-invest: minmax(0, 548fr) minmax(0, 590fr);
+    --grid-template-columns-intro-te-icon-row: --spacing(6) minmax(0, 1fr);
+    --grid-template-columns-intro-te-usage: --spacing(42.5) minmax(0, 1fr) --spacing(5);
+    --grid-template-columns-intro-te-usage-plain: --spacing(42.5) minmax(0, 1fr);
+    --grid-template-columns-intro-te-usage-compact: minmax(0, 1fr) --spacing(5);
+    --grid-template-columns-intro-pe-flow: minmax(0, --spacing(75)) minmax(--spacing(20), --spacing(55))
+        minmax(0, --spacing(90));
+
+    /* 접히는 행(grid-rows-*) — 0fr ↔ 1fr 로 높이가 부드럽게 바뀐다 */
+    --grid-template-rows-collapse: 0fr;
+    --grid-template-rows-expand: 1fr;
+
+    /* 기준점(origin-*) — K-BIGx 부채꼴 카드가 펼쳐지는 축 */
+    --transform-origin-intro-bx-fan: 50% 120%;
+}
+
 /* 헤더·푸터 로고 — 배경 명도에 맞는 한 장만 표시한다(모든 화면).
    dark: 가 아니라 변수인 이유 — 테마를 중첩 고정한 가이드 미리보기에서도 가장 가까운 스코프를 따르게. */
 :root,
@@ -262,15 +268,67 @@
     --logo-on-light: block;
     --logo-on-dark: none;
 }
-.dark,
-.mainpage {
+.dark {
     --logo-on-light: none;
     --logo-on-dark: block;
+}
+
+/* 메인 홈 모서리 단계 — 요소가 클수록 모서리가 크고, 좁은 화면에서는 한 단계 줄인다. 값은 반경 토큰만 참조하고
+   화면 폭별 값은 § 3 의 :root 에서 바꾼다. 클래스는 rounded-main-<단계>(rounded-t- · rounded-l- 등 방향형도 생성된다).
+     control  12                 버튼 · 말풍선 · 카드 안 작은 값 덩어리
+     inset    16 · md 20 · xl 24  카드 안에 든 판(그림 판 · 점수 카드) — 바깥 카드보다 한 단계 작게
+     card     20 · md 32          낱장 카드 · 타일(갤러리 타일 · 태블릿/모바일 평가 카드)
+     panel    32 · xl 48          큰 카드 · 카드 줄(PC 평가 · 분석 카드 줄)
+     stage    24 · md 32 · xl 40  화면 크기 무대(히어로 영상 카드 · 데이터 상자)
+   알약 · 원형은 rounded-full, 그림 속 세부(막대 · 눈금 · 작은 칩)는 반경 토큰(2xs ~ md)을 그대로 쓴다.
+   스크립트가 그리는 모서리(custom/main-home-hero.tsx)도 같은 단계 값을 쓴다. 가이드: /component-guide/radius */
+@theme {
+    --radius-main-control: var(--radius-md);
+    --radius-main-inset: var(--radius-lg);
+    --radius-main-card: var(--radius-xl);
+    --radius-main-panel: var(--radius-panel);
+    --radius-main-stage: var(--radius-2xl);
+}
+
+/* 메인 홈 안쪽 여백 단계 — 모서리 단계와 짝을 이룬다(요소가 클수록 모서리도 여백도 크다).
+   클래스는 p-main-<단계>(px- · pt- 등 방향형도 생성된다).
+     control  12                    말풍선 · 값 덩어리 · 그림 속 작은 판     (rounded-main-control)
+     inset    16 · md 20 · xl 24    카드 안 판(점수 카드 등)                (rounded-main-inset)
+     card     24 · md 28            낱장 카드 · 타일(평가 카드 · 플랫폼 타일) (rounded-main-card)
+     panel    28 · md 32 · xl 40    큰 판 · 상자                          (rounded-main-panel)
+     section  96 · md 128 · xl 180  구획 위아래 여백 */
+@theme {
+    --spacing-main-control: --spacing(3); /* 12px */
+    --spacing-main-inset: --spacing(4); /* 16px */
+    --spacing-main-card: --spacing(6); /* 24px */
+    --spacing-main-panel: --spacing(7); /* 28px */
+    --spacing-main-section: --spacing(24); /* 96px */
 }
 
 /* ═════ § 3 · 전역 기본값 — 모든 화면에 적용되는 브라우저·preflight 보정 ═════════════════════════ */
 
 @layer base {
+    /* 메인 홈 모서리 · 여백 단계 — 화면 폭별 값(단계 설명은 § 2) */
+    :root {
+        @variant md {
+            --spacing-main-inset: --spacing(5); /* 20px */
+            --spacing-main-card: --spacing(7); /* 28px */
+            --spacing-main-panel: --spacing(8); /* 32px */
+            --spacing-main-section: --spacing(32); /* 128px */
+            --radius-main-inset: var(--radius-xl);
+            --radius-main-card: var(--radius-panel);
+            --radius-main-stage: var(--radius-panel);
+        }
+        @variant xl {
+            --spacing-main-inset: --spacing(6); /* 24px */
+            --spacing-main-panel: --spacing(10); /* 40px */
+            --spacing-main-section: --spacing(45); /* 180px */
+            --radius-main-inset: var(--radius-2xl);
+            --radius-main-panel: var(--radius-4xl);
+            --radius-main-stage: var(--radius-3xl);
+        }
+    }
+
     button:not(:disabled),
     [role='button']:not(:disabled) {
         cursor: pointer; /* preflight 가 지운 포인터 커서 복원(shadcn 권장) */
@@ -279,6 +337,20 @@
     html {
         overscroll-behavior: none; /* macOS 고무줄 바운스 제거 */
         scrollbar-gutter: stable; /* 스크롤바 자리 예약 → 페이지 이동 시 레이아웃 시프트 방지 */
+    }
+
+    /* 사이트 헤더 높이 — md 이상은 64 다(값의 설명은 § 2 @theme). */
+    :root {
+        @variant md {
+            --spacing-site-header: --spacing(16); /* 64px */
+        }
+    }
+
+    /* 사이트 헤더가 있는 화면은 스크롤로 요소를 불러올 때(앵커 · scrollIntoView) 헤더 높이만큼 위를 비운다.
+       각 화면의 scroll-mt-* 에는 헤더 아래로 더 띄울 여유만 적는다. 사용처: composite/header.tsx(data-site-header)
+       컴포넌트 가이드(사이드바 레이아웃)는 헤더를 미리보기로만 그리므로 제외한다 — 가이드는 자기 헤더 기준의 scroll-mt 를 쓴다. */
+    html:has([data-site-header]):not(:has([data-slot='sidebar-wrapper'])) {
+        scroll-padding-top: var(--spacing-site-header);
     }
 
     html:has(body[data-scroll-locked]) {
@@ -319,6 +391,264 @@
 
 /* ═════ § 4 · 커스텀 유틸리티 — Tailwind 에 없어 직접 만든 클래스 ═══════════════════════════════ */
 
+/* 스크롤 영역 안쪽에도 스크롤바 자리를 예약한다 — 문서(html)의 scrollbar-gutter: stable 과 같은 폭을 비워, 그 위에
+   겹쳐 뜨는 패널의 오른쪽 끝이 페이지 헤더와 맞는다(오버레이 스크롤바 환경에서는 0 이라 차이가 없다).
+   사용처: composite/header.tsx(전체 메뉴 본문, pointer-fine: 일 때만) */
+@utility scrollbar-gutter-stable {
+    scrollbar-gutter: stable;
+}
+
+/* 등장(reveal) — 묶음이 나타날 차례가 되면 안쪽 조각이 아래에서 떠오르며 나타난다(값은 § 2 의 --reveal-*).
+   신호: 가장 가까운 조상이 data-revealed="false" 면 숨고, 아니면 나타난다 — ScrollReveal(hasRise={false})이 그대로 이 신호를 주고,
+   스크립트로 시점을 정하는 화면은 묶음에 data-revealed 를 직접 넣는다. 신호가 없으면(동작 줄이기 · 연출 꺼짐) 처음부터 보인다.
+     reveal-line     제목 줄 — 흐림에서 선명해지며 조금 올라온다
+     reveal-item     목록 항목 · 카드 — 멀리서 올라온다(제목보다 늦게)
+     reveal-stagger  묶음(부모)에 붙여 자식 순서대로 늦게 나타나게 한다(8번째 자식까지)
+   동작 줄이기 설정이면 움직이지 않고 늘 보인다[6.3.1].
+   사용처: theme/main-home.variants(메인 홈 서비스 제목 · 목록) */
+@utility reveal-line {
+    @media (prefers-reduced-motion: no-preference) {
+        transition:
+            opacity var(--reveal-line-in) var(--ease-roll),
+            translate var(--reveal-line-in) var(--ease-roll),
+            filter var(--reveal-line-in) var(--ease-roll);
+        transition-delay: calc(var(--reveal-order, 0) * var(--reveal-line-step));
+        :where([data-revealed='false']) & {
+            opacity: 0;
+            translate: 0 var(--reveal-line-rise);
+            filter: blur(var(--reveal-line-blur));
+            transition-duration: var(--reveal-out);
+            transition-delay: 0s;
+        }
+    }
+}
+@utility reveal-item {
+    @media (prefers-reduced-motion: no-preference) {
+        transition:
+            opacity var(--reveal-item-in) var(--ease-roll),
+            translate var(--reveal-item-in) var(--ease-roll);
+        transition-delay: calc(var(--reveal-item-delay) + var(--reveal-order, 0) * var(--reveal-item-step));
+        :where([data-revealed='false']) & {
+            opacity: 0;
+            translate: 0 var(--reveal-item-rise);
+            transition-duration: var(--reveal-out);
+            transition-delay: 0s;
+        }
+    }
+}
+@utility reveal-stagger {
+    & > :nth-child(2) {
+        --reveal-order: 1;
+    }
+    & > :nth-child(3) {
+        --reveal-order: 2;
+    }
+    & > :nth-child(4) {
+        --reveal-order: 3;
+    }
+    & > :nth-child(5) {
+        --reveal-order: 4;
+    }
+    & > :nth-child(6) {
+        --reveal-order: 5;
+    }
+    & > :nth-child(7) {
+        --reveal-order: 6;
+    }
+    & > :nth-child(8) {
+        --reveal-order: 7;
+    }
+}
+
+/* 서비스 소개 · 메인 홈 화면 — 색 면 · 요소마다 다른 값(스크립트 · 원고가 CSS 변수로 넘김)을 이름 있는 클래스로 둔다.
+   화면에서 [임의값] · 원시 색을 쓰지 않게 하려는 것이다. 색은 모두 시맨틱 토큰이다.
+   사용처: theme/intro-layout.variants · theme/intro-<화면>.variants · theme/scroll-text.variants */
+/* 형광 밑줄 — 글자 아래 58 ~ 96% 높이만 칠한다 */
+@utility bg-platform-highlight {
+    background-image: linear-gradient(
+        transparent 58%,
+        var(--color-platform-scroll-highlight) 58%,
+        var(--color-platform-scroll-highlight) 96%,
+        transparent 96%
+    );
+}
+/* 글자 그라데이션 채움 — 본문 색 글자 안을 왼쪽부터 블루 그라데이션이 채우고(--fill-p 0 → 1), 채운 뒤에도 색 띠가
+   한 방향으로 끊김 없이 계속 흐르며 일렁인다(--fill-shift 0 → 1, 4초 한 바퀴). SplitText highlight effect='gradient' 전용.
+   글자 조각마다 같은 그림을 칠하고 강조 구간 안의 자기 위치(--fill-x)만큼 밀어, 이어진 한 장처럼 보이게 한다.
+   · 위 층(가림막): 폭 = 구간 폭(--fill-w) × 2.2 — [0, 1] 투명 · [1, 1.1] 번짐 · [1.1, 2.2] 히어로 제목 글자색(platform-hero-title). 왼쪽으로 밀려나며 그라데이션이 드러난다.
+   · 아래 층(그라데이션): 폭 = 구간 폭 × 2 를 좌우 대칭(남보라 → 파랑 → 하늘 → 파랑 → 남보라)으로 반복해 어디로 밀어도 이어진다.
+   --fill-w · --fill-x 는 스크립트가 잰다(재기 전 기본값이면 본문 색으로 보인다). 사용처: theme/scroll-text.variants */
+@property --fill-p {
+    syntax: '<number>';
+    inherits: false;
+    initial-value: 1;
+}
+@property --fill-shift {
+    syntax: '<number>';
+    inherits: false;
+    initial-value: 0;
+}
+@keyframes text-fill-wave {
+    to {
+        --fill-shift: 1;
+    }
+}
+@utility text-fill-gradient {
+    color: transparent;
+    background-image:
+        linear-gradient(90deg, transparent 45.45%, var(--color-platform-hero-title) 50%),
+        linear-gradient(
+            90deg,
+            var(--color-platform-scroll-gradient-from),
+            var(--color-platform-scroll-gradient-via) 25%,
+            var(--color-platform-scroll-gradient-to) 50%,
+            var(--color-platform-scroll-gradient-via) 75%,
+            var(--color-platform-scroll-gradient-from)
+        );
+    background-size:
+        calc(var(--fill-w, 100vw) * 2.2) 100%,
+        calc(var(--fill-w, 100vw) * 2) 100%;
+    background-repeat: no-repeat, repeat-x;
+    background-position:
+        calc(-1 * (var(--fill-w, 100vw) * 1.1 * (1 - var(--fill-p)) + var(--fill-x, 0px))) 0,
+        calc(-1 * (var(--fill-w, 100vw) * 2 * var(--fill-shift) + var(--fill-x, 0px))) 0;
+    -webkit-background-clip: text;
+    background-clip: text;
+    transition-property: --fill-p;
+}
+@utility text-fill-start {
+    --fill-p: 0;
+}
+@utility text-fill-end {
+    --fill-p: 1;
+}
+/* 채운 뒤 흐름(일렁임) — 동작 줄이기면 쓰지 않는다(motion-safe: 로만 건다) */
+@utility animate-text-fill-wave {
+    animation: text-fill-wave 4s linear infinite;
+}
+/* 형광 밑줄을 그어 나가는 연출 — 가로 폭 0 → 100%(세로는 그대로). 사용처: theme/scroll-text.variants */
+@utility bg-size-sweep-start {
+    background-size: 0% 100%;
+}
+@utility bg-size-sweep-end {
+    background-size: 100% 100%;
+}
+/* 서비스 소개 예시 그림 회색 판(bg-intro-panel) 위쪽 흰 번짐 — 라이트 85% · 다크 5%.
+   사용처: theme/intro-technology-evaluation.variants · theme/intro-patent-evaluation.variants 등 서비스 소개 화면 */
+@utility intro-panel-glow {
+    --intro-panel-glow: color-mix(in srgb, var(--color-white) 85%, transparent);
+    background-image: radial-gradient(90% 60% at 50% 0, var(--intro-panel-glow) 0, transparent 70%);
+
+    @variant dark {
+        --intro-panel-glow: color-mix(in srgb, var(--color-white) 5%, transparent);
+    }
+}
+/* 서비스 소개 박스 노이즈 — 예시 그림 판 · 카드 위 고운 결. 요소는 position 을 따로 가진다(relative · absolute).
+   라이트는 곱하기(어둡게) · 다크는 스크린(밝게). 바탕이 늘 어두운 카드는 intro-noise-light 로 라이트에서도 스크린.
+   사용처: theme/intro-technology-evaluation.variants(그림 판 · 기업 · 기관 카드) · custom/intro-technology-evaluation-report
+   · theme/intro-patent-evaluation.variants(특허번호 카드 · 등급 칸) */
+@utility intro-noise {
+    isolation: isolate;
+
+    &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        pointer-events: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 1.4 -.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        background-size: --spacing(35) --spacing(35); /* 140px */
+        opacity: 0.08;
+        mix-blend-mode: multiply;
+    }
+
+    /* 다크 — 변형은 요소에 걸고 ::after 를 그 안에 둔다(::after 안에 두면 선택자가 깨져 적용되지 않는다) */
+    @variant dark {
+        &::after {
+            opacity: 0.112;
+            mix-blend-mode: screen;
+        }
+    }
+}
+/* 화면 전체 노이즈 — 고운 잡음을 화면에 고정으로 얇게 덮는다(꾸밈 · 클릭 통과 · 인쇄 제외). 180px 칸 · 라이트 곱하기 5% · 다크 스크린 7%.
+   박스 노이즈(intro-noise · main-grain)는 이 값의 1.6 배(140px 칸)다.
+   사용처: custom/main-home-screen(메인 홈 화면 루트) · theme/intro-layout.variants(introMainClassName — 서비스 소개 네 화면) */
+@utility page-grain {
+    &::after {
+        content: '';
+        position: fixed;
+        inset: 0;
+        z-index: var(--ds-z-grain);
+        pointer-events: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 1.4 -.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        background-size: --spacing(45) --spacing(45); /* 180px */
+        opacity: 0.05;
+        mix-blend-mode: multiply;
+    }
+
+    @variant dark {
+        &::after {
+            opacity: 0.07;
+            mix-blend-mode: screen;
+        }
+    }
+
+    @media print {
+        &::after {
+            content: none;
+        }
+    }
+}
+@utility intro-noise-light {
+    &::after {
+        mix-blend-mode: screen;
+    }
+}
+/* 어두운 예시 그림 카드 — 아래에서 번지는 남색 빛 */
+@utility bg-intro-dark-stage {
+    background-image: radial-gradient(
+        120% 90% at 50% 100%,
+        var(--color-intro-visual-dark-glow) 0%,
+        var(--color-intro-visual-dark) 62%
+    );
+}
+/* 글자 차오름 앞머리 — 막 채워진 글자가 키컬러에서 본문 색으로 돌아온다(0.7초). 라이트만 빛나고(키컬러),
+   다크는 차오름 전 · 후 차이가 충분해 시작 색을 글자 색 그대로 둔다(빛남 없음).
+   사용처: theme/scroll-text.variants(ScrubText 글자) */
+:root,
+.light {
+    --scrub-flash-color: var(--color-primary);
+}
+.dark {
+    --scrub-flash-color: currentColor;
+}
+@keyframes scrub-flash {
+    from {
+        color: var(--scrub-flash-color);
+    }
+}
+@utility animate-scrub-flash {
+    animation: scrub-flash 0.7s ease-out;
+}
+/* 메가메뉴 바탕 아래쪽을 흐리는 마스크 — 직선 페이드는 시작 지점이 가로선처럼 보여 완만한 곡선(smoothstep)으로 나눠 찍는다.
+   사용처: components/theme/header.variants.ts(navigationMenuContent ::before) */
+@utility mask-menu-fade {
+    mask-image: linear-gradient(
+        to bottom,
+        black 40%,
+        color-mix(in srgb, black 97%, transparent) 46%,
+        color-mix(in srgb, black 90%, transparent) 52%,
+        color-mix(in srgb, black 78%, transparent) 58%,
+        color-mix(in srgb, black 64%, transparent) 64%,
+        color-mix(in srgb, black 50%, transparent) 70%,
+        color-mix(in srgb, black 36%, transparent) 76%,
+        color-mix(in srgb, black 22%, transparent) 82%,
+        color-mix(in srgb, black 10%, transparent) 88%,
+        color-mix(in srgb, black 3%, transparent) 94%,
+        transparent
+    );
+}
+
 /* 인쇄할 때 면 색을 그대로 남긴다 — 브라우저는 잉크를 아끼려고 배경색·배경이미지를 기본으로 빼는데
    (print-color-adjust 기본값 economy), 고른 등급 칸·표 머리처럼 면 색이 뜻을 나르는 문서에서는 그 색이
    빠지면 무엇이 골라졌는지 종이에서 알 수 없다. 상속되는 속성이라 문서 뿌리 한 곳에만 두면 된다.
@@ -328,41 +658,33 @@
     print-color-adjust: exact;
 }
 
-@layer utilities {
-    /* 메인 StackPager 헤더 — active-page는 접근성·입력 처리용으로 전환 시작 즉시 바뀐다.
-       header-page는 배경 페이드가 새 섹션 도착과 맞도록 보정한 시각 상태다. 자식 선택자는
-       페이지 전용 상태 연결이라 유틸리티 조합 대신 이곳에서 한 번만 관리한다. */
-    [data-stack-pager][data-header-page='1'] > header,
-    [data-stack-pager][data-header-page='2'] > header {
-        background-color: var(--ds-background);
-    }
+/* 유리 재질 — 거의 투명한 바탕 + 옅은 흐림 · 채도(뒤가 비침) + 위 반사선 · 얇은 테두리 · 아래 그림자(tokens.json glass).
+   유리 재질은 메인 홈 ③ 데이터의 유리 배지(Badge glass)에만 쓴다. 굴절 필터는 custom/glass-refraction 이 배지마다
+   --glass-refraction(url(#필터))을 넣고, 넣지 않은 곳은 기본값 blur(0)(효과 없음)이라 흐림만 남는다.
+   사용처: theme/badge.variants.ts */
+@utility glass-surface {
+    background-color: var(--ds-glass-fill);
+    color: var(--ds-glass-foreground);
+    border: 0;
+    backdrop-filter: var(--glass-refraction, blur(0)) blur(0.5px) saturate(1.85) brightness(1.02);
+    box-shadow: var(--ds-glass-shadow-default);
+}
 
-    /* 메인 헤더 배경 — StackPager 전환(600ms)과 겹쳐도 급격해 보이지 않도록 500ms 동안
-       완만하게 들어온다. 이 규칙은 Header 내부의 짧은 일반 전환과 독립적으로 유지한다. */
-    [data-stack-pager] > header {
-        transition: background-color 500ms ease-in-out;
-    }
+/* 전환 트랙(SegmentedControl matte)의 선택 알약 — 고른 칸 자리 · 폭(--segmented-thumb-x · -w, composite 가 잰다)으로
+   left · width 를 함께 0.32초 ease-out 으로 옮긴다(글자 길이가 달라도 폭까지 따라붙는다). 면 색 0.2초.
+   사용처: theme/segmented-control.variants.ts */
+@utility segmented-thumb-motion {
+    transition:
+        left 0.32s ease-out,
+        width 0.32s ease-out,
+        background-color 0.2s var(--ease-roll);
 
-    /* 2섹션의 조리개 — StackPager가 비활성 레이어의 안쪽 스크롤 위치를 먼저 맞추는 동안
-       scale 전환이 재생되면, 화면 전환 중 이미지가 시작했다 멈추는 것처럼 보인다. 이전·다음
-       레이어에서는 값을 즉시 확정하고, active가 된 뒤에만 조리개 모션을 재생한다. */
-    [data-stack-page][data-stack-state='previous'] [data-intro-aperture-panel],
-    [data-stack-page][data-stack-state='next'] [data-intro-aperture-panel] {
+    @media (prefers-reduced-motion: reduce) {
         transition: none;
     }
+}
 
-    /* 메인 히어로 SCROLL 표시 — 54279a4의 원본 구현.
-       고정 트랙 위 ::after 선이 위에서 아래로 채워진 뒤 사라지며 반복된다. */
-    .main-scroll-line-fill::after {
-        position: absolute;
-        inset: 0;
-        background-color: currentColor;
-        content: '';
-        transform: scaleY(0);
-        transform-origin: center top;
-        animation: main-scroll-line-fill 1.5s ease-in-out infinite;
-    }
-
+@layer utilities {
     /* 스크롤바만 숨기고 스크롤은 유지 — 화살표로 스크롤 신호를 주는 곳에서만 쓴다 [PB-16 예외] */
     .scrollbar-hidden {
         scrollbar-width: none; /* Firefox */
@@ -390,9 +712,8 @@
         width: auto;
     }
 
-    /* 토스트 — sonner 는 좁은 화면에서 토스트를 상자 폭만큼 늘인다. 시안의 토스트는 넓이가 내용만큼인
-       알약이라(theme 의 w-fit) 화면 폭과 무관하게 그 폭을 유지한다. 남는 자리는 theme 의 mx-auto 가
-       좌우로 나눠 가운데에 세운다. */
+    /* 토스트 — sonner 는 좁은 화면에서 토스트를 상자 폭만큼 늘인다. 토스트는 내용 폭만큼의 알약(theme 의 w-fit)이므로
+       폭을 되돌려 화면 폭과 무관하게 유지하고, 남는 자리는 theme 의 mx-auto 가 좌우로 나눠 가운데에 세운다. */
     [data-sonner-toaster] [data-sonner-toast][data-sonner-toast] {
         width: fit-content;
     }
