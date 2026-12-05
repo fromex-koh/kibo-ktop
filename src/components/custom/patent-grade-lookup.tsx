@@ -151,18 +151,14 @@ const PatentGradeLookup = ({
 
                 {/* 결과 영역 — 검색 중 안내 · 결과 보고서 · 결과 없음을 한 자리에서 바꿔 보인다. 검색 전(idle)에는 아무것도 두지
                     않는다 — 영역을 감춰(hidden) 그리드 간격도 생기지 않게 한다. */}
-                {/* 스크롤 여백 = 고정 헤더 높이 + 16 — 모바일 헤더 56 → 72(scroll-mt-18) · md~xl 헤더 100 → 112(scroll-mt-28) ·
-                    xl 이상 헤더 112 → 128(scroll-mt-32). */}
+                {/* 스크롤 여백 = 고정 헤더 높이(문서의 scroll-padding) + 16(scroll-mt-4). */}
                 <div
                     ref={resultRef}
                     tabIndex={-1}
                     aria-live="polite"
-                    className={cn(
-                        'scroll-mt-18 outline-none md:scroll-mt-28 xl:scroll-mt-32',
-                        status === 'idle' && 'hidden',
-                    )}
+                    className={cn('scroll-mt-4 outline-none', status === 'idle' && 'hidden')}
                 >
-                    {/* 결과 없음 · 검색 중 — 시안(검색 결과 없음)대로 결과 보고서와 같은 카드(반경 16 · 여백 40/100)에 제목
+                    {/* 결과 없음 · 검색 중 — 결과 보고서와 같은 카드(반경 16 · 여백 40/100)에 제목
                         '특허평가 결과 보고서'(24 Bold)를 두고, 40 아래 높이 208 자리 가운데에 안내(아이콘 32 · 16 Regular)를 둔다.
                         검색 중은 같은 자리에 도는 표시와 '검색 중' 안내다 — 두 상태의 카드 높이가 같아 바뀔 때 흔들리지 않는다. */}
                     {status === 'not-found' || status === 'loading' ? (

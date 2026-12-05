@@ -16,7 +16,7 @@ import {VerificationApplicationCard} from '@/components/custom/verification-appl
 import type {VerificationApplicationItem} from '@/constants/verification-application'
 import {useIsMobile} from '@/hooks/use-mobile'
 
-// 기관 평가검증 신청 조회 목록 — Figma "마이페이지_평가검증 신청 조회".
+// 기관 평가검증 신청 조회 목록 — 화면 "마이페이지_평가검증 신청 조회".
 // 조회 필터 · 건수 · 신청 카드 · 페이지 이동이 한 덩어리로 움직인다. 카드마다 이 기관이 지금까지 검증한
 // 이력이 접혀 있고, 줄을 눌러 펼친다.
 //
@@ -75,10 +75,10 @@ const OrgVerificationApplicationList = ({items, defaultPeriod, pageSize = 10}: O
     const handleReset = () => setPage(1)
 
     return (
-        // 세로 간격은 시안 기준이다 — 조회 카드와 리스트 사이가 40.
+        // 세로 간격 — 조회 카드와 리스트 사이가 40.
         <div className="flex flex-col gap-10">
             {/* 조회 필터 — 공통 SearchFilterForm 을 쓴다(평가결과 조회와 같은 짜임).
-                시안에는 라벨이 보이지 않아 감추되(labelHidden) 스크린리더에는 남긴다.
+                라벨은 화면에서 감추고(labelHidden) 스크린리더에는 남긴다.
                 검색 대상 셀렉트 없이 기업명 한 칸이 줄을 가득 채운다. */}
             <SearchFilterForm
                 aria-label="평가검증 신청 조회 필터"
@@ -106,11 +106,12 @@ const OrgVerificationApplicationList = ({items, defaultPeriod, pageSize = 10}: O
             </SearchFilterForm>
 
             <div className="flex flex-col gap-10">
-                {/* 건수와 목록은 한 덩어리로 붙고(16), 페이지 이동만 멀리 떨어진다(40) — 시안. */}
-                {/* 붙어 있는 상단 바 높이만큼 자리를 비워 둔다 — 페이지를 넘겨 이 자리로 굴러올 때
-                    목록 머리가 바 아래에 가려지지 않는다. 바는 좁은 화면에서 56, xl 에서 상단 메뉴 줄까지
-                    최대 112 라 각각 여유를 더해 80·128 로 둔다. */}
-                <div ref={listRef} className="flex scroll-mt-56 flex-col gap-4 md:scroll-mt-28 xl:scroll-mt-32">
+                {/* 건수와 목록은 한 덩어리로 붙고(16), 페이지 이동만 멀리 떨어진다(40). */}
+                {/* 페이지를 넘겨 이 자리로 굴러올 때 목록 머리가 위에 붙은 줄들에 가려지지 않게 한다.
+                    · 헤더 높이는 문서의 scroll-padding 이 비운다(globals.css).
+                    · md 미만 — 헤더 아래에 마이페이지 메뉴 드롭다운 줄(152)까지 붙어 152 + 16 → scroll-mt-42
+                    · md 이상 — 드롭다운 줄은 붙지 않아 여유 16 → scroll-mt-4 */}
+                <div ref={listRef} className="flex scroll-mt-42 flex-col gap-4 md:scroll-mt-4">
                     {/* 건수만 굵고 브랜드 색이다 — 몇 건인지가 이 줄에서 읽을 값이다. */}
                     <p className="typo-body-xl-regular text-foreground">
                         총 <span className="typo-body-xl-bold text-primary-strong">{items.length}</span>건
@@ -133,7 +134,7 @@ const OrgVerificationApplicationList = ({items, defaultPeriod, pageSize = 10}: O
                             ))}
                         </ul>
                     ) : (
-                        // 빈 상태는 결과 카드와 같은 흰 면·모서리로 그 자리를 대신한다(시안 "내역없음").
+                        // 빈 상태는 결과 카드와 같은 흰 면·모서리로 그 자리를 대신한다.
                         <EmptyState title="검색내역이 없습니다." className="bg-card min-h-52 rounded-lg" />
                     )}
                 </div>

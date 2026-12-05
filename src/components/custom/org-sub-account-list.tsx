@@ -36,7 +36,7 @@ import {
 } from '@/constants/sub-account'
 import {useIsMobile} from '@/hooks/use-mobile'
 
-// 기관 하위계정 목록 — Figma "마이페이지_하위계정 현황".
+// 기관 하위계정 목록 — 화면 "마이페이지_하위계정 현황".
 // 조회 필터 · 건수와 정렬·등록 · 계정 카드 · 페이지 이동이 한 덩어리로 움직인다.
 //
 // 고른 값과 정렬 방향을 들고 있어야 해서 client 로 두고, 화면(page.tsx)은 서버 컴포넌트로 유지한다.
@@ -165,10 +165,10 @@ const OrgSubAccountList = ({items, pageSize = 10}: OrgSubAccountListProps) => {
     }
 
     return (
-        // 세로 간격은 시안 기준이다 — 조회 카드와 리스트 사이가 40.
+        // 세로 간격 — 조회 카드와 리스트 사이가 40.
         <div className="flex flex-col gap-10">
-            {/* 조회 필터 — 상태·검색 대상·검색어 세 칸이 한 줄을 고르게 나눈다(시안 232·232·232).
-                시안에는 라벨이 보이지 않아 감추되(labelHidden) 스크린리더에는 남긴다. */}
+            {/* 조회 필터 — 상태·검색 대상·검색어 세 칸이 한 줄을 고르게 나눈다.
+                라벨은 화면에서 감추고(labelHidden) 스크린리더에는 남긴다. */}
             <SearchFilterForm
                 aria-label="하위계정 조회 필터"
                 layout="stack"
@@ -213,11 +213,11 @@ const OrgSubAccountList = ({items, pageSize = 10}: OrgSubAccountListProps) => {
 
             <div className="flex flex-col gap-10">
                 {/* 목록 머리가 상단 바에 가리지 않게 띄우는 거리(바 높이 + 16)
-                    · md 미만 — 헤더(56) 아래에 마이페이지 메뉴 드롭다운 줄(152)까지 붙어 208 → 224(scroll-mt-56)
-                    · md~xl — 드롭다운 줄은 붙지 않고 헤더(100)만 → 112(scroll-mt-28)
-                    · xl 이상 — 헤더(112) → 128(scroll-mt-32) */}
-                <div ref={listRef} className="flex scroll-mt-56 flex-col gap-4 md:scroll-mt-28 xl:scroll-mt-32">
-                    {/* 건수 왼쪽, 정렬·등록 오른쪽(시안). 좁아지면 아래로 내려가 줄을 나눈다. */}
+                    · 헤더 높이는 문서의 scroll-padding 이 비운다(globals.css).
+                    · md 미만 — 헤더 아래에 마이페이지 메뉴 드롭다운 줄(152)까지 붙어 152 + 16 → scroll-mt-42
+                    · md 이상 — 드롭다운 줄은 붙지 않아 여유 16 → scroll-mt-4 */}
+                <div ref={listRef} className="flex scroll-mt-42 flex-col gap-4 md:scroll-mt-4">
+                    {/* 건수 왼쪽, 정렬·등록 오른쪽. 좁아지면 아래로 내려가 줄을 나눈다. */}
                     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
                         <p className="typo-body-xl-regular text-foreground">
                             총 <span className="typo-body-xl-bold text-primary-strong">{accounts.length}</span>건
@@ -226,7 +226,7 @@ const OrgSubAccountList = ({items, pageSize = 10}: OrgSubAccountListProps) => {
                         <div className="flex items-center gap-2">
                             {/* 정렬 — 누를 때마다 오름차순 → 내림차순 → 기본으로 돌아간다.
                                 지금 어느 순서인지는 화살표 방향으로 보이고, 읽어 주기에는 이름에 붙는다[6.4.3].
-                                시안 아이콘은 기본 상태의 ⇅ 이고, 정렬 중일 때만 그 방향을 가리킨다. */}
+                                아이콘은 기본 상태에서 ⇅ 이고, 정렬 중일 때만 그 방향을 가리킨다. */}
                             <Button
                                 type="button"
                                 variant="text"
@@ -244,9 +244,9 @@ const OrgSubAccountList = ({items, pageSize = 10}: OrgSubAccountListProps) => {
                                     <ArrowUpDown aria-hidden="true" />
                                 )}
                             </Button>
-                            {/* 줄의 gap(8)과 합쳐 좌우 16 이 되도록 구분선 자신의 여백을 8 로 둔다(시안). */}
+                            {/* 줄의 gap(8)과 합쳐 좌우 16 이 되도록 구분선 자신의 여백을 8 로 둔다. */}
                             <InlineSeparator className="mx-2" />
-                            {/* 시안의 [하위계정 등록] 은 글자만 있는 파란 외곽선 버튼이다(아이콘 없음).
+                            {/* [하위계정 등록] 은 글자만 있는 파란 외곽선 버튼이다(아이콘 없음).
                                 화면으로 가지 않고 등록 모달을 연다. */}
                             <SubAccountCreateDialog onSubmit={handleCreateSubmit}>
                                 <Button type="button" variant="secondary" size="xs">

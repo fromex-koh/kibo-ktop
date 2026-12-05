@@ -27,17 +27,17 @@ import {K_BIGX_REPORT_ROUTES} from '@/content/service/k-bigx-report-history'
 import {KBIGX_PRINT_CORP_PATH, KBIGX_PRINT_ORG_PATH} from '@/content/service/k-bigx-print-report'
 import {useIsMobile} from '@/hooks/use-mobile'
 
-// K-BIGx 보고서 이력 목록 — Figma "SB-FOTA-CM0-0017_마이페이지_K-BIGx 보고서 이력"(기업)·
+// K-BIGx 보고서 이력 목록 — 화면 "SB-FOTA-CM0-0017_마이페이지_K-BIGx 보고서 이력"(기업)·
 // "마이페이지_K-BIGx 보고서 이력"(기관). 조회 필터 · 건수 · 보고서 카드 · 페이지 이동이 한 덩어리로 움직인다.
 // 기업과 기관은 조회 필터의 칸만 다르다(아래 CorpFilterFields · OrgFilterFields). 카드는 데이터에 따라 모양이 갈린다.
 //
 // 고른 값과 정렬을 들고 있어야 해서 client 로 두고, 화면(page.tsx)은 서버 컴포넌트로 유지한다.
 // 데이터는 받아서 그리기만 한다 — 목업과 조회 API 의 교체 지점은 content/service/*k-bigx-report-history.ts 다.
 
-// 시안의 기간 칩은 [전체] 가 골라져 있다.
+// 기간 칩 기본값은 [전체] 다.
 const DEFAULT_PERIOD_PRESET = 'all'
 
-// 기업 조회 필터 — 조회기간(라벨 보임) · [조회유형 | 기업명] 한 줄(시안 352·352).
+// 기업 조회 필터 — 조회기간(라벨 보임) · [조회유형 | 기업명] 한 줄(각 352).
 const CorpFilterFields = () => (
     <>
         <DateRangeField name="inquiryPeriod" defaultPreset={DEFAULT_PERIOD_PRESET} size="lg" />
@@ -55,9 +55,9 @@ const CorpFilterFields = () => (
     </>
 )
 
-// 기관 조회 필터 — 시안은 라벨이 하나도 보이지 않는다(조회기간 포함). 감추되 스크린리더에는 남긴다.
+// 기관 조회 필터 — 라벨을 모두(조회기간 포함) 화면에서 감추고 스크린리더에는 남긴다.
 //   · 조회기간
-//   · [조회유형 | 보고서 유형] 한 줄 — 둘 다 고르지 않은 상태가 전체 조회이고, 칸에는 [전체] 가 보인다(시안).
+//   · [조회유형 | 보고서 유형] 한 줄 — 둘 다 고르지 않은 상태가 전체 조회이고, 칸에는 [전체] 가 보인다.
 //   · 검색어 — 검색 대상(기업명 등) + 검색어 한 줄. 입력칸 안내 글은 고른 대상을 따라간다("기업명 입력").
 const OrgFilterFields = () => (
     <>
@@ -137,7 +137,7 @@ const KBigxReportHistoryList = ({items, pageSize = 10, userType = 'corp'}: KBigx
     const handleReset = () => setPage(1)
 
     return (
-        // 세로 간격은 시안 기준이다 — 조회 카드와 리스트 사이가 40.
+        // 세로 간격 — 조회 카드와 리스트 사이가 40.
         <div className="flex flex-col gap-10">
             <SearchFilterForm
                 aria-label="K-BIGx 보고서 이력 조회 필터"
@@ -162,16 +162,16 @@ const KBigxReportHistoryList = ({items, pageSize = 10, userType = 'corp'}: KBigx
             </SearchFilterForm>
 
             <div className="flex flex-col gap-10">
-                {/* 건수와 목록은 한 덩어리로 붙고(16), 페이지 이동만 멀리 떨어진다(40) — 시안.
+                {/* 건수와 목록은 한 덩어리로 붙고(16), 페이지 이동만 멀리 떨어진다(40).
                     화면 위에 붙어 있는 것들의 높이만큼 자리를 비워 둔다 — 페이지를 넘겨 이 자리로 굴러올 때
                     목록 머리가 그 아래에 가려지지 않는다. 붙어 있는 높이는 폭마다 다르다.
-                      · md 미만 — 헤더(56) 아래에 마이페이지 메뉴 드롭다운 줄(152)까지 붙어 208 → 224(scroll-mt-56)
-                      · md~xl — 드롭다운 줄은 붙지 않고 헤더(100)만 → 112(scroll-mt-28)
-                      · xl 이상 — 헤더(112) → 128(scroll-mt-32) */}
-                <div ref={listRef} className="flex scroll-mt-56 flex-col gap-4 md:scroll-mt-28 xl:scroll-mt-32">
+                      · 헤더 높이는 문서의 scroll-padding 이 비운다(globals.css).
+                      · md 미만 — 헤더 아래에 마이페이지 메뉴 드롭다운 줄(152)까지 붙어 152 + 16 → scroll-mt-42
+                      · md 이상 — 드롭다운 줄은 붙지 않아 여유 16 → scroll-mt-4 */}
+                <div ref={listRef} className="flex scroll-mt-42 flex-col gap-4 md:scroll-mt-4">
                     {/* 건수만 굵고 브랜드 색이다 — 몇 건인지가 이 줄에서 읽을 값이다.
-                        시안에는 이 줄 오른쪽에 셀렉트가 더 있지만(기업 최신순 · 기관 조회유형 | 보고서 유형) 위 조회
-                        필터와 같은 조건이라 두지 않는다 — 같은 조건을 두 곳에서 고르게 되면 어느 것이 지금 값인지 알 수 없다. */}
+                        이 줄에 정렬 · 유형 셀렉트를 따로 두지 않는다 — 위 조회 필터와 같은 조건을
+                        두 곳에서 고르면 어느 것이 지금 값인지 알 수 없다. */}
                     <p className="typo-body-xl-regular text-foreground">
                         총 <span className="typo-body-xl-bold text-primary-strong">{items.length}</span>건
                     </p>

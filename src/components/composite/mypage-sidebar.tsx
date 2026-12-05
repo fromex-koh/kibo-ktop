@@ -35,7 +35,7 @@ import {cn} from '@/lib/utils'
 // 화면 폭에 따라 세 가지로 그린다 — 기업·기술정보 입력(FormTabs)의 탭이 좁은 화면에서 [현재 항목 줄 +
 // 목록 열기]로 바뀌는 것과 같은 방식이다. 메뉴 여섯 칸이 세로로 서 있으면 좁은 화면에서 본문보다
 // 사이드바가 더 길어진다.
-//   xl 이상  — 본문 옆에 붙어 따라오는 사이드바 카드(시안)
+//   xl 이상  — 본문 옆에 붙어 따라오는 사이드바 카드
 //   md~xl   — 콘텐츠 열 안의 카드. 지금 메뉴 한 줄만 두고 누르면 아래로 목록이 열린다(고정하지 않음)
 //   md 미만 — 같은 줄을 화면 폭으로 넓혀 헤더 아래에 고정한다
 
@@ -141,9 +141,9 @@ const MypageSidebar = ({userType, current, companyName, isSubAccount, className,
                         'flex flex-col',
                         isMobile
                             ? // 화면 폭을 가득 채우므로 페이지 좌우 여백만큼 밖으로 넓혔다가 안쪽에서 되돌린다.
-                              // top-14 는 모바일 사이트 헤더 높이(56)다 — 헤더가 sticky top-0 이라 그 아래에 붙는다.
+                              // top-site-header — 사이트 헤더(sticky top-0) 바로 아래에 붙는다(헤더 높이는 globals.css 의 --spacing-site-header).
                               // z-sticky 는 헤더(z-header)보다 낮아 헤더 위로 올라오지 않는다[CD-002].
-                              'bg-background z-sticky sticky top-14 -mx-(--ds-grid-margin) gap-2 px-(--ds-grid-margin) pt-2 pb-4'
+                              'bg-background z-sticky top-site-header sticky -mx-(--ds-grid-margin) gap-2 px-(--ds-grid-margin) pt-2 pb-4'
                             : 'bg-card gap-4 rounded-lg px-6 py-6',
                         className,
                     )}
@@ -187,12 +187,15 @@ const MypageSidebar = ({userType, current, companyName, isSubAccount, className,
     }
 
     return (
-        // 시안 카드 폭 344 = w-86.
+        // 카드 폭 344 = w-86.
         // self-start — 본문 옆에 나란히 둘 때 flex 가 카드를 본문 높이만큼 늘려 버리면 메뉴 아래가 빈 채로
         // 길어지고, 늘어난 요소는 자리가 고정돼 sticky 도 따라오지 않는다. 카드는 제 내용 높이만 갖는다.
-        // top-34 — 헤더(xl 에서 112)가 sticky top-0 이라 그 아래 24 를 띄운다. 컴포넌트 기본값(top-6)으로
-        // 두면 카드 윗부분이 헤더에 가린다.
-        <StickySidebar className={cn('top-34 w-86 self-start', className)} {...props}>
+        // 사이트 헤더(sticky top-0) 아래로 24 를 띄운다 — 헤더 높이(--spacing-site-header) + 24. 컴포넌트 기본값(top-6)으로
+        // 두면 카드 윗부분이 헤더에 가린다. [SC-01] 예외: 헤더 높이 변수와 간격 토큰을 더한 calc 다.
+        <StickySidebar
+            className={cn('top-[calc(var(--spacing-site-header)+--spacing(6))] w-86 self-start', className)}
+            {...props}
+        >
             <MypageProfile userType={userType} companyName={companyName} isSubAccount={isSubAccount} />
             <StickySidebarNav aria-label="마이페이지 메뉴">
                 {menu.map(({icon, label, href}) => (

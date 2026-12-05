@@ -13,7 +13,7 @@ import {Separator} from '@/components/ui/separator'
 import {useIsMobile} from '@/hooks/use-mobile'
 import {INQUIRY_STATUS, type InquiryStatus, type InquiryType} from '@/constants/inquiry'
 
-// 1:1 문의 내역 목록 — Figma "[마이페이지] 1:1 문의내역_목록".
+// 1:1 문의 내역 목록 — 화면 "[마이페이지] 1:1 문의내역_목록".
 // 구성은 기존 컴포넌트 조합이다: BaseCard(흰 면·radius 16) · Separator(항목 구분선) · Badge(답변 상태) ·
 // Pagination(페이지 이동). 공지사항 목록(notice-list)과 같은 틀이고, 한 줄에 담기는 것만 다르다.
 // 페이지 상태를 들고 있어야 해서 client 로 두고, 화면(page.tsx)은 서버 컴포넌트로 유지한다.
@@ -47,7 +47,7 @@ const InquiryList = ({items, createHref, pageSize = 10}: InquiryListProps) => {
     const currentPage = Math.min(page, totalPages)
     const visibleItems = items.slice((currentPage - 1) * resolvedPageSize, currentPage * resolvedPageSize)
 
-    // 시안(1200px)의 페이지 이동을 좁은 화면에 그대로 두면 한 줄을 넘겨 가로 스크롤이 생긴다.
+    // 페이지 이동을 PC 그대로 좁은 화면에 두면 한 줄을 넘겨 가로 스크롤이 생긴다.
     // 작은 화면에서는 현재 페이지 양옆 번호를 줄이고 이전·다음은 화살표만 남긴다.
     const isMobile = useIsMobile()
 
@@ -71,13 +71,13 @@ const InquiryList = ({items, createHref, pageSize = 10}: InquiryListProps) => {
     return (
         <div className="flex flex-col gap-10">
             {/* 목록 머리가 상단 바에 가리지 않게 띄우는 거리(바 높이 + 16)
-              · md 미만 — 헤더(56) 아래에 마이페이지 메뉴 드롭다운 줄(152)까지 붙어 208 → 224(scroll-mt-56)
-              · md~xl — 드롭다운 줄은 붙지 않고 헤더(100)만 → 112(scroll-mt-28)
-              · xl 이상 — 헤더(112) → 128(scroll-mt-32) */}
-            <div ref={listRef} className="flex scroll-mt-56 flex-col gap-4 md:scroll-mt-28 xl:scroll-mt-32">
-                {/* 건수와 [문의 등록] 이 한 줄에 온다(시안). 좁은 화면에서는 버튼이 아래로 내려간다. */}
+              · 헤더 높이는 문서의 scroll-padding 이 비운다(globals.css).
+              · md 미만 — 헤더 아래에 마이페이지 메뉴 드롭다운 줄(152)까지 붙어 152 + 16 → scroll-mt-42
+              · md 이상 — 드롭다운 줄은 붙지 않아 여유 16 → scroll-mt-4 */}
+            <div ref={listRef} className="flex scroll-mt-42 flex-col gap-4 md:scroll-mt-4">
+                {/* 건수와 [문의 등록] 이 한 줄에 온다. 좁은 화면에서는 버튼이 아래로 내려간다. */}
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                    {/* 건수만 굵고 브랜드 색이다(시안) — 몇 건인지가 이 줄에서 읽을 값이다. */}
+                    {/* 건수만 굵고 브랜드 색이다 — 몇 건인지가 이 줄에서 읽을 값이다. */}
                     <p className="typo-body-xl-regular text-foreground">
                         총 <span className="typo-body-xl-bold text-primary-strong">{items.length}</span>건
                     </p>
@@ -97,7 +97,7 @@ const InquiryList = ({items, createHref, pageSize = 10}: InquiryListProps) => {
                                     <li key={item.id} className="flex flex-col">
                                         {/* 구분선은 항목 사이에만 둔다 — 마지막 항목 아래 선은 카드 여백이 대신한다. */}
                                         {index > 0 ? <Separator className="my-6" /> : null}
-                                        {/* 글 묶음과 화살표 사이 24 — 시안 실측(글 영역 700 · 화살표 724~744).
+                                        {/* 글 묶음과 화살표 사이 24.
                                             제목이 길어도 이 간격은 줄지 않는다(글 묶음이 대신 좁아진다). */}
                                         <Link
                                             href={item.href}

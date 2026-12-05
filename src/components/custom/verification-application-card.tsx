@@ -22,7 +22,7 @@ import {
 } from '@/constants/verification-application'
 import {getGuaranteeDefaults} from '@/content/service/org-verification-applications'
 
-// 평가검증 신청 카드 — Figma "마이페이지_평가검증 신청 조회" 의 리스트 한 장.
+// 평가검증 신청 카드 — 화면 "마이페이지_평가검증 신청 조회" 의 리스트 한 장.
 // 모형명·자가진단 결과값 / 접수일·기업명·사업자번호 / 버튼(보조: 결과 · 보증 — 왼쪽, 주요: [평가검증 하기] — 오른쪽) /
 // 이 기관이 검증한 이력 펼침(카드 안의 박스)으로 이루어진다.
 //
@@ -32,7 +32,7 @@ import {getGuaranteeDefaults} from '@/content/service/org-verification-applicati
 // 모형 코드로 화면에 보일 이름과 결과값 단위를 찾는다 — 응답이 주는 것은 코드와 값뿐이다.
 const MODEL_TAB_BY_VALUE = new Map(EVALUATION_MODEL_TABS.map((tab) => [tab.value, tab]))
 
-// 검증 이력 한 줄 — 팀 이름·검증일 / 결과값 / 결과를 여는 버튼(시안 "펼침"). 버튼은 모두 보조 · 왼쪽이다.
+// 검증 이력 한 줄 — 팀 이름·검증일 / 결과값 / 결과를 여는 버튼. 버튼은 모두 보조 · 왼쪽이다.
 // 줄 사이는 가로선으로 가른다(목록의 divide-y).
 const VerificationHistoryRow = ({item, unit}: {item: VerificationHistoryItem; unit: string}) => (
     <li className="flex flex-col gap-4 py-4 first:pt-0 last:pb-0">
@@ -51,7 +51,7 @@ const VerificationHistoryRow = ({item, unit}: {item: VerificationHistoryItem; un
 )
 
 // 신청 한 건 = 카드 한 장 — 모형명·자가진단 결과값 / 접수일·기업명·사업자번호 · [평가검증 하기] /
-// 결과를 여는 버튼 / 검증 이력 펼침(시안).
+// 결과를 여는 버튼 / 검증 이력 펼침.
 const VerificationApplicationCard = ({
     item,
     isGuaranteeRecommended,
@@ -146,11 +146,7 @@ const VerificationApplicationCard = ({
                         </Button>
 
                         {isOpen ? (
-                            <div
-                                id={panelId}
-                                ref={panelRef}
-                                className="scroll-mt-20 px-4 pt-2 pb-6 md:px-6 xl:scroll-mt-32"
-                            >
+                            <div id={panelId} ref={panelRef} className="scroll-mt-4 px-4 pt-2 pb-6 md:px-6">
                                 <h4 className="sr-only">평가검증 이력</h4>
                                 <ul className="divide-subtle-3 flex flex-col divide-y">
                                     {item.history.map((history) => (
