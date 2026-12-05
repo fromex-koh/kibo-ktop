@@ -1,0 +1,664 @@
+@reference '../app/globals.css';
+
+/* 서비스 소개 > 특허평가 그림 — 점 위치 · 띠 · 등급 칸 늦게 나타남 · 띠 그려짐 · 무대 그림(검색 · 지표 · 세 조각 원 · 결과 보고서).
+   사용처: theme/intro-patent-evaluation.variants.ts
+   (이 화면 page.tsx(기업 · 기관)가 직접 import 한다 — 다른 화면 번들에 실리지 않게)
+   화면 CSS 에는 @utility 를 둘 수 없어 일반 클래스로 적고 Tailwind 유틸리티보다 앞 층(@layer components)에 둔다
+   — 같은 요소에 함께 쓴 유틸리티가 이 클래스 값을 덮어쓰도록.
+   조건(motion-safe · group-data-[play=true]/pe-flow)은 사용처 접두사 대신 클래스 안의 @variant 로 건다. */
+
+@layer components {
+    .left-point-x {
+        left: var(--x);
+    }
+    .top-point-y {
+        top: var(--y);
+    }
+    /* 띠가 왼쪽부터 그려지는 연출 — 숨김(오른쪽을 100% 잘라 냄) → 전체 */
+    .clip-reveal-start {
+        clip-path: inset(0 100% 0 0);
+    }
+}
+
+/* 조건(@variant)이 붙은 클래스 — 옮기기 전 사용처 접두사(motion-safe: · group-data-[play=true]/pe-flow:)가 붙은 유틸리티는 기본 유틸리티보다 뒤에 놓였다.
+   같은 결과가 되도록 이 묶음만 utilities 층에 둔다(같은 요소의 기본 유틸리티보다 이 값이 이긴다). */
+@layer utilities {
+    /* 특허평가 흐름 그림 — 띠 · 등급 칸이 순번(--i)대로 늦게 나타난다(0.16초씩) */
+    .delay-intro-pe-ribbon {
+        @variant motion-safe {
+            transition-delay: calc(var(--i, 0) * 160ms + 150ms);
+        }
+    }
+    .delay-intro-pe-grade {
+        @variant motion-safe {
+            transition-delay: calc(var(--i, 0) * 160ms + 700ms);
+        }
+    }
+    .clip-reveal-end {
+        @variant group-data-[play=true]/pe-flow {
+            clip-path: inset(0);
+        }
+    }
+}
+
+/* 무대 그림 — 02-1 검색 · 02-2 지표 · 02-3 세 조각 원(1024 × 682) · 03 결과 보고서(1640 × 634).
+   띄운 면(검색칸 · 목록 카드 · 칩 · 종이)의 그림자는 shadow-lift — 다크에서도 검정 그림자(shadow-lg 는 다크에서 흰 빛).
+   고정 크기 무대를 판 가운데에 두고 판을 꽉 채우게 축소한다(--k = 스크립트가 판 크기로 계산, useStageScale).
+   무대 안 좌표 · 크기는 무대 기준 px 을 --spacing(n) 으로 적는다(1n = 4px). 글자 크기는 rem(무대 기준 px 주석).
+   사용처: custom/intro-patent-evaluation-visuals(IntroPeSearchFigure · IntroPeIndicatorFigure · IntroPeDonutFigure · IntroPeReportFigure) */
+@layer components {
+    .intro-pe-stage {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: --spacing(256); /* 1024px */
+        height: --spacing(170.5); /* 682px */
+        transform: translate(-50%, -50%) scale(var(--k, 0.58));
+
+        & > * {
+            position: absolute;
+        }
+    }
+    .intro-pe-stage-wide {
+        width: --spacing(410); /* 1640px */
+        height: --spacing(158.5); /* 634px */
+    }
+
+    /* ── 02-1 검색 — 입력(data-phase=type) → 음성 막대(wave) → 검색칸이 위로 올라가고 조회 결과(hit) ── */
+    .intro-pe-s-bar {
+        left: --spacing(23); /* 92px */
+        top: --spacing(70.25); /* 281px */
+        width: --spacing(210); /* 840px */
+        height: --spacing(30); /* 120px */
+        display: flex;
+        align-items: center;
+        gap: --spacing(7); /* 28px */
+        padding: 0 --spacing(11); /* 0 44px */
+        border-radius: var(--radius-full);
+        background: var(--color-intro-panel-raised);
+        box-shadow: var(--shadow-lift);
+
+        @variant motion-safe {
+            transition: translate 0.7s var(--ease-roll);
+        }
+        & > svg {
+            flex: none;
+            width: --spacing(12); /* 48px */
+            height: --spacing(12);
+            color: var(--color-foreground-subtle);
+        }
+    }
+    .intro-pe-s-query {
+        font-size: 2.75rem; /* 44px */
+        font-weight: var(--raw-font-weight-semibold);
+        letter-spacing: -0.01em;
+        color: var(--color-label-foreground);
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+    }
+    .intro-pe-s-caret {
+        width: --spacing(0.75); /* 3px */
+        height: --spacing(12.5); /* 50px */
+        margin-left: --spacing(-6); /* -24px */
+        background: var(--color-primary);
+
+        @variant motion-safe {
+            animation: intro-pe-caret 1s steps(1) infinite;
+        }
+    }
+    .intro-pe-s-wave {
+        display: flex;
+        align-items: center;
+        gap: --spacing(1.25); /* 5px */
+        height: --spacing(9); /* 36px */
+        margin-left: auto;
+        opacity: 0;
+        transition: opacity 0.3s;
+
+        & i {
+            width: --spacing(1); /* 4px */
+            border-radius: var(--radius-full);
+            background: var(--color-foreground-subtle);
+
+            @variant motion-safe {
+                animation: intro-pe-wave 0.9s ease-in-out infinite;
+            }
+        }
+        & i:nth-child(1),
+        & i:nth-child(5) {
+            height: --spacing(3); /* 12px */
+        }
+        & i:nth-child(2),
+        & i:nth-child(4) {
+            height: --spacing(6); /* 24px */
+            animation-delay: 0.15s;
+        }
+        & i:nth-child(3) {
+            height: --spacing(8.5); /* 34px */
+            animation-delay: 0.3s;
+        }
+    }
+    .intro-pe-s-hit {
+        left: --spacing(15); /* 60px */
+        top: --spacing(88); /* 352px */
+        width: --spacing(226); /* 904px */
+        text-align: center;
+
+        & > div {
+            font-size: 2.625rem; /* 42px */
+            font-weight: var(--raw-font-weight-bold);
+            line-height: 1.35;
+            letter-spacing: -0.03em;
+            color: var(--color-label-foreground);
+            opacity: 0;
+            filter: blur(--spacing(2.5)); /* 10px */
+            translate: 0 --spacing(3); /* 12px */
+
+            @variant motion-safe {
+                transition:
+                    opacity 0.6s,
+                    filter 0.6s,
+                    translate 0.6s;
+            }
+        }
+        & > div + div {
+            margin-top: --spacing(3.5); /* 14px */
+            font-size: 2rem; /* 32px */
+            font-weight: var(--raw-font-weight-semibold);
+            letter-spacing: 0;
+            color: var(--color-foreground-subtle);
+        }
+    }
+    [data-pe-search][data-phase='wave'] .intro-pe-s-wave {
+        opacity: 1;
+    }
+    [data-pe-search]:not([data-phase='type']) .intro-pe-s-caret {
+        visibility: hidden;
+    }
+    [data-pe-search][data-phase='hit'] .intro-pe-s-bar {
+        translate: 0 --spacing(-28.75); /* -115px */
+    }
+    [data-pe-search][data-phase='hit'] .intro-pe-s-hit > div {
+        opacity: 1;
+        filter: none;
+        translate: 0;
+        transition-delay: 0.35s;
+    }
+    [data-pe-search][data-phase='hit'] .intro-pe-s-hit > div + div {
+        transition-delay: 0.5s;
+    }
+    @keyframes intro-pe-caret {
+        50% {
+            opacity: 0;
+        }
+    }
+    @keyframes intro-pe-wave {
+        50% {
+            scale: 1 0.45;
+        }
+    }
+
+    /* ── 02-2 내재적 · 외재적 지표 — 고른 쪽(data-mode)만 보인다.
+       out: 목록 카드가 격자 가운데 칸 크기로 줄며 파랑으로 바뀌고, 격자 · 칩이 가운데에서 먼 순서(--d)로 나타난다. ── */
+    .intro-pe-io-key {
+        left: --spacing(18); /* 72px */
+        top: var(--y);
+        width: --spacing(85); /* 340px */
+        height: --spacing(32); /* 128px */
+        text-align: left;
+        cursor: pointer;
+        border-radius: --spacing(3); /* 12px */
+        outline-color: var(--color-ring);
+
+        &:focus-visible {
+            outline-style: solid;
+            outline-width: --spacing(1); /* 4px */
+            outline-offset: --spacing(2); /* 8px */
+        }
+        & strong {
+            position: absolute;
+            left: 0;
+            top: --spacing(2.5); /* 10px */
+            font-size: 2.875rem; /* 46px */
+            font-weight: var(--raw-font-weight-bold);
+            letter-spacing: -0.03em;
+            color: var(--color-subtle-1);
+            white-space: nowrap;
+            transition: color 0.4s;
+        }
+        & span {
+            position: absolute;
+            left: 0;
+            top: --spacing(19); /* 76px */
+            font-size: 1.5625rem; /* 25px */
+            font-weight: var(--raw-font-weight-semibold);
+            color: var(--color-foreground-subtle);
+            white-space: nowrap;
+        }
+        &[aria-pressed='true'] strong {
+            color: var(--color-label-foreground);
+        }
+    }
+    .intro-pe-io-grid {
+        left: --spacing(105); /* 420px */
+        top: 0;
+        width: --spacing(151); /* 604px */
+        height: --spacing(170.5); /* 682px */
+        mask-image: radial-gradient(70% 62% at 52% 50%, black 52%, transparent 100%);
+
+        & span {
+            position: absolute;
+            left: var(--x);
+            top: var(--y);
+            width: --spacing(10.5); /* 42px */
+            height: --spacing(14); /* 56px */
+            border-radius: --spacing(2.25); /* 9px */
+            background: var(--color-subtle-3);
+            opacity: 0;
+            scale: 0.7;
+            filter: blur(--spacing(1.5)); /* 6px */
+
+            @variant motion-safe {
+                transition:
+                    opacity 0.45s,
+                    scale 0.45s,
+                    filter 0.45s;
+            }
+        }
+    }
+    .intro-pe-io-card {
+        left: --spacing(141.5); /* 566px */
+        top: --spacing(37.75); /* 151px */
+        width: --spacing(85); /* 340px */
+        height: --spacing(95); /* 380px */
+        border-radius: --spacing(9); /* 36px */
+        background: var(--color-intro-panel-raised);
+        box-shadow: var(--shadow-lift);
+
+        @variant motion-safe {
+            transition:
+                transform 0.65s var(--ease-roll),
+                background-color 0.45s,
+                border-radius 0.65s;
+        }
+        & ul {
+            position: absolute;
+            left: --spacing(11); /* 44px */
+            top: --spacing(8.5); /* 34px */
+            width: --spacing(63); /* 252px */
+            transition: opacity 0.25s;
+        }
+        & li {
+            position: relative;
+            height: --spacing(27); /* 108px */
+            padding-top: --spacing(6); /* 24px */
+            font-size: 1.9375rem; /* 31px */
+            font-weight: var(--raw-font-weight-bold);
+            letter-spacing: -0.02em;
+            color: var(--color-label-foreground);
+        }
+        & li + li::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: --spacing(-1.5); /* -6px */
+            width: 100%;
+            height: --spacing(0.5); /* 2px */
+            background: var(--color-subtle-3);
+        }
+    }
+    .intro-pe-io-chip {
+        left: var(--x);
+        top: var(--y);
+        display: grid;
+        place-items: center;
+        height: --spacing(16); /* 64px */
+        padding: 0 --spacing(7); /* 0 28px */
+        border-radius: var(--radius-full);
+        background: var(--color-intro-panel-raised);
+        box-shadow: var(--shadow-lift);
+        font-size: 1.625rem; /* 26px */
+        font-weight: var(--raw-font-weight-bold);
+        color: var(--color-label-foreground);
+        white-space: nowrap;
+        opacity: 0;
+        filter: blur(--spacing(3)); /* 12px */
+        scale: 0.8;
+
+        @variant motion-safe {
+            transition:
+                opacity 0.5s,
+                filter 0.5s,
+                scale 0.5s;
+        }
+    }
+    /* 목록 카드 340 × 380 → 격자 칸 42 × 56 크기(0.1235 · 0.1474)로 줄어든다. */
+    [data-pe-ind][data-mode='out'] .intro-pe-io-card {
+        transform: scale(0.1235, 0.1474);
+        background-color: var(--color-primary);
+        border-radius: --spacing(15); /* 60px */
+
+        & ul {
+            opacity: 0;
+        }
+    }
+    [data-pe-ind][data-mode='out'] .intro-pe-io-grid span {
+        opacity: 1;
+        scale: 1;
+        filter: none;
+        transition-delay: var(--d, 0ms);
+    }
+    [data-pe-ind][data-mode='out'] .intro-pe-io-chip {
+        opacity: 1;
+        filter: none;
+        scale: 1;
+        transition-delay: calc(450ms + var(--d, 0ms));
+    }
+
+    /* ── 02-3 기울어진 세 조각 원 — 켜진 조각(data-on)만 위로 떠오른다 ── */
+    .intro-pe-pie {
+        left: 0;
+        top: 0;
+        width: --spacing(256); /* 1024px */
+        height: --spacing(170); /* 680px */
+        overflow: visible;
+    }
+    /* 조각 높이 --h — 꺼진 조각은 바닥에 납작하게(0, 옆면이 윗면 아래에 숨는다) 붙고, 켜진 조각만 40 솟아 옆면이 드러난다.
+       옆면 층(--f = 0 ~ 0.95)과 윗면이 같은 --h 를 따라 화면 위아래로만 움직여 덩어리째 솟고 가라앉는다. 면은 그라데이션 그대로(매트).
+       바닥(intro-pe-pie-floor)은 솟은 조각까지 판 안에 고르게 앉도록 8 내려 둔다. */
+    .intro-pe-pie-floor {
+        translate: 0 --spacing(2); /* 8px(무대 기준) */
+    }
+    .intro-pe-pie-seg {
+        --h: 0px;
+
+        &[data-on] {
+            --h: --spacing(10); /* 40px */
+        }
+    }
+    /* 옆면 — 파랑은 조각 색을 반투명(0.55)으로 깔아 판 색이 비친다. 회색은 그렇게 하면 윗면과 같은 색이 되므로
+       윗면 끝 색(intro-pe-pie-to)에 검정을 섞은 불투명한 면으로 그려 솟은 높이가 보이게 한다(다크는 더 짙게). */
+    .intro-pe-pie-walls {
+        opacity: 0.55;
+    }
+    .intro-pe-pie-seg[data-tone='gray'] {
+        & .intro-pe-pie-walls {
+            opacity: 1;
+        }
+        & .intro-pe-pie-wall {
+            fill: color-mix(in srgb, var(--color-intro-pe-pie-to) 78%, var(--color-black));
+
+            @variant dark {
+                fill: color-mix(in srgb, var(--color-intro-pe-pie-to) 60%, var(--color-black));
+            }
+        }
+    }
+    .intro-pe-pie-wall {
+        fill: var(--wall);
+        translate: 0 calc(var(--h) * var(--f) * -1);
+    }
+    .intro-pe-pie-top {
+        translate: 0 calc(var(--h) * -1);
+    }
+    /* 윗면 윤기 — 흰색이 왼쪽 위 0.5 → 가운데 0 으로 옅어지고, 가장자리에 흰 55% 가는 테두리(무대 2px)를 둘러
+       빛이 비치는 투명한 면처럼 보이게 한다. 다크는 윤기를 줄인다(밝으면 뿌옇게 뜬다). */
+    .intro-pe-pie-sheen {
+        stroke: color-mix(in srgb, var(--color-white) 55%, transparent);
+        stroke-width: 2;
+
+        @variant dark {
+            stroke: color-mix(in srgb, var(--color-white) 22%, transparent);
+        }
+    }
+    /* 윗면 노이즈 — 카드 intro-noise 와 같은 세기(라이트 multiply 0.08 · 다크 screen 0.112) */
+    .intro-pe-pie-noise {
+        opacity: 0.08;
+        mix-blend-mode: multiply;
+
+        @variant dark {
+            opacity: 0.112;
+            mix-blend-mode: screen;
+        }
+    }
+    .intro-pe-pie-sheen-start {
+        stop-color: var(--color-white);
+        stop-opacity: 0.5;
+
+        @variant dark {
+            stop-opacity: 0.2;
+        }
+    }
+    .intro-pe-pie-sheen-end {
+        stop-color: var(--color-white);
+        stop-opacity: 0;
+    }
+    .intro-pe-pie-wall,
+    .intro-pe-pie-top {
+        @variant motion-safe {
+            transition: translate 0.9s var(--ease-roll);
+        }
+    }
+    .intro-pe-pie-chip {
+        display: flex;
+        align-items: center;
+        gap: --spacing(5); /* 20px */
+        height: --spacing(23); /* 92px */
+        padding: 0 --spacing(9) 0 --spacing(3.5); /* 0 36px 0 14px */
+        border-radius: var(--radius-full);
+        background: var(--color-intro-panel-raised);
+
+        /* 다크 — 칩이 카드(판)보다 한 단계 밝은 회색(intro-panel-tile, gray.600)이라 판 위에서 또렷이 뜬다 */
+        @variant dark {
+            background: var(--color-intro-panel-tile);
+        }
+        /* 꺼진 칩 — 조각처럼 바닥에 붙어 있다: 6 아래 · 0.94 배 · 낮은 그림자 · 살짝 흐리게 */
+        box-shadow: var(--shadow-1);
+        font-size: 2rem; /* 32px */
+        font-weight: var(--raw-font-weight-bold);
+        color: var(--color-label-foreground);
+        white-space: nowrap;
+        opacity: 0.82;
+        translate: 0 --spacing(1.5); /* 6px */
+        scale: 0.94;
+
+        @variant motion-safe {
+            transition:
+                translate 0.9s var(--ease-roll),
+                scale 0.9s var(--ease-roll),
+                box-shadow 0.9s var(--ease-roll),
+                opacity 0.6s,
+                color 0.4s;
+        }
+
+        /* 켜진 칩 — 조각과 같은 박자(0.9초)로 10 떠오르고 제 크기 · 넓게 번지는 그림자 · 아이콘은 primary */
+        &[data-on] {
+            color: var(--color-foreground);
+            opacity: 1;
+            translate: 0 --spacing(-2.5); /* -10px */
+            scale: 1;
+            box-shadow: var(--shadow-lift);
+        }
+        & > span {
+            display: grid;
+            place-items: center;
+            width: --spacing(16); /* 64px */
+            height: --spacing(16);
+            border-radius: var(--radius-full);
+            background: var(--color-intro-panel-tile);
+            transition: color 0.4s;
+
+            /* 다크 — 칩 바탕이 tile 색이라 아이콘 원은 흰 8% 를 덧대 한 겹 밝게 구분한다 */
+            @variant dark {
+                background: color-mix(in srgb, var(--color-white) 8%, transparent);
+            }
+        }
+        &[data-on] > span {
+            color: var(--color-primary);
+        }
+        & svg {
+            width: --spacing(8); /* 32px */
+            height: --spacing(8);
+        }
+    }
+
+    /* ── 03 결과 보고서 — 흰 종이(390, 60 / 860 × 640) · 보이는 높이 560 안에서 내용이 1 → 2 → 3쪽으로 올라간다 ── */
+    .intro-pe-sheet {
+        left: --spacing(97.5); /* 390px */
+        top: --spacing(15); /* 60px */
+        width: --spacing(215); /* 860px */
+        height: --spacing(160); /* 640px */
+        overflow: hidden;
+        border-radius: --spacing(13); /* 52px */
+        background: var(--color-intro-panel-raised);
+        box-shadow: var(--shadow-lift);
+    }
+    .intro-pe-sheet-view {
+        position: absolute;
+        inset: 0 0 auto;
+        height: --spacing(140); /* 560px */
+        overflow: hidden;
+    }
+    .intro-pe-sheet-in {
+        position: absolute;
+        inset: 0;
+        transform: translateY(var(--intro-pe-page-y, 0));
+
+        @variant motion-safe {
+            transition: transform 0.9s cubic-bezier(0.65, 0, 0.35, 1);
+        }
+        & > * {
+            position: absolute;
+            left: --spacing(18); /* 72px */
+            top: var(--y);
+        }
+    }
+    .intro-pe-r-title {
+        font-size: 3.25rem; /* 52px */
+        font-weight: var(--raw-font-weight-bold);
+        letter-spacing: -0.03em;
+        color: var(--color-foreground);
+    }
+    .intro-pe-r-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: --spacing(179); /* 716px */
+        height: --spacing(30); /* 120px */
+        border-top: --spacing(0.5) solid var(--color-subtle-3); /* 2px */
+
+        & span {
+            font-size: 2.25rem; /* 36px */
+            font-weight: var(--raw-font-weight-semibold);
+            color: var(--color-label-foreground);
+        }
+        & b {
+            font-size: 3.5rem; /* 56px */
+            font-weight: var(--raw-font-weight-bold);
+            letter-spacing: -0.03em;
+            color: var(--color-foreground);
+        }
+    }
+    .intro-pe-r-head {
+        font-size: 2.375rem; /* 38px */
+        font-weight: var(--raw-font-weight-bold);
+        letter-spacing: -0.03em;
+        color: var(--color-foreground);
+    }
+    /* 막대 — 이 특허 점수(--w) · 평균 눈금(--a). 2쪽이 보이면 왼쪽부터 차오른다(--d 만큼 늦게). */
+    .intro-pe-r-bar {
+        width: --spacing(179); /* 716px */
+        height: --spacing(27.5); /* 110px */
+
+        & > div {
+            font-size: 2rem; /* 32px */
+            font-weight: var(--raw-font-weight-semibold);
+            color: var(--color-label-foreground);
+        }
+        & > span {
+            position: absolute;
+            left: 0;
+            top: --spacing(15.5); /* 62px */
+            width: 100%;
+            height: --spacing(6); /* 24px */
+            border-radius: var(--radius-full);
+            background: var(--color-muted);
+        }
+        & i {
+            position: absolute;
+            inset: 0 auto 0 0;
+            width: var(--w);
+            border-radius: var(--radius-full);
+            background: var(--color-primary);
+            transform-origin: left;
+            transform: scaleX(0);
+
+            @variant motion-safe {
+                transition: transform 0.9s var(--ease-roll) calc(300ms + var(--d, 0ms));
+            }
+        }
+        & em {
+            position: absolute;
+            top: --spacing(-2.5); /* -10px */
+            left: var(--a);
+            width: --spacing(1.5); /* 6px */
+            height: --spacing(11); /* 44px */
+            border-radius: var(--radius-full);
+            background: var(--color-foreground);
+        }
+    }
+    /* 등급 분포 — 칸 9개(가로 81.333 간격 · 폭 65.333), 바닥선 1512. 3쪽이 보이면 아래에서 차오른다(--i 마다 0.05초). */
+    /* 분포는 종이 왼쪽 끝부터(칸 자리를 스스로 계산) — .intro-pe-sheet-in > * 의 left 를 덮는다. */
+    .intro-pe-sheet-in > .intro-pe-r-dist {
+        left: 0;
+        top: 0;
+    }
+    .intro-pe-r-dist {
+        width: --spacing(215); /* 860px */
+        height: --spacing(400); /* 1600px */
+
+        & > span {
+            position: absolute;
+            top: 0;
+            left: calc(--spacing(18) + var(--i) * --spacing(20.333)); /* 72px + i × 81.333px */
+        }
+        & i {
+            position: absolute;
+            left: 0;
+            top: calc(--spacing(378) - var(--h)); /* 1512px - 높이 */
+            width: --spacing(16.333); /* 65.333px */
+            height: var(--h);
+            border-radius: --spacing(3.5); /* 14px */
+            background: var(--color-subtle-3);
+            transform-origin: bottom;
+            transform: scaleY(0);
+
+            @variant motion-safe {
+                transition: transform 0.7s var(--ease-roll) calc(300ms + var(--i) * 50ms);
+            }
+        }
+        & em {
+            position: absolute;
+            left: --spacing(-2.5); /* -10px */
+            top: --spacing(381.5); /* 1526px */
+            width: --spacing(21.333); /* 85.333px */
+            text-align: center;
+            font-size: 1.75rem; /* 28px */
+            font-style: normal;
+            font-weight: var(--raw-font-weight-semibold);
+            color: var(--color-foreground-subtle);
+        }
+        & [data-on] i {
+            background: var(--color-primary);
+        }
+        & [data-on] em {
+            color: var(--color-foreground);
+        }
+    }
+    /* 막대가 보일 쪽이면 다 찬 모습 — 2쪽부터 비교 막대, 3쪽은 분포 막대. 동작 줄이기(data-still)면 처음부터 다 찬 모습. */
+    [data-pe-report]:not([data-page='0']) .intro-pe-r-bar i,
+    [data-pe-report][data-page='2'] .intro-pe-r-dist i,
+    [data-pe-report][data-still] .intro-pe-r-bar i,
+    [data-pe-report][data-still] .intro-pe-r-dist i {
+        transform: none;
+    }
+}
