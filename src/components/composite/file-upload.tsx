@@ -85,6 +85,8 @@ const FileUpload = ({
     const [rejection, setRejection] = useState('')
     const [isDragging, setIsDragging] = useState(false)
     const descriptionId = useId()
+    // 지원 형식 안내도 버튼 설명에 잇는다 — 보이는 안내를 스크린리더도 같이 듣게 한다[7.4.1].
+    const hintId = useId()
     const errorId = useId()
 
     const extensions = parseExtensions(accept)
@@ -216,7 +218,11 @@ const FileUpload = ({
                         <p id={descriptionId} className="typo-body-xl-regular text-label-foreground">
                             {description}
                         </p>
-                        {hint ? <p className="typo-body-l-regular text-foreground-subtle">{hint}</p> : null}
+                        {hint ? (
+                            <p id={hintId} className="typo-body-l-regular text-foreground-subtle">
+                                {hint}
+                            </p>
+                        ) : null}
                     </div>
                     <Button
                         ref={selectRef}
@@ -224,7 +230,7 @@ const FileUpload = ({
                         variant="tertiary"
                         size="sm"
                         aria-invalid={message ? true : undefined}
-                        aria-describedby={cn(descriptionId, message && errorId)}
+                        aria-describedby={cn(descriptionId, hint && hintId, message && errorId)}
                         onClick={() => inputRef.current?.click()}
                     >
                         <Upload aria-hidden="true" />

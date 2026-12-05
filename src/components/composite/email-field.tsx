@@ -40,6 +40,11 @@ type EmailFieldProps = {
     defaultLocalPart?: string
     defaultDomain?: string
     required?: boolean
+    /** 세 칸을 묶은 그룹의 이름. 스크린리더가 칸에 들어갈 때 "부분발송 이메일등록, 이메일 아이디" 처럼 함께 읽는다.
+     *  화면에 보이는 제목이 있으면 그 문구와 같게 쓴다. labelledBy 를 주면 그쪽이 우선한다. */
+    label?: string
+    /** 화면에 보이는 제목 요소의 id — 이 제목으로 그룹 이름을 잇는다[7.4.1]. */
+    labelledBy?: string
     className?: string
     /** 합친 주소와 형식이 맞는지가 바뀔 때마다 알린다 — 값이 있어야 열리는 버튼 등에 쓴다.
      *  함수가 바뀔 때도 다시 불리므로 useCallback 등으로 고정해 넘긴다. */
@@ -52,6 +57,8 @@ const EmailField = ({
     defaultLocalPart = '',
     defaultDomain = '',
     required,
+    label = '이메일',
+    labelledBy,
     className,
     onValueChange,
 }: EmailFieldProps) => {
@@ -145,7 +152,14 @@ const EmailField = ({
 
     return (
         // 모바일(768 미만) 시안은 [아이디 @ 도메인] 아래 줄에 셀렉트가 전체 폭으로 오고 간격이 8 이다.
-        <div ref={fieldRef} className={cn('flex flex-wrap items-center gap-2 md:gap-6', className)}>
+        // 보이는 라벨 없이 카드 제목 아래 놓이는 칸이라, 세 칸을 group 으로 묶어 무엇의 이메일인지 이름을 붙인다.
+        <div
+            ref={fieldRef}
+            role="group"
+            aria-labelledby={labelledBy}
+            aria-label={labelledBy ? undefined : label}
+            className={cn('flex flex-wrap items-center gap-2 md:gap-6', className)}
+        >
             <div className="flex min-w-0 flex-1 items-center gap-2">
                 <Input
                     ref={localPartRef}

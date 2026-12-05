@@ -73,7 +73,7 @@ const withObjectParticle = (word: string) => {
 }
 
 // 고르는 칸인지 쓰는 칸인지 — "선택해 주세요" 와 "입력해 주세요" 가 갈린다.
-const CHOICE_INPUT_TYPES = ['date', 'radio', 'checkbox']
+const CHOICE_INPUT_TYPES = ['date', 'month', 'radio', 'checkbox']
 
 const isChoiceControl = (control: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement) =>
     control instanceof HTMLSelectElement || CHOICE_INPUT_TYPES.includes(control.type)

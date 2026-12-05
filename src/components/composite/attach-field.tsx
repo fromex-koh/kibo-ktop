@@ -68,6 +68,7 @@ const AttachField = ({
 }: AttachFieldProps) => {
     const labelId = useId()
     const errorId = useId()
+    const helperId = useId()
     const inputRef = useRef<HTMLInputElement>(null)
     const selectRef = useRef<HTMLButtonElement>(null)
 
@@ -182,7 +183,8 @@ const AttachField = ({
                     variant="text"
                     size="md"
                     aria-invalid={message ? true : undefined}
-                    aria-describedby={message ? errorId : undefined}
+                    // 보조 안내(압축 업로드 등)도 버튼을 누르기 전에 들려야 한다 — 오류 문구와 함께 잇는다[7.4.2].
+                    aria-describedby={cn(message && errorId, helper && helperId) || undefined}
                     onClick={() => inputRef.current?.click()}
                     className="shrink-0"
                 >
@@ -193,7 +195,7 @@ const AttachField = ({
 
             {message ? <FieldError id={errorId}>{message}</FieldError> : null}
             {/* 안내 메시지는 공통 Field 의 도움말(FieldDescription)과 같은 자리·타이포다. */}
-            {helper ? <FieldDescription>{helper}</FieldDescription> : null}
+            {helper ? <FieldDescription id={helperId}>{helper}</FieldDescription> : null}
         </div>
     )
 }
