@@ -1,9 +1,9 @@
 {
-    "version": "v3.5.7",
+    "version": "v3.5.8",
     "assets": [
         {
             "name": "src/app",
-            "version": "v3.5.7",
+            "version": "v3.5.8",
             "isCurrent": true
         },
         {
@@ -13,43 +13,43 @@
         },
         {
             "name": "src/components/theme",
-            "version": "v3.5.7",
+            "version": "v3.5.8",
             "isCurrent": true
         },
         {
             "name": "src/components/composite",
             "version": "v3.5.7",
-            "isCurrent": true
+            "isCurrent": false
         },
         {
             "name": "src/components/custom",
-            "version": "v3.5.7",
+            "version": "v3.5.8",
             "isCurrent": true
         },
         {
             "name": "src/components/theme-provider.tsx",
             "version": "v3.5.7",
-            "isCurrent": true
+            "isCurrent": false
         },
         {
             "name": "src/constants",
             "version": "v3.5.7",
-            "isCurrent": true
+            "isCurrent": false
         },
         {
             "name": "src/content",
-            "version": "v3.5.7",
+            "version": "v3.5.8",
             "isCurrent": true
         },
         {
             "name": "src/lib",
-            "version": "v3.5.7",
+            "version": "v3.5.8",
             "isCurrent": true
         },
         {
             "name": "src/hooks",
             "version": "v3.5.7",
-            "isCurrent": true
+            "isCurrent": false
         },
         {
             "name": "src/types",
@@ -58,7 +58,7 @@
         },
         {
             "name": "tokens.json",
-            "version": "v3.5.7",
+            "version": "v3.5.8",
             "isCurrent": true
         },
         {
@@ -69,12 +69,12 @@
         {
             "name": "scripts/build-tokens.mjs",
             "version": "v3.5.7",
-            "isCurrent": true
+            "isCurrent": false
         },
         {
             "name": "src/app/globals.css",
             "version": "v3.5.7",
-            "isCurrent": true
+            "isCurrent": false
         },
         {
             "name": "postcss.config.mjs",
@@ -84,7 +84,7 @@
         {
             "name": "src/app/layout.tsx",
             "version": "v3.5.7",
-            "isCurrent": true
+            "isCurrent": false
         },
         {
             "name": "components.json",
@@ -99,7 +99,7 @@
         {
             "name": "package.json",
             "version": "v3.5.7",
-            "isCurrent": true
+            "isCurrent": false
         },
         {
             "name": "yarn.lock",
@@ -124,7 +124,7 @@
         {
             "name": "public",
             "version": "v3.5.7",
-            "isCurrent": true
+            "isCurrent": false
         },
         {
             "name": "vendor/shadcn-baseline",
@@ -147,13 +147,13 @@
             "label": "서브페이지 레이아웃 (Header + Content + Footer)",
             "path": "src/components/composite/page-layout.tsx",
             "version": "v3.5.7",
-            "isCurrent": true
+            "isCurrent": false
         },
         {
             "label": "메인페이지 레이아웃 (Overlay Header + Content)",
             "path": "src/components/composite/page-layout.tsx",
             "version": "v3.5.7",
-            "isCurrent": true
+            "isCurrent": false
         }
     ]
 }

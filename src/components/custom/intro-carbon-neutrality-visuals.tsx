@@ -1,15 +1,6 @@
 'use client'
 
-import {
-    type CSSProperties,
-    type FocusEvent,
-    type ReactNode,
-    type RefObject,
-    useEffect,
-    useId,
-    useRef,
-    useState,
-} from 'react'
+import {type CSSProperties, type ReactNode, type RefObject, useEffect, useId, useRef, useState} from 'react'
 import {
     Building2,
     ChartColumn,
@@ -20,27 +11,19 @@ import {
     Leaf,
     ListChecks,
     type LucideIcon,
-    Pause,
-    Play,
     Search,
     ShieldCheck,
     TrendingUp,
     Zap,
 } from 'lucide-react'
 import {cn} from '@/lib/utils'
-import {introPauseClassName} from '@/components/theme/intro-layout.variants'
 import {
     introCnArtClassName,
     introCnCheckArtClassName,
     introCnDiagArtClassName,
     introCnPanelArtClassName,
 } from '@/components/theme/intro-carbon-neutrality.variants'
-import {
-    INTRO_CN_INTRO,
-    INTRO_CN_LEADING,
-    INTRO_CN_MOTION,
-    INTRO_CN_TAXONOMY,
-} from '@/content/service/intro-carbon-neutrality'
+import {INTRO_CN_INTRO, INTRO_CN_LEADING, INTRO_CN_TAXONOMY} from '@/content/service/intro-carbon-neutrality'
 import {useMotionAllowed} from '@/hooks/use-scroll-scene'
 
 // 서비스 소개 > 탄소중립의 그림 — 서버 화면(custom/intro-carbon-neutrality)이 항목 · 구획 안에 끼운다.
@@ -51,8 +34,8 @@ import {useMotionAllowed} from '@/hooks/use-scroll-scene'
 //   · IntroCnVerdictFigure  04 아무것도 안 고름 → [예] 누름 → [예] 고름(… 적합합니다)(반복 5.5초).
 // 공통 규칙
 //   · 그림은 고정 크기 무대에 그리고 칸 크기에 맞춰 줄인다(useStageFit). 좌표 · 모양은 styles/intro-carbon-neutrality.css.
-//   · 칸에 35% 이상 보이는 동안만 재생하고, 벗어나면 처음으로 되돌린다. 마우스를 올리거나 정지 버튼에 포커스하면
-//     그 장면에서 멈추고, 정지 버튼을 누르면 다시 누를 때까지 멈춘다[6.2.2].
+//   · 칸에 35% 이상 보이는 동안만 재생하고, 벗어나면 처음으로 되돌린다. 마우스를 올리면
+//     그 장면에서 멈춘다. 정지 버튼은 두지 않는다(기술평가 · 특허평가 · K-BIGx 소개와 같은 방식).
 //   · 동작 줄이기면 움직이지 않고 마지막 장면을 보여 준다[6.3.1].
 //   · 칸은 role="img" + aria-label 한 문장으로 읽히고, 무대 속 글자는 aria-hidden 이다[5.1.1].
 
@@ -138,8 +121,8 @@ const useLoopClock = (isActive: boolean, isPlaying: boolean, loopMs: number) => 
     return isActive ? elapsed : null
 }
 
-// ── 그림 틀 — 칸(role="img") + 무대 + 정지 버튼 ──
-// loopMs 가 있으면 시계를 돌려 자식에게 흐른 시간을 넘긴다. hasControl 이면 정지 · 재생 버튼을 둔다.
+// ── 그림 틀 — 칸(role="img") + 무대 ──
+// loopMs 가 있으면 시계를 돌려 자식에게 흐른 시간을 넘긴다.
 // 칸의 data-live = 보이는 중(CSS 연출 시작) · data-paused = 멈춤(CSS 흐름 정지).
 type StageFigureProps = {
     ariaLabel: string
@@ -147,43 +130,22 @@ type StageFigureProps = {
     frameClassName: string
     stageClassName?: string
     loopMs?: number
-    hasControl?: boolean
     children: (elapsed: number | null) => ReactNode
 }
 
 const NO_LOOP_MS = 1
 
-const StageFigure = ({
-    ariaLabel,
-    fit,
-    frameClassName,
-    stageClassName,
-    loopMs,
-    hasControl = Boolean(loopMs),
-    children,
-}: StageFigureProps) => {
+const StageFigure = ({ariaLabel, fit, frameClassName, stageClassName, loopMs, children}: StageFigureProps) => {
     const isMotionAllowed = useMotionAllowed()
     const frameRef = useStageFit(fit)
     const isInView = useInView(frameRef)
-    const [isPaused, setIsPaused] = useState(false)
     const [isHovered, setIsHovered] = useState(false)
-    const [isFocused, setIsFocused] = useState(false)
     const isLive = isMotionAllowed && isInView
-    const isPlaying = !isPaused && !isHovered && !isFocused
+    const isPlaying = !isHovered
     const elapsed = useLoopClock(isLive && Boolean(loopMs), isPlaying, loopMs ?? NO_LOOP_MS)
 
     return (
-        <div
-            className="relative"
-            onPointerEnter={() => setIsHovered(true)}
-            onPointerLeave={() => setIsHovered(false)}
-            onFocus={() => setIsFocused(true)}
-            onBlur={(event: FocusEvent<HTMLDivElement>) => {
-                const nextTarget = event.relatedTarget
-                if (nextTarget instanceof Node && event.currentTarget.contains(nextTarget)) return
-                setIsFocused(false)
-            }}
-        >
+        <div onPointerEnter={() => setIsHovered(true)} onPointerLeave={() => setIsHovered(false)}>
             <div
                 ref={frameRef}
                 role="img"
@@ -196,16 +158,6 @@ const StageFigure = ({
                     {children(loopMs ? elapsed : null)}
                 </div>
             </div>
-            {hasControl && isMotionAllowed ? (
-                <button
-                    type="button"
-                    aria-label={isPaused ? INTRO_CN_MOTION.playLabel : INTRO_CN_MOTION.pauseLabel}
-                    onClick={() => setIsPaused((current) => !current)}
-                    className={introPauseClassName}
-                >
-                    {isPaused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
-                </button>
-            ) : null}
         </div>
     )
 }
@@ -370,12 +322,7 @@ const IntroCnAudienceFigure = () => {
     const {audience} = INTRO_CN_INTRO
 
     return (
-        <StageFigure
-            ariaLabel={audience.ariaLabel}
-            fit={PANEL_FIT}
-            frameClassName={introCnPanelArtClassName}
-            hasControl
-        >
+        <StageFigure ariaLabel={audience.ariaLabel} fit={PANEL_FIT} frameClassName={introCnPanelArtClassName}>
             {() => (
                 <div className="intro-cn-marquee-mask">
                     <div className="intro-cn-marquee">

@@ -5,6 +5,7 @@ import {createGalleryArt} from '@/components/custom/main-home-gallery-art'
 import {isNearViewport, useDocMetrics} from '@/hooks/use-doc-metrics'
 import {clampUnit, useMotionPreferred, useScrollFrame} from '@/hooks/use-scroll-scene'
 import {MAIN_HOME_GALLERY} from '@/content/main/main-home'
+import {circlePathD} from '@/lib/svg-circle-path'
 import {cn} from '@/lib/utils'
 import {
     mainGalleryArtClassName,
@@ -158,7 +159,7 @@ const BarsArt = () => (
 const DonutArt = ({maskId}: {maskId: string}) => (
     <>
         <mask id={maskId} maskUnits="userSpaceOnUse" x="0" y="0" width="240" height="170">
-            <circle className="gx-sweep" cx="120" cy="84" r="61" pathLength="100" transform="rotate(-90 120 84)" />
+            <path className="gx-sweep" d={circlePathD(120, 84, 61)} pathLength="100" transform="rotate(-90 120 84)" />
         </mask>
         <g mask={`url(#${maskId})`}>
             <path

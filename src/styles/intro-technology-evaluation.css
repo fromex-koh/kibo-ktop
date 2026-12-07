@@ -408,7 +408,7 @@
             width: 100%;
             height: auto;
         }
-        & circle {
+        & :is(circle, path) {
             fill: none;
             stroke-width: 12;
         }

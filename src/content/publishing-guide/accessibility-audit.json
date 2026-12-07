@@ -1,13 +1,13 @@
 {
-    "checkedAt": "2026-12-07T00:09:03.715Z",
-    "commit": "9a629ab3fb9a5778a049065c6bcf2845aea69b59",
-    "sourceHash": "f58356f9d572276b8ac527be40d9f8f50db061514bb2e76b5937a3a58da4d21d",
+    "checkedAt": "2026-12-07T01:11:20.359Z",
+    "commit": "15cc4828f7940d145450e6c6bcdad285d1c32c1c",
+    "sourceHash": "81214387f19d988cd18d216110b0e0bfc1abd1c134ce84990a9c2086e7670179",
     "validatorVersion": "26.11.28 (a0cdb41)",
     "screens": [
         {
             "path": "/corp/home",
             "name": "홈",
-            "errors": 1,
+            "errors": 0,
             "warnings": 0,
             "messages": [
                 {
@@ -407,22 +407,16 @@
                     "firstColumn": 90660
                 },
                 {
-                    "type": "error",
-                    "message": "Attribute “pathLength” not allowed on element “circle” at this point.",
+                    "type": "info",
+                    "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 102212
+                    "firstColumn": 107839
                 },
                 {
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 107817
-                },
-                {
-                    "type": "info",
-                    "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
-                    "lastLine": 1,
-                    "firstColumn": 108507
+                    "firstColumn": 108529
                 }
             ]
         },
@@ -749,7 +743,7 @@
         {
             "path": "/corp/full-menu",
             "name": "전체메뉴",
-            "errors": 1,
+            "errors": 0,
             "warnings": 0,
             "messages": [
                 {
@@ -1137,22 +1131,16 @@
                     "firstColumn": 90570
                 },
                 {
-                    "type": "error",
-                    "message": "Attribute “pathLength” not allowed on element “circle” at this point.",
+                    "type": "info",
+                    "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 102122
+                    "firstColumn": 107749
                 },
                 {
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 107727
-                },
-                {
-                    "type": "info",
-                    "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
-                    "lastLine": 1,
-                    "firstColumn": 108417
+                    "firstColumn": 108439
                 }
             ]
         },
@@ -2573,7 +2561,7 @@
         {
             "path": "/corp/platform/technology-evaluation",
             "name": "기술평가",
-            "errors": 12,
+            "errors": 1,
             "warnings": 0,
             "messages": [
                 {
@@ -2913,142 +2901,76 @@
                     "firstColumn": 77533
                 },
                 {
-                    "type": "error",
-                    "message": "Attribute “pathLength” not allowed on element “circle” at this point.",
+                    "type": "info",
+                    "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 82319
-                },
-                {
-                    "type": "error",
-                    "message": "Attribute “pathLength” not allowed on element “circle” at this point.",
-                    "lastLine": 1,
-                    "firstColumn": 132260
-                },
-                {
-                    "type": "error",
-                    "message": "Attribute “pathLength” not allowed on element “circle” at this point.",
-                    "lastLine": 1,
-                    "firstColumn": 132449
-                },
-                {
-                    "type": "error",
-                    "message": "Attribute “pathLength” not allowed on element “circle” at this point.",
-                    "lastLine": 1,
-                    "firstColumn": 132796
-                },
-                {
-                    "type": "error",
-                    "message": "Attribute “pathLength” not allowed on element “circle” at this point.",
-                    "lastLine": 1,
-                    "firstColumn": 132985
-                },
-                {
-                    "type": "error",
-                    "message": "Attribute “pathLength” not allowed on element “circle” at this point.",
-                    "lastLine": 1,
-                    "firstColumn": 133361
-                },
-                {
-                    "type": "error",
-                    "message": "Attribute “pathLength” not allowed on element “circle” at this point.",
-                    "lastLine": 1,
-                    "firstColumn": 133550
-                },
-                {
-                    "type": "error",
-                    "message": "Attribute “pathLength” not allowed on element “circle” at this point.",
-                    "lastLine": 1,
-                    "firstColumn": 133899
-                },
-                {
-                    "type": "error",
-                    "message": "Attribute “pathLength” not allowed on element “circle” at this point.",
-                    "lastLine": 1,
-                    "firstColumn": 134088
+                    "firstColumn": 157283
                 },
                 {
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 157068
-                },
-                {
-                    "type": "error",
-                    "message": "Bad value “tabpanel” for attribute “role” on element “article”.",
-                    "lastLine": 1,
-                    "firstColumn": 165617
+                    "firstColumn": 166286
                 },
                 {
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 166075
-                },
-                {
-                    "type": "error",
-                    "message": "Bad value “tabpanel” for attribute “role” on element “article”.",
-                    "lastLine": 1,
-                    "firstColumn": 172158
+                    "firstColumn": 172829
                 },
                 {
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 172626
+                    "firstColumn": 176871
                 },
                 {
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 176672
+                    "firstColumn": 178485
                 },
                 {
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 178286
+                    "firstColumn": 179897
                 },
                 {
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 179698
+                    "firstColumn": 181473
                 },
                 {
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 181274
+                    "firstColumn": 182911
                 },
                 {
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 182712
+                    "firstColumn": 184529
                 },
                 {
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 184330
+                    "firstColumn": 185361
                 },
                 {
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 185162
-                },
-                {
-                    "type": "info",
-                    "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
-                    "lastLine": 1,
-                    "firstColumn": 185377
+                    "firstColumn": 185576
                 },
                 {
                     "type": "error",
                     "message": "Element “option” without attribute “label” must not be empty.",
                     "lastLine": 1,
-                    "firstColumn": 190215
+                    "firstColumn": 190414
                 }
             ]
         },
@@ -3411,7 +3333,7 @@
         {
             "path": "/corp/platform/k-bigx-report",
             "name": "K-BIGx 보고서",
-            "errors": 3,
+            "errors": 1,
             "warnings": 0,
             "messages": [
                 {
@@ -3733,82 +3655,70 @@
                     "firstColumn": 70560
                 },
                 {
-                    "type": "error",
-                    "message": "Attribute “pathLength” not allowed on element “circle” at this point.",
+                    "type": "info",
+                    "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 77074
+                    "firstColumn": 78099
                 },
                 {
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 78094
-                },
-                {
-                    "type": "error",
-                    "message": "Attribute “pathLength” not allowed on element “circle” at this point.",
-                    "lastLine": 1,
-                    "firstColumn": 80774
+                    "firstColumn": 81384
                 },
                 {
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 81376
+                    "firstColumn": 89141
                 },
                 {
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 89133
+                    "firstColumn": 90801
                 },
                 {
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 90793
+                    "firstColumn": 92222
                 },
                 {
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 92214
+                    "firstColumn": 93836
                 },
                 {
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 93828
+                    "firstColumn": 95252
                 },
                 {
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 95244
+                    "firstColumn": 96870
                 },
                 {
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 96862
+                    "firstColumn": 97702
                 },
                 {
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 97694
-                },
-                {
-                    "type": "info",
-                    "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
-                    "lastLine": 1,
-                    "firstColumn": 97909
+                    "firstColumn": 97917
                 },
                 {
                     "type": "error",
                     "message": "Element “option” without attribute “label” must not be empty.",
                     "lastLine": 1,
-                    "firstColumn": 102747
+                    "firstColumn": 102755
                 }
             ]
         },
@@ -4098,85 +4008,85 @@
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 70475
+                    "firstColumn": 70424
                 },
                 {
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 72965
+                    "firstColumn": 72897
                 },
                 {
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 74397
+                    "firstColumn": 74329
                 },
                 {
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 78998
+                    "firstColumn": 78930
                 },
                 {
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 81383
+                    "firstColumn": 81298
                 },
                 {
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 89669
+                    "firstColumn": 89584
                 },
                 {
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 91329
+                    "firstColumn": 91244
                 },
                 {
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 92750
+                    "firstColumn": 92665
                 },
                 {
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 94364
+                    "firstColumn": 94279
                 },
                 {
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 95776
+                    "firstColumn": 95691
                 },
                 {
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 97352
+                    "firstColumn": 97267
                 },
                 {
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 98354
+                    "firstColumn": 98269
                 },
                 {
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 98569
+                    "firstColumn": 98484
                 },
                 {
                     "type": "error",
                     "message": "Element “option” without attribute “label” must not be empty.",
                     "lastLine": 1,
-                    "firstColumn": 103407
+                    "firstColumn": 103322
                 }
             ]
         },
@@ -60409,7 +60319,7 @@
         {
             "path": "/org/home",
             "name": "홈",
-            "errors": 1,
+            "errors": 0,
             "warnings": 0,
             "messages": [
                 {
@@ -60809,29 +60719,23 @@
                     "firstColumn": 92662
                 },
                 {
-                    "type": "error",
-                    "message": "Attribute “pathLength” not allowed on element “circle” at this point.",
+                    "type": "info",
+                    "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 104214
+                    "firstColumn": 109841
                 },
                 {
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 109819
-                },
-                {
-                    "type": "info",
-                    "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
-                    "lastLine": 1,
-                    "firstColumn": 110509
+                    "firstColumn": 110531
                 }
             ]
         },
         {
             "path": "/org/full-menu",
             "name": "전체메뉴",
-            "errors": 1,
+            "errors": 0,
             "warnings": 0,
             "messages": [
                 {
@@ -61219,22 +61123,16 @@
                     "firstColumn": 92574
                 },
                 {
-                    "type": "error",
-                    "message": "Attribute “pathLength” not allowed on element “circle” at this point.",
+                    "type": "info",
+                    "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 104126
+                    "firstColumn": 109753
                 },
                 {
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 109731
-                },
-                {
-                    "type": "info",
-                    "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
-                    "lastLine": 1,
-                    "firstColumn": 110421
+                    "firstColumn": 110443
                 }
             ]
         },
@@ -62655,7 +62553,7 @@
         {
             "path": "/org/platform/technology-evaluation",
             "name": "기술평가 소개",
-            "errors": 12,
+            "errors": 1,
             "warnings": 0,
             "messages": [
                 {
@@ -62995,142 +62893,76 @@
                     "firstColumn": 79540
                 },
                 {
-                    "type": "error",
-                    "message": "Attribute “pathLength” not allowed on element “circle” at this point.",
+                    "type": "info",
+                    "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 84326
-                },
-                {
-                    "type": "error",
-                    "message": "Attribute “pathLength” not allowed on element “circle” at this point.",
-                    "lastLine": 1,
-                    "firstColumn": 134267
-                },
-                {
-                    "type": "error",
-                    "message": "Attribute “pathLength” not allowed on element “circle” at this point.",
-                    "lastLine": 1,
-                    "firstColumn": 134456
-                },
-                {
-                    "type": "error",
-                    "message": "Attribute “pathLength” not allowed on element “circle” at this point.",
-                    "lastLine": 1,
-                    "firstColumn": 134803
-                },
-                {
-                    "type": "error",
-                    "message": "Attribute “pathLength” not allowed on element “circle” at this point.",
-                    "lastLine": 1,
-                    "firstColumn": 134992
-                },
-                {
-                    "type": "error",
-                    "message": "Attribute “pathLength” not allowed on element “circle” at this point.",
-                    "lastLine": 1,
-                    "firstColumn": 135368
-                },
-                {
-                    "type": "error",
-                    "message": "Attribute “pathLength” not allowed on element “circle” at this point.",
-                    "lastLine": 1,
-                    "firstColumn": 135557
-                },
-                {
-                    "type": "error",
-                    "message": "Attribute “pathLength” not allowed on element “circle” at this point.",
-                    "lastLine": 1,
-                    "firstColumn": 135906
-                },
-                {
-                    "type": "error",
-                    "message": "Attribute “pathLength” not allowed on element “circle” at this point.",
-                    "lastLine": 1,
-                    "firstColumn": 136095
+                    "firstColumn": 159290
                 },
                 {
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 159075
-                },
-                {
-                    "type": "error",
-                    "message": "Bad value “tabpanel” for attribute “role” on element “article”.",
-                    "lastLine": 1,
-                    "firstColumn": 167639
+                    "firstColumn": 168318
                 },
                 {
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 168107
-                },
-                {
-                    "type": "error",
-                    "message": "Bad value “tabpanel” for attribute “role” on element “article”.",
-                    "lastLine": 1,
-                    "firstColumn": 174186
+                    "firstColumn": 174847
                 },
                 {
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 174644
+                    "firstColumn": 178888
                 },
                 {
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 178689
+                    "firstColumn": 180502
                 },
                 {
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 180303
+                    "firstColumn": 181913
                 },
                 {
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 181714
+                    "firstColumn": 183489
                 },
                 {
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 183290
+                    "firstColumn": 184926
                 },
                 {
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 184727
+                    "firstColumn": 186544
                 },
                 {
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 186345
+                    "firstColumn": 187376
                 },
                 {
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 187177
-                },
-                {
-                    "type": "info",
-                    "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
-                    "lastLine": 1,
-                    "firstColumn": 187392
+                    "firstColumn": 187591
                 },
                 {
                     "type": "error",
                     "message": "Element “option” without attribute “label” must not be empty.",
                     "lastLine": 1,
-                    "firstColumn": 192227
+                    "firstColumn": 192426
                 }
             ]
         },
@@ -63493,7 +63325,7 @@
         {
             "path": "/org/platform/k-bigx-report",
             "name": "K-BIGx 보고서 소개",
-            "errors": 3,
+            "errors": 1,
             "warnings": 0,
             "messages": [
                 {
@@ -63815,82 +63647,70 @@
                     "firstColumn": 72567
                 },
                 {
-                    "type": "error",
-                    "message": "Attribute “pathLength” not allowed on element “circle” at this point.",
+                    "type": "info",
+                    "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 79081
+                    "firstColumn": 80106
                 },
                 {
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 80101
-                },
-                {
-                    "type": "error",
-                    "message": "Attribute “pathLength” not allowed on element “circle” at this point.",
-                    "lastLine": 1,
-                    "firstColumn": 82781
+                    "firstColumn": 83391
                 },
                 {
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 83383
+                    "firstColumn": 91146
                 },
                 {
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 91138
+                    "firstColumn": 92806
                 },
                 {
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 92798
+                    "firstColumn": 94226
                 },
                 {
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 94218
+                    "firstColumn": 95840
                 },
                 {
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 95832
+                    "firstColumn": 97255
                 },
                 {
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 97247
+                    "firstColumn": 98873
                 },
                 {
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 98865
+                    "firstColumn": 99705
                 },
                 {
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 99697
-                },
-                {
-                    "type": "info",
-                    "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
-                    "lastLine": 1,
-                    "firstColumn": 99912
+                    "firstColumn": 99920
                 },
                 {
                     "type": "error",
                     "message": "Element “option” without attribute “label” must not be empty.",
                     "lastLine": 1,
-                    "firstColumn": 104747
+                    "firstColumn": 104755
                 }
             ]
         },
@@ -64180,85 +64000,85 @@
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 72482
+                    "firstColumn": 72431
                 },
                 {
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 74972
+                    "firstColumn": 74904
                 },
                 {
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 76404
+                    "firstColumn": 76336
                 },
                 {
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 81005
+                    "firstColumn": 80937
                 },
                 {
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 83390
+                    "firstColumn": 83305
                 },
                 {
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 91675
+                    "firstColumn": 91590
                 },
                 {
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 93335
+                    "firstColumn": 93250
                 },
                 {
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 94755
+                    "firstColumn": 94670
                 },
                 {
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 96369
+                    "firstColumn": 96284
                 },
                 {
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 97780
+                    "firstColumn": 97695
                 },
                 {
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 99356
+                    "firstColumn": 99271
                 },
                 {
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 100358
+                    "firstColumn": 100273
                 },
                 {
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 100573
+                    "firstColumn": 100488
                 },
                 {
                     "type": "error",
                     "message": "Element “option” without attribute “label” must not be empty.",
                     "lastLine": 1,
-                    "firstColumn": 105408
+                    "firstColumn": 105323
                 }
             ]
         },
@@ -114269,7 +114089,7 @@
         {
             "path": "/corp/home-notice-popup",
             "name": "메인 공지사항 팝업",
-            "errors": 1,
+            "errors": 0,
             "warnings": 0,
             "messages": [
                 {
@@ -114657,22 +114477,16 @@
                     "firstColumn": 90576
                 },
                 {
-                    "type": "error",
-                    "message": "Attribute “pathLength” not allowed on element “circle” at this point.",
+                    "type": "info",
+                    "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 102128
+                    "firstColumn": 107755
                 },
                 {
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 107733
-                },
-                {
-                    "type": "info",
-                    "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
-                    "lastLine": 1,
-                    "firstColumn": 108423
+                    "firstColumn": 108445
                 }
             ]
         },
@@ -115247,7 +115061,7 @@
         {
             "path": "/org/home-notice-popup",
             "name": "메인 공지사항 팝업",
-            "errors": 1,
+            "errors": 0,
             "warnings": 0,
             "messages": [
                 {
@@ -115635,22 +115449,16 @@
                     "firstColumn": 92580
                 },
                 {
-                    "type": "error",
-                    "message": "Attribute “pathLength” not allowed on element “circle” at this point.",
+                    "type": "info",
+                    "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 104132
+                    "firstColumn": 109759
                 },
                 {
                     "type": "info",
                     "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
                     "lastLine": 1,
-                    "firstColumn": 109737
-                },
-                {
-                    "type": "info",
-                    "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
-                    "lastLine": 1,
-                    "firstColumn": 110427
+                    "firstColumn": 110449
                 }
             ]
         },

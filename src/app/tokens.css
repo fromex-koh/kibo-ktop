@@ -677,7 +677,7 @@
   --ds-intro-te-icon-navy: var(--raw-navy-500);
   --ds-intro-te-icon-green: var(--raw-green-700);
   --ds-intro-te-icon-foreground: var(--raw-common-white);
-  --ds-intro-te-strand-growth: var(--raw-mint-700);
+  --ds-intro-te-strand-growth: var(--raw-extra-turquoise);
   --ds-intro-te-strand-value: var(--raw-extra-iris);
   --ds-intro-panel: var(--raw-navy-50);
   --ds-intro-panel-raised: var(--raw-common-white);
@@ -1157,7 +1157,7 @@
   --ds-intro-te-icon-navy: var(--raw-navy-500);
   --ds-intro-te-icon-green: var(--raw-green-700);
   --ds-intro-te-icon-foreground: var(--raw-common-white);
-  --ds-intro-te-strand-growth: var(--raw-mint-700);
+  --ds-intro-te-strand-growth: var(--raw-extra-turquoise);
   --ds-intro-te-strand-value: var(--raw-extra-iris);
   --ds-intro-panel: var(--raw-navy-50);
   --ds-intro-panel-raised: var(--raw-common-white);
@@ -2704,7 +2704,7 @@
     --ds-intro-te-icon-navy: var(--raw-navy-500);
     --ds-intro-te-icon-green: var(--raw-green-700);
     --ds-intro-te-icon-foreground: var(--raw-common-white);
-    --ds-intro-te-strand-growth: var(--raw-mint-700);
+    --ds-intro-te-strand-growth: var(--raw-extra-turquoise);
     --ds-intro-te-strand-value: var(--raw-extra-iris);
     --ds-intro-panel: var(--raw-navy-50);
     --ds-intro-panel-raised: var(--raw-common-white);

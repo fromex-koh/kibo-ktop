@@ -93,7 +93,7 @@ const SCREENS: ScreenBlock[] = [
                 cells: [
                     '투자용 평가등급',
                     'StrandsFigure · InvestmentRows · InvestmentFeatureIcon',
-                    '전문가 · AI 두 갈래 띠가 모여 등급이 되는 그림 + 특징 아이콘 줄.',
+                    '전문가 · AI 두 갈래 띠가 모여 등급이 되는 그림 + 특징 아이콘 줄. 선 색은 성장 intro-te-strand-growth(청록) · 밸류업 intro-te-strand-value(보라)로 라이트 · 다크가 같다.',
                 ],
             },
             {
@@ -302,6 +302,9 @@ const IntroScreensGuidePage = () => (
                     ) 위에 화면 파일이 그림만 끼웁니다.
                     <br />
                     경로는 /corp · /org 아래 /platform/&lt;화면&gt; 이고, 기업 · 기관이 같은 화면 본문을 씁니다.
+                    <br />
+                    묶음 레이아웃(platform/layout.tsx)이 키보드 구획 이동(<code>SectionKeyboardNav</code>)과 맨 위로
+                    버튼(<code>ScrollToTopButton</code>, 메인 홈과 같은 공용 버튼)을 네 화면에 한 번 둡니다.
                 </>
             }
         >
@@ -362,8 +365,7 @@ const IntroScreensGuidePage = () => (
             <GuideBulletList
                 items={[
                     '그림은 화면에 들어오면 재생하고, 벗어나면 멈추거나 처음으로 되돌립니다.',
-                    '반복 그림은 마우스를 올리거나 안에 포커스가 있으면 그 장면에서 멈춥니다.',
-                    'K-BIGx 보고서 · 탄소중립의 반복 그림은 정지 · 재생 버튼(introPauseClassName)을 둡니다[6.2.2].',
+                    '반복 그림은 마우스를 올리거나 안에 포커스가 있으면 그 장면에서 멈춥니다. 정지 · 재생 버튼은 두지 않습니다.',
                     '동작 줄이기 설정이면 움직이지 않고 마지막 장면을 보여 줍니다[6.3.1].',
                 ]}
             />
@@ -383,7 +385,8 @@ const IntroScreensGuidePage = () => (
             <GuideBulletList
                 items={[
                     '뜻이 있는 그림 칸은 role="img" + aria-label 한 문장으로 읽히고, 속 글자는 aria-hidden 입니다[5.1.1].',
-                    '탭(기술평가 보고서 · 활용)은 tablist · tab · tabpanel 로 연결합니다[8.2.1].',
+                    '탭(기술평가 보고서 · 활용)은 tablist · tab · tabpanel 로 연결합니다[8.2.1]. tabpanel 은 <article> 에 줄 수 없어 <div> 에 둡니다[8.1.1].',
+                    'pathLength 로 선을 그리는 원(도넛 · 진행 고리)은 <circle> 대신 lib/svg-circle-path 의 circlePathD 로 <path> 를 그립니다 — W3C 검사기는 pathLength 를 <path> 에만 허용합니다[8.1.1].',
                     '축소한 화면 목업 속 10px 미만 글자는 DecoText 로 그립니다(aria-hidden 그림 안에서만).',
                 ]}
             />

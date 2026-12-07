@@ -124,7 +124,8 @@ const UsageTabs = ({userType = 'corp'}: {userType?: UserType}) => {
                     const photo = PHOTOS[panel.photo]
                     const hasLinks = panel.items.some((item) => 'href' in item)
                     return (
-                        <article
+                        // tabpanel 은 <article> 에 줄 수 없는 역할이라 <div> 를 쓴다[8.1.1].
+                        <div
                             key={panel.key}
                             id={panelId(index)}
                             role="tabpanel"
@@ -180,7 +181,7 @@ const UsageTabs = ({userType = 'corp'}: {userType?: UserType}) => {
                                     ))}
                                 </ul>
                             </div>
-                        </article>
+                        </div>
                     )
                 })}
             </div>

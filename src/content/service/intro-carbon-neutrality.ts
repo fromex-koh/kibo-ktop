@@ -15,12 +15,6 @@ type IntroCnLink = {label: string; href: string}
 const CARBON_REDUCTION_START: IntroCnLink = {label: '탄소중립 진단 시작하기', href: CARBON_REDUCTION_GUIDE_URL}
 const K_TAXONOMY_START: IntroCnLink = {label: 'K-택소노미 진단 시작하기', href: K_TAXONOMY_GUIDE_URL}
 
-// 반복 재생 그림(키워드 검색 | 자가진단 · 이용 대상 · 03 진단 · 04 기여 여부)의 정지 · 재생 버튼 이름[6.2.2].
-const INTRO_CN_MOTION = {
-    pauseLabel: '그림 움직임 멈추기',
-    playLabel: '그림 움직임 다시 재생',
-} as const
-
 // ── 히어로 ──
 const INTRO_CN_HERO = {
     titleId: 'intro-cn-title',
@@ -227,13 +221,5 @@ const INTRO_CN_GUIDE = {
     sections: readonly {title: string; lead?: string; items: readonly {term: string; text: string}[]}[]
 } & Record<string, unknown>
 
-export {
-    INTRO_CN_DIFF,
-    INTRO_CN_GUIDE,
-    INTRO_CN_HERO,
-    INTRO_CN_INTRO,
-    INTRO_CN_LEADING,
-    INTRO_CN_MOTION,
-    INTRO_CN_TAXONOMY,
-}
+export {INTRO_CN_DIFF, INTRO_CN_GUIDE, INTRO_CN_HERO, INTRO_CN_INTRO, INTRO_CN_LEADING, INTRO_CN_TAXONOMY}
 export type {IntroCnDiffIcon, IntroCnLink}

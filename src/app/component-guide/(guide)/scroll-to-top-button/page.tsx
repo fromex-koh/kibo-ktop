@@ -38,7 +38,9 @@ const BEHAVIOR_ITEMS = [
     </>,
     <>페이지의 마지막 푸터가 화면에 들어오면 사라지고, 위로 올리면 다시 나타납니다.</>,
     <>
-        컴포넌트 가이드 레이아웃과 메인 홈(<code>custom/main-home-screen.tsx</code>)에 들어 있습니다.
+        컴포넌트 가이드 레이아웃 · 메인 홈(<code>custom/main-home-screen.tsx</code>) · 서비스 소개 4화면(
+        <code>platform/layout.tsx</code>) · 기업혁신성장 보고서(
+        <code>custom/innovation-growth-report-document.tsx</code>)에 들어 있습니다.
         <br />이 화면도 아래로 스크롤하면 오른쪽 아래에 나타납니다.
     </>,
 ]

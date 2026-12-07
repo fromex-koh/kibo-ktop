@@ -3,18 +3,7 @@
 import {type CSSProperties, type ReactNode, type RefObject, useEffect, useId, useRef, useState} from 'react'
 import DecoText, {DECO_TEXT_CLASS_NAME} from '@/components/custom/deco-text'
 import {ScrollReveal} from '@/components/custom/scroll-reveal'
-import {
-    Building2,
-    Check,
-    Download,
-    FileText,
-    Lightbulb,
-    Pause,
-    Play,
-    Search,
-    ShieldCheck,
-    TrendingUp,
-} from 'lucide-react'
+import {Building2, Check, Download, FileText, Lightbulb, Search, ShieldCheck, TrendingUp} from 'lucide-react'
 import {clampUnit, useMotionAllowed} from '@/hooks/use-scroll-scene'
 import {
     INTRO_BX_FAN_CHIP_POSITION_CLASS,
@@ -93,16 +82,16 @@ import {
     introInfoItemClassName,
     introInfoListClassName,
     introInfoTextClassName,
-    introPauseClassName,
     introSubheadingTextClassName,
 } from '@/components/theme/intro-layout.variants'
 import {INTRO_BX_FAN, INTRO_BX_FLOW, INTRO_BX_INFO, type IntroBxArt} from '@/content/service/intro-k-bigx-report'
+import {circlePathD} from '@/lib/svg-circle-path'
 import {cn} from '@/lib/utils'
 
 // 서비스 소개 > K-BIGx 보고서의 움직이는 그림 — 서버 화면(custom/intro-k-bigx-report)이 끼워 쓴다.
 //   · IntroBxFanFigure — 01 보고서 카드 5장: 화면에 들어올 때마다 겹침 → 부채꼴로 펼침(막대 · 선 그림) → 수치 칩 등장.
 //   · IntroBxInfoList — 02 그림 카드 4장(단순화한 보고서 판): 화면에 들어올 때마다 목록 · 원 · 막대가 한 번 채워진다.
-//   · IntroBxSearchFigure · IntroBxPdfFigure — 03 카드 2장: 보이는 동안 반복 재생(올려 두거나 포커스하면 멈춤 · 정지 버튼).
+//   · IntroBxSearchFigure · IntroBxPdfFigure — 03 카드 2장: 보이는 동안 반복 재생(마우스를 올려 두면 멈춤).
 // 동작 줄이기면 모두 움직이지 않고 마지막 장면을 보여 준다[6.3.1]. 그림은 role="img" + aria-label 한 문장으로 읽히고
 // 속 그림은 aria-hidden 이다[5.1.1]. 스타일은 theme/intro-k-bigx-report.variants, @keyframes · 02 보고서 판은 styles/intro-k-bigx-report.css.
 
@@ -653,8 +642,8 @@ const IntroBxInfoList = () => (
 )
 
 // ── 03 반복 재생 그림 틀 ──
-// 화면에 35% 이상 보이는 동안 시간(ms)을 재며 반복한다. 마우스를 올리거나 정지 버튼에 포커스하면 그 장면에서 멈추고,
-// 정지 버튼을 누르면 다시 누를 때까지 멈춘다[6.2.2]. 화면을 벗어나면 처음으로 되돌린다.
+// 화면에 35% 이상 보이는 동안 시간(ms)을 재며 반복한다. 마우스를 올리면 그 장면에서 멈추고, 화면을 벗어나면 처음으로 되돌린다.
+// 정지 버튼은 두지 않는다(기술평가 · 특허평가 소개와 같은 방식).
 // 자식에게는 흐른 시간(ms)을 넘기고, null 이면(동작 줄이기 · 화면 밖) 마지막 장면을 그린다.
 const LOOP_VIEW_THRESHOLD = 0.35
 
@@ -698,18 +687,11 @@ const LoopFigure = ({ariaLabel, stageWidth, fit, loopMs, children}: LoopFigurePr
     const isMotionAllowed = useMotionAllowed()
     const boxRef = useStageScale(stageWidth, fit, LOOP_STAGE_HEIGHT)
     const isInView = useInView(boxRef, LOOP_VIEW_THRESHOLD)
-    const [isPaused, setIsPaused] = useState(false)
     const [isHeld, setIsHeld] = useState(false)
-    const elapsed = useLoopClock(isMotionAllowed && isInView, !isPaused && !isHeld, loopMs)
+    const elapsed = useLoopClock(isMotionAllowed && isInView, !isHeld, loopMs)
 
     return (
-        <div
-            className="relative"
-            onPointerEnter={() => setIsHeld(true)}
-            onPointerLeave={() => setIsHeld(false)}
-            onFocus={() => setIsHeld(true)}
-            onBlur={() => setIsHeld(false)}
-        >
+        <div onPointerEnter={() => setIsHeld(true)} onPointerLeave={() => setIsHeld(false)}>
             <div
                 ref={boxRef}
                 role="img"
@@ -720,16 +702,6 @@ const LoopFigure = ({ariaLabel, stageWidth, fit, loopMs, children}: LoopFigurePr
                     {children(elapsed)}
                 </div>
             </div>
-            {isMotionAllowed ? (
-                <button
-                    type="button"
-                    aria-label={isPaused ? INTRO_BX_FLOW.playLabel : INTRO_BX_FLOW.pauseLabel}
-                    onClick={() => setIsPaused((current) => !current)}
-                    className={introPauseClassName}
-                >
-                    {isPaused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
-                </button>
-            ) : null}
         </div>
     )
 }
@@ -832,10 +804,8 @@ const SearchScene = ({elapsed}: {elapsed: number | null}) => {
                                 className={cn(introBxRingSvgClassName, step === 'done' && introBxRingSvgDoneClassName)}
                             >
                                 <circle cx="60" cy="60" r={RING_RADIUS} strokeWidth="10" className="stroke-muted" />
-                                <circle
-                                    cx="60"
-                                    cy="60"
-                                    r={RING_RADIUS}
+                                <path
+                                    d={circlePathD(60, 60, RING_RADIUS)}
                                     pathLength={1}
                                     strokeWidth="10"
                                     strokeLinecap="round"
@@ -935,10 +905,8 @@ const PdfScene = ({elapsed, gradientId}: {elapsed: number | null; gradientId: st
                         data-on={phase === 'download' || undefined}
                         className={introBxBarSpinClassName}
                     >
-                        <circle
-                            cx="50"
-                            cy="50"
-                            r="46"
+                        <path
+                            d={circlePathD(50, 50, 46)}
                             pathLength={1}
                             strokeWidth="5"
                             strokeLinecap="round"
