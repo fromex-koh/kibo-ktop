@@ -160,9 +160,6 @@ export const INTRO_BX_FLOW = {
         download: '보고서 받기',
         done: '받기 완료',
     },
-    // 반복 재생 그림의 정지 · 재생 버튼(보이지 않는 이름)[6.2.2].
-    pauseLabel: '그림 움직임 정지',
-    playLabel: '그림 움직임 재생',
 } as const
 
 // ── 이용 안내(펼쳐 둠) ──
