@@ -103,10 +103,6 @@ export const introInfoMediaClassName = 'mt-6 xl:mt-10'
 // 기술평가 03 특징 설명(IntroSplit 밖) — 제목 아래 10, lead 글자.
 export const introItemDescriptionClassName = `${introLeadTextClassName} mt-2.5`
 
-// 반복 재생 그림의 정지 · 재생 버튼 — 그림 칸 오른쪽 위[6.2.2]. 그림 칸을 감싼 relative 틀 안에 둔다.
-export const introPauseClassName =
-    'bg-card/80 text-label-foreground hover:bg-card shadow-1 outline-ring focus-visible:outline-ring absolute top-4 right-4 grid size-8 place-items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 [&_svg]:size-icon-sm'
-
 // ── 예시 그림 카드(VisualCard) — 옅은 면(기본) · 어두운 면(dark) · 키 큰 · 여백 없음 ──
 export const introVisualCardClassName =
     'bg-accent-subtle relative grid min-h-55 place-items-center overflow-hidden rounded-2xl p-6 md:min-h-60 md:rounded-panel md:p-9 xl:min-h-80 xl:rounded-3xl xl:p-11'
