@@ -133,7 +133,7 @@ export const headerNavListClassName = 'group/gnb relative h-full gap-6'
 // 굵기 · 현재 위치 점은 글자 span(headerNavLabelClassName)이 맡는다.
 export const headerNavItemClassName =
     'transition-opacity duration-200 motion-reduce:transition-none group-has-[:is(a:hover,button:hover,a:focus-visible,button:focus-visible,[data-state=open])]/gnb:not-hover:not-focus-visible:not-data-[state=open]:opacity-50'
-// 로고(KIBO 심볼 · 워드마크 + K-TechOn 한 장) — 높이를 고정하고 폭은 비율대로 따라간다: 모바일 20 · 태블릿 이상 24(가로로 긴 글자 로고라 높이를 낮춰
+// 로고(KIBO 심볼 · 워드마크 + K-TechON 한 장) — 높이를 고정하고 폭은 비율대로 따라간다: 모바일 20 · 태블릿 이상 24(가로로 긴 글자 로고라 높이를 낮춰
 // 메뉴 · 버튼과 무게를 맞춘다). 높이 기준이라 헤더 높이(--spacing-site-header)는 그대로다 — 헤더 아래 sticky 등을 고칠 필요가 없다.
 // 폭이 너무 넓으면 최대 폭(180 · 220)에서 멈추고 그 안에서 비율대로 줄어든다(왼쪽 정렬).
 // 로고 링크 — 그림 크기에 딱 맞는 상자(격자 칸 폭으로 늘어나지 않게 w-fit) + 프로젝트 공통 포커스[6.1.2].
