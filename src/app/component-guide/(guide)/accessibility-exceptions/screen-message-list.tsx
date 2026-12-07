@@ -115,9 +115,9 @@ const WaveMessageList = ({messages}: {messages: readonly WaveMessage[]}) => {
                             />
                             <dl className="text-foreground-subtle typo-caption-regular grid gap-x-2 gap-y-0.5 sm:grid-cols-[auto_1fr]">
                                 <dt className="typo-caption-bold">발생 요소</dt>
-                                <dd>{message.owner}</dd>
+                                <dd className="whitespace-pre-line">{message.owner}</dd>
                                 <dt className="typo-caption-bold">상세</dt>
-                                <dd>{message.verdict}</dd>
+                                <dd className="whitespace-pre-line">{message.verdict}</dd>
                             </dl>
                         </div>
                     </li>

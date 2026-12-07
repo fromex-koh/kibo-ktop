@@ -1,9 +1,9 @@
 {
-    "version": "v3.5.9",
+    "version": "v3.6.0",
     "assets": [
         {
             "name": "src/app",
-            "version": "v3.5.9",
+            "version": "v3.6.0",
             "isCurrent": true
         },
         {
@@ -14,7 +14,7 @@
         {
             "name": "src/components/theme",
             "version": "v3.5.9",
-            "isCurrent": true
+            "isCurrent": false
         },
         {
             "name": "src/components/composite",
@@ -34,11 +34,11 @@
         {
             "name": "src/constants",
             "version": "v3.5.9",
-            "isCurrent": true
+            "isCurrent": false
         },
         {
             "name": "src/content",
-            "version": "v3.5.8",
+            "version": "v3.5.9",
             "isCurrent": false
         },
         {
@@ -124,7 +124,7 @@
         {
             "name": "public",
             "version": "v3.5.9",
-            "isCurrent": true
+            "isCurrent": false
         },
         {
             "name": "vendor/shadcn-baseline",
