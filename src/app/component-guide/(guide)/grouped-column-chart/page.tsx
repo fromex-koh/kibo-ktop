@@ -2,10 +2,12 @@
 
 import type {Metadata} from 'next'
 import Link from 'next/link'
-import {BaseCard} from '@/components/composite/base-card'
 import {ChartSkeleton} from '@/components/composite/chart-skeleton'
 import CodeBlock from '@/components/custom/code-block'
+import {GuideBulletList} from '@/components/custom/guide-lists'
 import GuidePageShell from '@/components/custom/guide-page-shell'
+import GuideSection from '@/components/custom/guide-section'
+import GuideSubBlock, {GuideSubBlockGroup} from '@/components/custom/guide-sub-block'
 import {
     GroupedColumnChart,
     type GroupedColumnItem,
@@ -15,7 +17,7 @@ import {LicenseNotice, type LicenseLink} from '@/components/custom/license-notic
 import PropsTable from '@/components/custom/props-table'
 import {Table} from '@/components/custom/table'
 
-export const metadata: Metadata = {title: '묶음 세로 막대 (GroupedColumnChart)'}
+export const metadata: Metadata = {title: 'GroupedColumnChart'}
 
 const RECHARTS_LICENSE: LicenseLink = {
     name: 'Recharts',
@@ -197,9 +199,6 @@ const INCOME_STATEMENT_DATA: GroupedColumnItem[] = [
     {id: '2024', label: '2024', values: {sales: 267.4, operatingProfit: 38.2, netIncome: 28.6}},
 ]
 
-const SECTION_HEAD = 'flex flex-col gap-2'
-const BLOCKS = 'border-subtle-3 divide-subtle-3 flex flex-col divide-y border-t'
-const BLOCK = 'flex flex-col gap-4 py-8 last:pb-0'
 const CARD = 'border-subtle-3 bg-card rounded-sm border p-6'
 
 const VARIANT_COLUMNS = [
@@ -333,11 +332,17 @@ const PROPS_ITEMS = [
     [
         'GroupedColumnChart',
         'animate',
-        '그리는 움직임입니다. 안 주면 ChartReveal 설정을 따릅니다. 인쇄용 문서처럼 바로 그려야 하면 끕니다.',
-        '문서 설정',
+        '그리는 움직임입니다. 안 주면 useChartAnimation() 값(ChartReveal)을 따릅니다. 인쇄용 문서처럼 바로 그려야 하면 끕니다.',
+        'undefined',
         'boolean',
     ],
-    ['GroupedColumnChart', 'unit', '단위입니다. 그림 위 "단위: …" 글자와 툴팁 · 숨김 표에 붙습니다.', '-', 'string'],
+    [
+        'GroupedColumnChart',
+        'unit',
+        '단위입니다. 그림 위 "단위: …" 글자와 툴팁 · 숨김 표에 붙습니다.',
+        'undefined',
+        'string',
+    ],
     [
         'GroupedColumnChart',
         'valueFractionDigits',
@@ -345,12 +350,12 @@ const PROPS_ITEMS = [
         '0',
         'number',
     ],
-    ['GroupedColumnChart', 'yAxisStep', "y축 눈금 간격입니다. 'default' 에서만 쓰입니다.", '-', 'number'],
+    ['GroupedColumnChart', 'yAxisStep', "y축 눈금 간격입니다. 'default' 에서만 쓰입니다.", 'undefined', 'number'],
     [
         'GroupedColumnChart',
         'missingValueText',
         "값이 없거나 숫자가 아닌 막대 자리에 적을 글자입니다(예: '-'). 툴팁 · 숨김 표도 이 글자로 읽습니다. 주지 않으면 자리를 비웁니다(숨김 표는 0).",
-        '-',
+        'undefined',
         'string',
     ],
     [
@@ -378,11 +383,17 @@ const PROPS_ITEMS = [
     [
         'GroupedColumnChart',
         'maxBarSize',
-        "막대 최대 두께(px)입니다. 열이 좁은 표 안에서 줄입니다. 'cells' 는 12 로 고정됩니다.",
+        "막대 최대 두께(px)입니다. 열이 좁은 표 안에서 줄입니다. 'cells' 는 두께 12 로 고정됩니다.",
         '32',
         'number',
     ],
-    ['GroupedColumnChart', 'className', '바깥 div 에 덧붙일 클래스입니다. 그 밖의 div 속성도 받습니다.', '-', 'string'],
+    [
+        'GroupedColumnChart',
+        'className',
+        '바깥 div 에 덧붙일 클래스입니다. 그 밖의 div 속성도 받습니다.',
+        'undefined',
+        'string',
+    ],
     ['GroupedColumnSeries', 'key', 'data 의 values 키와 같아야 막대가 그려집니다.', '-', 'string'],
     ['GroupedColumnSeries', 'label', '범례 · 툴팁에 보이는 이름입니다.', '-', 'string'],
     [
@@ -397,225 +408,229 @@ const PROPS_ITEMS = [
     ['GroupedColumnItem', 'values', '계열 key 별 값입니다.', '-', 'Record<string, number>'],
 ] as const
 
+const A11Y_ITEMS = [
+    <>
+        그림은 <code>role=&quot;img&quot;</code> 와 <code>ariaLabel</code> 로 이름을 갖습니다.
+        <br />
+        같은 값이 숨김 표(<code>caption</code> · <code>th scope</code>)로 들어 있어 스크린리더가 표로 읽습니다[5.1.1].
+    </>,
+    <>
+        값이 툴팁에만 있지 않도록 <code>showValueLabels</code> 를 켭니다. 툴팁은 마우스 보조입니다.
+    </>,
+    <>
+        계열은 색과 함께 범례 이름으로 구분합니다[5.3.1].
+        <br />
+        범례를 끄면 다른 곳에 이름을 둡니다.
+    </>,
+    <>
+        움직이는 시점은{' '}
+        <Link href="/component-guide/chart-reveal" className={LINK_CLASS}>
+            ChartReveal
+        </Link>{' '}
+        규칙을 따르고, 동작 줄이기 설정이면 움직이지 않습니다[6.3.1].
+    </>,
+    <>
+        recharts 키보드 탐색 층(<code>accessibilityLayer</code>)은 끕니다. 값은 숨김 표가 읽어 줍니다[8.1.1].
+    </>,
+]
+
 const GroupedColumnChartGuidePage = () => (
     <GuidePageShell
-        title="묶음 세로 막대 (GroupedColumnChart)"
+        title="GroupedColumnChart"
         description="항목마다 여러 기간 · 대상의 값을 나란히 세워 증감과 규모를 비교하는 막대 그래프입니다."
+        related={[
+            '/component-guide/column-chart',
+            '/component-guide/overlay-column-chart',
+            '/component-guide/chart-tooltip',
+            '/component-guide/chart-reveal',
+        ]}
     >
-        <BaseCard>
-            <section aria-labelledby="gcc-basic" className="flex flex-col gap-6">
-                <div className={SECTION_HEAD}>
-                    <h2 id="gcc-basic" className="typo-h4-bold">
-                        기본 사용
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        <code>series</code> 의 <code>key</code> 와 <code>data</code> 의 <code>values</code> 키를
-                        맞춥니다. 아래는 보고서 카드 모양(<code>variant=&quot;cells&quot;</code>)입니다.
-                    </p>
-                </div>
-                <div className={CARD}>
+        <GuideSection
+            name="기본 사용"
+            description={
+                <>
+                    <code>series</code> 의 <code>key</code> 와 <code>data</code> 의 <code>values</code> 키를 맞춥니다.
+                    <br />
+                    아래는 보고서 카드 모양(<code>variant=&quot;cells&quot;</code>)입니다.
+                </>
+            }
+        >
+            <div className={CARD}>
+                <GroupedColumnChart
+                    variant="cells"
+                    showTooltip={false}
+                    data={GROUPED_COLUMN_DATA}
+                    series={REPORT_SERIES}
+                    showValueLabels
+                    ariaLabel="최근 3개년 재무 현황 항목별 연도 비교"
+                />
+            </div>
+            <CodeBlock code={REPORT_CODE} language="tsx" copyLabel="복사" />
+        </GuideSection>
+
+        <GuideSection
+            name="변형"
+            description={
+                <>
+                    모양은 <code>variant</code> 로 고릅니다. 기본은 <code>default</code> 입니다.
+                </>
+            }
+        >
+            <Table caption="GroupedColumnChart variant 비교" columns={VARIANT_COLUMNS} rows={VARIANT_ROWS} size="md" />
+            <GuideSubBlockGroup>
+                <GuideSubBlock
+                    title="default — 재무상태표 · 손익계산서"
+                    description={
+                        <>
+                            X축과 <code>series</code> 구성을 바꿔 여러 재무 표로 씁니다.
+                        </>
+                    }
+                >
+                    <div className="grid gap-6 xl:grid-cols-2">
+                        <div className="flex min-w-0 flex-col gap-4">
+                            <h4 className="typo-body-l-bold text-foreground">재무상태표</h4>
+                            <div className={CARD}>
+                                <GroupedColumnChart
+                                    data={BALANCE_SHEET_DATA}
+                                    series={BALANCE_SHEET_SERIES}
+                                    showValueLabels
+                                    showLegend={false}
+                                    valueFractionDigits={1}
+                                    unit="억원"
+                                    yAxisStep={50}
+                                    ariaLabel="2022년부터 2024년까지 총자산·부채·자본 비교"
+                                />
+                            </div>
+                            <CodeBlock
+                                code={GROUPED_COLUMN_VARIATION_CODE}
+                                language="tsx"
+                                copyLabel="재무상태표 코드 복사"
+                            />
+                        </div>
+                        <div className="flex min-w-0 flex-col gap-4">
+                            <h4 className="typo-body-l-bold text-foreground">손익계산서</h4>
+                            <div className={CARD}>
+                                <GroupedColumnChart
+                                    data={INCOME_STATEMENT_DATA}
+                                    series={INCOME_STATEMENT_SERIES}
+                                    showValueLabels
+                                    showLegend={false}
+                                    valueFractionDigits={1}
+                                    unit="억원"
+                                    yAxisStep={50}
+                                    ariaLabel="2022년부터 2024년까지 매출·영업이익·순이익 비교"
+                                />
+                            </div>
+                            <CodeBlock
+                                code={GROUPED_COLUMN_INCOME_CODE}
+                                language="tsx"
+                                copyLabel="손익계산서 코드 복사"
+                            />
+                        </div>
+                    </div>
+                </GuideSubBlock>
+            </GuideSubBlockGroup>
+        </GuideSection>
+
+        <GuideSection name="상태" description="값 범위 · 항목 수 · 계열 수가 달라도 컴포넌트가 처리합니다.">
+            <GuideSubBlockGroup>
+                <GuideSubBlock title="특이 값 (cells)">
+                    <ul className="grid list-none gap-6 xl:grid-cols-2">
+                        {CELLS_CASES.map((item) => (
+                            <li key={item.title} className="flex min-w-0 flex-col gap-2">
+                                <h4 className="typo-body-l-bold text-foreground">{item.title}</h4>
+                                <p className="typo-body-m-regular text-label-foreground">{item.description}</p>
+                                <GroupedColumnChart
+                                    variant="cells"
+                                    showTooltip={false}
+                                    data={[...item.data]}
+                                    series={[...item.series]}
+                                    showValueLabels
+                                    missingValueText={'missingValueText' in item ? item.missingValueText : undefined}
+                                    ariaLabel={item.title}
+                                />
+                            </li>
+                        ))}
+                    </ul>
+                </GuideSubBlock>
+                <GuideSubBlock
+                    title="좁은 폭 (cells)"
+                    description={
+                        <>
+                            그래프는 최소 폭(576px)을 지키고 그래프만 가로로 넘깁니다.
+                            <br />
+                            범례는 제자리에서 줄바꿈됩니다.
+                        </>
+                    }
+                >
                     <GroupedColumnChart
                         variant="cells"
                         showTooltip={false}
                         data={GROUPED_COLUMN_DATA}
                         series={REPORT_SERIES}
                         showValueLabels
-                        ariaLabel="최근 3개년 재무 현황 항목별 연도 비교"
+                        ariaLabel="좁은 폭"
+                        className="max-w-80"
                     />
-                </div>
-                <CodeBlock code={REPORT_CODE} language="tsx" copyLabel="복사" />
-                <CodeBlock code={DATA_CODE} language="tsx" copyLabel="데이터 연결 코드 복사" />
-            </section>
-        </BaseCard>
-
-        <BaseCard>
-            <section aria-labelledby="gcc-variants" className="flex flex-col gap-6">
-                <div className={SECTION_HEAD}>
-                    <h2 id="gcc-variants" className="typo-h4-bold">
-                        변형 · 상태
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        모양은 <code>variant</code> 로 고릅니다.
-                    </p>
-                </div>
-                <div className={BLOCKS}>
-                    <div className={BLOCK}>
-                        <h3 className="typo-title-m-bold text-foreground">variant</h3>
-                        <Table
-                            caption="GroupedColumnChart variant 비교"
-                            columns={VARIANT_COLUMNS}
-                            rows={VARIANT_ROWS}
-                            size="md"
-                        />
-                    </div>
-                    <div className={BLOCK}>
-                        <h3 className="typo-title-m-bold text-foreground">default — 재무상태표 · 손익계산서</h3>
-                        <p className="typo-body-l-regular text-label-foreground">
-                            X축과 <code>series</code> 구성을 바꿔 여러 재무 표로 씁니다.
-                        </p>
-                        <div className="grid gap-6 xl:grid-cols-2">
-                            <div className="flex min-w-0 flex-col gap-4">
-                                <h4 className="typo-body-l-bold text-foreground">재무상태표</h4>
-                                <div className={CARD}>
-                                    <GroupedColumnChart
-                                        data={BALANCE_SHEET_DATA}
-                                        series={BALANCE_SHEET_SERIES}
-                                        showValueLabels
-                                        showLegend={false}
-                                        valueFractionDigits={1}
-                                        unit="억원"
-                                        yAxisStep={50}
-                                        ariaLabel="2022년부터 2024년까지 총자산·부채·자본 비교"
-                                    />
-                                </div>
-                                <CodeBlock
-                                    code={GROUPED_COLUMN_VARIATION_CODE}
-                                    language="tsx"
-                                    copyLabel="재무상태표 코드 복사"
-                                />
-                            </div>
-                            <div className="flex min-w-0 flex-col gap-4">
-                                <h4 className="typo-body-l-bold text-foreground">손익계산서</h4>
-                                <div className={CARD}>
-                                    <GroupedColumnChart
-                                        data={INCOME_STATEMENT_DATA}
-                                        series={INCOME_STATEMENT_SERIES}
-                                        showValueLabels
-                                        showLegend={false}
-                                        valueFractionDigits={1}
-                                        unit="억원"
-                                        yAxisStep={50}
-                                        ariaLabel="2022년부터 2024년까지 매출·영업이익·순이익 비교"
-                                    />
-                                </div>
-                                <CodeBlock
-                                    code={GROUPED_COLUMN_INCOME_CODE}
-                                    language="tsx"
-                                    copyLabel="손익계산서 코드 복사"
-                                />
-                            </div>
-                        </div>
-                    </div>
-                    <div className={BLOCK}>
-                        <h3 className="typo-title-m-bold text-foreground">특이 값 (cells)</h3>
-                        <p className="typo-body-l-regular text-label-foreground">
-                            값 범위 · 항목 수 · 계열 수가 달라도 컴포넌트가 처리합니다.
-                        </p>
-                        <ul className="grid list-none gap-6 xl:grid-cols-2">
-                            {CELLS_CASES.map((item) => (
-                                <li key={item.title} className="flex min-w-0 flex-col gap-2">
-                                    <h4 className="typo-body-l-bold text-foreground">{item.title}</h4>
-                                    <p className="typo-body-m-regular text-label-foreground">{item.description}</p>
-                                    <GroupedColumnChart
-                                        variant="cells"
-                                        showTooltip={false}
-                                        data={[...item.data]}
-                                        series={[...item.series]}
-                                        showValueLabels
-                                        missingValueText={
-                                            'missingValueText' in item ? item.missingValueText : undefined
-                                        }
-                                        ariaLabel={item.title}
-                                    />
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
-                    <div className={BLOCK}>
-                        <h3 className="typo-title-m-bold text-foreground">좁은 폭 (cells)</h3>
-                        <p className="typo-body-l-regular text-label-foreground">
-                            그래프는 최소 폭(576px)을 지키고 그래프만 가로로 넘깁니다. 범례는 제자리에서 줄바꿈됩니다.
-                        </p>
+                </GuideSubBlock>
+                <GuideSubBlock
+                    title="로딩"
+                    description={
+                        <>
+                            이 컴포넌트에는 <code>isLoading</code> 이 없습니다.
+                            <br />
+                            값을 기다리는 동안 같은 자리에 <code>ChartSkeleton type=&quot;grouped-column&quot;</code> 을
+                            둡니다.
+                        </>
+                    }
+                >
+                    <div className="grid gap-6 xl:grid-cols-2">
+                        <ChartSkeleton type="grouped-column" label="최근 3개년 재무 현황을 불러오는 중입니다." />
                         <GroupedColumnChart
                             variant="cells"
                             showTooltip={false}
                             data={GROUPED_COLUMN_DATA}
                             series={REPORT_SERIES}
                             showValueLabels
-                            ariaLabel="좁은 폭"
-                            className="max-w-80"
+                            ariaLabel="최근 3개년 재무 현황 항목별 연도 비교 (불러온 뒤)"
                         />
                     </div>
-                    <div className={BLOCK}>
-                        <h3 className="typo-title-m-bold text-foreground">로딩</h3>
-                        <p className="typo-body-l-regular text-label-foreground">
-                            이 컴포넌트에는 <code>isLoading</code> 이 없습니다. 값을 기다리는 동안 같은 자리에{' '}
-                            <code>ChartSkeleton type=&quot;grouped-column&quot;</code> 을 둡니다.
-                        </p>
-                        <div className="grid gap-6 xl:grid-cols-2">
-                            <ChartSkeleton type="grouped-column" label="최근 3개년 재무 현황을 불러오는 중입니다." />
-                            <GroupedColumnChart
-                                variant="cells"
-                                showTooltip={false}
-                                data={GROUPED_COLUMN_DATA}
-                                series={REPORT_SERIES}
-                                showValueLabels
-                                ariaLabel="최근 3개년 재무 현황 항목별 연도 비교"
-                            />
-                        </div>
-                    </div>
-                </div>
-            </section>
-        </BaseCard>
+                </GuideSubBlock>
+            </GuideSubBlockGroup>
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="gcc-choice" className="flex flex-col gap-6">
-                <div className={SECTION_HEAD}>
-                    <h2 id="gcc-choice" className="typo-h4-bold">
-                        컴포넌트 선택
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">비교할 값의 짜임으로 고릅니다.</p>
-                </div>
-                <Table caption="막대 차트 선택 기준" columns={CHOICE_COLUMNS} rows={CHOICE_ROWS} size="md" />
-            </section>
-        </BaseCard>
+        <GuideSection
+            name="데이터 연결"
+            description={
+                <>
+                    API 의 연도 목록으로 <code>series</code> 를, 항목 행으로 <code>data</code> 를 만듭니다.
+                    <br />
+                    계열 색은 <code>var(--ds-…)</code> 단계 변수로 넘깁니다(다크에서 단계가 반사됩니다).
+                </>
+            }
+        >
+            <CodeBlock code={DATA_CODE} language="tsx" copyLabel="데이터 연결 코드 복사" />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="gcc-a11y" className="flex flex-col gap-6">
-                <div className={SECTION_HEAD}>
-                    <h2 id="gcc-a11y" className="typo-h4-bold">
-                        접근성
-                    </h2>
-                </div>
-                <ul className="typo-body-l-regular text-label-foreground flex list-disc flex-col gap-2 pl-5">
-                    <li>
-                        그림은 <code>role=&quot;img&quot;</code> 와 <code>ariaLabel</code> 로 이름을 갖고, 같은 값이
-                        숨김 표(<code>caption</code> · <code>th scope</code>)로 들어 있어 스크린리더가 표로
-                        읽습니다[5.1.1].
-                    </li>
-                    <li>
-                        값이 툴팁에만 있지 않도록 <code>showValueLabels</code> 를 켭니다. 툴팁은 마우스 보조입니다.
-                    </li>
-                    <li>계열은 색과 함께 범례 이름으로 구분합니다[5.3.1]. 범례를 끄면 다른 곳에 이름을 둡니다.</li>
-                    <li>
-                        움직이는 시점은{' '}
-                        <Link href="/component-guide/chart-reveal" className={LINK_CLASS}>
-                            ChartReveal
-                        </Link>{' '}
-                        규칙을 따르고, 동작 줄이기 설정이면 움직이지 않습니다[6.3.1].
-                    </li>
-                    <li>
-                        recharts 키보드 탐색 층(<code>accessibilityLayer</code>)은 끕니다. 값은 숨김 표가 읽어
-                        줍니다[8.1.1].
-                    </li>
-                </ul>
-            </section>
-        </BaseCard>
+        <GuideSection name="컴포넌트 선택" description="비교할 값의 짜임으로 고릅니다.">
+            <Table caption="막대 차트 선택 기준" columns={CHOICE_COLUMNS} rows={CHOICE_ROWS} size="md" />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="gcc-props" className="flex flex-col gap-6">
-                <div className={SECTION_HEAD}>
-                    <h2 id="gcc-props" className="typo-h4-bold">
-                        Props API
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        <code>data</code> · <code>series</code> · <code>ariaLabel</code> 이 필수입니다.
-                    </p>
-                </div>
-                <PropsTable items={PROPS_ITEMS} caption="GroupedColumnChart Props 목록" />
-                <LicenseNotice libraries={[RECHARTS_LICENSE]} />
-            </section>
-        </BaseCard>
+        <GuideSection name="접근성">
+            <GuideBulletList items={A11Y_ITEMS} />
+        </GuideSection>
+
+        <GuideSection
+            name="Props API"
+            description={
+                <>
+                    <code>data</code> · <code>series</code> · <code>ariaLabel</code> 이 필수입니다.
+                </>
+            }
+        >
+            <PropsTable items={PROPS_ITEMS} caption="GroupedColumnChart Props 목록" />
+            <LicenseNotice libraries={[RECHARTS_LICENSE]} />
+        </GuideSection>
     </GuidePageShell>
 )
 

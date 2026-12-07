@@ -2,17 +2,19 @@
 
 import type {Metadata} from 'next'
 import Link from 'next/link'
-import {BaseCard} from '@/components/composite/base-card'
 import {GradeScaleGaugeSkeleton} from '@/components/composite/grade-scale-gauge-skeleton'
 import CodeBlock from '@/components/custom/code-block'
 import {GradeScaleGauge, type GradeScaleGaugeProps, type GradeScaleItem} from '@/components/custom/grade-scale-gauge'
+import {GuideBulletList} from '@/components/custom/guide-lists'
 import GuidePageShell from '@/components/custom/guide-page-shell'
+import GuideSection from '@/components/custom/guide-section'
+import GuideSubBlock, {GuideSubBlockGroup} from '@/components/custom/guide-sub-block'
 import {LicenseNotice, type LicenseLink} from '@/components/custom/license-notice'
 import PropsTable from '@/components/custom/props-table'
 import {Table} from '@/components/custom/table'
 import {CASH_FLOW_GRADES_LOW_FIRST, cashFlowLevel} from '@/content/service/cash-flow-grades'
 
-export const metadata: Metadata = {title: '등급 척도 게이지 (GradeScaleGauge)'}
+export const metadata: Metadata = {title: 'GradeScaleGauge'}
 
 const LINK_CLASS = 'text-primary-strong underline underline-offset-4'
 
@@ -77,9 +79,9 @@ const DATA_CODE = `// 척도(grades) · 양 끝 이름은 등급표에서 만들
 // 등급 정의(아래 설명 상자)도 같은 표에서 찾습니다 — findCashFlowGrade(cashFlow.grade)?.definition.
 // 결산일자는 cashFlow.details 에서 이름으로 찾고, 없거나 비면 '-' 를 넘깁니다.
 <GradeScaleGauge
-  ariaLabel={\`현금흐름등급 \${cashFlow.grade}\`}
+  ariaLabel={\`현금흐름등급 \${cashFlow.grade || '-'}\`}
   grades={CASH_FLOW_SCALE}
-  current={cashFlow.grade}
+  current={cashFlow.grade || '-'}   // 받지 못하면 '-'
   description=""
   details={['결산일자'].map((label) => ({
     label,
@@ -127,7 +129,7 @@ const CHOICE_ROWS = [
                 SemicircleRatingGauge
             </Link>,
             '등급 + 채움 비율 + 날짜 목록',
-            '채움 비율을 직접 넘기고 원호 색은 파랑 하나입니다.',
+            '채움 비율(percentage)을 직접 넘기고 기준일 목록이 붙습니다.',
         ],
     },
 ] as const
@@ -169,7 +171,7 @@ const PROPS_ITEMS = [
         'GradeScaleGauge',
         'className · div props',
         '바깥 div 에 전달됩니다. children 은 받지 않습니다.',
-        '-',
+        'undefined',
         'HTMLAttributes',
     ],
     ['GradeScaleItem', 'label', '등급 이름입니다(예: CF4).', '-', 'string'],
@@ -178,34 +180,34 @@ const PROPS_ITEMS = [
         'GradeScaleItem',
         'foreground',
         '칸 글자 색(토큰 변수)입니다. 테마마다 칸 색이 바뀌면 글자 색도 함께 넘깁니다(예: var(--ds-cash-flow-cf-4-foreground)). isLightColor 보다 우선합니다.',
-        '-',
+        'undefined',
         'string',
     ],
     [
         'GradeScaleItem',
         'isLightColor',
         'foreground 가 없을 때 — 밝은 칸이면 흰 글자 대신 짙은 글자(grade-scale-chip-foreground)를 씁니다.',
-        'false',
+        'undefined (흰 글자)',
         'boolean',
     ],
     [
         'GradeScaleItem',
         'arcColor',
         '원호 색(토큰 변수)입니다. 주면 칸 색(color) 대신 원호에만 쓰고, arcGradientTo 와 짝이면 그라데이션의 시작 색입니다.',
-        'color',
+        'undefined (color 를 씀)',
         'string',
     ],
     [
         'GradeScaleItem',
         'arcGradientTo',
         '원호 그라데이션 끝 색(왼쪽 아래)입니다. 주지 않으면 단색 원호입니다(예: var(--ds-cash-flow-gauge-cf-1-to)).',
-        '-',
+        'undefined',
         'string',
     ],
     [
         'GradeScaleGaugeSkeleton',
         'label',
-        '불러오는 중에 스크린리더가 읽을 말입니다.',
+        '불러오는 중에 화면 낭독기가 읽을 말입니다.',
         "'등급을 불러오는 중입니다.'",
         'string',
     ],
@@ -219,7 +221,7 @@ const PROPS_ITEMS = [
     ],
 ] as const
 
-const SPECIAL_CASES: readonly {title: string; description: string; gauge: CaseProps}[] = [
+const VARIANT_CASES: readonly {title: string; description: string; gauge: CaseProps}[] = [
     {
         title: '날짜 줄 (details)',
         description:
@@ -227,15 +229,23 @@ const SPECIAL_CASES: readonly {title: string; description: string; gauge: CasePr
         gauge: {grades: CASH_FLOW_GRADES, current: 'CF4', ...SCALE_LABELS, details: SAMPLE_DETAILS},
     },
     {
-        title: '날짜 값 없음',
-        description: "결산일자를 받지 못한 경우 — 값 자리에 '-' 를 적습니다.",
-        gauge: {grades: CASH_FLOW_GRADES, current: 'CF5', ...SCALE_LABELS, details: [{label: '결산일자', value: '-'}]},
-    },
-    {
         title: '설명 글자 함께 (description)',
         description:
             "description 을 주지 않으면 등급 아래에 '현재 등급'을 적습니다. 다른 글자를 주면 그 글자를 적습니다. 등급 글자 높이는 같습니다.",
         gauge: {grades: CASH_FLOW_GRADES, current: 'CF4', ...SCALE_LABELS, description: '현재 등급'},
+    },
+    {
+        title: '척도 이름 없음',
+        description: 'lowLabel · highLabel · scaleLabel 을 모두 비우면 척도 줄을 그리지 않습니다.',
+        gauge: {grades: CASH_FLOW_GRADES, current: 'CF2', description: ''},
+    },
+]
+
+const SPECIAL_CASES: readonly {title: string; description: string; gauge: CaseProps}[] = [
+    {
+        title: '날짜 값 없음',
+        description: "결산일자를 받지 못한 경우 — 값 자리에 '-' 를 적습니다.",
+        gauge: {grades: CASH_FLOW_GRADES, current: 'CF5', ...SCALE_LABELS, details: [{label: '결산일자', value: '-'}]},
     },
     {
         title: '가장 낮은 등급',
@@ -287,11 +297,6 @@ const SPECIAL_CASES: readonly {title: string; description: string; gauge: CasePr
         },
     },
     {
-        title: '척도 이름 없음',
-        description: 'lowLabel · highLabel · scaleLabel 을 모두 비우면 척도 줄을 그리지 않습니다.',
-        gauge: {grades: CASH_FLOW_GRADES, current: 'CF2', description: ''},
-    },
-    {
         title: '긴 척도 이름',
         description: '가운데 띠보다 긴 이름은 말줄임표로 잘라 한 줄을 지킵니다.',
         gauge: {
@@ -305,172 +310,183 @@ const SPECIAL_CASES: readonly {title: string; description: string; gauge: CasePr
     },
 ]
 
+const DATA_ITEMS = [
+    <>
+        <code>grades</code> 는 낮은 등급부터 높은 등급 순서로 넘기고, <code>current</code> 에 그중 하나의{' '}
+        <code>label</code> 을 줍니다.
+        <br />
+        척도 · 양 끝 이름은 등급표에서 만들고, 서버에서는 현재 등급 코드만 받습니다.
+    </>,
+    <>
+        다크에서 칸 색이 바뀌면 글자 색도 함께 바뀌어야 하므로 <code>color</code> · <code>foreground</code> 를 둘 다{' '}
+        <code>var(--ds-*)</code> 토큰으로 넘깁니다.
+    </>,
+    <>
+        흰 글자 · 짙은 글자가 고정된 칸은 <code>var(--raw-*)</code> 로 색을 고정합니다(<code>isLightColor</code> 로 글자
+        색 선택)[PB-20].
+    </>,
+    <>
+        원호만 다른 색이 필요하면 <code>arcColor</code> · <code>arcGradientTo</code> 를 줍니다.
+        <br />
+        보고서 현금흐름등급은 라이트 그라데이션 · 다크 단색인 <code>cash-flow-gauge-cf-&lt;n&gt;</code> 토큰을 씁니다.
+    </>,
+    <>
+        등급 · 결산일자를 받지 못하면 사용처가 <code>&apos;-&apos;</code> 를 넘깁니다.
+    </>,
+]
+
+const A11Y_ITEMS = [
+    <>
+        원호는 <code>role=&quot;img&quot;</code> 와 <code>ariaLabel</code> 로 읽힙니다.
+        <br />칸 줄 · 척도 줄 · 원호 안 글자는 그림이라 읽지 않습니다[5.1.1].
+    </>,
+    <>
+        숨김 문단이 &apos;전체 N단계 중 낮은 쪽부터 M번째 등급&apos; 을 읽어 주므로 칸 색만으로 단계를 구분하지
+        않습니다[5.3.1].
+    </>,
+    <>
+        칸 글자 색은 칸 색과 짝인 <code>foreground</code> 토큰으로 넘겨 라이트 · 다크 모두 4.5:1 을 지킵니다[5.3.3].
+        <br />
+        원호 트랙은 <code>grade-scale-track</code> 이라 다크에서 어두운 칸 색도 묻히지 않습니다.
+    </>,
+    <>
+        등급 칸이 차례로 커지며 나타납니다. 움직이는 시점은{' '}
+        <Link href="/component-guide/chart-reveal" className={LINK_CLASS}>
+            ChartReveal
+        </Link>{' '}
+        규칙을 따르고, 동작 줄이기 설정이면 움직이지 않습니다[6.3.1].
+    </>,
+    <>
+        스켈레톤은 <code>role=&quot;status&quot;</code> 와 숨김 문구(<code>label</code>)로 불러오는 중임을 알립니다.
+    </>,
+]
+
 const GradeScaleGaugeGuidePage = () => (
     <GuidePageShell
-        title="등급 척도 게이지 (GradeScaleGauge)"
-        description="현재 등급을 원호로 보이고, 전체 등급을 낮은 것부터 높은 것까지 색 칸으로 늘어놓아 단계를 함께 보이는 게이지입니다. 원호 뼈대는 ArcGauge 가이드를 참고하세요."
+        title="GradeScaleGauge"
+        description="현재 등급을 원호로 보이고, 전체 등급을 낮은 것부터 높은 것까지 색 칸으로 늘어놓아 단계를 함께 보이는 게이지입니다."
+        related={[
+            '/component-guide/arc-gauge',
+            '/component-guide/grade-arc-gauge',
+            '/component-guide/semicircle-rating-gauge',
+            '/component-guide/chart-reveal',
+        ]}
     >
-        <BaseCard>
-            <section aria-labelledby="gsg-basic" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="gsg-basic" className="typo-h4-bold">
-                        기본 사용
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        <code>grades</code> 는 낮은 등급부터 순서대로 넘기고 <code>current</code> 에 그중 하나의{' '}
-                        <code>label</code> 을 줍니다. 원호의 채움 색은 현재 등급 칸의 색이며, 칸 폭은 등급 수만큼 똑같이
-                        나뉩니다. 보고서 현금흐름등급처럼 원호 안에 설명 없이 등급과 결산일자만 둘 때는{' '}
-                        <code>description=&quot;&quot;</code> 와 <code>details</code> 를 줍니다.
-                    </p>
-                </div>
-                <div className="border-subtle-3 bg-card flex max-w-147 min-w-0 flex-col gap-6 rounded-sm border p-6">
-                    <GradeScaleGauge
-                        ariaLabel="현금흐름등급 CF4"
-                        grades={CASH_FLOW_GRADES}
-                        current="CF4"
-                        {...SCALE_LABELS}
-                        details={SAMPLE_DETAILS}
-                    />
-                </div>
-                <CodeBlock code={USAGE_CODE} language="tsx" copyLabel="복사" />
-                <CodeBlock code={DATA_CODE} language="tsx" copyLabel="데이터 연결 코드 복사" />
-            </section>
-        </BaseCard>
+        <GuideSection
+            name="기본 사용"
+            description={
+                <>
+                    원호의 채움 길이는 (현재 등급 순번 ÷ 등급 수), 채움 색은 현재 등급 칸의 색입니다.
+                    <br />칸 폭은 등급 수만큼 똑같이 나뉩니다. 원호 뼈대는 ArcGauge(size md)입니다.
+                </>
+            }
+        >
+            <div className="border-subtle-3 bg-card flex max-w-147 min-w-0 flex-col gap-6 rounded-sm border p-6">
+                <GradeScaleGauge
+                    ariaLabel="현금흐름등급 CF4"
+                    grades={CASH_FLOW_GRADES}
+                    current="CF4"
+                    {...SCALE_LABELS}
+                    details={SAMPLE_DETAILS}
+                />
+            </div>
+            <CodeBlock code={USAGE_CODE} language="tsx" copyLabel="복사" />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="gsg-variants" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="gsg-variants" className="typo-h4-bold">
-                        등급과 상태 예시
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        받은 값은 그대로 넘기면 되고 아래 경우는 컴포넌트가 처리합니다.
-                    </p>
-                </div>
-                <div className="border-subtle-3 divide-subtle-3 flex flex-col divide-y border-t">
-                    <div className="flex flex-col gap-4 py-8 last:pb-0">
-                        <h3 className="typo-title-m-bold text-foreground">등급별 (current)</h3>
-                        <p className="typo-body-l-regular text-label-foreground">
-                            여섯 단계를 차례로 현재 등급으로 둔 모습입니다. 채움 길이와 색이 함께 바뀝니다.
-                        </p>
-                        <ul className="grid list-none gap-6 xl:grid-cols-2">
-                            {CASH_FLOW_GRADES.map((grade) => (
-                                <li key={grade.label} className="flex min-w-0 flex-col gap-2">
-                                    <p className="typo-body-xl-bold text-foreground">{grade.label}</p>
-                                    <GradeScaleGauge
-                                        ariaLabel={`현금흐름등급 ${grade.label}`}
-                                        grades={CASH_FLOW_GRADES}
-                                        current={grade.label}
-                                        {...SCALE_LABELS}
-                                    />
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
+        <GuideSection
+            name="변형"
+            description="원호 안 글자(description · details)와 척도 줄(lowLabel · highLabel · scaleLabel)을 고를 수 있습니다."
+        >
+            <ul className="grid list-none gap-6 xl:grid-cols-2">
+                {VARIANT_CASES.map((item) => (
+                    <li key={item.title} className="flex min-w-0 flex-col gap-2">
+                        <h3 className="typo-body-xl-bold text-foreground">{item.title}</h3>
+                        <p className="typo-body-m-regular text-label-foreground">{item.description}</p>
+                        <GradeScaleGauge ariaLabel={`${item.title} ${item.gauge.current}`} {...item.gauge} />
+                    </li>
+                ))}
+            </ul>
+        </GuideSection>
 
-                    <div className="flex flex-col gap-4 py-8 last:pb-0">
-                        <h3 className="typo-title-m-bold text-foreground">특이 케이스</h3>
-                        <ul className="grid list-none gap-6 xl:grid-cols-2">
-                            {SPECIAL_CASES.map((item) => (
-                                <li key={item.title} className="flex min-w-0 flex-col gap-2">
-                                    <p className="typo-body-xl-bold text-foreground">{item.title}</p>
-                                    <p className="typo-body-m-regular text-label-foreground">{item.description}</p>
-                                    <GradeScaleGauge
-                                        ariaLabel={`${item.title} ${item.gauge.current}`}
-                                        {...item.gauge}
-                                    />
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
-
-                    <div className="flex flex-col gap-4 py-8 last:pb-0">
-                        <h3 className="typo-title-m-bold text-foreground">불러오는 중 (GradeScaleGaugeSkeleton)</h3>
-                        <p className="typo-body-l-regular text-label-foreground">
-                            원호 · 가운데 글자 · 칸 줄 · 척도 줄의 짜임과 높이가 같아 불러온 뒤 자리가 흔들리지
-                            않습니다.
-                        </p>
-                        <div className="grid gap-6 xl:grid-cols-2">
-                            <div className="flex min-w-0 flex-col gap-2">
-                                <p className="typo-body-xl-bold text-foreground">불러오는 중</p>
-                                <GradeScaleGaugeSkeleton
-                                    label="현금흐름등급을 불러오는 중입니다."
-                                    hasDescription={false}
-                                />
-                            </div>
-                            <div className="flex min-w-0 flex-col gap-2">
-                                <p className="typo-body-xl-bold text-foreground">불러온 뒤</p>
+        <GuideSection name="상태" description="받은 값은 그대로 넘기면 되고 아래 경우는 컴포넌트가 처리합니다.">
+            <GuideSubBlockGroup>
+                <GuideSubBlock
+                    title="등급별 (current)"
+                    description="여섯 단계를 차례로 현재 등급으로 둔 모습입니다. 채움 길이와 색이 함께 바뀝니다."
+                >
+                    <ul className="grid list-none gap-6 xl:grid-cols-2">
+                        {CASH_FLOW_GRADES.map((grade) => (
+                            <li key={grade.label} className="flex min-w-0 flex-col gap-2">
+                                <h4 className="typo-body-xl-bold text-foreground">{grade.label}</h4>
                                 <GradeScaleGauge
-                                    ariaLabel="현금흐름등급 CF4"
+                                    ariaLabel={`현금흐름등급 ${grade.label}`}
                                     grades={CASH_FLOW_GRADES}
-                                    current="CF4"
+                                    current={grade.label}
                                     {...SCALE_LABELS}
                                 />
-                            </div>
+                            </li>
+                        ))}
+                    </ul>
+                </GuideSubBlock>
+                <GuideSubBlock title="데이터에 따라">
+                    <ul className="grid list-none gap-6 xl:grid-cols-2">
+                        {SPECIAL_CASES.map((item) => (
+                            <li key={item.title} className="flex min-w-0 flex-col gap-2">
+                                <h4 className="typo-body-xl-bold text-foreground">{item.title}</h4>
+                                <p className="typo-body-m-regular text-label-foreground">{item.description}</p>
+                                <GradeScaleGauge ariaLabel={`${item.title} ${item.gauge.current}`} {...item.gauge} />
+                            </li>
+                        ))}
+                    </ul>
+                </GuideSubBlock>
+                <GuideSubBlock
+                    title="불러오는 중 (GradeScaleGaugeSkeleton)"
+                    description="원호 · 가운데 글자 · 칸 줄 · 척도 줄의 짜임과 높이가 같아 불러온 뒤 자리가 흔들리지 않습니다."
+                >
+                    <div className="grid gap-6 xl:grid-cols-2">
+                        <div className="flex min-w-0 flex-col gap-2">
+                            <h4 className="typo-body-xl-bold text-foreground">불러오는 중</h4>
+                            <GradeScaleGaugeSkeleton label="현금흐름등급을 불러오는 중입니다." hasDescription={false} />
                         </div>
-                        <CodeBlock code={LOADING_CODE} language="tsx" copyLabel="로딩 코드 복사" />
+                        <div className="flex min-w-0 flex-col gap-2">
+                            <h4 className="typo-body-xl-bold text-foreground">불러온 뒤</h4>
+                            <GradeScaleGauge
+                                ariaLabel="현금흐름등급 CF4"
+                                grades={CASH_FLOW_GRADES}
+                                current="CF4"
+                                {...SCALE_LABELS}
+                            />
+                        </div>
                     </div>
-                </div>
-            </section>
-        </BaseCard>
+                    <CodeBlock code={LOADING_CODE} language="tsx" copyLabel="로딩 코드 복사" />
+                </GuideSubBlock>
+            </GuideSubBlockGroup>
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="gsg-choice" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="gsg-choice" className="typo-h4-bold">
-                        컴포넌트 선택
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        등급 척도(전체 단계)를 함께 보여야 하는지로 고릅니다.
-                    </p>
-                </div>
-                <Table caption="등급 게이지 선택 기준" columns={CHOICE_COLUMNS} rows={CHOICE_ROWS} size="md" />
-            </section>
-        </BaseCard>
+        <GuideSection name="데이터 연결">
+            <GuideBulletList items={DATA_ITEMS} />
+            <CodeBlock code={DATA_CODE} language="tsx" copyLabel="데이터 연결 코드 복사" />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="gsg-a11y" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="gsg-a11y" className="typo-h4-bold">
-                        접근성
-                    </h2>
-                </div>
-                <ul className="typo-body-l-regular text-label-foreground flex list-disc flex-col gap-2 pl-5">
-                    <li>
-                        원호는 <code>role=&quot;img&quot;</code> 와 <code>ariaLabel</code> 로 읽히고, 칸 줄과 척도 줄은
-                        그림이라 읽지 않습니다[5.1.1].
-                    </li>
-                    <li>
-                        숨김 문단이 &apos;전체 N단계 중 낮은 쪽부터 M번째 등급&apos;을 읽어 주므로 칸 색만으로 단계를
-                        구분하지 않습니다[5.3.1].
-                    </li>
-                    <li>
-                        칸 글자 색은 칸 색과 짝인 <code>foreground</code> 토큰으로 넘겨 라이트 · 다크 모두 본문 대비
-                        4.5:1 을 지킵니다[5.3.3]. 원호 트랙은 <code>grade-scale-track</code> 이라 다크에서 어두운 칸
-                        색도 묻히지 않습니다.
-                    </li>
-                    <li>
-                        단계 칩이 차례로 커지며 나타납니다(<code>--animate-chart-*</code> · 0.6초). 움직이는 시점은{' '}
-                        <Link href="/component-guide/chart-reveal" className={LINK_CLASS}>
-                            ChartReveal
-                        </Link>{' '}
-                        규칙을 따르고, 동작 줄이기 설정이면 움직이지 않습니다[6.3.1].
-                    </li>
-                </ul>
-            </section>
-        </BaseCard>
+        <GuideSection name="컴포넌트 선택" description="등급 척도(전체 단계)를 함께 보여야 하는지로 고릅니다.">
+            <Table caption="등급 게이지 선택 기준" columns={CHOICE_COLUMNS} rows={CHOICE_ROWS} size="md" />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="gsg-props" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="gsg-props" className="typo-h4-bold">
-                        Props API
-                    </h2>
-                </div>
-                <PropsTable items={PROPS_ITEMS} caption="GradeScaleGauge Props 목록" />
-                <LicenseNotice libraries={[RECHARTS_LICENSE]} />
-            </section>
-        </BaseCard>
+        <GuideSection name="접근성">
+            <GuideBulletList items={A11Y_ITEMS} />
+        </GuideSection>
+
+        <GuideSection
+            name="Props API"
+            description={
+                <>
+                    <code>ariaLabel</code> · <code>grades</code> · <code>current</code> 가 필수입니다.
+                </>
+            }
+        >
+            <PropsTable items={PROPS_ITEMS} caption="GradeScaleGauge · GradeScaleGaugeSkeleton Props 목록" />
+            <LicenseNotice libraries={[RECHARTS_LICENSE]} />
+        </GuideSection>
     </GuidePageShell>
 )
 

@@ -1,15 +1,17 @@
 import type {ReactNode} from 'react'
 import type {Metadata} from 'next'
-import {Check, TriangleAlert, X} from 'lucide-react'
-import {BaseCard} from '@/components/composite/base-card'
+import Link from 'next/link'
+import {TriangleAlert} from 'lucide-react'
 import {Alert, AlertDescription} from '@/components/ui/alert'
-import {Badge} from '@/components/ui/badge'
 import CopyChip from '@/components/custom/copy-chip'
+import {GuideBulletList, GuideStepList} from '@/components/custom/guide-lists'
 import GuidePageShell from '@/components/custom/guide-page-shell'
+import GuideSection from '@/components/custom/guide-section'
+import GuideSubBlock, {GuideSubBlockGroup} from '@/components/custom/guide-sub-block'
 import {Table} from '@/components/custom/table'
 import tokens from '@tokens'
 
-export const metadata: Metadata = {title: '색상 (Semantic)'}
+export const metadata: Metadata = {title: '색상 (Color)'}
 
 // 각 슬롯에서 '실제로 쓰는' 대표 유틸리티 하나만 노출한다 — bg-/text-/border- 를 다 나열하면
 // text-background 처럼 안 쓰는 조합까지 보여 헷갈리기 때문. 유형별로:
@@ -28,12 +30,14 @@ const TEXT_TONE_SLOTS = new Set([
     'placeholder',
     'primary-strong',
     'badge-solid-fg',
+    'avatar-foreground',
+    'avatar-org-foreground',
     'calendar-sunday',
     'calendar-saturday',
     'select-selected-foreground',
 ])
 // 이름은 -border 지만 테두리가 아니라 1px 면(구분선·진행 레일)으로 그리는 슬롯 — 실제 사용처가 bg- 다.
-const LINE_SURFACE_SLOTS = new Set(['main-intro-border', 'menu-overlay-border'])
+const LINE_SURFACE_SLOTS = new Set(['menu-overlay-border'])
 const utilClasses = (name: string): string[] => {
     if (name === 'scroll-thumb' || name === 'scroll-track') return [`var(--ds-${name})`]
     if (LINE_SURFACE_SLOTS.has(name)) return [`bg-${name}`]
@@ -50,7 +54,7 @@ const utilClasses = (name: string): string[] => {
 const primitive: Record<string, Record<string, string>> = tokens.primitive
 const common: Record<string, string> = tokens.common
 const extra: Record<string, string> = tokens.extra
-type SemanticValue = {light: string; dark: string; mainpage: string}
+type SemanticValue = {light: string; dark: string}
 const semantic: Record<string, SemanticValue> = tokens.semantic
 
 // 투명 값(alpha) 뒤에 깔 체커보드 (토큰 뷰어 인라인 var 은 PB-12 허용).
@@ -66,27 +70,24 @@ const rawColor = (ref: string): string => {
         return `rgba(${hue === 'black' ? '0, 0, 0' : '255, 255, 255'}, ${Number(step) / 100})`
     }
     if (hue === 'common') return common[step]
-    return hue === 'extra' ? extra[step] : primitive[hue][step]
+    if (hue === 'extra') return extra[step]
+    // 팔레트 칸이 다른 칸을 가리키면('blue.500') 가리킨 칸의 hex 를 쓴다(한 단계만).
+    const cell = primitive[hue][step]
+    return cell.startsWith('#') ? cell : rawColor(cell)
 }
 
 // tokens.json 에 명시된 테마별 참조를 색상값으로 해석한다.
-const resolveModes = (val: SemanticValue): {light: string; dark: string; mainpage: string} => {
-    return {light: rawColor(val.light), dark: rawColor(val.dark), mainpage: rawColor(val.mainpage)}
+const resolveModes = (val: SemanticValue): {light: string; dark: string} => {
+    return {light: rawColor(val.light), dark: rawColor(val.dark)}
 }
 
-// tokens.json 에 명시된 light / dark / mainpage primitive 참조를 그대로 표기한다.
+// tokens.json 에 명시된 light / dark primitive 참조를 그대로 표기한다.
 const refLabel = (val: SemanticValue): string => {
-    return `${val.light} / ${val.dark} / ${val.mainpage}`
+    return `${val.light} / ${val.dark}`
 }
 
-// 표기용 rgba 문자열 — hex 는 변환, 이미 rgba(alpha)면 그대로.
-const toRgbaText = (color: string): string => {
-    if (!color.startsWith('#')) return color
-    const r = parseInt(color.slice(1, 3), 16)
-    const g = parseInt(color.slice(3, 5), 16)
-    const b = parseInt(color.slice(5, 7), 16)
-    return `rgba(${r}, ${g}, ${b}, 1)`
-}
+// 표기 — hex 는 tokens.json · 디자인 원본과 같게 대문자 hex, 반투명(alpha)은 rgba 그대로.
+const colorText = (color: string): string => (color.startsWith('#') ? color.toUpperCase() : color)
 
 // '현재' 칸 배경 유틸리티 클래스 — Tailwind 는 className 에 리터럴로 등장하는 클래스명만 스캔하므로
 // `bg-${name}` 처럼 동적으로 조합하면 생성되지 않는다. semantic 슬롯 전부를 리터럴로 나열하며, 키 타입이
@@ -138,7 +139,6 @@ const LIVE_SWATCH_CLASS: Record<keyof typeof tokens.semantic, string> = {
     'status-evaluated': 'bg-status-evaluated',
     'primary-subtle': 'bg-primary-subtle',
     'action-check-halo': 'bg-action-check-halo',
-    'action-fill-hover': 'bg-action-fill-hover',
     border: 'bg-border',
     'subtle-1': 'bg-subtle-1',
     'subtle-2': 'bg-subtle-2',
@@ -240,43 +240,15 @@ const LIVE_SWATCH_CLASS: Record<keyof typeof tokens.semantic, string> = {
     'icon-solid-subtle-foreground': 'bg-icon-solid-subtle-foreground',
     'icon-solid-error': 'bg-icon-solid-error',
     'accent-subtle': 'bg-accent-subtle',
-    'surface-subtle': 'bg-surface-subtle',
-    'panel-subtle': 'bg-panel-subtle',
-    'panel-raised': 'bg-panel-raised',
     'panel-inset': 'bg-panel-inset',
-    'model-icon-surface': 'bg-model-icon-surface',
-    'icon-surface-raised': 'bg-icon-surface-raised',
-    'service-accent-green': 'bg-service-accent-green',
-    'service-hero-green-band': 'bg-service-hero-green-band',
-    'service-hero-green-glow-left': 'bg-service-hero-green-glow-left',
-    'service-hero-green-glow-right': 'bg-service-hero-green-glow-right',
-    'service-hero-navy-band': 'bg-service-hero-navy-band',
-    'service-hero-navy-glow-left': 'bg-service-hero-navy-glow-left',
-    'service-hero-navy-glow-right': 'bg-service-hero-navy-glow-right',
+    'panel-inset-border': 'bg-panel-inset-border',
+    'panel-inset-hover': 'bg-panel-inset-hover',
+    'surface-subtle': 'bg-surface-subtle',
     'search-glow-start': 'bg-search-glow-start',
     'search-glow-middle': 'bg-search-glow-middle',
     'search-glow-end': 'bg-search-glow-end',
     'service-intro-glow': 'bg-service-intro-glow',
     'service-intro-glow-soft': 'bg-service-intro-glow-soft',
-    'service-glass-border': 'bg-service-glass-border',
-    'service-hero-marker': 'bg-service-hero-marker',
-    'procedure-step-number': 'bg-procedure-step-number',
-    'rolling-accordion-surface': 'bg-rolling-accordion-surface',
-    'rolling-accordion-marker': 'bg-rolling-accordion-marker',
-    'platform-connector': 'bg-platform-connector',
-    'platform-icon-surface': 'bg-platform-icon-surface',
-    'platform-kbigx-source-icon-surface': 'bg-platform-kbigx-source-icon-surface',
-    'service-target-band': 'bg-service-target-band',
-    'chip-marquee-surface': 'bg-chip-marquee-surface',
-    'chip-marquee-border': 'bg-chip-marquee-border',
-    'chip-marquee-foreground': 'bg-chip-marquee-foreground',
-    'chip-marquee-hover': 'bg-chip-marquee-hover',
-    'chip-marquee-hover-border': 'bg-chip-marquee-hover-border',
-    'pill-tab-track': 'bg-pill-tab-track',
-    'pill-tab-active': 'bg-pill-tab-active',
-    'pill-tab-active-foreground': 'bg-pill-tab-active-foreground',
-    'brand-solid': 'bg-brand-solid',
-    'brand-solid-foreground': 'bg-brand-solid-foreground',
     'field-error-foreground': 'bg-field-error-foreground',
     'icon-interactive-hover': 'bg-icon-interactive-hover',
     'step-progress-inactive': 'bg-step-progress-inactive',
@@ -287,6 +259,63 @@ const LIVE_SWATCH_CLASS: Record<keyof typeof tokens.semantic, string> = {
     'segmented-active': 'bg-segmented-active',
     'segmented-solid-active': 'bg-segmented-solid-active',
     'segmented-solid-active-foreground': 'bg-segmented-solid-active-foreground',
+    'segmented-matte-track': 'bg-segmented-matte-track',
+    'segmented-matte-thumb': 'bg-segmented-matte-thumb',
+    'segmented-matte-foreground': 'bg-segmented-matte-foreground',
+    'segmented-matte-active-foreground': 'bg-segmented-matte-active-foreground',
+    'main-feature-success': 'bg-main-feature-success',
+    'main-feature-tint': 'bg-main-feature-tint',
+    'platform-scroll-highlight': 'bg-platform-scroll-highlight',
+    'platform-scroll-ghost': 'bg-platform-scroll-ghost',
+    'platform-scroll-gradient-from': 'bg-platform-scroll-gradient-from',
+    'platform-scroll-gradient-via': 'bg-platform-scroll-gradient-via',
+    'platform-scroll-gradient-to': 'bg-platform-scroll-gradient-to',
+    'platform-hero-title': 'bg-platform-hero-title',
+    'intro-visual-dark': 'bg-intro-visual-dark',
+    'intro-panel': 'bg-intro-panel',
+    'intro-panel-raised': 'bg-intro-panel-raised',
+    'intro-panel-tile': 'bg-intro-panel-tile',
+    'intro-visual-dark-glow': 'bg-intro-visual-dark-glow',
+    'intro-visual-dark-foreground': 'bg-intro-visual-dark-foreground',
+    'intro-cn-ink': 'bg-intro-cn-ink',
+    'intro-cn-ink-2': 'bg-intro-cn-ink-2',
+    'intro-cn-sub': 'bg-intro-cn-sub',
+    'intro-cn-point': 'bg-intro-cn-point',
+    'intro-cn-text': 'bg-intro-cn-text',
+    'intro-cn-tint': 'bg-intro-cn-tint',
+    'intro-bx-fan-1-from': 'bg-intro-bx-fan-1-from',
+    'intro-bx-fan-1-to': 'bg-intro-bx-fan-1-to',
+    'intro-bx-fan-2-from': 'bg-intro-bx-fan-2-from',
+    'intro-bx-fan-2-to': 'bg-intro-bx-fan-2-to',
+    'intro-bx-fan-3-from': 'bg-intro-bx-fan-3-from',
+    'intro-bx-fan-3-to': 'bg-intro-bx-fan-3-to',
+    'intro-bx-fan-4-from': 'bg-intro-bx-fan-4-from',
+    'intro-bx-fan-4-to': 'bg-intro-bx-fan-4-to',
+    'intro-bx-fan-5-from': 'bg-intro-bx-fan-5-from',
+    'intro-bx-fan-5-to': 'bg-intro-bx-fan-5-to',
+    'intro-te-icon-blue': 'bg-intro-te-icon-blue',
+    'intro-te-icon-navy': 'bg-intro-te-icon-navy',
+    'intro-te-icon-green': 'bg-intro-te-icon-green',
+    'intro-te-icon-foreground': 'bg-intro-te-icon-foreground',
+    'intro-te-strand-growth': 'bg-intro-te-strand-growth',
+    'intro-te-strand-value': 'bg-intro-te-strand-value',
+    'intro-te-chart-idle': 'bg-intro-te-chart-idle',
+    'intro-bx-badge-from': 'bg-intro-bx-badge-from',
+    'intro-bx-badge-to': 'bg-intro-bx-badge-to',
+    'intro-bx-badge-foreground': 'bg-intro-bx-badge-foreground',
+    'intro-bx-me': 'bg-intro-bx-me',
+    'intro-pe-pie-from': 'bg-intro-pe-pie-from',
+    'intro-pe-pie-to': 'bg-intro-pe-pie-to',
+    'intro-pe-pie-blue-light': 'bg-intro-pe-pie-blue-light',
+    'intro-pe-pie-blue': 'bg-intro-pe-pie-blue',
+    'intro-pe-pie-blue-deep': 'bg-intro-pe-pie-blue-deep',
+    'intro-bx-fan-gauge-from': 'bg-intro-bx-fan-gauge-from',
+    'intro-bx-fan-gauge-to': 'bg-intro-bx-fan-gauge-to',
+    'intro-bx-doc-gauge-from': 'bg-intro-bx-doc-gauge-from',
+    'intro-bx-doc-gauge-to': 'bg-intro-bx-doc-gauge-to',
+    'intro-bx-fan-label': 'bg-intro-bx-fan-label',
+    'intro-bx-fan-label-ink': 'bg-intro-bx-fan-label-ink',
+    'intro-bx-fan-bar': 'bg-intro-bx-fan-bar',
     'pagination-active': 'bg-pagination-active',
     'pagination-active-foreground': 'bg-pagination-active-foreground',
     'tab-pill-active': 'bg-tab-pill-active',
@@ -294,30 +323,60 @@ const LIVE_SWATCH_CLASS: Record<keyof typeof tokens.semantic, string> = {
     'select-selected-foreground': 'bg-select-selected-foreground',
     'calendar-sunday': 'bg-calendar-sunday',
     'calendar-saturday': 'bg-calendar-saturday',
-    'main-accent': 'bg-main-accent',
-    'main-accent-bright': 'bg-main-accent-bright',
-    'main-intro-surface': 'bg-main-intro-surface',
+    'main-gallery-tech-from': 'bg-main-gallery-tech-from',
+    'main-gallery-tech-to': 'bg-main-gallery-tech-to',
+    'main-gallery-patent-from': 'bg-main-gallery-patent-from',
+    'main-gallery-patent-to': 'bg-main-gallery-patent-to',
+    'main-gallery-bigx-from': 'bg-main-gallery-bigx-from',
+    'main-gallery-bigx-to': 'bg-main-gallery-bigx-to',
+    'main-gallery-carbon-from': 'bg-main-gallery-carbon-from',
+    'main-gallery-carbon-to': 'bg-main-gallery-carbon-to',
+    'main-gallery-tile': 'bg-main-gallery-tile',
+    'main-gallery-title-accent': 'bg-main-gallery-title-accent',
+    'main-gallery-title-pale': 'bg-main-gallery-title-pale',
+    'main-cta-float': 'bg-main-cta-float',
+    'main-strong': 'bg-main-strong',
+    'main-cta-float-shadow': 'bg-main-cta-float-shadow',
+    'main-select-tech': 'bg-main-select-tech',
+    'main-select-bigx': 'bg-main-select-bigx',
+    'main-select-carbon': 'bg-main-select-carbon',
+    'main-select-tech-to': 'bg-main-select-tech-to',
+    'main-select-bigx-to': 'bg-main-select-bigx-to',
+    'main-select-carbon-to': 'bg-main-select-carbon-to',
+    'main-select-go-foreground': 'bg-main-select-go-foreground',
+    'main-select-next-carbon': 'bg-main-select-next-carbon',
+    'main-select-foreground': 'bg-main-select-foreground',
+    'main-night': 'bg-main-night',
+    'main-footer': 'bg-main-footer',
+    'main-wave-line': 'bg-main-wave-line',
+    'main-wave-accent': 'bg-main-wave-accent',
+    'main-box-tint': 'bg-main-box-tint',
+    'main-feature-page': 'bg-main-feature-page',
+    'main-feature-surface': 'bg-main-feature-surface',
+    'main-feature-raised': 'bg-main-feature-raised',
+    'main-feature-pane': 'bg-main-feature-pane',
+    'main-feature-row': 'bg-main-feature-row',
+    'main-feature-label': 'bg-main-feature-label',
+    'main-feature-line': 'bg-main-feature-line',
     'main-intro-foreground': 'bg-main-intro-foreground',
-    'main-intro-foreground-subtle': 'bg-main-intro-foreground-subtle',
-    'main-intro-accent': 'bg-main-intro-accent',
-    'main-intro-border': 'bg-main-intro-border',
-    'platform-banner': 'bg-platform-banner',
-    'platform-banner-foreground': 'bg-platform-banner-foreground',
-    'platform-hero-overlay': 'bg-platform-hero-overlay',
-    'platform-audience': 'bg-platform-audience',
-    'platform-carousel-nav-border': 'bg-platform-carousel-nav-border',
-    'platform-carousel-marker': 'bg-platform-carousel-marker',
-    'platform-kbigx-flow-surface': 'bg-platform-kbigx-flow-surface',
-    'platform-kbigx-flow-board': 'bg-platform-kbigx-flow-board',
-    'platform-kbigx-flow-source-border': 'bg-platform-kbigx-flow-source-border',
-    'platform-kbigx-flow-applicant': 'bg-platform-kbigx-flow-applicant',
-    'platform-kbigx-flow-applicant-foreground': 'bg-platform-kbigx-flow-applicant-foreground',
+    'main-service-name-idle': 'bg-main-service-name-idle',
+    'main-intro-shadow': 'bg-main-intro-shadow',
+    'main-intro-line': 'bg-main-intro-line',
+    'main-lapbase-top': 'bg-main-lapbase-top',
+    'main-lapbase-upper': 'bg-main-lapbase-upper',
+    'main-lapbase-lower': 'bg-main-lapbase-lower',
+    'main-lapbase-bottom': 'bg-main-lapbase-bottom',
+    'main-lapbase-groove': 'bg-main-lapbase-groove',
+    'main-lapbase-groove-glow': 'bg-main-lapbase-groove-glow',
+    'main-lapbase-edge': 'bg-main-lapbase-edge',
+    'main-lapbase-shade': 'bg-main-lapbase-shade',
+    'main-lapbase-foot': 'bg-main-lapbase-foot',
     'menu-overlay': 'bg-menu-overlay',
     'menu-overlay-foreground': 'bg-menu-overlay-foreground',
     'menu-overlay-foreground-subtle': 'bg-menu-overlay-foreground-subtle',
-    'menu-overlay-accent': 'bg-menu-overlay-accent',
     'menu-overlay-border': 'bg-menu-overlay-border',
     'header-nav-indicator': 'bg-header-nav-indicator',
+    'header-border': 'bg-header-border',
     'cta-surface': 'bg-cta-surface',
     'pastel-info': 'bg-pastel-info',
     'pastel-info-foreground': 'bg-pastel-info-foreground',
@@ -335,6 +394,10 @@ const LIVE_SWATCH_CLASS: Record<keyof typeof tokens.semantic, string> = {
     'pastel-neutral-foreground': 'bg-pastel-neutral-foreground',
     'pastel-navy': 'bg-pastel-navy',
     'pastel-navy-foreground': 'bg-pastel-navy-foreground',
+    avatar: 'bg-avatar',
+    'avatar-foreground': 'bg-avatar-foreground',
+    'avatar-org': 'bg-avatar-org',
+    'avatar-org-foreground': 'bg-avatar-org-foreground',
     'badge-solid-info': 'bg-badge-solid-info',
     'badge-solid-success': 'bg-badge-solid-success',
     'badge-solid-warning': 'bg-badge-solid-warning',
@@ -401,7 +464,7 @@ const ModeSwatch = ({color}: {color: string}) => (
         >
             <span className="absolute inset-0" style={{background: color}} />
         </span>
-        <span className="text-muted-foreground font-mono whitespace-nowrap">{toRgbaText(color)}</span>
+        <span className="text-muted-foreground font-mono whitespace-nowrap">{colorText(color)}</span>
     </span>
 )
 
@@ -448,7 +511,7 @@ const STANDARD_SLOTS = new Set([
 // 컴포넌트 전용 레시피 토큰은 일반 색 슬롯이 아니라 특정 컴포넌트 내부에서만 쓰는 값이라
 // 표준·커스텀 슬롯 표에서 제외하고 하단의 레시피 표에 모아 노출한다.
 const isComponentRecipe = (n: string): boolean =>
-    /^(action-check|alert|button|checkbox|radio|badge|number-badge|chip|file-upload|icon|grade-scale|model-card|rank-bar|rating-marker|selectable-card|step-progress|segmented)-/.test(
+    /^(action-check|alert|avatar|button|checkbox|radio|badge|number-badge|chip|file-upload|icon|grade-scale|model-card|rank-bar|rating-marker|selectable-card|step-progress|segmented|round-arrow)-/.test(
         n,
     )
 
@@ -481,41 +544,12 @@ const CUSTOM_GROUPS: Group[] = [
     // 카드 안에 한 단계 들어간 옅은 면 — 공지 상세의 첨부파일 줄처럼 흰 카드 위 영역을 구분한다.
     {name: 'surface-subtle', match: (n) => n === 'surface-subtle'},
     {
-        name: 'panel-subtle / panel-raised / panel-inset',
-        match: (n) => n === 'panel-subtle' || n === 'panel-raised' || n === 'panel-inset',
+        name: 'panel-inset / -border / -hover (옅은 회색 면 · 그 위 알약 버튼 테두리 · hover 면 — 헤더 계정 메뉴 남은 시간 카드 · 시간연장 · 로그인 버튼)',
+        match: (n) => n.startsWith('panel-inset'),
     },
-    {
-        name: 'model-icon-surface / icon-surface-raised',
-        match: (n) => n === 'model-icon-surface' || n === 'icon-surface-raised',
-    },
-    {name: 'service-accent-green', match: (n) => n === 'service-accent-green'},
-    {name: 'service-hero-green (띠 / 번진 원)', match: (n) => n.startsWith('service-hero-green-')},
-    {name: 'service-hero-navy (띠 / 번진 원)', match: (n) => n.startsWith('service-hero-navy-')},
     {name: 'service-intro-glow (K-BIGx 소개 띠 그림 뒤 원)', match: (n) => n.startsWith('service-intro-glow')},
     {name: 'search-glow (검색 카드 테두리 글로우)', match: (n) => n.startsWith('search-glow-')},
-    {name: 'service-glass-border (소개 히어로 안내 카드 테두리)', match: (n) => n === 'service-glass-border'},
-    {name: 'service-hero-marker (소개 히어로 카드 목록 점)', match: (n) => n === 'service-hero-marker'},
-    {name: 'procedure-step-number (절차 단계 번호 면)', match: (n) => n === 'procedure-step-number'},
-    {name: 'rolling-accordion-surface (자동 롤링 아코디언 판)', match: (n) => n === 'rolling-accordion-surface'},
-    {name: 'rolling-accordion-marker (자동 롤링 아코디언 목록 점)', match: (n) => n === 'rolling-accordion-marker'},
-    {name: 'platform-connector (소개 화면 연결선 · 화살표)', match: (n) => n === 'platform-connector'},
-    {
-        name: 'platform-icon-surface (K-BIGx 소개 아이콘 칸)',
-        match: (n) => n === 'platform-icon-surface' || n === 'platform-kbigx-source-icon-surface',
-    },
-    {
-        name: 'service-target-band / chip-marquee (면 / 테두리 / 글자)',
-        match: (n) => n === 'service-target-band' || n.startsWith('chip-marquee-'),
-    },
-    {
-        name: 'pill-tab (트랙 / 고른 면 / 글자)',
-        match: (n) => n.startsWith('pill-tab-'),
-    },
-    {
-        name: 'brand-solid / brand-solid-foreground',
-        match: (n) => n === 'brand-solid' || n === 'brand-solid-foreground',
-    },
-    // 토스트 면은 디자인이 테마와 무관하게 한 벌(반투명 검정 + 흰 글자 + 초록 체크 원)이라 세 테마 값이 모두 같다.
+    // 토스트 면은 디자인이 테마와 무관하게 한 벌(반투명 검정 + 흰 글자 + 초록 체크 원)이라 라이트 · 다크 값이 같다.
     {
         name: 'toast / toast-foreground / toast-icon',
         match: (n) => n === 'toast' || n === 'toast-foreground' || n === 'toast-icon',
@@ -580,11 +614,11 @@ const CUSTOM_GROUPS: Group[] = [
     // 조회 목록의 진행 상태 글자색 — 라이트는 단계 팔레트 밖 값이라 extra.azure, 다크는 blue.300 을 가리킨다.
     {name: 'status-evaluated (평가완료)', match: (n) => n === 'status-evaluated'},
     {name: 'scroll-thumb / scroll-track', match: (n) => n === 'scroll-thumb' || n === 'scroll-track'},
-    {name: 'main-accent / main-accent-bright', match: (n) => n.startsWith('main-accent')},
-    {name: 'main-intro (메인 2섹션)', match: (n) => n.startsWith('main-intro-')},
-    {name: 'platform-* (플랫폼 소개)', match: (n) => n.startsWith('platform-')},
+    // 등급 게이지 · 점수 막대(SemicircleRatingGauge · ScoreScaleBar · ArcGauge)의 등급별 그라데이션과 빈 트랙.
+    {name: 'gauge-* (등급 게이지 · 점수 막대)', match: (n) => n.startsWith('gauge-')},
     {name: 'menu-overlay (서비스 헤더 전체 메뉴)', match: (n) => n.startsWith('menu-overlay')},
     {name: 'header-nav-indicator (헤더 GNB 현재 위치)', match: (n) => n === 'header-nav-indicator'},
+    {name: 'header-border (스크롤한 헤더 아래 선)', match: (n) => n === 'header-border'},
     {name: 'pagination', match: (n) => n.startsWith('pagination-')},
     {name: 'calendar (일요일 / 토요일)', match: (n) => n.startsWith('calendar-')},
     {name: 'select-selected-foreground', match: (n) => n === 'select-selected-foreground'},
@@ -595,8 +629,23 @@ const CUSTOM_GROUPS: Group[] = [
         match: (n) => n === 'tab-pill-active' || n === 'tab-pill-active-foreground',
     },
     {name: 'cta-surface', match: (n) => n === 'cta-surface'},
-    {name: 'action-fill-hover', match: (n) => n === 'action-fill-hover'},
     {name: '기타', match: () => true}, // 안전망 — 위에서 안 잡힌 커스텀 슬롯이 있으면 여기로.
+]
+
+// 메인 홈 · 소개 화면 전용 — 타이포그래피 · 모서리 가이드의 '전용' 구획과 같은 구분이다(기업 · 기관 같은 화면).
+const isScreenToken = (n: string): boolean => /^(main|platform|intro)-/.test(n)
+const SCREEN_GROUPS: Group[] = [
+    {name: '메인 홈 (main-*)', match: (n) => n.startsWith('main-')},
+    {name: '메인 홈 · 서비스 소개 공용 (platform-*)', match: (n) => n.startsWith('platform-')},
+    {
+        name: '서비스 소개 공용 (intro-visual-* · intro-panel-*)',
+        match: (n) => n.startsWith('intro-visual-') || n.startsWith('intro-panel'),
+    },
+    {name: '기술평가 소개 (intro-te-*)', match: (n) => n.startsWith('intro-te-')},
+    {name: '특허평가 소개 (intro-pe-*)', match: (n) => n.startsWith('intro-pe-')},
+    {name: 'K-BIGx 보고서 소개 (intro-bx-*)', match: (n) => n.startsWith('intro-bx-')},
+    {name: '탄소중립 소개 (intro-cn-*)', match: (n) => n.startsWith('intro-cn-')},
+    {name: '기타 소개 화면', match: () => true}, // 안전망 — 새 접두사가 생기면 여기로.
 ]
 
 // 각 슬롯은 '첫 매칭' 그룹 하나에만 속한다(catch-all 기타가 앞 그룹과 중복 수집하지 않도록).
@@ -610,7 +659,10 @@ const groupBy = (groups: Group[], entries: SemanticEntry[]) => {
 // 컴포넌트 레시피 토큰 제외 후, 표준/커스텀으로 나눠 각각 가족별 테이블로 묶는다.
 const shownEntries: SemanticEntry[] = Object.entries(semantic).filter(([name]) => !isComponentRecipe(name))
 const standardEntries = shownEntries.filter(([name]) => STANDARD_SLOTS.has(name))
-const customEntries = shownEntries.filter(([name]) => !STANDARD_SLOTS.has(name))
+const screenEntries = shownEntries.filter(([name]) => !STANDARD_SLOTS.has(name) && isScreenToken(name))
+const customEntries = shownEntries.filter(([name]) => !STANDARD_SLOTS.has(name) && !isScreenToken(name))
+const SCREEN_GROUPED = groupBy(SCREEN_GROUPS, screenEntries)
+const SCREEN_COUNT = screenEntries.length
 const STANDARD_GROUPED = groupBy(STANDARD_GROUPS, standardEntries)
 const CUSTOM_GROUPED = groupBy(CUSTOM_GROUPS, customEntries)
 const STANDARD_COUNT = standardEntries.length
@@ -621,8 +673,12 @@ const RECIPE_COUNT = recipeEntries.length
 const RECIPE_GROUPS: Group[] = [
     {name: 'Icon', match: (n) => n.startsWith('icon-')},
     {name: 'Badge', match: (n) => n.startsWith('badge-') || n.startsWith('number-badge-')},
+    // 헤더 계정 버튼의 이니셜 원 — 회원 유형(기업 · 기관)마다 면 색이 다르다.
+    {name: 'Header 계정 아바타', match: (n) => n === 'avatar' || n.startsWith('avatar-')},
     {name: 'Alert', match: (n) => n.startsWith('alert-')},
     {name: 'SegmentedControl', match: (n) => n.startsWith('segmented-')},
+    // 원형 화살표 링크의 반투명 면 · 안쪽 테두리(같은 색) — 라이트 black 5% → hover 12% · 다크 white 11% → 22%.
+    {name: 'RoundArrowLink (원형 화살표)', match: (n) => n.startsWith('round-arrow-')},
     {name: 'FileUpload', match: (n) => n.startsWith('file-upload-')},
     {name: 'EvaluationModelSelection (평가모형 카드)', match: (n) => n.startsWith('model-card-')},
     {name: 'DivergingRankChart (성장률 막대)', match: (n) => n.startsWith('rank-bar-')},
@@ -644,7 +700,6 @@ const SEMANTIC_TABLE_COLUMNS = [
     },
     {key: 'light', header: <span className="text-muted-foreground">라이트</span>, align: 'start'},
     {key: 'dark', header: <span className="text-muted-foreground">다크</span>, align: 'start'},
-    {key: 'mainpage', header: <span className="text-muted-foreground">메인페이지</span>, align: 'start'},
     {
         key: 'primitive',
         header: <span className="text-muted-foreground">참조 primitive</span>,
@@ -652,7 +707,7 @@ const SEMANTIC_TABLE_COLUMNS = [
     },
 ] as const
 
-// 그룹 하나 = 독립 테이블. 현재(라이브)·클래스(클릭 복사)·light·dark·mainpage·참조 primitive.
+// 그룹 하나 = 독립 테이블. 현재(라이브)·클래스(클릭 복사)·light·dark·참조 primitive.
 // usage: 이 슬롯(그룹)이 화면 어디에 쓰이는 색인지 간결한 사용처 설명(제목 아래 서브텍스트).
 // note: 특수 동작 부연(예: scroll 은 유틸리티가 아닌 이유).
 const SemanticTable = ({
@@ -666,13 +721,13 @@ const SemanticTable = ({
     usage?: ReactNode
     note?: ReactNode
 }) => (
-    <section className="border-border flex flex-col gap-4 border-b pb-8 last:border-b-0 last:pb-0">
-        <h3 className="typo-title-m-bold text-foreground">{title}</h3>
+    <div className="flex flex-col gap-3">
+        <h4 className="typo-body-xl-bold text-foreground">{title}</h4>
         {usage && <p className="typo-body-l-regular text-muted-foreground">{usage}</p>}
         {note && <p className="typo-body-l-regular text-muted-foreground">{note}</p>}
         <Table
             size="sm"
-            caption={`${title} 시맨틱 색상 토큰과 light·dark·mainpage 매핑`}
+            caption={`${title} 시맨틱 색상 토큰과 light·dark 매핑`}
             columns={SEMANTIC_TABLE_COLUMNS}
             rows={tokens.map(([name, val]) => {
                 const modes = resolveModes(val)
@@ -695,7 +750,6 @@ const SemanticTable = ({
                         </span>,
                         <ModeSwatch key="light" color={modes.light} />,
                         <ModeSwatch key="dark" color={modes.dark} />,
-                        <ModeSwatch key="mainpage" color={modes.mainpage} />,
                         <span key="primitive" className="text-muted-foreground font-mono whitespace-nowrap">
                             {refLabel(val)}
                         </span>,
@@ -703,7 +757,7 @@ const SemanticTable = ({
                 }
             })}
         />
-    </section>
+    </div>
 )
 
 // 그룹별 사용처 설명 — 각 시맨틱 슬롯이 화면 어디에 쓰이는 색인지 간결히. 채워진 그룹만 표기한다.
@@ -751,422 +805,333 @@ const GROUP_USAGE: Record<string, ReactNode> = {
     'scroll-thumb / scroll-track': (
         <>전역 스크롤바의 thumb와 track에 사용합니다. globals.css에서 CSS 변수로 직접 참조합니다.</>
     ),
-    'main-accent / main-accent-bright': (
+    '메인 홈 (main-*)': (
         <>
-            메인페이지의 포인트 그린입니다. main-accent는 활성 메뉴·인디케이터, main-accent-bright는 수치 강조에 씁니다.
+            feature 는 평가 · 분석 구획(page 바탕 · surface 카드 · raised 결과 칸), gallery 는 서비스 카드 4장
+            그라데이션, wave 는 데이터 물결 그림(WebGL 이 읽어 씀), box 는 데이터 상자가 줄어들 때 바깥 면, night 는
+            시작하기 · 푸터의 밤하늘, intro-foreground 는 어두운 구간의 흰 글자, service-name 은 히어로 서비스 목록의
+            접힌 이름(idle)과 마우스 · 키보드 초점(hover) 글자입니다. select 는 히어로 노트북 속 &apos;서비스 선택&apos;
+            카드 3장(tech · bigx · carbon 그라데이션 시작 · *-to 끝 · go-foreground 화살표 · 커서) · next-carbon 은
+            카드가 펼쳐져 바뀌어 가는 탄소중립 화면 바탕입니다.
         </>
     ),
-    'main-intro (메인 2섹션)': (
+    '메인 홈 · 서비스 소개 공용 (platform-*)': (
         <>
-            메인페이지 두 번째 섹션 전용입니다. surface는 섹션 배경, accent는 단계 번호·진행 표식, foreground는
-            제목·레이블, foreground-subtle은 본문, border는 진행 레일입니다. 세 테마 값이 같습니다.
+            scroll 은 강조 · 흐린 글자와 글자 채움 그라데이션, hero-title 은 큰 제목 글자, service 는 메인 홈 평가
+            카드의 그림자 · 빛남 색입니다.
         </>
     ),
-    'platform-* (플랫폼 소개)': (
+    '서비스 소개 공용 (intro-visual-* · intro-panel-*)': (
         <>
-            플랫폼 소개 화면 전용입니다. platform-banner 는 남색 소개 배너 바탕(사진을 못 불러와도 같은 띠로 보임),
-            -foreground 는 배너 글자, platform-hero-overlay 는 상단 대표 사진 위 어두운 막(60%)이자 사진 칸 바탕(사진을
-            못 불러와도 흰 글자가 읽힘)입니다. platform-audience 는 이용 대상 목록의 이용자 이름,
-            platform-carousel-nav-border 는 개요 카드 [이전] 버튼 테두리, platform-carousel-marker 는 고른 개요 카드의
-            설명 점입니다. platform-kbigx-flow-* 는 K-BIGx 보고서 소개 생성 흐름도의 판(surface 바깥 판 · 점선 묶음,
-            board 안쪽 판, source-border 점선, applicant 신청기업 칸 면 · 글자)입니다.
+            서비스 소개 4화면이 함께 쓰는 어두운 그림 판과 그 위 글자 · 번짐, 예시 그림 회색 판(intro-panel)과 그 위에
+            떠 있는 흰 칸 · 종이(intro-panel-raised), 그 칸 · 칩 안의 아이콘 원(intro-panel-tile)입니다.
+        </>
+    ),
+    '기술평가 소개 (intro-te-*)': <>모형 아이콘 칸 · 성장 · 가치 곡선 색입니다.</>,
+    '특허평가 소개 (intro-pe-*)': (
+        <>
+            세 조각 원의 회색 조각 그라데이션(위 · 아래)과 파랑 두 조각 색(밝은 · 기본 · 짙은)입니다. 파랑은 다크에서도
+            같은 색입니다.
+        </>
+    ),
+    'K-BIGx 보고서 소개 (intro-bx-*)': (
+        <>부채꼴 그림(카드 · 이름 글자 · 막대) · 게이지 · 배지 그라데이션 · 보고서 판의 우리 기업 막대입니다.</>
+    ),
+    '탄소중립 소개 (intro-cn-*)': (
+        <>
+            탄소중립 그림 무대의 글자 회색(ink · ink-2 · sub — 라이트는 예시 화면 값, 다크는 기존 글자 단계)과 초록
+            강조(선 · 점 · 글자) · 옅은 초록 면입니다. 02 뒤 번짐도 intro-cn-point 를 묽게 섞어 씁니다.
         </>
     ),
     'menu-overlay (서비스 헤더 전체 메뉴)': (
-        <>서비스 헤더의 햄버거 버튼으로 여는 전체 메뉴 전용입니다. Header 컴포넌트 안에서만 사용합니다.</>
+        <>헤더 면 · 전체 메뉴 · PC 메가 메뉴가 함께 쓰는 면입니다. Header 컴포넌트 안에서만 씁니다.</>
     ),
     'header-nav-indicator (헤더 GNB 현재 위치)': (
+        <>헤더 GNB 에서 현재 화면이 속한 메뉴 아래 강조선입니다. Header 컴포넌트 안에서만 씁니다.</>
+    ),
+    'header-border (스크롤한 헤더 아래 선)': (
         <>
-            서비스 헤더 GNB 에서 현재 화면이 속한 메뉴 아래에 긋는 강조선입니다. 라이트 blue.500, 다크 blue.300 이고,
-            메인페이지는 메인 강조색과 같은 mint.500 입니다. Header 컴포넌트 안에서만 사용합니다.
+            스크롤해 맨 위를 벗어난 헤더 아래의 옅은 선입니다. 메인 홈 첫 장면(영상 카드가 헤더에 붙은 동안)과 메가
+            메뉴가 열린 동안은 그리지 않습니다. Header 컴포넌트 안에서만 씁니다.
         </>
     ),
-    pagination: <>Pagination의 현재 페이지 면(navy)과 그 위 글자입니다. 세 테마 값이 같습니다.</>,
+    pagination: <>Pagination의 현재 페이지 면(navy)과 그 위 글자입니다. 라이트 · 다크 값이 같습니다.</>,
     'select-selected-foreground': <>Select·드롭다운에서 현재 선택된 옵션의 글자색입니다.</>,
     'popover / popover-foreground': (
         <>Popover·Dropdown·Select 목록처럼 화면 위에 뜨는 면과 그 안의 텍스트에 사용합니다.</>
     ),
     'chart-1~5': <>차트의 계열 색입니다. 계열 순서대로 1부터 사용합니다.</>,
     'page (서비스 페이지 본문 바탕)': (
-        <>
-            서비스 페이지 본문(main)과 헤더의 바탕입니다. 라이트는 흰색, 다크는 gray.900 이라 그 위의 카드(gray.800)와
-            구분됩니다.
-        </>
+        <>서비스 페이지 본문(main)과 헤더의 바탕입니다. 다크에서는 카드(card)보다 한 단계 어둡습니다.</>
     ),
     'field (입력 칸 바탕)': (
-        <>
-            Input · Textarea · Select · InputGroup · 첨부 파일 칸처럼 값을 입력하거나 고르는 칸의 바탕입니다. 다크는
-            gray.900 입니다.
-        </>
+        <>Input · Textarea · Select · InputGroup · 첨부 파일 칸처럼 값을 입력하거나 고르는 칸의 바탕입니다.</>
     ),
     'report-series-1~6 (K-BIGx 보고서 계열 색)': (
-        <>
-            K-BIGx 보고서 차트의 계열 색입니다(남색 · 파랑 · 보라 · 민트 · 주황 · 빨강). 다크는 각 색의 400 이라 다크
-            카드 위에서도 보입니다. 다른 화면의 차트는 chart-1~5 를 쓰므로 이 값을 바꿔도 영향이 없습니다.
-        </>
+        <>K-BIGx 보고서 차트의 계열 색입니다. 다른 화면의 차트는 chart-1~5 를 씁니다.</>
     ),
     'cash-flow-cf-1~6 · cash-flow-gauge-cf-1~6 · grade-scale-track (현금흐름등급 게이지)': (
         <>
-            현금흐름등급 게이지의 등급 칸 · 원호 색(cash-flow-cf-n)과 칸 글자 색(-foreground)입니다. 다크는 칸이 밝은
-            단계로 바뀌고 글자는 짙은 색이 됩니다(CF5 만 어두운 칸 + 밝은 글자). 원호는 cash-flow-gauge-cf-n-from/-to 로
-            따로 칠합니다 — 라이트는 혁신성장역량지수 게이지와 같은 2색 그라데이션, 다크는 칸 색과 같은 단색입니다.
-            grade-scale-track 은 원호의 빈 트랙으로, 다크에서 어두운 칸 색이 묻히지 않게 다른 게이지
-            트랙(gauge-track)보다 밝습니다.
+            현금흐름등급 게이지(GradeScaleGauge)의 등급 칸 · 글자(cash-flow-cf-n · -foreground), 원호
+            그라데이션(cash-flow-gauge-cf-n-from · -to), 빈 트랙(grade-scale-track)입니다.
         </>
     ),
     'credit-gauge-* (기업신용등급 게이지)': (
         <>
-            K-BIGx 웹 보고서 기업신용등급 게이지(SemicircleRatingGauge)의 등급 단계별 원호 색입니다. 단계는 우량 · 양호
-            · 보통 · 보통이하 · 낮음 · 매우낮음 · 위험 · 유보(prime ~ hold)이고 평가제외(NR)는 원호를 채우지 않습니다.
-            라이트는 from → to 2색 그라데이션, 다크는 from · to 가 같은 단색입니다. credit-gauge-track 은 빈 트랙(다크
-            gray.500)입니다.
+            기업신용등급 게이지(SemicircleRatingGauge)의 등급별 원호 그라데이션(prime ~ hold, from · to)과 빈
+            트랙(credit-gauge-track)입니다.
         </>
     ),
+    'gauge-* (등급 게이지 · 점수 막대)': (
+        <>등급 게이지 · 점수 막대의 등급별 그라데이션(excellent ~ weak, from · to)과 빈 트랙(gauge-track)입니다.</>
+    ),
     'donut-1~8 (비중 도넛 조각 색)': (
-        <>
-            비중 도넛(PercentageDonutChart)의 조각 · 범례 칩 색입니다. 진한 색부터 donut-1 ~ 8 이고, 항목 수가 적으면 이
-            중 몇 개만 씁니다(percentage-donut-colors.ts). 다크는 navy · blue 의 밝은 단계로 바뀌어 어두운 카드 위에서도
-            조각이 구분됩니다.
-        </>
+        <>비중 도넛(PercentageDonutChart)의 조각 · 범례 색입니다. 진한 색부터 1 ~ 8 을 씁니다.</>
     ),
     'sidebar (+ 세부 7)': (
         <>사이드바의 면·텍스트·활성 항목·테두리·포커스 링입니다. 본문과 다른 색 맥락을 갖도록 따로 둡니다.</>
     ),
+    'field-invalid (오류 입력 칸 바탕)': (
+        <>검사에 걸린 입력 칸의 바탕입니다(aria-invalid). 테두리는 destructive 를 씁니다.</>
+    ),
     'surface-subtle': (
         <>카드 안에서 한 단계 들어간 옅은 면입니다. 첨부파일 줄·모달 안내 상자처럼 흰 카드 위 영역을 구분합니다.</>
     ),
-    'panel-subtle / panel-raised / panel-inset': (
-        <>
-            panel-subtle 은 본문 바탕(page) 위에 바로 놓이는 옅은 회색 상자입니다. 라이트는 surface-subtle 과 같은
-            색이지만, 다크는 바탕(gray.900)보다 한 단계 밝은 gray.800 이라 바탕에 묻히지 않습니다. panel-raised 는 그
-            회색 상자 위에 다시 놓이는 흰 판입니다 — 다크에서는 한 단계 어두운 gray.900 으로 뒤집혀 회색 상자와
-            구분됩니다(흰 판 → 회색 칸 → 흰 칸처럼 번갈아 겹칠 때 두 토큰을 번갈아 씁니다). panel-inset 은 panel-subtle
-            판 위에 바로 놓이는 한 단계 진한 회색 묶음(라이트 gray.50 · 다크 gray.700)입니다. 롤링 아코디언 상자 ·
-            기술평가 모형 구조도.
-        </>
-    ),
-    'model-icon-surface / icon-surface-raised': (
-        <>
-            그림 아이콘(이미지)이 놓이는 칸입니다. 그림은 색을 바꿀 수 없어 다크에서도 밝은 navy.100 으로 두어 파랑
-            그림이 묻히지 않게 합니다. model-icon-surface 는 라이트도 옅은 남색 칸(기술평가 모형 구조도 머리 · 탄소중립
-            분석 기능)입니다. K-BIGx 소개는 다크 전용 그림이 있어 platform-icon-surface ·
-            platform-kbigx-source-icon-surface 를 씁니다.
-        </>
-    ),
-    'service-accent-green': (
-        <>
-            탄소중립 화면의 초록 강조 글자입니다 — 히어로 큰 제목 둘째 줄 · &apos;진단 시작하기&apos; 링크의 hover ·
-            포커스. 라이트는 mint.800, 다크는 밝은 mint.200 입니다.
-        </>
-    ),
-    'service-hero-green (띠 / 번진 원)': (
-        <>
-            플랫폼 소개 &gt; 탄소중립 히어로 띠(band)와 번진 원 두 개(glow-left · glow-right)입니다. 라이트는 green.100
-            · mint.100 · warning.50 이고, 다크는 짙은 초록 띠(success.900) 위에 왼쪽 mint.900 · 오른쪽 success.800 원이
-            은은하게 번집니다.
-        </>
-    ),
-    'service-hero-navy (띠 / 번진 원)': (
-        <>
-            플랫폼 소개 &gt; K-BIGx 보고서 히어로 띠(band)와 번진 원 두 개(glow-left · glow-right)입니다. 라이트는
-            navy.100 · blue.200 · purple.200 이고, 다크는 짙은 남색 띠(navy.800) 위에 왼쪽 blue.900 · 오른쪽 purple.900
-            원이 은은하게 번집니다.
-        </>
-    ),
-    'service-hero-marker (소개 히어로 카드 목록 점)': (
-        <>소개 화면 히어로 유리 카드의 목록 점입니다. 라이트 gray.500 · 다크 gray.100.</>
-    ),
     'service-intro-glow (K-BIGx 소개 띠 그림 뒤 원)': (
         <>
-            K-BIGx 보고서 소개 띠(ServiceIntroBanner hasIllustrationGlow)의 그림 뒤 원형 그라데이션입니다. 가운데
-            service-intro-glow → 28% service-intro-glow-soft → 72% 투명으로 번집니다(<code>bg-radial</code> from · via ·
-            to). 라이트 extra.ice · extra.glacier, 다크 extra.marine · extra.harbor — 연한 파랑을 화면 바탕 위에 얹었을
-            때 보이는 색입니다.
+            서비스 소개 띠(ServiceIntroBanner hasIllustrationGlow)의 그림 뒤 원형 번짐입니다(<code>bg-radial</code> from
+            · via).
         </>
     ),
     'search-glow (검색 카드 테두리 글로우)': (
         <>
-            검색 카드(SelectSearchForm hasGlow) 테두리를 도는 그라데이션 색입니다. start(extra.teal) →
-            middle(extra.sapphire) → end(extra.violet) → start 로 이어지고, 라이트 · 다크 값이 같습니다. 손으로 쓰는 CSS
-            (styles/select-search-form.css)에서 var(--ds-search-glow-*) 로 씁니다.
-        </>
-    ),
-    'service-glass-border (소개 히어로 안내 카드 테두리)': (
-        <>
-            플랫폼 소개 히어로의 반투명 안내 카드(ServiceGlassCard) 테두리입니다. 라이트는 흰색 90%, 다크는 흰색
-            25%입니다. K-BIGx 보고서 · 탄소중립 소개가 함께 씁니다.
-        </>
-    ),
-    'procedure-step-number (절차 단계 번호 면)': (
-        <>
-            절차 단계(ProcedureSteps)의 번호 칸 면입니다. 라이트는 gray.500, 다크는 밝은 gray.200 이고 번호 글자는
-            primary-foreground 입니다. K-BIGx 보고서 · 특허평가 · 탄소중립 소개가 함께 씁니다.
-        </>
-    ),
-    'rolling-accordion-marker (자동 롤링 아코디언 목록 점)': (
-        <>자동 롤링 아코디언 본문 목록의 점입니다. 라이트 gray.500 · 다크 gray.100.</>
-    ),
-    'platform-connector (소개 화면 연결선 · 화살표)': (
-        <>
-            절차 단계 화살표와 K-BIGx 구조도의 연결선 · 화살표 · 더하기 색입니다. 라이트 gray.500 · 다크 gray.100 이고,
-            선은 50% 로 씁니다.
-        </>
-    ),
-    'platform-icon-surface (K-BIGx 소개 아이콘 칸)': (
-        <>
-            K-BIGx 소개의 아이콘 칸입니다. 분석 기능 · 보고서 칸은 platform-icon-surface(라이트 navy.100 · 다크
-            navy.700), 구조도의 특허정보 · 기업정보 · LLM 칸은 platform-kbigx-source-icon-surface(라이트 흰색 · 다크
-            gray.800).
-        </>
-    ),
-    'rolling-accordion-surface (자동 롤링 아코디언 판)': (
-        <>
-            자동 롤링 아코디언(RollingAccordion)의 글 판입니다. 라이트는 panel-subtle 과 같은 gray.10, 다크는 페이지
-            바탕과 같은 gray.900 입니다. 기술평가 · K-BIGx 보고서 · 탄소중립 소개가 함께 씁니다.
-        </>
-    ),
-    'service-target-band / chip-marquee (면 / 테두리 / 글자)': (
-        <>
-            탄소중립 &apos;이런 기업에 적합합니다&apos; 띠(service-target-band)와 그 위 칩 마퀴(ChipMarquee)의 칩 면 ·
-            테두리 · 글자 · 마우스를 올린 면(hover)입니다. 라이트는 blue.50 띠 · blue.10 칩 · navy.200 테두리 · navy.600
-            글자 · navy.500 hover 입니다. 다크는 blue.900 띠 위에 navy.800 칩 · navy.500 테두리 · navy.300 글자이고,
-            hover 면은 navy.300 에 짙은 글자(primary-foreground)이며 테두리도 면과 같은 navy.300 이라 보이지
-            않습니다(hover-border — 라이트는 평소 테두리 navy.200 그대로).
-        </>
-    ),
-    'pill-tab (트랙 / 고른 면 / 글자)': (
-        <>
-            알약 전환 탭(theme/pill-tabs.variants.ts)의 트랙(track) · 고른 항목 면(active) ·
-            글자(active-foreground)입니다 — 플랫폼 소개 &gt; 탄소중립의 플랫폼 전환. 라이트는 트랙 green.50 · 고른 면
-            mint.800 · 흰 굵은 글자 입니다. 다크는 짙은 초록 트랙(green.900) 위에 같은 mint.800 고른 면 · gray.10
-            글자입니다.
-        </>
-    ),
-    'brand-solid / brand-solid-foreground': (
-        <>
-            흰 그림 아이콘이 얹히는 진한 파랑 면과 그 위 글자입니다(K-BIGx 흐름도 신청기업 칸). primary 는 다크에서 옅은
-            blue.300 으로 바뀌어 흰 그림이 사라지므로, 다크에서도 진한 blue.600 을 유지하고 글자는 늘 흰색입니다.
+            검색 카드(SelectSearchForm hasGlow) 테두리를 도는 그라데이션입니다. styles/select-search-form.css 에서{' '}
+            <code>var(--ds-search-glow-*)</code> 로 씁니다.
         </>
     ),
     'toast / toast-foreground / toast-icon': (
-        <>토스트의 면·글자·아이콘 원입니다. 테마와 무관하게 한 벌이라 세 테마 값이 같습니다.</>
+        <>토스트의 면·글자·아이콘 원입니다. 테마와 무관하게 한 벌이라 라이트 · 다크 값이 같습니다.</>
     ),
     'pastel (옅은 채움 배경 / 글자)': <>Badge의 solid-pastel과 등급 표가 공유하는 옅은 채움 면과 그 위 글자입니다.</>,
     'status-evaluated (평가완료)': <>조회 목록에서 평가완료 상태를 나타내는 글자색입니다.</>,
     'accent-subtle': <>게이지·비율 막대의 바탕, 옵션의 눌림 상태처럼 accent보다 한 단계 옅은 중립 면에 사용합니다.</>,
     'field-error-foreground': <>입력 필드 아래 오류 메시지의 글자색입니다.</>,
     'tab-pill-active / tab-pill-active-foreground': (
-        <>알약 모양 탭(Tabs)의 활성 탭 면과 그 위 글자입니다. 세 테마에서 같은 navy 값을 유지합니다.</>
+        <>알약 모양 탭(Tabs)의 활성 탭 면과 그 위 글자입니다. 라이트 · 다크 모두 같은 navy 값입니다.</>
     ),
     'cta-surface': <>화면 아래에 고정되는 CTA 줄(StepNavigation)의 반투명 면입니다.</>,
-    'action-fill-hover': <>메인페이지 서비스 카드의 [시작하기] 버튼에서 hover 때 좌에서 우로 채워지는 면입니다.</>,
     'calendar (일요일 / 토요일)': (
         <>달력 요일 헤더의 일요일·토요일 글자색입니다. 오류를 뜻하는 error·destructive와 구분해 씁니다.</>
     ),
 }
 
-// 색상(Semantic) — 프로젝트가 실제로 쓰는 시맨틱 토큰(--ds). 슬롯 가족별로 표를 나눈다.
-// 적용 규칙 카드 — 규칙마다 설명 · 사용 · 금지를 같은 자리에 둔다.
-const SEMANTIC_RULES = [
-    {
-        title: '역할 기반 클래스 사용',
-        description: '역할이 드러나는 클래스를 씁니다.',
-        use: 'bg-primary · bg-info',
-        avoid: 'bg-blue-500 · bg-info-500',
-    },
-    {
-        title: '배경과 전경 함께 적용',
-        description: '배경에 대응하는 전경색을 함께 써 대비를 유지합니다.',
-        use: 'bg-primary + text-primary-foreground',
-        avoid: '배경만 바꾸고 글자색은 그대로 두기',
-    },
-    {
-        title: '테마별 클래스 분기 금지',
-        description: '같은 클래스가 테마에 따라 값을 자동으로 바꿉니다.',
-        use: 'bg-surface (테마 공통)',
-        avoid: 'dark: 로 분기',
-    },
+// 적용 방식 — 슬롯 이름 끝이 어떤 클래스 접두사로 붙는지(표의 '클래스' 칸이 이 규칙을 따른다).
+const PREFIX_COLUMNS = [
+    {key: 'slot', header: '슬롯 이름', align: 'start', rowHeader: true},
+    {key: 'class', header: '붙이는 클래스', align: 'start'},
+    {key: 'example', header: '예', align: 'start', wrap: true},
 ] as const
 
-const SEMANTIC_THEMES = [
-    {selector: ':root · light', description: '테마 클래스가 없을 때의 기본값'},
-    {selector: '.dark', description: '다크 화면'},
-    {selector: '.mainpage', description: '메인페이지 전용'},
+const PREFIX_ROWS = [
+    {key: 'fg', cells: ['…-foreground · foreground', 'text-', 'text-foreground · text-primary-foreground']},
+    {
+        key: 'border',
+        cells: ['border · …-border · subtle-1~3 · input · control', 'border-', 'border-subtle-3 · border-control'],
+    },
+    {key: 'ring', cells: ['ring · …-ring', 'ring-', 'ring-ring']},
+    {key: 'bg', cells: ['그 밖의 면', 'bg-', 'bg-card · bg-field · bg-primary']},
+    {key: 'var', cells: ['scroll-thumb · scroll-track', 'var(--ds-…)', 'CSS 에서만 씁니다(유틸리티 없음)']},
 ] as const
+
+const THEME_COLUMNS = [
+    {key: 'selector', header: '선택자', align: 'start', rowHeader: true},
+    {key: 'description', header: '적용되는 곳', align: 'start', wrap: true},
+] as const
+
+const THEME_ROWS = [
+    {key: 'light', cells: [<code key="selector">:root · .light</code>, '테마 클래스가 없을 때의 기본값']},
+    {key: 'dark', cells: [<code key="selector">.dark</code>, '다크 화면']},
+] as const
+
+const RULE_ITEMS = [
+    <>
+        색 이름이 아니라 역할로 고릅니다. <code>bg-primary</code> · <code>text-error</code> 를 쓰고{' '}
+        <code>bg-blue-500</code> 같은 팔레트 클래스는 쓰지 않습니다.
+    </>,
+    <>
+        표준 슬롯으로 표현할 수 있으면 표준 슬롯을 먼저 씁니다.
+        <br />
+        없을 때만 프로젝트 공용 슬롯을 씁니다.
+    </>,
+    <>
+        배경을 바꾸면 짝이 되는 글자색도 함께 씁니다. 예: <code>bg-primary</code> + <code>text-primary-foreground</code>
+    </>,
+    <>
+        <code>dark:</code> 로 색을 다시 나누지 않습니다. 같은 클래스가 테마에 따라 값을 바꿉니다.
+    </>,
+    <>
+        영역 일부에 <code>.light</code> · <code>.dark</code> 를 붙이지 않습니다.
+        <br />
+        다른 색이 필요하면 <code>sidebar-*</code> 처럼 전용 슬롯을 만듭니다.
+    </>,
+    <>
+        메인 홈 · 소개 화면 전용 슬롯과 컴포넌트 전용 슬롯은 다른 화면에서 가져다 쓰지 않습니다.
+        <br />
+        컴포넌트 색은 그 컴포넌트의 variant · prop 으로 바꿉니다.
+    </>,
+    <>
+        차트처럼 색을 값으로 넘길 때는 <code>var(--ds-…)</code> 를 씁니다. <code>var(--raw-…)</code> 는 다크에서 바뀌지
+        않습니다.
+    </>,
+] as const
+
+const CHANGE_STEPS = [
+    {
+        command: 'tokens.json',
+        description: (
+            <>
+                <code>semantic</code> 에 <code>{'{light, dark}'}</code> 를 둘 다 적습니다. 값이 같아도 생략하지
+                않습니다.
+            </>
+        ),
+    },
+    {
+        command: 'yarn tokens',
+        description: <>CSS 를 다시 만듭니다. 표준 슬롯이 빠지거나 다크 대비가 부족하면 여기서 멈춥니다.</>,
+    },
+    {
+        command: '이 문서',
+        description: (
+            <>
+                새 슬롯이면 <code>LIVE_SWATCH_CLASS</code> 에 추가합니다(빠지면 typecheck 실패). 표 묶음 · 설명도 함께
+                적습니다.
+            </>
+        ),
+    },
+    {command: 'yarn verify', description: <>전체 검사를 통과시킵니다. 라이트 대비는 명도 대비 확인 문서에서 봅니다.</>},
+] as const
+
+// 묶음 하나 = 표 하나. 슬롯 가족별로 나눈 표를 차례로 그린다.
+const SemanticTableList = ({groups, usage}: {groups: {name: string; tokens: SemanticEntry[]}[]; usage?: boolean}) => (
+    <div className="flex flex-col gap-8">
+        {groups.map((group) => (
+            <SemanticTable
+                key={group.name}
+                title={group.name}
+                tokens={group.tokens}
+                usage={usage ? GROUP_USAGE[group.name] : undefined}
+            />
+        ))}
+    </div>
+)
 
 const SemanticColorGuidePage = () => (
     <GuidePageShell
-        title="색상 (Semantic)"
-        description={
-            <>
-                같은 역할의 색상 클래스를 light·dark·mainpage 세 테마에서 일관되게 사용하는 방법과 테마별 매핑을
-                확인합니다.
-            </>
-        }
+        title="색상 (Color)"
+        description="화면에 쓰는 역할별 색 클래스입니다. 같은 클래스가 라이트 · 다크에서 값만 바꿉니다."
+        related={['/component-guide/color', '/component-guide/contrast-check']}
     >
-        <div className="flex flex-col gap-12">
-            <BaseCard>
-                <section aria-labelledby="semantic-rule" className="flex flex-col gap-6">
-                    <div className="flex flex-col gap-2">
-                        <h2 id="semantic-rule" className="typo-h4-bold text-foreground">
-                            시맨틱 색상 적용 방식
-                        </h2>
-                        <p className="typo-body-l-regular text-label-foreground">
-                            색 값이나 단계가 아니라 UI 에서 맡는 역할로 클래스를 고릅니다.
-                        </p>
-                    </div>
+        <GuideSection
+            name="적용 방식"
+            description={
+                <>
+                    색 값이 아니라 UI 에서 맡는 역할로 클래스를 고릅니다.
+                    <br />
+                    원시 색 단계는{' '}
+                    <Link href="/component-guide/color" className="text-primary-strong underline underline-offset-4">
+                        색상 (Color) 원시값
+                    </Link>
+                    에 있습니다.
+                </>
+            }
+        >
+            <GuideSubBlockGroup>
+                <GuideSubBlock title="만들어지는 흐름">
+                    <p className="border-primary/30 bg-primary-subtle text-foreground overflow-x-auto rounded-sm border p-5 text-center font-mono text-sm font-semibold">
+                        tokens.json semantic {'{light, dark}'} → yarn tokens → --ds-&lt;슬롯&gt; → bg- · text- · border-
+                    </p>
+                </GuideSubBlock>
+                <GuideSubBlock
+                    title="테마"
+                    description="라이트 · 다크는 이름과 개수가 같은 슬롯을 한 벌씩 갖고, 값만 다릅니다."
+                >
+                    <Table size="md" caption="테마 선택자" columns={THEME_COLUMNS} rows={THEME_ROWS} />
+                    {/* 예외는 목록 끝에 묻히지 않게 따로 떼어 경고 상자로 세운다. */}
+                    <Alert variant="outline" color="warning">
+                        <TriangleAlert aria-hidden="true" />
+                        <AlertDescription>
+                            <strong>예외</strong> — 평가결과 · 특허 등급 리포트와 메인 공지 팝업은 늘 라이트라 그 영역
+                            뿌리에 <code className="font-mono font-bold">.light</code> 를 한 번 붙입니다.
+                        </AlertDescription>
+                    </Alert>
+                </GuideSubBlock>
+                <GuideSubBlock
+                    title="클래스 접두사"
+                    description="슬롯 이름 끝을 보고 접두사를 붙입니다. 아래 표의 '클래스' 칸은 실제로 쓰는 조합 하나만 보입니다."
+                >
+                    <Table size="md" caption="슬롯 이름별 클래스 접두사" columns={PREFIX_COLUMNS} rows={PREFIX_ROWS} />
+                </GuideSubBlock>
+            </GuideSubBlockGroup>
+        </GuideSection>
 
-                    {/* 규칙마다 같은 자리에 같은 항목(설명 · 사용 · 금지)을 둔다. */}
-                    <div className="grid gap-4 md:grid-cols-3">
-                        {SEMANTIC_RULES.map((rule) => (
-                            <div
-                                key={rule.title}
-                                className="border-foreground-subtle/30 bg-pastel-neutral/40 flex flex-col gap-3 rounded-sm border p-5"
-                            >
-                                <h3 className="typo-body-xl-bold text-foreground">{rule.title}</h3>
-                                <p className="text-label-foreground">{rule.description}</p>
-                                <dl className="border-subtle-3 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 border-t pt-3">
-                                    {/* 색만으로 가르지 않도록 글자(사용 · 금지)와 아이콘을 함께 둔다[5.3.1]. */}
-                                    <dt>
-                                        <Badge variant="solid-pastel" color="success" size="sm">
-                                            <Check aria-hidden="true" />
-                                            사용
-                                        </Badge>
-                                    </dt>
-                                    <dd className="text-label-foreground self-center font-mono text-sm">{rule.use}</dd>
-                                    <dt>
-                                        <Badge variant="solid-pastel" color="error" size="sm">
-                                            <X aria-hidden="true" />
-                                            금지
-                                        </Badge>
-                                    </dt>
-                                    <dd className="text-label-foreground self-center font-mono text-sm">
-                                        {rule.avoid}
-                                    </dd>
-                                </dl>
-                            </div>
-                        ))}
-                    </div>
-
-                    <div className="border-subtle-3 flex flex-col gap-4 border-t pt-6">
-                        <div className="flex flex-col gap-2">
-                            <h3 className="typo-title-m-bold text-foreground">테마별 동일 토큰 세트</h3>
-                            <p className="typo-body-l-regular text-label-foreground">
-                                light · dark · mainpage 세 테마는 이름과 개수가 같은 토큰 한 벌씩을 갖고, 값만 다릅니다.
-                            </p>
-                        </div>
-                        <div className="grid gap-4 md:grid-cols-3">
-                            {SEMANTIC_THEMES.map((theme) => (
-                                <div
-                                    key={theme.selector}
-                                    className="border-foreground-subtle/30 bg-pastel-neutral/40 flex flex-col gap-1 rounded-sm border p-5"
-                                >
-                                    <code className="typo-body-xl-bold text-foreground font-mono">
-                                        {theme.selector}
-                                    </code>
-                                    <p className="text-label-foreground">{theme.description}</p>
-                                </div>
-                            ))}
-                        </div>
-                        <ul className="text-label-foreground flex list-disc flex-col gap-2 pl-5">
-                            <li>
-                                토큰을 추가할 때는 <code className="text-foreground font-mono">tokens.json</code>에 세
-                                테마 값을 모두 적습니다. 값이 같아도 생략하지 않습니다.
-                            </li>
-                            <li>
-                                특정 영역만 다른 색이 필요하면 <code className="text-foreground font-mono">.light</code>
-                                ·<code className="text-foreground font-mono">.dark</code>를 부분 적용하지 말고{' '}
-                                <code className="text-foreground font-mono">sidebar-*</code>처럼 전용 토큰을 만듭니다.
-                            </li>
-                        </ul>
-                        {/* 예외는 목록 끝에 묻히지 않게 따로 떼어 경고 상자로 세운다. */}
-                        <Alert variant="outline" color="warning">
-                            <TriangleAlert aria-hidden="true" />
-                            <AlertDescription>
-                                <strong>예외</strong> — 인쇄용 리포트와 메인 공지 팝업처럼 영역 전체가 늘 라이트여야
-                                하면 그 영역 뿌리에 <code className="font-mono font-bold">.light</code>를 한 번
-                                적용합니다.
-                            </AlertDescription>
-                        </Alert>
-                    </div>
-                </section>
-            </BaseCard>
-
-            {/* ① shadcn 표준 슬롯 체계 — 두 섹션 제목은 같은 위계(h2)라 표준/커스텀이 한눈에 구분된다. */}
-            <BaseCard>
-                <section aria-labelledby="std-slots" className="flex flex-col gap-8">
-                    <div className="flex flex-col gap-1">
-                        <h2 id="std-slots" className="typo-h4-bold text-foreground">
-                            shadcn 표준 슬롯{' '}
-                            <span className="text-muted-foreground font-normal">({STANDARD_COUNT}개)</span>
-                        </h2>
-                        <p className="typo-body-l-regular text-muted-foreground">
-                            shadcn primitive와 공통 UI에서 사용하는 기본 역할입니다. 컴포넌트를 추가할 때 먼저 이
-                            슬롯으로 표현할 수 있는지 확인합니다. 슬롯 이름은{' '}
+        <GuideSection
+            name="단계 (서비스 화면 공용)"
+            description={<>&lsquo;현재&rsquo; 칸은 지금 테마의 실제 색입니다. 클래스 칩을 누르면 이름이 복사됩니다.</>}
+        >
+            <GuideSubBlockGroup>
+                <GuideSubBlock
+                    title={`shadcn 표준 슬롯 · ${STANDARD_COUNT}개`}
+                    description={
+                        <>
+                            shadcn 컴포넌트가 쓰는 기본 역할입니다. 이름은{' '}
                             <a
                                 href="https://ui.shadcn.com/docs/theming"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="text-primary-strong underline underline-offset-2"
+                                className="text-primary-strong underline underline-offset-4"
                             >
                                 theming 문서
+                                <span className="sr-only"> (새 창에서 열림)</span>
                             </a>
-                            를 따릅니다.
-                        </p>
-                    </div>
-                    {STANDARD_GROUPED.map((group) => (
-                        <SemanticTable
-                            key={group.name}
-                            title={group.name}
-                            tokens={group.tokens}
-                            usage={GROUP_USAGE[group.name]}
-                        />
-                    ))}
-                </section>
-            </BaseCard>
+                            를 따르고, 바꾸거나 지우지 않습니다.
+                        </>
+                    }
+                >
+                    <SemanticTableList groups={STANDARD_GROUPED} usage />
+                </GuideSubBlock>
+                <GuideSubBlock
+                    title={`프로젝트 공용 슬롯 · ${CUSTOM_COUNT}개`}
+                    description="표준 슬롯에 없는 역할(보조 글자 · 입력 칸 · 컨트롤 · 상태 · 차트 등)입니다. 여러 서비스 화면이 함께 씁니다."
+                >
+                    <SemanticTableList groups={CUSTOM_GROUPED} usage />
+                </GuideSubBlock>
+            </GuideSubBlockGroup>
+        </GuideSection>
 
-            {/* ② 프로젝트 커스텀 슬롯 — 표준에 없는 프로젝트 확장. */}
-            <BaseCard>
-                <section aria-labelledby="custom-slots" className="flex flex-col gap-8">
-                    <div className="flex flex-col gap-1">
-                        <h2 id="custom-slots" className="typo-h4-bold text-foreground">
-                            프로젝트 커스텀 슬롯{' '}
-                            <span className="text-muted-foreground font-normal">({CUSTOM_COUNT}개)</span>
-                        </h2>
-                        <p className="typo-body-l-regular text-muted-foreground">
-                            보조 텍스트·표면·컨트롤·상태처럼 여러 화면에서 공유하는 프로젝트 역할입니다. 표준 슬롯으로
-                            의미를 표현할 수 없을 때만 사용합니다.
-                        </p>
-                    </div>
-                    {CUSTOM_GROUPED.map((group) => (
-                        <SemanticTable
-                            key={group.name}
-                            title={group.name}
-                            tokens={group.tokens}
-                            usage={GROUP_USAGE[group.name]}
-                        />
-                    ))}
-                </section>
-            </BaseCard>
+        <GuideSection name="전용 값">
+            <GuideSubBlockGroup>
+                <GuideSubBlock
+                    title={`메인 홈 · 소개 화면 · ${SCREEN_COUNT}개`}
+                    description="메인 홈 · 서비스 소개(기업 · 기관 같은 화면)의 그림 · 연출 색입니다. 적힌 화면에서만 씁니다."
+                >
+                    <SemanticTableList groups={SCREEN_GROUPED} usage />
+                </GuideSubBlock>
+                <GuideSubBlock
+                    title={`컴포넌트 전용 · ${RECIPE_COUNT}개`}
+                    description="표 제목의 컴포넌트 안에서만 씁니다. 화면에서는 그 컴포넌트의 variant · prop 을 씁니다."
+                >
+                    <SemanticTableList groups={RECIPE_GROUPED} />
+                </GuideSubBlock>
+            </GuideSubBlockGroup>
+        </GuideSection>
 
-            <BaseCard>
-                <section aria-labelledby="component-recipes" className="flex flex-col gap-8">
-                    <div className="flex flex-col gap-1">
-                        <h2 id="component-recipes" className="typo-h4-bold text-foreground">
-                            컴포넌트 전용 레시피 토큰{' '}
-                            <span className="text-muted-foreground font-normal">({RECIPE_COUNT}개)</span>
-                        </h2>
-                        <p className="typo-body-l-regular text-muted-foreground">
-                            특정 컴포넌트 내부 구현에서만 사용합니다. 화면에서는 이 토큰을 직접 조합하지 말고 해당
-                            컴포넌트의 variant·prop을 사용합니다.
-                        </p>
-                    </div>
-                    {RECIPE_GROUPED.map((group) => (
-                        <SemanticTable key={group.name} title={group.name} tokens={group.tokens} />
-                    ))}
-                </section>
-            </BaseCard>
-        </div>
+        <GuideSection name="사용 규칙">
+            <GuideBulletList items={RULE_ITEMS} />
+        </GuideSection>
+
+        <GuideSection name="바꾸는 법">
+            <GuideStepList steps={CHANGE_STEPS} />
+        </GuideSection>
     </GuidePageShell>
 )
 

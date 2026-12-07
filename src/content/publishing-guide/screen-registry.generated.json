@@ -5,15 +5,15 @@
             "key": "corp-home",
             "implemented": true,
             "implementationStatus": "in-progress",
-            "version": "v3.3.0",
-            "isCurrent": false
+            "version": "v3.5.7",
+            "isCurrent": true
         },
         {
             "key": "corp-home-technology-evaluation-model-selection",
             "implemented": true,
             "implementationStatus": "in-progress",
-            "version": "v3.3.9",
-            "isCurrent": false
+            "version": "v3.5.7",
+            "isCurrent": true
         },
         {
             "key": "corp-home-technology-evaluation-model-selection-tech-index",
@@ -26,78 +26,78 @@
             "key": "corp-full-menu",
             "implemented": true,
             "implementationStatus": "in-progress",
-            "version": "v3.3.0",
-            "isCurrent": false
+            "version": "v3.5.7",
+            "isCurrent": true
         },
         {
             "key": "corp-auth",
             "implemented": true,
             "implementationStatus": "in-progress",
-            "version": "v3.4.9",
-            "isCurrent": false
+            "version": "v3.5.7",
+            "isCurrent": true
         },
         {
             "key": "corp-auth-find-account",
             "implemented": true,
             "implementationStatus": "in-progress",
-            "version": "v3.3.4",
-            "isCurrent": false
+            "version": "v3.5.7",
+            "isCurrent": true
         },
         {
             "key": "corp-auth-agency-signup-guide",
             "implemented": true,
             "implementationStatus": "in-progress",
-            "version": "v3.3.4",
-            "isCurrent": false
+            "version": "v3.5.7",
+            "isCurrent": true
         },
         {
             "key": "corp-guide",
             "implemented": true,
             "implementationStatus": "in-progress",
-            "version": "v3.3.9",
-            "isCurrent": false
+            "version": "v3.5.7",
+            "isCurrent": true
         },
         {
             "key": "corp-pricing",
             "implemented": true,
             "implementationStatus": "in-progress",
-            "version": "v3.5.3",
-            "isCurrent": false
+            "version": "v3.5.7",
+            "isCurrent": true
         },
         {
             "key": "corp-platform",
-            "implemented": true,
-            "implementationStatus": "in-progress",
-            "version": "v3.4.7",
+            "implemented": false,
+            "implementationStatus": "planned",
+            "version": "미배포",
             "isCurrent": false
         },
         {
             "key": "corp-platform-technology-evaluation",
             "implemented": true,
             "implementationStatus": "in-progress",
-            "version": "v3.4.7",
-            "isCurrent": false
+            "version": "v3.5.7",
+            "isCurrent": true
         },
         {
             "key": "corp-platform-patent-evaluation",
             "implemented": true,
             "implementationStatus": "in-progress",
-            "version": "v3.4.7",
-            "isCurrent": false
+            "version": "v3.5.7",
+            "isCurrent": true
         },
         {
             "key": "corp-platform-k-bigx-report",
             "implemented": true,
             "implementationStatus": "in-progress",
-            "version": "v3.4.7",
-            "isCurrent": false
+            "version": "v3.5.7",
+            "isCurrent": true
         },
         {
             "key": "corp-platform-carbon-neutrality",
             "implemented": true,
             "implementationStatus": "in-progress",
-            "version": "v3.4.7",
-            "isCurrent": false
+            "version": "v3.5.7",
+            "isCurrent": true
         },
         {
             "key": "corp-technology-evaluation-ktrs-fm-customer-consent",
@@ -887,8 +887,8 @@
             "key": "corp-k-bigx-report-innovation-growth-report-login-guide",
             "implemented": true,
             "implementationStatus": "in-progress",
-            "version": "v3.3.0",
-            "isCurrent": false
+            "version": "v3.5.7",
+            "isCurrent": true
         },
         {
             "key": "corp-k-bigx-report-innovation-growth-report-legal-basis",
@@ -1391,8 +1391,8 @@
             "key": "corp-notice-announcements",
             "implemented": true,
             "implementationStatus": "in-progress",
-            "version": "v3.1.7",
-            "isCurrent": false
+            "version": "v3.5.7",
+            "isCurrent": true
         },
         {
             "key": "corp-notice-announcements-detail",
@@ -1405,8 +1405,8 @@
             "key": "corp-notice-faq",
             "implemented": true,
             "implementationStatus": "in-progress",
-            "version": "v1.0.0",
-            "isCurrent": false
+            "version": "v3.5.7",
+            "isCurrent": true
         },
         {
             "key": "corp-notice-inquiry-create",
@@ -1440,8 +1440,8 @@
             "key": "corp-notice-resources",
             "implemented": true,
             "implementationStatus": "in-progress",
-            "version": "v3.1.7",
-            "isCurrent": false
+            "version": "v3.5.7",
+            "isCurrent": true
         },
         {
             "key": "corp-k-bigx-report-innovation-growth-report-marketing-consent",
@@ -1454,50 +1454,50 @@
             "key": "corp-not-found",
             "implemented": true,
             "implementationStatus": "in-progress",
-            "version": "v1.0.0",
-            "isCurrent": false
+            "version": "v3.5.7",
+            "isCurrent": true
         },
         {
             "key": "corp-server-error",
             "implemented": true,
             "implementationStatus": "in-progress",
-            "version": "v1.0.0",
-            "isCurrent": false
+            "version": "v3.5.7",
+            "isCurrent": true
         },
         {
             "key": "corp-maintenance",
             "implemented": true,
             "implementationStatus": "in-progress",
-            "version": "v1.0.0",
-            "isCurrent": false
+            "version": "v3.5.7",
+            "isCurrent": true
         },
         {
             "key": "corp-terms",
             "implemented": true,
             "implementationStatus": "in-progress",
-            "version": "v3.3.9",
-            "isCurrent": false
+            "version": "v3.5.7",
+            "isCurrent": true
         },
         {
             "key": "corp-privacy-policy",
             "implemented": true,
             "implementationStatus": "in-progress",
-            "version": "v3.3.9",
-            "isCurrent": false
+            "version": "v3.5.7",
+            "isCurrent": true
         },
         {
             "key": "corp-privacy-policy-easy-privacy-policy",
             "implemented": true,
             "implementationStatus": "in-progress",
-            "version": "v3.3.9",
-            "isCurrent": false
+            "version": "v3.5.7",
+            "isCurrent": true
         },
         {
             "key": "corp-login-guide",
             "implemented": true,
             "implementationStatus": "in-progress",
-            "version": "v1.0.0",
-            "isCurrent": false
+            "version": "v3.5.7",
+            "isCurrent": true
         },
         {
             "key": "corp-session-extension",
@@ -1510,8 +1510,8 @@
             "key": "corp-logout",
             "implemented": true,
             "implementationStatus": "in-progress",
-            "version": "v1.0.0",
-            "isCurrent": false
+            "version": "v3.5.7",
+            "isCurrent": true
         },
         {
             "key": "corp-real-name-verification",
@@ -1524,8 +1524,8 @@
             "key": "org-home",
             "implemented": true,
             "implementationStatus": "in-progress",
-            "version": "v3.0.4",
-            "isCurrent": false
+            "version": "v3.5.7",
+            "isCurrent": true
         },
         {
             "key": "org-home-technology-evaluation-selection",
@@ -1538,78 +1538,78 @@
             "key": "org-full-menu",
             "implemented": true,
             "implementationStatus": "in-progress",
-            "version": "v3.0.7",
-            "isCurrent": false
+            "version": "v3.5.7",
+            "isCurrent": true
         },
         {
             "key": "org-auth",
             "implemented": true,
             "implementationStatus": "in-progress",
-            "version": "v3.4.9",
-            "isCurrent": false
+            "version": "v3.5.7",
+            "isCurrent": true
         },
         {
             "key": "org-auth-find-account",
             "implemented": true,
             "implementationStatus": "in-progress",
-            "version": "v3.3.4",
-            "isCurrent": false
+            "version": "v3.5.7",
+            "isCurrent": true
         },
         {
             "key": "org-auth-agency-signup-guide",
             "implemented": true,
             "implementationStatus": "in-progress",
-            "version": "v3.3.4",
-            "isCurrent": false
+            "version": "v3.5.7",
+            "isCurrent": true
         },
         {
             "key": "org-guide",
             "implemented": true,
             "implementationStatus": "in-progress",
-            "version": "v3.3.9",
-            "isCurrent": false
+            "version": "v3.5.7",
+            "isCurrent": true
         },
         {
             "key": "org-pricing",
             "implemented": true,
             "implementationStatus": "in-progress",
-            "version": "v3.5.3",
-            "isCurrent": false
+            "version": "v3.5.7",
+            "isCurrent": true
         },
         {
             "key": "org-platform",
-            "implemented": true,
-            "implementationStatus": "in-progress",
-            "version": "v3.4.7",
+            "implemented": false,
+            "implementationStatus": "planned",
+            "version": "미배포",
             "isCurrent": false
         },
         {
             "key": "org-platform-technology-evaluation",
             "implemented": true,
             "implementationStatus": "in-progress",
-            "version": "v3.4.7",
-            "isCurrent": false
+            "version": "v3.5.7",
+            "isCurrent": true
         },
         {
             "key": "org-platform-patent-evaluation",
             "implemented": true,
             "implementationStatus": "in-progress",
-            "version": "v3.4.7",
-            "isCurrent": false
+            "version": "v3.5.7",
+            "isCurrent": true
         },
         {
             "key": "org-platform-k-bigx-report",
             "implemented": true,
             "implementationStatus": "in-progress",
-            "version": "v3.4.7",
-            "isCurrent": false
+            "version": "v3.5.7",
+            "isCurrent": true
         },
         {
             "key": "org-platform-carbon-neutrality",
             "implemented": true,
             "implementationStatus": "in-progress",
-            "version": "v3.4.7",
-            "isCurrent": false
+            "version": "v3.5.7",
+            "isCurrent": true
         },
         {
             "key": "org-individual-evaluation-verification-progress",
@@ -2504,8 +2504,8 @@
             "key": "org-notice-announcements",
             "implemented": true,
             "implementationStatus": "in-progress",
-            "version": "v3.1.7",
-            "isCurrent": false
+            "version": "v3.5.7",
+            "isCurrent": true
         },
         {
             "key": "org-notice-announcements-detail",
@@ -2518,8 +2518,8 @@
             "key": "org-notice-faq",
             "implemented": true,
             "implementationStatus": "in-progress",
-            "version": "v1.0.0",
-            "isCurrent": false
+            "version": "v3.5.7",
+            "isCurrent": true
         },
         {
             "key": "org-notice-inquiry-create",
@@ -2553,29 +2553,29 @@
             "key": "org-notice-resources",
             "implemented": true,
             "implementationStatus": "in-progress",
-            "version": "v3.1.7",
-            "isCurrent": false
+            "version": "v3.5.7",
+            "isCurrent": true
         },
         {
             "key": "org-not-found",
             "implemented": true,
             "implementationStatus": "in-progress",
-            "version": "v1.0.0",
-            "isCurrent": false
+            "version": "v3.5.7",
+            "isCurrent": true
         },
         {
             "key": "org-server-error",
             "implemented": true,
             "implementationStatus": "in-progress",
-            "version": "v1.0.0",
-            "isCurrent": false
+            "version": "v3.5.7",
+            "isCurrent": true
         },
         {
             "key": "org-maintenance",
             "implemented": true,
             "implementationStatus": "in-progress",
-            "version": "v1.0.0",
-            "isCurrent": false
+            "version": "v3.5.7",
+            "isCurrent": true
         },
         {
             "key": "org-postcode-search",
@@ -2588,22 +2588,22 @@
             "key": "org-terms",
             "implemented": true,
             "implementationStatus": "in-progress",
-            "version": "v3.3.9",
-            "isCurrent": false
+            "version": "v3.5.7",
+            "isCurrent": true
         },
         {
             "key": "org-privacy-policy",
             "implemented": true,
             "implementationStatus": "in-progress",
-            "version": "v3.3.9",
-            "isCurrent": false
+            "version": "v3.5.7",
+            "isCurrent": true
         },
         {
             "key": "org-privacy-policy-easy-privacy-policy",
             "implemented": true,
             "implementationStatus": "in-progress",
-            "version": "v3.3.9",
-            "isCurrent": false
+            "version": "v3.5.7",
+            "isCurrent": true
         },
         {
             "key": "org-initial-password-change",
@@ -2623,8 +2623,8 @@
             "key": "org-logout",
             "implemented": true,
             "implementationStatus": "in-progress",
-            "version": "v1.0.0",
-            "isCurrent": false
+            "version": "v3.5.7",
+            "isCurrent": true
         },
         {
             "key": "org-home-technology-evaluation-selection-tech-index",
@@ -2903,8 +2903,8 @@
             "key": "org-login-guide",
             "implemented": true,
             "implementationStatus": "in-progress",
-            "version": "v1.0.0",
-            "isCurrent": false
+            "version": "v3.5.7",
+            "isCurrent": true
         },
         {
             "key": "corp-auth-org-login",
@@ -2917,22 +2917,22 @@
             "key": "corp-terms-k-bigx",
             "implemented": true,
             "implementationStatus": "in-progress",
-            "version": "v3.3.9",
-            "isCurrent": false
+            "version": "v3.5.7",
+            "isCurrent": true
         },
         {
             "key": "corp-home-notice-popup",
             "implemented": true,
             "implementationStatus": "in-progress",
-            "version": "v3.3.7",
-            "isCurrent": false
+            "version": "v3.5.7",
+            "isCurrent": true
         },
         {
             "key": "corp-credit-information-policy",
             "implemented": true,
             "implementationStatus": "in-progress",
-            "version": "v3.3.9",
-            "isCurrent": false
+            "version": "v3.5.7",
+            "isCurrent": true
         },
         {
             "key": "org-auth-org-login",
@@ -2945,22 +2945,22 @@
             "key": "org-terms-k-bigx",
             "implemented": true,
             "implementationStatus": "in-progress",
-            "version": "v3.3.9",
-            "isCurrent": false
+            "version": "v3.5.7",
+            "isCurrent": true
         },
         {
             "key": "org-home-notice-popup",
             "implemented": true,
             "implementationStatus": "in-progress",
-            "version": "v3.3.7",
-            "isCurrent": false
+            "version": "v3.5.7",
+            "isCurrent": true
         },
         {
             "key": "org-credit-information-policy",
             "implemented": true,
             "implementationStatus": "in-progress",
-            "version": "v3.3.9",
-            "isCurrent": false
+            "version": "v3.5.7",
+            "isCurrent": true
         },
         {
             "key": "corp-pricing-payment",

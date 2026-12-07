@@ -8,6 +8,7 @@
 
 | 버전 | 원본 브랜치 | 원본 커밋 | 생성 시각 |
 | --- | --- | --- | --- |
+| v3.5.7 | main | `5489842258e8a8f37ba4ae41c14eb63b825a23b4` | 2026-12-07T00:09:03Z |
 | v3.5.6 | main | `294a3d91ff1d72415beadb0b24dfc751451b995d` | 2026-11-24T08:30:16Z |
 | v3.5.5 | main | `323278ea900307caec70ffa812c48713987d749e` | 2026-11-20T05:19:20Z |
 | v3.5.4 | main | `0c20470fc1dc5b75c1fdb73325f5b4e874b1c6ce` | 2026-11-10T08:33:07Z |
@@ -93,11 +94,18 @@ yarn dev
 - `/publishing-guide`: 원본 저장소의 퍼블리싱 인덱스
 - `/component-guide`: 컴포넌트 가이드
 
-## 사이트 메타데이터
+## 사이트 메타데이터 (SEO · 공유 카드)
 
-`src/constants/site.ts`는 handoff 전용 사이트명, 설명, URL과 저장소 URL을 관리합니다. handoff 생성 전에는 저장소의 `handoff/site.ts`를 수정합니다.
+- 사이트 값(이름 · 설명 · 주소 · 공유 이미지 · 검색 수집 허용 · 사이트맵 화면 · 기관 정보): `src/constants/site.ts`
+- 화면별 설명: `src/constants/page-descriptions.ts` / 화면 제목: 그 화면 `page.tsx`의 `createPageMetadata`
+- 공유 이미지: `public/og-image.png`에 같은 이름으로 덮어쓰기
+- 실제 서비스에서 이어서 할 일(실제 주소 · 경로 · 수집 거부 화면 · 사이트맵 수정일)은 `[프론트엔드 연동]` 주석으로 검색합니다. `SITE_URL`은 예시 주소라 배포 전에 꼭 바꿉니다.
+- 로그인 없이 보는 화면의 주소를 바꾸면 `yarn check:seo`로 세 곳(page.tsx의 path · `PUBLIC_SCREEN_PATHS` · 설명 키)이 맞는지 확인합니다.
+- 자세한 기준은 컴포넌트 가이드의 메타데이터 (SEO) · Open Graph 화면에 있습니다.
 
-OG 이미지 경로는 `/og-image.png`로 유지하며, 디자인 작업 완료 후 `handoff/og-image.png`를 추가하면 자동으로 적용됩니다.
+## 로고
+
+헤더 로고는 `public/images/logo-k-techon.svg`(라이트) · `logo-k-techon-white.svg`(다크)를 같은 이름으로 덮어쓰면 바뀝니다. 비율이 달라도 헤더 높이와 레이아웃은 그대로입니다. 하면 좋은 일(크기 값 · 아이콘 · 공유 이미지)은 `src/constants/site-logo.ts` 주석에 있습니다.
 
 ## K-BIGx 보고서 PDF 템플릿
 

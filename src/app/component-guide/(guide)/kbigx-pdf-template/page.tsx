@@ -3,9 +3,11 @@
 import type {ReactNode} from 'react'
 import type {Metadata} from 'next'
 import Link from 'next/link'
-import {BaseCard} from '@/components/composite/base-card'
 import CodeBlock from '@/components/custom/code-block'
+import {GuideBulletList} from '@/components/custom/guide-lists'
 import GuidePageShell from '@/components/custom/guide-page-shell'
+import GuideSection from '@/components/custom/guide-section'
+import GuideSubBlock, {GuideSubBlockGroup} from '@/components/custom/guide-sub-block'
 import {Table} from '@/components/custom/table'
 import tokens from '@tokens'
 
@@ -150,7 +152,7 @@ const KBX_PART_ROWS = [
         key: 'stat',
         cells: [
             <code key="p">KbxStatCard</code>,
-            '수치 카드(size lg · xl). 숫자가 길면 40 → 34 → 28 로 줄여 단위가 떨어지지 않게 합니다.',
+            '수치 카드(size lg · xl, 기본 lg). 숫자가 길면 lg 40 → 34 → 28 · xl 40 → 34 → 28 → 24 로 줄여 단위가 떨어지지 않게 합니다.',
         ],
     },
     {key: 'kv', cells: [<code key="p">KbxKeyValueList</code>, '이름 — 값 한 줄 목록.']},
@@ -159,8 +161,8 @@ const KBX_PART_ROWS = [
     {
         key: 'category-colors',
         cells: [
-            <code key="p">kbxCategoryColor · KBX_CATEGORY_COLORS</code>,
-            "분류 비중 조각 색 — 큰 분류부터 남색 → 옅은 파랑 7단계, '기타'는 회색.",
+            <code key="p">kbxCategoryColor · KBX_CATEGORY_COLORS · KBX_OTHERS_LABEL</code>,
+            "분류 비중 조각 색 — 큰 분류부터 남색 → 옅은 파랑 7단계, '기타'(KBX_OTHERS_LABEL)는 회색.",
         ],
     },
     {
@@ -184,8 +186,8 @@ const KBX_PART_ROWS = [
     {
         key: 'chart-empty',
         cells: [
-            <code key="p">KbxChartBox · KbxChartEmpty · KBX_CHART_EMPTY_TEXT</code>,
-            "차트 빈 상태 — KbxChartBox isEmpty 면 emptyClassName 크기의 옅은 면 + '데이터가 없습니다.', 아니면 차트(children)를 그대로 그립니다. 빈 상태를 내장한 차트(RankBarList · DonutListChart)에는 emptyText · emptyClassName 으로 넘깁니다.",
+            <code key="p">KbxChartBox · KbxChartEmpty · KBX_CHART_EMPTY_TEXT · KBX_CHART_EMPTY_CLASS</code>,
+            "차트 빈 상태 — KbxChartBox isEmpty 면 emptyClassName 크기의 옅은 면 + '데이터가 없습니다.', 아니면 차트(children)를 그대로 그립니다. 빈 상태를 내장한 차트(RankBarList · DonutListChart)에는 emptyText={KBX_CHART_EMPTY_TEXT} · emptyClassName={cn(KBX_CHART_EMPTY_CLASS, 높이)} 로 넘깁니다.",
         ],
     },
     {
@@ -227,7 +229,7 @@ const KBX_PART_ROWS = [
     {
         key: 'measure',
         cells: [
-            <code key="p">k-bigx-print-measure.ts</code>,
+            <code key="p">content/service/k-bigx-print-measure.ts</code>,
             '쪽 치수(KBX_PAGE_BODY_HEIGHT · KBX_PAGE_CONTENT_BOTTOM 등) · 글자 줄이기 단계(KBX_FIT_TEXT_SIZES) · 글자 폭 어림 — 서버 행 수 어림과 화면 글자 맞추기가 같은 값을 씁니다.',
         ],
     },
@@ -235,7 +237,7 @@ const KBX_PART_ROWS = [
         key: 'format',
         cells: [
             <code key="p">kbigx-print-format.ts</code>,
-            "값 표시 공통 — KBX_EMPTY_VALUE('-') · formatKbxNumber(값, 포맷) · isKbxNumber · sumKbxNumbers · orKbxEmpty, 포맷 kbxNumberFormat(1,234) · kbxIntegerFormat(정수 반올림 — 천원 금액 496,750) · kbxFixed1Format(0.0) · kbxFixed2Format(0.00).",
+            "값 표시 공통 — KBX_EMPTY_VALUE('-') · KBX_NOT_APPLICABLE_TEXT('해당사항 없음') · formatKbxNumber(값, 포맷) · isKbxNumber · sumKbxNumbers · orKbxEmpty, 포맷 kbxNumberFormat(1,234) · kbxIntegerFormat(정수 반올림 — 천원 금액 496,750) · kbxFixed1Format(0.0) · kbxFixed2Format(0.00).",
         ],
     },
     {
@@ -250,6 +252,13 @@ const KBX_PART_ROWS = [
         cells: [
             <code key="p">KbxPrivateContent</code>,
             "비공개 — 웹 PrivateContent 와 같은 모양(흐린 가짜 값 + 흰 면 80% + 안내). 신용/재무정보의 열람 케이스(?case=)별 가림에 씁니다. 기업신용정보 표는 흐리지 않습니다 — 당좌거래정지 · 단기연체 · 상거래연체 · 공공체납(법인열람 · 개인열람)은 값 줄을 '열람불가(제공 대상 외 정보)' 한 줄로 바꾸고 상태 알약을 뺍니다(받은 상태가 '해당없음' 이어도). 개인열람의 법인등기정보는 [해당없음] 알약 + '해당사항 없음' 줄입니다.",
+        ],
+    },
+    {
+        key: 'corporate-prefix',
+        cells: [
+            <code key="p">keepCorporatePrefix</code>,
+            "기업명 앞 '(주)' 같은 법인 표기 뒤에서 줄이 바뀌지 않게 붙입니다(보이는 글자는 그대로).",
         ],
     },
     {
@@ -384,15 +393,18 @@ const KBX_FILE_ROWS = [
         key: 'placeholder',
         cells: [
             <code key="f">kbigx-print-page-placeholder.tsx</code>,
-            '새 쪽 종류의 임시 자리 표시(지금은 안 씀)',
+            'PAGE_CONTENT 에 아직 없는 쪽 종류를 그리는 자리 표시',
             '-',
         ],
     },
     {
         key: 'parts',
         cells: [
-            <code key="f">kbigx-print-parts.tsx · kbigx-print-fit-value.tsx · kbigx-print-format.ts</code>,
-            '공용 부품(아래 표)',
+            <code key="f">
+                kbigx-print-parts.tsx · kbigx-print-fit-value.tsx · kbigx-print-format.ts · kbigx-print-page-body.tsx ·
+                kbigx-print-preparing.tsx
+            </code>,
+            '공용 부품(조합 예시의 쪽 부품 표)',
             '-',
         ],
     },
@@ -559,166 +571,183 @@ const KBX_CODE = `// 보고서 문서를 .kbigx-print 상자로 감싼다 — �
 const KbigxPdfTemplateGuidePage = () => (
     <GuidePageShell
         title="K-BIGx PDF 템플릿"
-        description="K-BIGx 보고서를 PDF 로 내려받을 때 쓰는 문서의 토큰 · 쪽 부품 · 표시 규칙과, 백엔드에 전달하는 단독 HTML 을 다룹니다."
+        description={
+            <>
+                K-BIGx 보고서를 PDF 로 내려받을 때 쓰는 문서의 토큰 · 쪽 부품 · 표시 규칙과, 백엔드에 전달하는 단독 HTML
+                을 다룹니다.
+                <br />웹 화면과 별도 규칙(.kbigx-print · kbx 토큰)으로 그립니다.
+            </>
+        }
+        related={['/component-guide/report-shell', '/component-guide/kbigx-print-output-selection-dialog']}
     >
-        <BaseCard>
-            <section aria-labelledby="report-kbx-tokens" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="report-kbx-tokens" className="typo-h4-bold">
-                        K-BIGx PDF 템플릿 전용 토큰 (kbx)
-                    </h2>
-                    <ul className="typo-body-l-regular text-label-foreground flex list-disc flex-col gap-1 pl-5">
-                        <li>
+        <GuideSection
+            name="화면 구성"
+            description={
+                <>
+                    확인 화면:{' '}
+                    <Link
+                        href="/corp/k-bigx-report/innovation-growth-report/report-print"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={LINK_CLASS}
+                    >
+                        K-BIGx 보고서 PDF 템플릿
+                        <span className="sr-only"> (새 창)</span>
+                    </Link>{' '}
+                    (/corp · /org/k-bigx-report/innovation-growth-report/report-print).
+                    <br />
+                    비공개 열람 화면은 주소에 <code>?case=partner-corp</code> · <code>?case=partner-person</code> 을
+                    붙여 봅니다.
+                </>
+            }
+        >
+            <GuideBulletList
+                items={[
+                    <>
+                        쪽 목록은 <code>buildKbigxPrintPages</code>(content/service/k-bigx-print-report.ts)가 만들고, 쪽
+                        번호 · 목차 번호는 그 목록에서 계산합니다.
+                    </>,
+                    <>
+                        새 쪽은 <code>kbigx-print-document.tsx</code> 의 <code>PAGE_CONTENT</code> 에 쪽 종류로
+                        더합니다.
+                    </>,
+                    <>
+                        PDF 템플릿이 가이드가 있는 컴포넌트를 새로 쓰기 시작하면 메뉴 목록(
+                        <code>constants/publishing-guide.ts</code>)의 그 항목에 <code>isKbigxPrint: true</code> 를
+                        더합니다.
+                        <br />
+                        가이드 제목 옆 bigx pdf template 배지와 가이드 홈 목록에 함께 나옵니다.
+                    </>,
+                ]}
+            />
+            <Table caption="K-BIGx PDF 템플릿 파일 구성" columns={KBX_FILE_COLUMNS} rows={KBX_FILE_ROWS} size="md" />
+        </GuideSection>
+
+        <GuideSection name="기본 사용">
+            <GuideSubBlockGroup>
+                <GuideSubBlock
+                    title="문서 틀"
+                    description={
+                        <>
                             문서 틀(도구 막대 · 용지 · [인쇄하기] · [PDF 다운로드])은{' '}
                             <Link href="/component-guide/report-shell" className={LINK_CLASS}>
                                 리포트 공통
                             </Link>{' '}
-                            부품을 씁니다.
-                        </li>
-                        <li>K-BIGx PDF 템플릿 전용 값입니다. 웹 화면 토큰과 따로 둡니다.</li>
-                        <li>
-                            <code>.kbigx-print</code> 상자 안에서만 동작합니다.
-                        </li>
-                        <li>
-                            값 변경 · 추가: <code>tokens.json</code> 의 <code>kbigxPrint</code> →{' '}
-                            <code>yarn tokens</code>
-                        </li>
-                        <li>
-                            <code>cn()</code> 은 kbx 클래스와 기본 클래스(<code>p-4</code> 등)의 겹침을 정리하지 않으니
-                            한 요소에 같은 속성을 두 번 주지 않습니다.
-                        </li>
-                    </ul>
-                </div>
-                <Table
-                    caption="K-BIGx PDF 템플릿 전용 토큰 종류"
-                    columns={KBX_KIND_COLUMNS}
-                    rows={KBX_KIND_ROWS}
-                    size="md"
-                />
-                <ul className="typo-body-l-regular text-label-foreground flex list-disc flex-col gap-2 pl-5">
-                    <li>
-                        <code>chart-*</code> — PDF 템플릿 그래프 명도 3단계: subject(신청 · 조회기업, 진남) ·
-                        general(일반 · 유형, 파랑) · average-base/line(평균, 옅은 바탕 + 사선) · series-1/2(주체 없는
-                        2계열) · track · trend(꺾은선, halo 흰 테두리).
-                    </li>
-                    <li>
-                        <code>credit-tag-*</code> — 기업신용등급 알약(<code>KBX_CREDIT_TAG_CLASS</code>, 등급 단계마다
-                        한 색).
-                    </li>
-                </ul>
-                <ul
-                    aria-label="K-BIGx PDF 템플릿 색 목록"
-                    className="kbigx-print grid gap-3 md:grid-cols-2 xl:grid-cols-3"
+                            부품을 쓰고, 문서를 <code>.kbigx-print</code> 상자로 감쌉니다.
+                        </>
+                    }
                 >
-                    {KBX_COLOR_ENTRIES.map(([name, value]) => (
-                        <li key={name} className="flex items-center gap-3">
-                            {/* 토큰을 목록으로 그리는 가이드라 인라인 CSS 변수를 쓴다(PB-12). */}
-                            <span
-                                aria-hidden="true"
-                                className="border-subtle-3 size-8 shrink-0 rounded-sm border"
-                                style={{background: `var(--kbx-color-${name})`}}
-                            />
-                            <span className="flex flex-col">
-                                <code className="typo-body-m-medium text-foreground">kbx-{name}</code>
-                                <span className="typo-caption-regular text-foreground-subtle">
-                                    {formatKbxColorValue(value)}
+                    <CodeBlock code={KBX_CODE} language="tsx" copyLabel="복사" />
+                </GuideSubBlock>
+
+                <GuideSubBlock
+                    title="전용 토큰 (kbx)"
+                    description={
+                        <>
+                            PDF 템플릿 전용 값입니다. 웹 화면 토큰과 따로 두고, <code>.kbigx-print</code> 상자 안에서만
+                            동작합니다.
+                            <br />값 변경 · 추가: <code>tokens.json</code> 의 <code>kbigxPrint</code> →{' '}
+                            <code>yarn tokens</code>
+                        </>
+                    }
+                >
+                    <Table
+                        caption="K-BIGx PDF 템플릿 전용 토큰 종류"
+                        columns={KBX_KIND_COLUMNS}
+                        rows={KBX_KIND_ROWS}
+                        size="md"
+                    />
+                    <GuideBulletList
+                        items={[
+                            <>
+                                <code>cn()</code> 은 kbx 클래스와 기본 클래스(<code>p-4</code> 등)의 겹침을 정리하지
+                                않으니 한 요소에 같은 속성을 두 번 주지 않습니다.
+                            </>,
+                            <>
+                                <code>chart-*</code> — 그래프 명도 3단계: subject(신청 · 조회기업, 진남) · general(일반
+                                · 유형, 파랑) · average-base/line(평균, 옅은 바탕 + 사선) · series-1/2(주체 없는 2계열)
+                                · track · trend(꺾은선, halo 흰 테두리).
+                            </>,
+                            <>
+                                <code>credit-tag-*</code> — 기업신용등급 알약(<code>KBX_CREDIT_TAG_CLASS</code>, 등급
+                                단계마다 한 색).
+                            </>,
+                        ]}
+                    />
+                    <ul
+                        aria-label="K-BIGx PDF 템플릿 색 목록"
+                        className="kbigx-print grid gap-3 md:grid-cols-2 xl:grid-cols-3"
+                    >
+                        {KBX_COLOR_ENTRIES.map(([name, value]) => (
+                            <li key={name} className="flex items-center gap-3">
+                                {/* 토큰을 목록으로 그리는 가이드라 인라인 CSS 변수를 쓴다(PB-12). */}
+                                <span
+                                    aria-hidden="true"
+                                    className="border-subtle-3 size-8 shrink-0 rounded-sm border"
+                                    style={{background: `var(--kbx-color-${name})`}}
+                                />
+                                <span className="flex flex-col">
+                                    <code className="typo-body-m-medium text-foreground">kbx-{name}</code>
+                                    <span className="typo-caption-regular text-foreground-subtle">
+                                        {formatKbxColorValue(value)}
+                                    </span>
                                 </span>
-                            </span>
-                        </li>
-                    ))}
-                </ul>
-                <CodeBlock code={KBX_CODE} language="tsx" copyLabel="복사" />
-            </section>
-        </BaseCard>
-
-        <BaseCard>
-            <section aria-labelledby="report-kbx-parts" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="report-kbx-parts" className="typo-h4-bold">
-                        K-BIGx PDF 템플릿 쪽 부품
-                    </h2>
-                    <ul className="typo-body-l-regular text-label-foreground flex list-disc flex-col gap-1 pl-5">
-                        <li>
-                            쪽 목록은 <code>buildKbigxPrintPages</code> 가 만들고, 쪽 번호 · 목차 번호는 그 목록에서
-                            계산합니다.
-                        </li>
-                        <li>
-                            새 쪽은 <code>kbigx-print-document.tsx</code> 의 <code>PAGE_CONTENT</code> 에 쪽 종류로
-                            더합니다. 확인 화면:{' '}
-                            <Link
-                                href="/corp/k-bigx-report/innovation-growth-report/report-print"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className={LINK_CLASS}
-                            >
-                                K-BIGx 보고서 PDF 템플릿
-                                <span className="sr-only"> (새 창)</span>
-                            </Link>
-                        </li>
-                        <li>
-                            PDF 템플릿이 가이드가 있는 컴포넌트를 새로 쓰기 시작하면 메뉴 목록(
-                            <code>constants/publishing-guide.ts</code>)의 그 항목에 <code>isKbigxPrint: true</code> 를
-                            더합니다. 가이드 제목 옆 bigx pdf template 배지와 가이드 홈 목록에 함께 나옵니다.
-                        </li>
+                            </li>
+                        ))}
                     </ul>
-                </div>
-                <Table
-                    caption="K-BIGx PDF 템플릿 파일 구성"
-                    columns={KBX_FILE_COLUMNS}
-                    rows={KBX_FILE_ROWS}
-                    size="md"
-                />
-                <Table caption="K-BIGx PDF 템플릿 쪽 부품" columns={KBX_PART_COLUMNS} rows={KBX_PART_ROWS} size="md" />
-            </section>
-        </BaseCard>
+                </GuideSubBlock>
+            </GuideSubBlockGroup>
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="report-kbx-rules" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="report-kbx-rules" className="typo-h4-bold">
-                        K-BIGx PDF 템플릿 표시 규칙
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        데이터 길이 · 빈 값과 관계없이 쪽 배치가 깨지지 않도록 모든 쪽에 같이 적용합니다. 비공개 열람
-                        화면은 확인 화면 주소에 <code>?case=partner-corp</code> · <code>?case=partner-person</code> 을
-                        붙여 봅니다.
-                    </p>
-                </div>
-                <Table
-                    caption="K-BIGx PDF 템플릿 공통 규칙"
-                    columns={KBX_RULE_COLUMNS}
-                    rows={KBX_RULE_ROWS}
-                    size="md"
-                />
-                <Table
-                    caption="K-BIGx PDF 템플릿 긴 글자 처리"
-                    columns={KBX_TEXT_COLUMNS}
-                    rows={KBX_TEXT_ROWS}
-                    size="md"
-                />
-            </section>
-        </BaseCard>
+        <GuideSection
+            name="조합 예시"
+            description="각 쪽 파일은 아래 공용 부품(custom/kbigx-print-parts.tsx 등)을 조합해 그립니다."
+        >
+            <Table caption="K-BIGx PDF 템플릿 쪽 부품" columns={KBX_PART_COLUMNS} rows={KBX_PART_ROWS} size="md" />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="report-kbx-standalone" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="report-kbx-standalone" className="typo-h4-bold">
-                        K-BIGx PDF 템플릿 단독 HTML (백엔드 전달)
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        서버에서 보고서 PDF 를 대량으로 만들 때 쓰는 HTML 한 장입니다. 이 화면의 PDF 템플릿과 같은
-                        코드로 만들어 결과가 똑같습니다.
-                    </p>
-                </div>
-                <Table
-                    caption="K-BIGx PDF 템플릿 단독 HTML"
-                    columns={STANDALONE_COLUMNS}
-                    rows={STANDALONE_ROWS}
-                    size="md"
-                />
-                <CodeBlock code={STANDALONE_CODE} language="bash" copyLabel="복사" />
-            </section>
-        </BaseCard>
+        <GuideSection name="데이터 연결">
+            <GuideSubBlockGroup>
+                <GuideSubBlock
+                    title="표시 규칙"
+                    description="데이터 길이 · 빈 값과 관계없이 쪽 배치가 깨지지 않도록 모든 쪽에 같이 적용합니다."
+                >
+                    <Table
+                        caption="K-BIGx PDF 템플릿 공통 규칙"
+                        columns={KBX_RULE_COLUMNS}
+                        rows={KBX_RULE_ROWS}
+                        size="md"
+                    />
+                </GuideSubBlock>
+
+                <GuideSubBlock title="긴 글자 처리">
+                    <Table
+                        caption="K-BIGx PDF 템플릿 긴 글자 처리"
+                        columns={KBX_TEXT_COLUMNS}
+                        rows={KBX_TEXT_ROWS}
+                        size="md"
+                    />
+                </GuideSubBlock>
+
+                <GuideSubBlock
+                    title="단독 HTML (백엔드 전달)"
+                    description={
+                        <>
+                            서버에서 보고서 PDF 를 대량으로 만들 때 쓰는 HTML 한 장입니다.
+                            <br />이 화면의 PDF 템플릿과 같은 코드로 만들어 결과가 똑같습니다.
+                        </>
+                    }
+                >
+                    <Table
+                        caption="K-BIGx PDF 템플릿 단독 HTML"
+                        columns={STANDALONE_COLUMNS}
+                        rows={STANDALONE_ROWS}
+                        size="md"
+                    />
+                    <CodeBlock code={STANDALONE_CODE} language="bash" copyLabel="복사" />
+                </GuideSubBlock>
+            </GuideSubBlockGroup>
+        </GuideSection>
     </GuidePageShell>
 )
 

@@ -2,11 +2,13 @@
 
 import type {Metadata} from 'next'
 import Link from 'next/link'
-import {BaseCard} from '@/components/composite/base-card'
 import {ConsentTermsDialogContent, OptionalConsentTermsDialogContent} from '@/components/composite/consent-terms-dialog'
 import {IndustryCodeDialog} from '@/components/composite/industry-code-dialog'
 import CodeBlock from '@/components/custom/code-block'
+import {GuideBulletList} from '@/components/custom/guide-lists'
 import GuidePageShell from '@/components/custom/guide-page-shell'
+import GuideSection from '@/components/custom/guide-section'
+import GuideSubBlock, {GuideSubBlockGroup} from '@/components/custom/guide-sub-block'
 import PropsTable from '@/components/custom/props-table'
 import {Table} from '@/components/custom/table'
 import {dialogBodyClassName} from '@/components/theme/dialog.variants'
@@ -26,7 +28,7 @@ import {Label} from '@/components/ui/label'
 import {cn} from '@/lib/utils'
 import {ReadyMadeDialogsDemo} from './ready-made-dialogs-demo'
 
-export const metadata: Metadata = {title: '다이얼로그 (Dialog)'}
+export const metadata: Metadata = {title: 'Dialog'}
 
 const LINK_CLASS = 'text-primary-strong underline underline-offset-4'
 
@@ -59,6 +61,22 @@ import {dialogBodyClassName} from '@/components/theme/dialog.variants'
     </DialogFooter>
   </DialogContent>
 </Dialog>`
+
+const BODY_VARIANT_CODE = `import {
+  dialogBodyClassName,      // 기본 본문
+  dialogInfoBodyClassName,  // 안내 모달 본문 — 아이 요소가 눌리지 않는다
+  dialogTableBodyClassName, // 표가 있는 안내 모달 본문 — 좌우 스크롤을 본문이 맡는다
+  dialogBodyEndClassName,   // CTA 없는 모달의 아래 여백 구획
+} from '@/components/theme/dialog.variants'
+
+{/* CTA 가 없는 안내 모달 — CTA 자리에 아래 여백 구획을 둔다 */}
+<DialogContent>
+  <DialogHeader>
+    <DialogTitle>안내</DialogTitle>
+  </DialogHeader>
+  <div className={cn(dialogInfoBodyClassName, 'gap-4')}>...</div>
+  <div aria-hidden="true" className={dialogBodyEndClassName} />
+</DialogContent>`
 
 const REGION_COLUMNS = [
     {key: 'region', header: '구획', align: 'start', rowHeader: true},
@@ -93,6 +111,43 @@ const REGION_ROWS = [
             <code key="e">DialogFooter</code>,
             '위 20 · 좌우 24(sm 이상 40) · 아래 24',
             '높이 그대로 고정됩니다.',
+        ],
+    },
+] as const
+
+const BODY_VARIANT_COLUMNS = [
+    {key: 'name', header: '클래스', align: 'start', rowHeader: true},
+    {key: 'when', header: '쓰는 곳', align: 'start', wrap: true},
+    {key: 'note', header: '차이', align: 'start', wrap: true},
+] as const
+
+const BODY_VARIANT_ROWS = [
+    {
+        key: 'body',
+        cells: [<code key="n">dialogBodyClassName</code>, '대부분의 모달', '세로 flex · 스크롤 · 여백만 줍니다.'],
+    },
+    {
+        key: 'info',
+        cells: [
+            <code key="n">dialogInfoBodyClassName</code>,
+            '설명 · 표 · 그림만 있는 안내 모달',
+            '아이 요소가 줄어들지 않습니다(*:shrink-0). 표 · 그림 안이 아니라 본문이 스크롤됩니다.',
+        ],
+    },
+    {
+        key: 'table',
+        cells: [
+            <code key="n">dialogTableBodyClassName</code>,
+            '표가 있는 안내 모달',
+            '좁은 화면의 좌우 스크롤을 표 대신 본문이 맡습니다. 아래 여백을 본문이 가지므로 아래 여백 구획을 두지 않습니다.',
+        ],
+    },
+    {
+        key: 'end',
+        cells: [
+            <code key="n">dialogBodyEndClassName</code>,
+            'CTA 가 없는 모달',
+            'CTA 자리에 두는 빈 구획(높이 36)입니다. 본문이 이 여백 아래로 들어가며 잘립니다.',
         ],
     },
 ] as const
@@ -184,10 +239,10 @@ const CHOICE_ROWS = [
         key: 'ready-made',
         cells: [
             '확인 · 저장 · 삭제 · 제출 · 안내 · 처리 중처럼 자주 쓰는 모달',
-            <a key="c" href="#dialog-ready-made" className={LINK_CLASS}>
+            <a key="c" href="#s-composition" className={LINK_CLASS}>
                 완성된 모달
             </a>,
-            'Dialog 를 매번 조합하지 말고 아래 표의 완성된 모달을 씁니다. 같은 자리에 같은 모양으로 떠야 사용자가 매번 새로 읽지 않습니다.',
+            'Dialog 를 매번 조합하지 않고 완성된 모달을 씁니다. 같은 자리에 같은 모양으로 떠야 사용자가 매번 새로 읽지 않습니다.',
         ],
     },
     {
@@ -245,8 +300,8 @@ const READY_MADE_ROWS = [
         cells: [
             <code key="c">DeleteConfirmDialog</code>,
             '삭제하기 전',
-            'ConfirmDialog 와 같음 · 덧붙임 기본값 "삭제한 내용은 되돌릴 수 없습니다."',
-            'title · question · onConfirm',
+            'ConfirmDialog 와 같음 · notice 기본값 "삭제한 내용은 되돌릴 수 없습니다."',
+            'title · question · notice · onConfirm',
         ],
     },
     {
@@ -272,7 +327,7 @@ const READY_MADE_ROWS = [
         cells: [
             <code key="c">SubmitConfirmDialog</code>,
             '평가 · 신청을 최종 제출하기 전',
-            '제목 "제출 전 최종 확인" + 물음 + 안내 · [제출하기]',
+            '제목 "제출 전 최종 확인" + 물음 + 안내 · [제출하기] · 닫기(X)',
             'onSubmit',
         ],
     },
@@ -281,7 +336,7 @@ const READY_MADE_ROWS = [
         cells: [
             <code key="c">CancelConfirmDialog</code>,
             '작성 중인 입력 화면을 나갈 때',
-            '제목 "작성 종료" + 물음 + 안내 · [계속 작성] [저장 후 나가기]',
+            '제목 "작성 종료" + 물음 + 안내 · [계속 작성] [저장 후 나가기] · 닫기(X)',
             'onSaveAndExit',
         ],
     },
@@ -291,7 +346,7 @@ const READY_MADE_ROWS = [
             <code key="c">NoticeDialog</code>,
             '알려 주기만 하고 고를 것이 없을 때(완료 · 불가 안내)',
             '가운데 안내 한 덩이 · [확인] 하나 (제목은 화면에 숨김)',
-            'title(스크린리더용) · message · confirmLabel · onConfirm',
+            'title(스크린리더용) · message · confirmLabel(기본 "확인") · onConfirm',
         ],
     },
     {
@@ -305,37 +360,86 @@ const READY_MADE_ROWS = [
     },
 ] as const
 
+const A11Y_ITEMS = [
+    <>
+        포커스 가둠 · Esc 닫기 · 바깥 클릭 닫기 · 닫은 뒤 포커스 복귀 · 배경 스크롤 잠금은 Radix 가 처리합니다[8.2.1].
+        <br />
+        직접 구현하지 않습니다.
+    </>,
+    <>
+        <code>DialogTitle</code> 은 필수입니다. 보이는 제목이 없으면 <code>className=&quot;sr-only&quot;</code> 로
+        둡니다.
+    </>,
+    <>
+        <code>DialogDescription</code> 은 <code>aria-describedby</code> 로 자동 연결됩니다.
+        <br />
+        설명이 없는 모달은 <code>DialogContent</code> 에 <code>aria-describedby={'{undefined}'}</code> 를 넘겨 Radix
+        경고를 끕니다.
+    </>,
+    <>
+        닫기(X)는 아이콘 + <code>sr-only</code> &quot;닫기&quot; 로 그려집니다[5.1.1].
+        <br />끈 경우 취소 · 확인 버튼으로 닫을 수 있어야 합니다.
+    </>,
+    <>
+        입력 모달은 <code>Label htmlFor</code> ↔ <code>Input id</code> 를 연결합니다[7.4.1].
+    </>,
+    <>세션 만료처럼 시간 제한이 있는 안내는 연장 수단(버튼)을 함께 둡니다[6.2.1].</>,
+    <>화면이 낮아져도 제목 · CTA 가 보이도록 본문 구획만 스크롤됩니다.</>,
+]
+
 const PROPS_ITEMS = [
     ['Dialog', 'open', '열림 상태를 제어합니다. 생략하면 DialogTrigger 로 비제어 동작합니다.', 'undefined', 'boolean'],
     ['Dialog', 'onOpenChange', '열림 상태가 바뀔 때 호출됩니다.', 'undefined', '(open: boolean) => void'],
     ['Dialog', 'defaultOpen', '처음부터 열어 둘지 정합니다.', 'false', 'boolean'],
-    ['Dialog', 'modal', '모달 동작(배경 잠금·포커스 가둠) 여부입니다.', 'true', 'boolean'],
-    ['DialogTrigger', 'asChild', '자식 요소(Button 등)를 열기 트리거로 씁니다.', 'false', 'boolean'],
-    ['DialogContent', 'showCloseButton', '우측 상단 닫기(X) 버튼을 표시합니다.', 'true', 'boolean'],
+    ['Dialog', 'modal', '모달 동작(배경 잠금 · 포커스 가둠) 여부입니다.', 'true', 'boolean'],
+    [
+        'DialogTrigger · DialogClose',
+        'asChild',
+        '자식 요소(Button 등)를 열기 · 닫기 트리거로 씁니다.',
+        'false',
+        'boolean',
+    ],
+    ['DialogContent', 'showCloseButton', '오른쪽 위 닫기(X) 버튼을 표시합니다.', 'true', 'boolean'],
     [
         'DialogContent',
-        'className',
-        '카드 스타일을 덧붙입니다. 나머지 Radix Content props 도 전달됩니다.',
-        'undefined',
-        'string',
+        'aria-describedby',
+        '설명이 없으면 undefined 를 넘겨 Radix 경고를 끕니다.',
+        'DialogDescription 의 id',
+        'string | undefined',
     ],
+    [
+        'DialogContent',
+        'onOpenAutoFocus · onCloseAutoFocus',
+        '열릴 때 · 닫힌 뒤 포커스 이동을 바꿉니다. event.preventDefault() 로 기본 이동을 막습니다.',
+        'undefined',
+        '(event: Event) => void',
+    ],
+    [
+        'DialogContent',
+        'onEscapeKeyDown · onPointerDownOutside',
+        'Esc · 바깥 누르기로 닫히는 것을 막을 때 event.preventDefault() 를 부릅니다.',
+        'undefined',
+        '(event) => void',
+    ],
+    ['DialogContent', 'className', '카드 스타일을 덧붙입니다.', 'undefined', 'string'],
     ['DialogHeader', 'className', '머리 구획입니다. 제목이 여기 들어갑니다.', 'undefined', 'string'],
-    ['DialogTitle', 'children', '대화상자의 이름입니다. 스크린리더가 읽습니다.', '-', 'ReactNode'],
+    ['DialogTitle', 'children', '대화상자의 이름입니다. 스크린리더가 읽습니다.', '필수', 'ReactNode'],
     [
         'DialogDescription',
         'children',
         '소제목입니다. 머리가 아니라 본문 구획의 첫 줄에 둡니다. 숨기려면 className="sr-only" 를 줍니다.',
-        '-',
+        'undefined',
         'ReactNode',
     ],
-    ['DialogFooter', 'showCloseButton', 'CTA 끝에 기본 닫기 버튼(Close)을 추가합니다.', 'false', 'boolean'],
+    [
+        'DialogFooter',
+        'showCloseButton',
+        '끝에 영문 "Close" 닫기 버튼을 붙입니다. 프로젝트 모달은 DialogClose 로 직접 둡니다.',
+        'false',
+        'boolean',
+    ],
     ['DialogFooter', 'className', 'CTA 구획입니다. 버튼이 폭을 나눠 채웁니다.', 'undefined', 'string'],
-    ['DialogClose', 'asChild', '자식 버튼을 닫기 트리거로 씁니다.', 'false', 'boolean'],
 ] as const
-
-const H3_CLASS = 'typo-title-m-bold text-foreground'
-const DESC_CLASS = 'typo-body-l-regular text-label-foreground'
-const BLOCK_CLASS = 'flex flex-col gap-4 py-8 last:pb-0'
 
 const BASIC_DEMO = (
     <Dialog>
@@ -368,351 +472,336 @@ const BASIC_DEMO = (
 // Radix 가 담당한다([8.2.1]).
 const DialogGuidePage = () => (
     <GuidePageShell
-        title="다이얼로그 (Dialog)"
-        description="화면 위에 띄우는 모달 창입니다. 확인·입력·안내처럼 흐름을 잠시 멈추고 사용자의 답을 받을 때 씁니다."
+        title="Dialog"
+        description="화면 위에 띄우는 모달 창입니다. 확인 · 입력 · 안내처럼 흐름을 잠시 멈추고 사용자의 답을 받을 때 씁니다."
+        related={[
+            '/component-guide/search-select-dialog',
+            '/component-guide/postcode-search-dialog',
+            '/component-guide/identity-verification-dialog',
+            '/component-guide/toast',
+            '/component-guide/alert',
+        ]}
     >
-        <BaseCard>
-            <section aria-labelledby="dialog-basic" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="dialog-basic" className="typo-h4-bold">
-                        기본 사용
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        <code>Dialog</code> 안에 <code>DialogTrigger</code> 와 <code>DialogContent</code> 를 둡니다.
-                        카드는 머리 · 본문 · CTA 세 구획이며, 본문은 <code>dialogBodyClassName</code> 으로 감쌉니다.
-                    </p>
-                </div>
-                <div className="flex flex-wrap gap-3">{BASIC_DEMO}</div>
-                <CodeBlock code={USAGE_CODE} language="tsx" copyLabel="복사" />
+        <GuideSection
+            name="기본 사용"
+            description={
+                <>
+                    <code>Dialog</code> 안에 <code>DialogTrigger</code> 와 <code>DialogContent</code> 를 둡니다.
+                    <br />
+                    카드는 머리 · 본문 · CTA 세 구획이며, 본문은 <code>dialogBodyClassName</code> 으로 감쌉니다.
+                </>
+            }
+        >
+            <div className="flex flex-wrap gap-3">{BASIC_DEMO}</div>
+            <CodeBlock code={USAGE_CODE} language="tsx" copyLabel="복사" />
+            <GuideSubBlockGroup>
+                <GuideSubBlock
+                    title="구획과 스크롤"
+                    description={
+                        <>
+                            여백은 카드가 아니라 구획이 각자 갖습니다. 그래서 본문이 스크롤될 때 글이 머리 · CTA 여백
+                            아래로 들어가며 잘립니다.
+                            <br />
+                            카드 폭은 모바일에서 좌우 16 을 남긴 화면 폭, sm 이상에서 588(<code>max-w-modal</code>)
+                            입니다.
+                            <br />
+                            카드 높이는 화면의 80%(<code>max-h-modal-max-h</code>)까지입니다. 더 낮은 상한이 필요하면
+                            본문에 <code>max-h-*</code> 를 얹습니다.
+                        </>
+                    }
+                >
+                    <Table size="md" caption="다이얼로그 카드의 세 구획" columns={REGION_COLUMNS} rows={REGION_ROWS} />
+                </GuideSubBlock>
+            </GuideSubBlockGroup>
+        </GuideSection>
 
-                <div className="border-subtle-3 divide-subtle-3 flex flex-col divide-y border-t">
-                    <div className={BLOCK_CLASS}>
-                        <h3 className={H3_CLASS}>구획과 스크롤</h3>
-                        <p className={DESC_CLASS}>
-                            여백은 카드가 통째로 갖지 않고 구획이 각자 갖습니다. 그래야 본문이 스크롤될 때 글이 머리·CTA
-                            여백 아래로 들어가며 잘립니다. 카드 높이는 화면의 80%(<code>size.modal-max-h</code>
-                            )까지이고, 약관처럼 더 낮은 상한이 필요하면 본문에 <code>max-h-*</code> 를 얹습니다.
-                        </p>
-                        <Table
-                            size="md"
-                            caption="다이얼로그 카드의 세 구획"
-                            columns={REGION_COLUMNS}
-                            rows={REGION_ROWS}
-                        />
-                    </div>
-                </div>
-            </section>
-        </BaseCard>
+        <GuideSection
+            name="변형"
+            description={
+                <>
+                    본문 구획 클래스는 내용에 따라 고릅니다. 모두 <code>@/components/theme/dialog.variants</code> 에
+                    있습니다.
+                    <br />
+                    닫기(X)는 <code>showCloseButton={'{false}'}</code> 로 끕니다.
+                </>
+            }
+        >
+            <Table size="md" caption="다이얼로그 본문 클래스" columns={BODY_VARIANT_COLUMNS} rows={BODY_VARIANT_ROWS} />
+            <CodeBlock code={BODY_VARIANT_CODE} language="tsx" copyLabel="복사" />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="dialog-cases" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="dialog-cases" className="typo-h4-bold">
-                        케이스 예시
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        자주 쓰는 구성입니다. 표에서 슬롯 조합을 확인하고, 버튼을 눌러 실제 동작을 확인합니다.
-                    </p>
-                </div>
-                <Table size="md" caption="다이얼로그 케이스별 구성" columns={CASE_COLUMNS} rows={CASE_ROWS} />
-                <div className="flex flex-wrap gap-3">
-                    <Dialog>
-                        <DialogTrigger asChild>
-                            <Button size="md">안내 + 두 선택</Button>
-                        </DialogTrigger>
-                        <DialogContent showCloseButton={false}>
-                            <DialogHeader className="p-0">
-                                <DialogTitle className="sr-only">회원가입/로그인</DialogTitle>
-                            </DialogHeader>
-                            <div className={cn(dialogBodyClassName, 'pt-10')}>
-                                <DialogDescription className="py-8 text-center">
-                                    회원가입/로그인 후 이용하시겠어요?
-                                </DialogDescription>
-                            </div>
-                            <DialogFooter>
-                                <DialogClose asChild>
-                                    <Button variant="tertiary" size="xl">
-                                        취소
-                                    </Button>
-                                </DialogClose>
-                                <Button size="xl">로그인하기</Button>
-                            </DialogFooter>
-                        </DialogContent>
-                    </Dialog>
-                    <IndustryCodeDialog>
-                        <Button size="md">검색 + 결과</Button>
-                    </IndustryCodeDialog>
-                    <Dialog>
-                        <DialogTrigger asChild>
-                            <Button size="md">확인</Button>
-                        </DialogTrigger>
-                        <DialogContent>
-                            <DialogHeader>
-                                <DialogTitle>로그아웃 안내</DialogTitle>
-                            </DialogHeader>
-                            <div className={cn(dialogBodyClassName, 'gap-4')}>
-                                <DialogDescription>로그아웃 하시겠어요?</DialogDescription>
-                                <p className="typo-body-xl-regular text-label-foreground">
-                                    현재 계정에서 로그아웃됩니다.
-                                    <br />
-                                    다시 이용하시려면 로그인해 주세요.
-                                </p>
-                            </div>
-                            <DialogFooter>
-                                <Button size="xl">로그아웃</Button>
-                            </DialogFooter>
-                        </DialogContent>
-                    </Dialog>
-                    <Dialog>
-                        <DialogTrigger asChild>
-                            <Button size="md">작성 종료 확인</Button>
-                        </DialogTrigger>
-                        <DialogContent>
-                            <DialogHeader>
-                                <DialogTitle>작성 종료</DialogTitle>
-                            </DialogHeader>
-                            <div className={cn(dialogBodyClassName, 'gap-4')}>
-                                <DialogDescription>입력 화면을 나가시겠습니까?</DialogDescription>
-                                <p className="typo-body-xl-regular text-label-foreground">
-                                    현재까지 작성한 내용은 자동으로 저장되었습니다. 입력 화면을 나가도 나중에 이어서
-                                    작성할 수 있습니다.
-                                </p>
-                            </div>
-                            <DialogFooter>
-                                <DialogClose asChild>
-                                    <Button variant="tertiary" size="xl">
-                                        계속 작성
-                                    </Button>
-                                </DialogClose>
-                                <DialogClose asChild>
-                                    <Button size="xl">저장 후 나가기</Button>
-                                </DialogClose>
-                            </DialogFooter>
-                        </DialogContent>
-                    </Dialog>
-                    <Dialog>
-                        <DialogTrigger asChild>
-                            <Button size="md">시간 제한 안내</Button>
-                        </DialogTrigger>
-                        <DialogContent>
-                            <DialogHeader>
-                                <DialogTitle>로그인 연장</DialogTitle>
-                            </DialogHeader>
-                            <div className={cn(dialogBodyClassName, 'gap-4')}>
-                                <DialogDescription>
-                                    로그아웃까지 남은 시간 : <strong className="text-primary font-bold">90초</strong>
-                                </DialogDescription>
-                                <p className="typo-body-xl-regular text-label-foreground">
-                                    10분 동안 서비스를 이용하지 않아 잠시 후 자동으로 로그아웃될 예정입니다.
-                                    <br />
-                                    로그인 시간을 연장하시겠어요?
-                                </p>
-                            </div>
-                            <DialogFooter>
-                                <DialogClose asChild>
-                                    <Button variant="tertiary" size="xl">
-                                        로그아웃
-                                    </Button>
-                                </DialogClose>
-                                <Button size="xl">로그인 연장</Button>
-                            </DialogFooter>
-                        </DialogContent>
-                    </Dialog>
-                    <Dialog>
-                        <DialogTrigger asChild>
-                            <Button size="md">입력 (여러 필드)</Button>
-                        </DialogTrigger>
-                        <DialogContent>
-                            <DialogHeader>
-                                <DialogTitle>비밀번호 변경</DialogTitle>
-                            </DialogHeader>
-                            <div className={cn(dialogBodyClassName, 'gap-6')}>
-                                <DialogDescription>
-                                    회원님의 소중한 정보를 보호하기 위해 비밀번호를 변경해 주세요.
-                                </DialogDescription>
-                                <div className="flex flex-col gap-2">
+        <GuideSection name="조합 예시">
+            <GuideSubBlockGroup>
+                <GuideSubBlock
+                    title="자주 쓰는 구성"
+                    description="표에서 구성을 확인하고, 버튼을 눌러 실제 동작을 확인합니다."
+                >
+                    <Table size="md" caption="다이얼로그 케이스별 구성" columns={CASE_COLUMNS} rows={CASE_ROWS} />
+                    <div className="flex flex-wrap gap-3">
+                        <Dialog>
+                            <DialogTrigger asChild>
+                                <Button size="md">안내 + 두 선택</Button>
+                            </DialogTrigger>
+                            <DialogContent showCloseButton={false}>
+                                <DialogHeader className="p-0">
+                                    <DialogTitle className="sr-only">회원가입/로그인</DialogTitle>
+                                </DialogHeader>
+                                <div className={cn(dialogBodyClassName, 'pt-10')}>
+                                    <DialogDescription className="py-8 text-center">
+                                        회원가입/로그인 후 이용하시겠어요?
+                                    </DialogDescription>
+                                </div>
+                                <DialogFooter>
+                                    <DialogClose asChild>
+                                        <Button variant="tertiary" size="xl">
+                                            취소
+                                        </Button>
+                                    </DialogClose>
+                                    <Button size="xl">로그인하기</Button>
+                                </DialogFooter>
+                            </DialogContent>
+                        </Dialog>
+                        <IndustryCodeDialog>
+                            <Button size="md">검색 + 결과</Button>
+                        </IndustryCodeDialog>
+                        <Dialog>
+                            <DialogTrigger asChild>
+                                <Button size="md">확인</Button>
+                            </DialogTrigger>
+                            <DialogContent>
+                                <DialogHeader>
+                                    <DialogTitle>로그아웃 안내</DialogTitle>
+                                </DialogHeader>
+                                <div className={cn(dialogBodyClassName, 'gap-4')}>
+                                    <DialogDescription>로그아웃 하시겠어요?</DialogDescription>
+                                    <p className="typo-body-xl-regular text-label-foreground">
+                                        현재 계정에서 로그아웃됩니다.
+                                        <br />
+                                        다시 이용하시려면 로그인해 주세요.
+                                    </p>
+                                </div>
+                                <DialogFooter>
+                                    <Button size="xl">로그아웃</Button>
+                                </DialogFooter>
+                            </DialogContent>
+                        </Dialog>
+                        <Dialog>
+                            <DialogTrigger asChild>
+                                <Button size="md">작성 종료 확인</Button>
+                            </DialogTrigger>
+                            <DialogContent>
+                                <DialogHeader>
+                                    <DialogTitle>작성 종료</DialogTitle>
+                                </DialogHeader>
+                                <div className={cn(dialogBodyClassName, 'gap-4')}>
+                                    <DialogDescription>입력 화면을 나가시겠습니까?</DialogDescription>
+                                    <p className="typo-body-xl-regular text-label-foreground">
+                                        현재까지 작성한 내용은 자동으로 저장되었습니다. 입력 화면을 나가도 나중에 이어서
+                                        작성할 수 있습니다.
+                                    </p>
+                                </div>
+                                <DialogFooter>
+                                    <DialogClose asChild>
+                                        <Button variant="tertiary" size="xl">
+                                            계속 작성
+                                        </Button>
+                                    </DialogClose>
+                                    <DialogClose asChild>
+                                        <Button size="xl">저장 후 나가기</Button>
+                                    </DialogClose>
+                                </DialogFooter>
+                            </DialogContent>
+                        </Dialog>
+                        <Dialog>
+                            <DialogTrigger asChild>
+                                <Button size="md">시간 제한 안내</Button>
+                            </DialogTrigger>
+                            <DialogContent>
+                                <DialogHeader>
+                                    <DialogTitle>로그인 연장</DialogTitle>
+                                </DialogHeader>
+                                <div className={cn(dialogBodyClassName, 'gap-4')}>
+                                    <DialogDescription>
+                                        로그아웃까지 남은 시간 :{' '}
+                                        <strong className="text-primary font-bold">90초</strong>
+                                    </DialogDescription>
+                                    <p className="typo-body-xl-regular text-label-foreground">
+                                        10분 동안 서비스를 이용하지 않아 잠시 후 자동으로 로그아웃될 예정입니다.
+                                        <br />
+                                        로그인 시간을 연장하시겠어요?
+                                    </p>
+                                </div>
+                                <DialogFooter>
+                                    <DialogClose asChild>
+                                        <Button variant="tertiary" size="xl">
+                                            로그아웃
+                                        </Button>
+                                    </DialogClose>
+                                    <Button size="xl">로그인 연장</Button>
+                                </DialogFooter>
+                            </DialogContent>
+                        </Dialog>
+                        <Dialog>
+                            <DialogTrigger asChild>
+                                <Button size="md">입력 (여러 필드)</Button>
+                            </DialogTrigger>
+                            <DialogContent>
+                                <DialogHeader>
+                                    <DialogTitle>비밀번호 변경</DialogTitle>
+                                </DialogHeader>
+                                <div className={cn(dialogBodyClassName, 'gap-6')}>
+                                    <DialogDescription>
+                                        회원님의 소중한 정보를 보호하기 위해 비밀번호를 변경해 주세요.
+                                    </DialogDescription>
+                                    <div className="flex flex-col gap-2">
+                                        <div className="flex flex-col gap-4">
+                                            <Label htmlFor="dlg-pw" className="text-foreground font-bold">
+                                                비밀번호
+                                            </Label>
+                                            <Input
+                                                id="dlg-pw"
+                                                type="password"
+                                                placeholder="영문, 숫자, 특수문자 포함 10~20자 이내"
+                                            />
+                                        </div>
+                                        <div className="flex flex-col gap-4">
+                                            <Label htmlFor="dlg-pw-confirm" className="text-foreground font-bold">
+                                                비밀번호 확인
+                                            </Label>
+                                            <Input
+                                                id="dlg-pw-confirm"
+                                                type="password"
+                                                placeholder="비밀번호를 다시 입력해 주세요"
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+                                <DialogFooter>
+                                    <Button size="xl">비밀번호 변경</Button>
+                                </DialogFooter>
+                            </DialogContent>
+                        </Dialog>
+                        <Dialog>
+                            <DialogTrigger asChild>
+                                <Button size="md">입력 (한 줄 복합)</Button>
+                            </DialogTrigger>
+                            <DialogContent>
+                                <DialogHeader>
+                                    <DialogTitle>본인 인증</DialogTitle>
+                                </DialogHeader>
+                                <div className={cn(dialogBodyClassName, 'gap-6')}>
+                                    <DialogDescription>주민등록번호를 입력해 주세요</DialogDescription>
                                     <div className="flex flex-col gap-4">
-                                        <Label htmlFor="dlg-pw" className="text-foreground font-bold">
+                                        <Label htmlFor="dlg-rrn-front" className="text-foreground font-bold">
+                                            주민등록번호
+                                        </Label>
+                                        <div className="flex items-center gap-2">
+                                            <Input id="dlg-rrn-front" inputMode="numeric" placeholder="901231" />
+                                            <span aria-hidden="true" className="text-foreground">
+                                                -
+                                            </span>
+                                            <Input
+                                                id="dlg-rrn-back"
+                                                type="password"
+                                                inputMode="numeric"
+                                                aria-label="주민등록번호 뒷자리"
+                                                placeholder="*******"
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+                                <DialogFooter>
+                                    <Button size="xl">본인 확인</Button>
+                                </DialogFooter>
+                            </DialogContent>
+                        </Dialog>
+                        <Dialog>
+                            <DialogTrigger asChild>
+                                <Button size="md">입력 (단일 필드)</Button>
+                            </DialogTrigger>
+                            <DialogContent>
+                                <DialogHeader>
+                                    <DialogTitle>내 정보 확인</DialogTitle>
+                                </DialogHeader>
+                                <div className={cn(dialogBodyClassName, 'gap-6')}>
+                                    <DialogDescription>
+                                        회원님의 소중한 정보를 보호하기 위해 비밀번호를 변경해 주세요.
+                                    </DialogDescription>
+                                    <div className="flex flex-col gap-4">
+                                        <Label htmlFor="dlg-verify-pw" className="text-foreground font-bold">
                                             비밀번호
                                         </Label>
                                         <Input
-                                            id="dlg-pw"
+                                            id="dlg-verify-pw"
                                             type="password"
-                                            placeholder="영문, 숫자, 특수문자 포함 10~20자 이내"
-                                        />
-                                    </div>
-                                    <div className="flex flex-col gap-4">
-                                        <Label htmlFor="dlg-pw-confirm" className="text-foreground font-bold">
-                                            비밀번호 확인
-                                        </Label>
-                                        <Input
-                                            id="dlg-pw-confirm"
-                                            type="password"
-                                            placeholder="비밀번호를 다시 입력해 주세요"
+                                            placeholder="비밀번호를 입력해 주세요"
                                         />
                                     </div>
                                 </div>
-                            </div>
-                            <DialogFooter>
-                                <Button size="xl">비밀번호 변경</Button>
-                            </DialogFooter>
-                        </DialogContent>
-                    </Dialog>
-                    <Dialog>
-                        <DialogTrigger asChild>
-                            <Button size="md">입력 (한 줄 복합)</Button>
-                        </DialogTrigger>
-                        <DialogContent>
-                            <DialogHeader>
-                                <DialogTitle>본인 인증</DialogTitle>
-                            </DialogHeader>
-                            <div className={cn(dialogBodyClassName, 'gap-6')}>
-                                <DialogDescription>주민등록번호를 입력해 주세요</DialogDescription>
-                                <div className="flex flex-col gap-4">
-                                    <Label htmlFor="dlg-rrn-front" className="text-foreground font-bold">
-                                        주민등록번호
-                                    </Label>
-                                    <div className="flex items-center gap-2">
-                                        <Input id="dlg-rrn-front" inputMode="numeric" placeholder="901231" />
-                                        <span aria-hidden="true" className="text-foreground">
-                                            -
-                                        </span>
-                                        <Input
-                                            id="dlg-rrn-back"
-                                            type="password"
-                                            inputMode="numeric"
-                                            aria-label="주민등록번호 뒷자리"
-                                            placeholder="*******"
-                                        />
-                                    </div>
-                                </div>
-                            </div>
-                            <DialogFooter>
-                                <Button size="xl">본인 확인</Button>
-                            </DialogFooter>
-                        </DialogContent>
-                    </Dialog>
-                    <Dialog>
-                        <DialogTrigger asChild>
-                            <Button size="md">입력 (단일 필드)</Button>
-                        </DialogTrigger>
-                        <DialogContent>
-                            <DialogHeader>
-                                <DialogTitle>내 정보 확인</DialogTitle>
-                            </DialogHeader>
-                            <div className={cn(dialogBodyClassName, 'gap-6')}>
-                                <DialogDescription>
-                                    회원님의 소중한 정보를 보호하기 위해 비밀번호를 변경해 주세요.
-                                </DialogDescription>
-                                <div className="flex flex-col gap-4">
-                                    <Label htmlFor="dlg-verify-pw" className="text-foreground font-bold">
-                                        비밀번호
-                                    </Label>
-                                    <Input id="dlg-verify-pw" type="password" placeholder="비밀번호를 입력해 주세요" />
-                                </div>
-                            </div>
-                            <DialogFooter>
-                                <Button size="xl">비밀번호 확인</Button>
-                            </DialogFooter>
-                        </DialogContent>
-                    </Dialog>
-                    <Dialog>
-                        <DialogTrigger asChild>
-                            <Button size="md">필수 동의사항 (내부 스크롤)</Button>
-                        </DialogTrigger>
-                        <ConsentTermsDialogContent />
-                    </Dialog>
-                    <Dialog>
-                        <DialogTrigger asChild>
-                            <Button size="md">선택 동의사항</Button>
-                        </DialogTrigger>
-                        <OptionalConsentTermsDialogContent />
-                    </Dialog>
-                </div>
-            </section>
-        </BaseCard>
+                                <DialogFooter>
+                                    <Button size="xl">비밀번호 확인</Button>
+                                </DialogFooter>
+                            </DialogContent>
+                        </Dialog>
+                        <Dialog>
+                            <DialogTrigger asChild>
+                                <Button size="md">필수 동의사항 (내부 스크롤)</Button>
+                            </DialogTrigger>
+                            <ConsentTermsDialogContent />
+                        </Dialog>
+                        <Dialog>
+                            <DialogTrigger asChild>
+                                <Button size="md">선택 동의사항</Button>
+                            </DialogTrigger>
+                            <OptionalConsentTermsDialogContent />
+                        </Dialog>
+                    </div>
+                </GuideSubBlock>
 
-        <BaseCard>
-            <section aria-labelledby="dialog-ready-made" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="dialog-ready-made" className="typo-h4-bold">
-                        완성된 모달
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        <code>composite/</code> 에 있는 모달입니다. 문구 · 버튼 · 여백이 정해져 있어 넘기는 값만
-                        다릅니다. <code>children</code>(여는 버튼) · <code>defaultOpen</code> · <code>open</code> ·{' '}
-                        <code>onOpenChange</code> 로 여는 방식을 고릅니다. <code>ProcessingDialog</code> 는 여는 버튼
-                        없이 <code>open</code> 으로만 엽니다.
-                    </p>
-                </div>
-                <Table caption="완성된 모달 목록" columns={READY_MADE_COLUMNS} rows={READY_MADE_ROWS} size="md" />
-                <ReadyMadeDialogsDemo />
-            </section>
-        </BaseCard>
+                <GuideSubBlock
+                    title="완성된 모달"
+                    description={
+                        <>
+                            <code>composite/</code> 에 있는 모달입니다. 문구 · 버튼 · 여백이 정해져 있어 넘기는 값만
+                            다릅니다.
+                            <br />
+                            <code>children</code>(여는 버튼) · <code>defaultOpen</code> · <code>open</code> ·{' '}
+                            <code>onOpenChange</code> 로 여는 방식을 고릅니다. <code>ProcessingDialog</code> 는{' '}
+                            <code>open</code> 으로만 엽니다.
+                            <br />
+                            [취소] · [계속 작성] · NoticeDialog 의 [확인] 만 모달을 닫습니다. 나머지 실행 버튼은 닫지
+                            않으므로 <code>open</code> · <code>onOpenChange</code> 로 닫습니다.
+                        </>
+                    }
+                >
+                    <Table caption="완성된 모달 목록" columns={READY_MADE_COLUMNS} rows={READY_MADE_ROWS} size="md" />
+                    <ReadyMadeDialogsDemo />
+                </GuideSubBlock>
+            </GuideSubBlockGroup>
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="dialog-choice" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="dialog-choice" className="typo-h4-bold">
-                        컴포넌트 선택
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        사용자의 답이 필요한지, 화면에 얼마나 남아야 하는지로 고릅니다.
-                    </p>
-                </div>
-                <Table
-                    caption="Dialog · Toast · CheckToast · Alert 사용 기준"
-                    columns={CHOICE_COLUMNS}
-                    rows={CHOICE_ROWS}
-                    size="md"
-                />
-            </section>
-        </BaseCard>
+        <GuideSection
+            name="컴포넌트 선택"
+            description="사용자의 답이 필요한지, 화면에 얼마나 남아야 하는지로 고릅니다."
+        >
+            <Table
+                caption="Dialog · Toast · CheckToast · Alert 사용 기준"
+                columns={CHOICE_COLUMNS}
+                rows={CHOICE_ROWS}
+                size="md"
+            />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="dialog-a11y" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="dialog-a11y" className="typo-h4-bold">
-                        접근성
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        동작은 업스트림(Radix)이 처리하므로 사용처는 구조만 맞춥니다. theme 는 스타일만 담당합니다.
-                    </p>
-                </div>
-                <ul className="typo-body-l-regular text-label-foreground flex list-disc flex-col gap-2 pl-5">
-                    <li>
-                        포커스 가둠 · Esc 닫기 · 바깥 클릭 닫기 · 닫은 뒤 포커스 복귀 · 배경 스크롤 잠금은 Radix 가
-                        처리합니다[8.2.1]. 직접 구현하지 않습니다.
-                    </li>
-                    <li>
-                        <code>DialogTitle</code> 은 필수입니다. 보이는 제목이 없으면 <code>sr-only</code> 로 둡니다.
-                    </li>
-                    <li>
-                        닫기(X)는 <code>DialogContent</code> 가 아이콘 + <code>sr-only</code> &quot;닫기&quot; 로
-                        렌더하며, 끈 경우 취소·확인 버튼으로 닫을 수 있어야 합니다[5.1.1].
-                    </li>
-                    <li>
-                        입력 모달은 <code>Label htmlFor</code> ↔ <code>Input id</code> 를 연결합니다[7.4.1].
-                    </li>
-                    <li>세션 만료처럼 시간 제한이 있는 안내는 연장 수단(버튼)을 함께 제공합니다[6.2.1].</li>
-                    <li>화면이 낮아져도 제목·CTA 가 보이도록 본문 구획만 스크롤됩니다.</li>
-                </ul>
-            </section>
-        </BaseCard>
+        <GuideSection name="접근성" description="동작은 Radix 가 처리하므로 사용처는 구조만 맞춥니다.">
+            <GuideBulletList items={A11Y_ITEMS} />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="dialog-props" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="dialog-props" className="typo-h4-bold">
-                        Props API
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        주요 속성입니다. 표에 없는 속성은 Radix Dialog 의 같은 이름 컴포넌트 props 를 따릅니다.
-                    </p>
-                </div>
-                <PropsTable items={PROPS_ITEMS} caption="Dialog 컴포넌트 Props 목록" />
-            </section>
-        </BaseCard>
+        <GuideSection
+            name="Props API"
+            description="주요 속성입니다. 표에 없는 속성은 Radix Dialog 의 같은 이름 컴포넌트 props 를 따릅니다."
+        >
+            <PropsTable items={PROPS_ITEMS} caption="Dialog 컴포넌트 Props 목록" />
+        </GuideSection>
     </GuidePageShell>
 )
 

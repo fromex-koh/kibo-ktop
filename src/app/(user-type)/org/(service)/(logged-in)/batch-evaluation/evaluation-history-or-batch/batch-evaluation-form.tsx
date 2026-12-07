@@ -16,14 +16,12 @@ import {BATCH_MODEL_META} from './batch-model-meta'
 const MODEL_FIELD = 'evaluationModel'
 const TASK_FIELD = 'nextTask'
 
-// 시안 이미지 영역은 148×100 고정이다. 그림은 그 자리 가운데에 원본 비율대로(illustrationSize) 놓는다.
+// 그림 영역은 148×100 고정이다. 그림은 그 자리 가운데에 원본 비율대로(illustrationSize) 놓는다.
 // preflight 의 img { height: auto } 가 높이만 덮어써 next/image 비율 경고가 뜨므로 style 로 두 값을 함께 잠근다.
 const ILLUSTRATION_SIZE = {width: 148, height: 100} as const
 
-// description 을 문장 단위 배열로 두는 이유 — 시안은 두 문장을 각자 한 줄에 놓는다(문장 사이 줄바꿈).
-// 한 문자열로 두면 폭에 따라 문장 중간에서 접혀 시안과 다른 자리에서 끊긴다.
-// 부제(subtitle) — 시안의 (일반) 카드에는 "KTRS-FM"이 적혀 있으나 두 카드 모두 Tech-Index 모형이라
-// KTRS-FM 카드에서 복제된 흔적으로 보고 두지 않는다.
+// description 은 문장 단위 배열이다 — 문장마다 한 줄로 끊어 보여 준다(한 문자열이면 폭에 따라 문장 중간에서 접힌다).
+// 두 카드 모두 Tech-Index 모형이라 부제(subtitle)는 두지 않는다.
 const EVALUATION_MODELS = [
     {
         value: 'general',
@@ -76,7 +74,7 @@ type BatchEvaluationFormProps = {
     modelsLabelledBy: string
     // 진행할 업무 묶음의 이름이 되는 요소 id — 그 구획의 제목을 잇는다.
     tasksLabelledBy: string
-    // 업무 선택과 [다음] 사이에 놓이는 내용(안내 상자). 시안 순서가 카드 → 업무 → 안내 → CTA 다.
+    // 업무 선택과 [다음] 사이에 놓이는 내용(안내 상자). 순서: 카드 → 업무 → 안내 → [다음].
     children?: ReactNode
     // 업무 구획의 제목 — 카드와 칩 사이에 놓이므로 이 컴포넌트가 자리를 잡는다.
     tasksTitle: ReactNode
@@ -122,7 +120,7 @@ const BatchEvaluationForm = ({modelsLabelledBy, tasksLabelledBy, tasksTitle, chi
 
     return (
         <>
-            {/* 카드 묶음과 칩 묶음이 한 폼이다 — 시안의 40 간격을 폼 안에서 잡는다.
+            {/* 카드 묶음과 칩 묶음이 한 폼이다 — 둘 사이 40 간격을 폼 안에서 잡는다.
                 (display:contents 로 펼치면 바깥 페이지 그리드가 각 묶음을 컬럼에 나눠 담아 레이아웃이 깨진다.) */}
             <form id={formId} noValidate onSubmit={handleSubmit} className="flex flex-col gap-10">
                 <RadioCardGroup
@@ -162,9 +160,9 @@ const BatchEvaluationForm = ({modelsLabelledBy, tasksLabelledBy, tasksTitle, chi
                     ))}
                 </RadioCardGroup>
 
-                {/* scroll-mt-* — 스크롤로 올렸을 때 제목이 고정 헤더(56 · md 100 · xl 112)에 가리지 않게 자리를 둔다.
+                {/* 스크롤로 올렸을 때 제목이 고정 헤더에 가리지 않게 — 헤더 높이는 문서의 scroll-padding 이 비우고, scroll-mt-4 는 그 아래 여유 16.
                     값은 같은 헤더를 피하는 목록 화면들(org-verification-application-list 등)과 맞춘다. */}
-                <div id={tasksId} className="flex scroll-mt-20 flex-col gap-6 md:scroll-mt-28 xl:scroll-mt-32">
+                <div id={tasksId} className="flex scroll-mt-4 flex-col gap-6">
                     {tasksTitle}
                     <RadioChipGroup
                         name={TASK_FIELD}

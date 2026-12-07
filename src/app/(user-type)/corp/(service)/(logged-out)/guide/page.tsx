@@ -9,8 +9,9 @@ import {
 import {BreadcrumbDotSeparator} from '@/components/composite/breadcrumb-dot-separator'
 import {PageTitleBar} from '@/components/composite/page-title-bar'
 import {ServiceGuide} from '@/components/custom/service-guide'
+import {createPageMetadata} from '@/lib/page-metadata'
 
-export const metadata: Metadata = {title: '이용안내'}
+export const metadata: Metadata = createPageMetadata({title: '이용안내', path: '/corp/guide'})
 
 // SkipNav의 #main 도착 대상이며 tabIndex={-1}로 키보드 포커스를 받을 수 있다.
 // 본문(ServiceGuide)은 기업·기관이 같다 — 문구는 content/service/guide.ts 에 있다.

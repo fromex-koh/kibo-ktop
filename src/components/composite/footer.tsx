@@ -3,72 +3,23 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import {useState, type ComponentProps} from 'react'
+import {useHeaderUserType} from '@/hooks/use-header-user-type'
 import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from '@/components/composite/select-field'
 import type {UserType} from '@/components/composite/header'
+import {CONTACT, FAMILY_SITES, createUtilityLinks} from '@/components/composite/footer-info'
 import {cn} from '@/lib/utils'
 
-// Footer 합성 컴포넌트. mainpage/subpage variant와 현재 테마를 따른다.
-// 로고는 light/dark 테마에 맞춰 교체한다.
+// Footer 합성 컴포넌트. 서비스 화면(SubPageLayout)이 쓴다. 메인 홈(기업 · 기관)은 같은 정보(아래 내보낸 링크 · 관련 사이트 ·
+// 연락처)로 다시 짠 전용 푸터(custom/main-home-footer)를 쓴다.
+// 색은 현재 테마(light/dark)만 따르고, 로고도 테마에 맞춰 교체한다.
 
-type FooterLink = {label: string; href: string; external?: boolean}
-
-// 푸터 하단 유틸 링크. 서비스 userType이 있으면 해당 서비스 경로로 연결한다.
-const createUtilityLinks = (userType?: UserType): (FooterLink & {emphasized?: boolean})[] => [
-    {label: '이용약관', href: '#'},
-    {label: '신용정보 활용체제', href: userType ? `/${userType}/credit-information-policy` : '#'},
-    {label: '가격정책', href: '#'},
-    {label: '개인정보처리방침', href: userType ? `/${userType}/privacy-policy` : '#', emphasized: true},
-    {label: '공지사항', href: userType ? `/${userType}/notice/announcements` : '#'},
-]
-
-// 관련사이트 목록. 선택하면 해당 외부 사이트를 새 창으로 연다.
-const FAMILY_SITES = [
-    {value: 'mss', label: '중소기업벤처기업부', href: 'https://www.mss.go.kr/site/smba/main.do'},
-    {value: 'tipa', label: '중소기업기술정보진흥원', href: 'https://www.tipa.or.kr/'},
-    {value: 'kised', label: '창업진흥원', href: 'https://www.kised.or.kr/'},
-]
-
-const CONTACT = {
-    number: '1544-1120',
-    hours: '평일 09시 ~ 18시 (토요일 및 공휴일 휴무)',
-    address: '48400 부산광역시 남구 문현금융로 33 기술보증기금',
-    copyright: 'ⓒ The Government of the Republic of Korea. All rights reserved.',
-}
-
-// 링크와 전화번호에 공통 키보드 포커스 스타일을 적용한다.
+// 링크와 전화번호에 공통 키보드 포커스 스타일을 적용한다 — 모서리(rounded-2xs)는 헤더 · 메인 홈 푸터 포커스와 같다.
 const linkFocusClassName =
-    'outline-ring focus-visible:outline-ring outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid'
+    'outline-ring focus-visible:outline-ring rounded-2xs outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid'
 
-export type FooterVariant = 'mainpage' | 'subpage'
-type FooterTheme = 'light' | 'dark' | 'mainpage'
+type FooterTheme = 'light' | 'dark'
 
-// variant별 간격·본문 색상·관련 사이트 Select 스타일.
-const FOOTER_STYLE = {
-    mainpage: {
-        root: 'gap-10 pt-10 pb-10',
-        topBlock: 'gap-8',
-        contactBlock: 'gap-2',
-        phoneBlock: 'gap-0',
-        phoneRow: 'gap-2',
-        bodyTone: 'text-foreground',
-        // mainpage는 어두운 푸터에 맞춘 solid Select를 사용한다.
-        familySite: 'bg-muted border-transparent w-full md:w-70',
-    },
-    subpage: {
-        root: 'gap-8 pt-10 pb-10',
-        topBlock: 'gap-8',
-        contactBlock: 'gap-2',
-        phoneBlock: 'gap-0',
-        phoneRow: 'gap-2',
-        bodyTone: 'text-label-foreground',
-        // subpage는 Select 기본 배경과 테두리를 사용한다.
-        familySite: 'w-full md:w-70',
-    },
-} satisfies Record<FooterVariant, Record<string, string>>
-
-// mainpage는 메인 푸터, subpage는 서비스 푸터다.
 type FooterProps = ComponentProps<'footer'> & {
-    variant?: FooterVariant
     userType?: UserType
 }
 
@@ -76,10 +27,11 @@ type FooterContentProps = FooterProps & {
     portalTheme?: FooterTheme
 }
 
-const FooterContent = ({variant = 'mainpage', userType, portalTheme, className, ...props}: FooterContentProps) => {
-    const style = FOOTER_STYLE[variant]
+const FooterContent = ({userType, portalTheme, className, ...props}: FooterContentProps) => {
     const [selectedFamilySite, setSelectedFamilySite] = useState('')
-    const utilityLinks = createUtilityLinks(userType)
+    // 헤더의 기업|기관 선택을 따라간다(헤더가 없거나 알리기 전이면 userType prop).
+    const headerUserType = useHeaderUserType(userType ?? 'corp')
+    const utilityLinks = createUtilityLinks(userType ? headerUserType : undefined)
 
     const handleFamilySiteChange = (value: string) => {
         const site = FAMILY_SITES.find((item) => item.value === value)
@@ -92,21 +44,12 @@ const FooterContent = ({variant = 'mainpage', userType, portalTheme, className, 
     return (
         <footer
             {...props}
-            className={cn(
-                'border-subtle-3 border-t',
-                style.bodyTone,
-                variant === 'subpage' ? 'bg-card' : 'bg-background',
-                className,
-            )}
+            className={cn('border-subtle-3 bg-card text-label-foreground border-t', className)}
             aria-label="사이트 정보"
         >
-            <div
-                className={cn(
-                    'grid-layout *:col-span-full md:[--ds-grid-container:var(--container-content)]',
-                    style.root,
-                )}
-            >
-                <div className={cn('flex flex-col', style.topBlock)}>
+            {/* 안쪽 폭은 헤더(layout="grid") · 본문과 같은 grid-layout — 좌우 끝선이 헤더 · 본문과 맞는다(md 792 · xl 1200). */}
+            <div className="grid-layout gap-8 pt-10 pb-10 *:col-span-full">
+                <div className="flex flex-col gap-8">
                     {/* 로고와 유틸 링크는 PC(xl)부터 한 줄에 선다 — 태블릿 폭에서 한 줄에 두면 링크 다섯 개가 로고 옆 좁은
                         칸에서 두 줄로 접혀 [공지사항]만 아래로 떨어진다. 태블릿까지는 링크가 로고 아래 한 줄을 쓴다. */}
                     <div className="flex flex-col items-start gap-6 xl:flex-row xl:items-center xl:justify-between">
@@ -151,10 +94,10 @@ const FooterContent = ({variant = 'mainpage', userType, portalTheme, className, 
                         </nav>
                     </div>
 
-                    <div className={cn('flex flex-col', style.contactBlock)}>
-                        <div className={cn('flex flex-col', style.phoneBlock)}>
+                    <div className="flex flex-col gap-2">
+                        <div className="flex flex-col">
                             {/* 대표전화는 본문보다 진한 톤으로 표시한다. */}
-                            <p className={cn('text-foreground flex flex-wrap items-baseline', style.phoneRow)}>
+                            <p className="text-foreground flex flex-wrap items-baseline gap-2">
                                 <span className="typo-title-m-bold">대표전화</span>
                                 <a href={`tel:${CONTACT.number}`} className={cn('typo-h4-bold', linkFocusClassName)}>
                                     {CONTACT.number}
@@ -170,7 +113,8 @@ const FooterContent = ({variant = 'mainpage', userType, portalTheme, className, 
                     <p className="typo-body-l-regular">{CONTACT.copyright}</p>
                     {/* 관련 사이트를 선택하면 해당 외부 URL을 새 창으로 연다. */}
                     <Select name="familySite" value={selectedFamilySite} onValueChange={handleFamilySiteChange}>
-                        <SelectTrigger aria-label="관련 사이트" className={style.familySite}>
+                        {/* Select 기본 배경과 테두리를 쓴다. */}
+                        <SelectTrigger aria-label="관련 사이트" className="w-full md:w-70">
                             <SelectValue placeholder="관련사이트" />
                         </SelectTrigger>
                         {/* Portal로 렌더링되는 드롭다운에 가이드 테마를 전달한다. */}
@@ -189,19 +133,12 @@ const FooterContent = ({variant = 'mainpage', userType, portalTheme, className, 
     )
 }
 
-const Footer = ({variant = 'mainpage', userType, ...props}: FooterProps) => (
-    <FooterContent
-        variant={variant}
-        userType={userType}
-        portalTheme={variant === 'mainpage' ? 'mainpage' : undefined}
-        {...props}
-    />
-)
+const Footer = (props: FooterProps) => <FooterContent {...props} />
 
-// 컴포넌트 가이드에서 드롭다운까지 지정 테마로 확인한다.
-export const FooterDemo = ({variant = 'mainpage', theme}: {variant?: FooterVariant; theme?: FooterTheme}) => (
+// 컴포넌트 가이드에서 드롭다운(Portal)까지 지정 테마로 확인한다.
+export const FooterDemo = ({theme}: {theme?: FooterTheme}) => (
     <div className="border-border overflow-hidden rounded-lg border">
-        <FooterContent variant={variant} portalTheme={theme ?? (variant === 'mainpage' ? 'mainpage' : undefined)} />
+        <FooterContent portalTheme={theme} />
     </div>
 )
 

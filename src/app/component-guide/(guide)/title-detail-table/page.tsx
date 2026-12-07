@@ -2,15 +2,17 @@
 
 import type {Metadata} from 'next'
 import Link from 'next/link'
-import {BaseCard} from '@/components/composite/base-card'
 import {EmptyState} from '@/components/composite/empty-state'
 import {TitleDetailTable} from '@/components/composite/title-detail-table'
 import CodeBlock from '@/components/custom/code-block'
+import {GuideBulletList} from '@/components/custom/guide-lists'
 import GuidePageShell from '@/components/custom/guide-page-shell'
+import GuideSection from '@/components/custom/guide-section'
+import GuideSubBlock, {GuideSubBlockGroup} from '@/components/custom/guide-sub-block'
 import PropsTable from '@/components/custom/props-table'
 import {Table} from '@/components/custom/table'
 
-export const metadata: Metadata = {title: '제목 · 상세 표 (TitleDetailTable)'}
+export const metadata: Metadata = {title: 'TitleDetailTable'}
 
 const LINK_CLASS = 'text-primary-strong underline underline-offset-4'
 
@@ -86,43 +88,24 @@ const LINKED_ROWS = [
     },
 ]
 
-const EDGE_CODE = `// ③ 제목을 링크로 — title 은 ReactNode
-rows={[{key: 'patent-1', title: <Link href={detailHref}>차세대 이동통신 …</Link>, details}]}
+// 엣지 케이스 ④ 값이 없는 칸 — details 에 키가 없으면 빈 칸으로 그린다.
+const MISSING_VALUE_ROWS = [
+    {
+        key: 'patent-missing',
+        title: '인공지능 기반 기업 신용 평가 모형 학습 방법 및 장치',
+        details: {number: '10-2023-0098211', applicant: '프롬엑스테크'},
+    },
+] as const
 
-// ④ 건이 없으면 표 대신 EmptyState
+const LINK_CODE = `// 제목을 링크로 — title 은 ReactNode
+rows={[{key: 'patent-1', title: <Link href={detailHref}>차세대 이동통신 …</Link>, details}]}`
+
+const EMPTY_CODE = `// 건이 없으면 머리글만 남은 빈 표 대신 EmptyState
 {rows.length ? (
   <TitleDetailTable caption="특허 목록" titleLabel="특허명" columns={columns} rows={rows} />
 ) : (
   <EmptyState title="조회된 특허가 없습니다." />
 )}`
-
-const EDGE_CASE_COLUMNS = [
-    {key: 'case', header: '경우', align: 'start', rowHeader: true},
-    {key: 'how', header: '처리', align: 'start', wrap: true},
-] as const
-
-const EDGE_CASE_ROWS = [
-    {
-        key: 'long',
-        cells: ['① 띄어쓰기 없는 긴 값', '칸 안에서 끊어 줄바꿈합니다(wrap-anywhere) — 표가 넓어지지 않습니다.'],
-    },
-    {
-        key: 'many',
-        cells: [
-            '② 상세 열이 많음',
-            '좁은 화면에서 칸이 빠르게 좁아집니다. 상세 열은 4개 안팎으로 두고, 더 필요하면 상세 화면으로 넘깁니다.',
-        ],
-    },
-    {
-        key: 'link',
-        cells: ['③ 제목을 링크로', 'title 에 링크를 넘깁니다. 링크 글자가 곧 특허명이라 따로 이름표가 필요 없습니다.'],
-    },
-    {key: 'empty', cells: ['④ 건이 없음', '머리글만 남은 빈 표를 그리지 않고 EmptyState 로 안내합니다.']},
-    {
-        key: 'missing',
-        cells: ['⑤ 값이 없는 칸', 'details 에 없거나 빈 값이면 빈 칸으로 그립니다 — 줄 높이 · 선은 그대로입니다.'],
-    },
-] as const
 
 const USAGE_CODE = `import {TitleDetailTable} from '@/components/composite/title-detail-table'
 
@@ -172,142 +155,168 @@ const CHOICE_ROWS = [
 ] as const
 
 const PROPS_ITEMS = [
-    ['TitleDetailTable', 'caption', '표 이름입니다. 화면에는 숨기고 스크린리더가 읽습니다.', '-', 'string'],
-    ['TitleDetailTable', 'titleLabel', '첫 머리 줄의 제목 열 이름입니다(예: 특허명).', '-', 'ReactNode'],
+    [
+        'TitleDetailTable',
+        'caption',
+        '표 이름입니다. 화면에는 숨기고 스크린리더가 읽습니다. 필수입니다.',
+        'undefined',
+        'string',
+    ],
+    [
+        'TitleDetailTable',
+        'titleLabel',
+        '첫 머리 줄의 제목 열 이름입니다(예: 특허명). 필수입니다.',
+        'undefined',
+        'ReactNode',
+    ],
     [
         'TitleDetailTable',
         'columns',
-        '둘째 줄의 상세 열 목록입니다. key 로 rows 의 details 값을 찾습니다.',
-        '-',
+        '둘째 줄의 상세 열 목록입니다. key 로 rows 의 details 값을 찾습니다. 필수입니다.',
+        'undefined',
         'readonly {key: string; label: ReactNode}[]',
     ],
     [
         'TitleDetailTable',
         'rows',
-        '건 목록입니다. title 은 첫 줄, details 는 열 key 별 값입니다. 없는 값은 빈 칸으로 그립니다.',
-        '-',
-        'readonly {key: string; title: ReactNode; details: Record<string, ReactNode>}[]',
+        '건 목록입니다. title 은 첫 줄, details 는 열 key 별 값입니다. 없는 값은 빈 칸으로 그립니다. 필수입니다.',
+        'undefined',
+        'readonly {key: string; title: ReactNode; details: Readonly<Record<string, ReactNode>>}[]',
     ],
     ['TitleDetailTable', 'className', 'table 에 덧붙일 클래스입니다.', 'undefined', 'string'],
 ] as const
 
+const A11Y_ITEMS = [
+    <>
+        표 이름은 숨김 <code>caption</code>, 열 머리는 <code>th scope=&quot;col&quot;</code> 입니다[7.3.2].
+    </>,
+    <>
+        한 건은 <code>tbody</code> 하나(두 줄)입니다.
+        <br />
+        상세 값 칸은 <code>headers</code> 로 제목 열 머리 · 상세 열 머리와 이어져 &apos;특허명, 출원번호: 값&apos; 처럼
+        읽힙니다[7.3.2].
+    </>,
+    <>
+        들여 쓴 빈 칸은 읽을 내용이 없어 <code>aria-hidden</code> 입니다.
+    </>,
+    <>
+        <code>headers</code> 의 id 는 <code>useId</code> 로 만들어 한 화면에 표가 여럿이어도 겹치지 않습니다[8.1.1].
+    </>,
+]
+
 const TitleDetailTableGuidePage = () => (
     <GuidePageShell
-        title="제목 · 상세 표 (TitleDetailTable)"
+        title="TitleDetailTable"
         description="한 건을 두 줄로 보이는 목록 표입니다. 첫 줄은 제목이 전체 폭을 쓰고, 둘째 줄은 들여 쓴 뒤 상세 값을 열마다 놓습니다."
+        related={['/component-guide/info-table', '/component-guide/empty-state']}
     >
-        <BaseCard>
-            <section aria-labelledby="title-detail-table-basic" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="title-detail-table-basic" className="typo-h4-bold">
-                        기본 사용
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        둘째 줄의 들여 쓴 칸은 위 선 없이 제목 줄과 이어져, 상세 값이 제목에 딸린 줄로 읽힙니다. 색 · 줄
-                        높이는 InfoTable 과 같습니다.
-                    </p>
-                </div>
-                <TitleDetailTable caption="특허 목록" titleLabel="특허명" columns={PATENT_COLUMNS} rows={PATENT_ROWS} />
-                <CodeBlock code={USAGE_CODE} language="tsx" copyLabel="복사" />
-            </section>
-        </BaseCard>
+        <GuideSection
+            name="기본 사용"
+            description={
+                <>
+                    둘째 줄의 들여 쓴 칸은 위 선 없이 제목 줄과 이어져, 상세 값이 제목에 딸린 줄로 읽힙니다.
+                    <br />색 · 줄 높이는 InfoTable 과 같습니다.
+                </>
+            }
+        >
+            <TitleDetailTable caption="특허 목록" titleLabel="특허명" columns={PATENT_COLUMNS} rows={PATENT_ROWS} />
+            <CodeBlock code={USAGE_CODE} language="tsx" copyLabel="복사" />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="title-detail-table-edge" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="title-detail-table-edge" className="typo-h4-bold">
-                        엣지 케이스
-                    </h2>
-                </div>
-                <Table
-                    caption="TitleDetailTable 엣지 케이스"
-                    columns={EDGE_CASE_COLUMNS}
-                    rows={EDGE_CASE_ROWS}
-                    size="md"
-                />
-                <div className="flex flex-col gap-3">
-                    <h3 className="typo-title-m-bold text-foreground">① 띄어쓰기 없는 긴 값</h3>
+        <GuideSection name="상태" description="값이 길거나 많거나 비어 있을 때의 모습입니다.">
+            <GuideSubBlockGroup>
+                <GuideSubBlock
+                    title="띄어쓰기 없는 긴 값"
+                    description={
+                        <>
+                            칸 안에서 끊어 줄바꿈합니다(<code>wrap-anywhere</code>). 표가 넓어지지 않습니다.
+                        </>
+                    }
+                >
                     <TitleDetailTable
                         caption="특허 목록(긴 분류 코드)"
                         titleLabel="특허명"
                         columns={LONG_VALUE_COLUMNS}
                         rows={LONG_VALUE_ROWS}
                     />
-                </div>
-                <div className="flex flex-col gap-3">
-                    <h3 className="typo-title-m-bold text-foreground">② 상세 열이 많음(6열) — 창 폭을 줄여 확인</h3>
+                </GuideSubBlock>
+                <GuideSubBlock
+                    title="상세 열이 많음"
+                    description={
+                        <>
+                            좁은 화면에서 칸이 빠르게 좁아집니다. 창 폭을 줄여 확인합니다.
+                            <br />
+                            상세 열은 4개 안팎으로 두고, 더 필요하면 상세 화면으로 넘깁니다.
+                        </>
+                    }
+                >
                     <TitleDetailTable
                         caption="특허 목록(상세 6열)"
                         titleLabel="특허명"
                         columns={MANY_COLUMNS}
                         rows={MANY_COLUMN_ROWS}
                     />
-                </div>
-                <div className="flex flex-col gap-3">
-                    <h3 className="typo-title-m-bold text-foreground">③ 제목을 링크로</h3>
+                </GuideSubBlock>
+                <GuideSubBlock
+                    title="값이 없는 칸"
+                    description={
+                        <>
+                            <code>details</code> 에 키가 없으면 빈 칸으로 그립니다. 줄 높이 · 선은 그대로입니다.
+                        </>
+                    }
+                >
                     <TitleDetailTable
-                        caption="특허 목록(제목 링크)"
+                        caption="특허 목록(빈 값)"
                         titleLabel="특허명"
                         columns={PATENT_COLUMNS}
-                        rows={LINKED_ROWS}
+                        rows={MISSING_VALUE_ROWS}
                     />
-                </div>
-                <div className="flex flex-col gap-3">
-                    <h3 className="typo-title-m-bold text-foreground">④ 건이 없음</h3>
+                </GuideSubBlock>
+                <GuideSubBlock
+                    title="건이 없음"
+                    description="머리글만 남은 빈 표를 그리지 않고 EmptyState 로 안내합니다."
+                >
                     <EmptyState title="조회된 특허가 없습니다." className="border-subtle-3 min-h-0 border-y py-10" />
-                </div>
-                <CodeBlock code={EDGE_CODE} language="tsx" copyLabel="복사" />
-            </section>
-        </BaseCard>
+                    <CodeBlock code={EMPTY_CODE} language="tsx" copyLabel="복사" />
+                </GuideSubBlock>
+            </GuideSubBlockGroup>
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="title-detail-table-choice" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="title-detail-table-choice" className="typo-h4-bold">
-                        컴포넌트 선택
-                    </h2>
-                </div>
-                <Table
-                    caption="TitleDetailTable · InfoTable 사용 기준"
-                    columns={CHOICE_COLUMNS}
-                    rows={CHOICE_ROWS}
-                    size="md"
-                />
-            </section>
-        </BaseCard>
+        <GuideSection
+            name="조합 예시"
+            description={
+                <>
+                    상세 화면으로 이동할 때는 <code>title</code> 에 링크를 넘깁니다.
+                    <br />
+                    링크 글자가 곧 제목이라 따로 이름표가 필요 없습니다[6.4.3].
+                </>
+            }
+        >
+            <TitleDetailTable
+                caption="특허 목록(제목 링크)"
+                titleLabel="특허명"
+                columns={PATENT_COLUMNS}
+                rows={LINKED_ROWS}
+            />
+            <CodeBlock code={LINK_CODE} language="tsx" copyLabel="복사" />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="title-detail-table-a11y" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="title-detail-table-a11y" className="typo-h4-bold">
-                        접근성
-                    </h2>
-                </div>
-                <ul className="typo-body-l-regular text-label-foreground flex list-disc flex-col gap-2 pl-5">
-                    <li>
-                        표 이름은 숨김 <code>caption</code>, 열 머리는 <code>th scope=&quot;col&quot;</code> 입니다.
-                    </li>
-                    <li>
-                        한 건은 <code>tbody</code> 하나(두 줄)이고, 값 칸은 <code>headers</code> 로 제목 · 열 머리와
-                        잇습니다 — 스크린리더가 &apos;특허명, 출원번호: 값&apos; 처럼 읽습니다[7.3.2].
-                    </li>
-                    <li>
-                        들여 쓴 빈 칸은 읽을 내용이 없어 <code>aria-hidden</code> 입니다.
-                    </li>
-                </ul>
-            </section>
-        </BaseCard>
+        <GuideSection name="컴포넌트 선택">
+            <Table
+                caption="TitleDetailTable · InfoTable 사용 기준"
+                columns={CHOICE_COLUMNS}
+                rows={CHOICE_ROWS}
+                size="md"
+            />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="title-detail-table-props" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="title-detail-table-props" className="typo-h4-bold">
-                        Props API
-                    </h2>
-                </div>
-                <PropsTable items={PROPS_ITEMS} caption="TitleDetailTable Props 목록" />
-            </section>
-        </BaseCard>
+        <GuideSection name="접근성">
+            <GuideBulletList items={A11Y_ITEMS} />
+        </GuideSection>
+
+        <GuideSection name="Props API">
+            <PropsTable items={PROPS_ITEMS} caption="TitleDetailTable Props 목록" />
+        </GuideSection>
     </GuidePageShell>
 )
 

@@ -47,12 +47,12 @@ const LOGIN_DESCRIPTION = '회원 유형을 선택하고 로그인해 주세요.
 // 기업회원 — 외부 통합 인증 안내.
 const CORP_SUBTITLE = '기보 ONE 플랫폼 통합 로그인 (중소벤처기업부 통합 인증 서비스)'
 const CORP_NOTICE_ITEMS = [
-    '기업회원은 기보 ONE 플랫폼 통합 계정으로 K-TOP에 로그인합니다.',
+    '기업회원은 기보 ONE 플랫폼 통합 계정으로 K-TechON에 로그인합니다.',
     '아래 버튼을 클릭하면 기보 ONE 플랫폼 로그인 페이지로 이동합니다.',
 ] as const
 const CORP_CTA_LABEL = '기보 ONE 로그인'
 const CORP_CTA_NOTE = `기보 ONE 플랫폼(${KIBO_ONE_PLATFORM_URL}) 로그인 후,`
-const CORP_CTA_NOTE_SECOND = 'K-TOP으로 이동하셔야 로그인이 완료됩니다.'
+const CORP_CTA_NOTE_SECOND = 'K-TechON으로 이동하셔야 로그인이 완료됩니다.'
 const CORP_SIGN_UP_QUESTION = '계정이 없으신가요?'
 const CORP_SIGN_UP_LABEL = '기보 ONE 플랫폼 회원가입'
 

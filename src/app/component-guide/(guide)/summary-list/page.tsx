@@ -2,17 +2,19 @@
 
 import type {Metadata} from 'next'
 import Link from 'next/link'
-import {BaseCard} from '@/components/composite/base-card'
 import {FormCard} from '@/components/composite/form-card'
 import {SummaryList, SummaryListItem} from '@/components/composite/summary-list'
 import CodeBlock from '@/components/custom/code-block'
+import {GuideBulletList} from '@/components/custom/guide-lists'
 import GuidePageShell from '@/components/custom/guide-page-shell'
+import GuideSection from '@/components/custom/guide-section'
+import GuideSubBlock, {GuideSubBlockGroup} from '@/components/custom/guide-sub-block'
 import PropsTable from '@/components/custom/props-table'
 import {Table} from '@/components/custom/table'
 import {Badge} from '@/components/ui/badge'
 import {Button} from '@/components/ui/button'
 
-export const metadata: Metadata = {title: '요약 목록 (SummaryList)'}
+export const metadata: Metadata = {title: 'SummaryList'}
 
 const COMPANY_INFO = [
     ['기업형태', '법인', false],
@@ -32,6 +34,14 @@ const COMPANY_INFO = [
     ['기술분류', '미입력', true],
     ['대표기술', '미입력', true],
     ['대표기술제품 (서비스)', '미입력', true],
+] as const
+
+const BASIC_INFO = COMPANY_INFO.filter(([, , empty]) => !empty).slice(0, 6)
+
+const EMPTY_INFO = [
+    ['대표자명', '홍길동', false],
+    ['업종코드', '미입력', true],
+    ['주소', '미입력', true],
 ] as const
 
 const CAREER_1 = [
@@ -56,15 +66,20 @@ const CAREER_2 = [
 
 const USAGE_CODE = `import {SummaryList, SummaryListItem} from '@/components/composite/summary-list'
 
-{/* 목록은 FormCard 본문에 넣는다 */}
-<FormCard title="기업정보">
-  <SummaryList>
-    <SummaryListItem term="기업형태">법인</SummaryListItem>
-    <SummaryListItem term="기업명">㈜테크놀로지</SummaryListItem>
-    {/* 값이 없으면 empty — "미입력"을 더 흐린 색으로 */}
-    <SummaryListItem term="업종코드" empty>미입력</SummaryListItem>
-  </SummaryList>
-</FormCard>`
+{/* term 은 라벨(dt), children 은 값(dd) */}
+<SummaryList>
+  <SummaryListItem term="기업형태">법인</SummaryListItem>
+  <SummaryListItem term="기업명">㈜테크놀로지</SummaryListItem>
+</SummaryList>`
+
+const EMPTY_CODE = `{/* 값이 없으면 empty — "미입력" 같은 글자를 함께 둔다 */}
+<SummaryList>
+  <SummaryListItem term="대표자명">홍길동</SummaryListItem>
+  <SummaryListItem term="업종코드" empty>미입력</SummaryListItem>
+</SummaryList>`
+
+const PADDING_CODE = `{/* 박스 여백만 넓힐 때 — className 으로 덮는다 */}
+<SummaryList className="md:p-8">…</SummaryList>`
 
 const COMPOSED_CODE = `{/* FormCard 의 title · action 으로 제목과 수정 버튼 헤더가 만들어진다 */}
 <FormCard title="기업정보" action={<Button variant="tertiary" size="sm">수정</Button>}>
@@ -154,169 +169,177 @@ const CHOICE_ROWS = [
     },
 ] as const
 
+const A11Y_ITEMS = [
+    <>
+        <code>dl</code> · <code>dt</code> · <code>dd</code> 정의 목록이라 스크린리더가 라벨과 값을 쌍으로
+        읽습니다[7.3.1][8.1.1].
+    </>,
+    <>
+        <code>empty</code> 값의 색은 흰 바탕 대비 4.5:1 에 못 미칩니다.
+        <br />값 없음 표시에만 쓰고 &quot;미입력&quot; 같은 글자를 함께 둡니다[5.3.3][5.3.1].
+    </>,
+    <>
+        <code>FormCard</code> 안에 넣을 때는 놓인 자리에 맞게 <code>titleAs</code> 로 제목 단계를 맞춥니다[6.4.2].
+    </>,
+]
+
 const PROPS_ITEMS = [
-    ['SummaryList', 'children', 'SummaryListItem 목록입니다.', '-', 'ReactNode'],
-    ['SummaryList', '...props', '목록 스타일과 네이티브 dl 속성을 전달합니다.', 'undefined', 'DlHTMLAttributes'],
-    ['SummaryListItem', 'term', '왼쪽 dt로 렌더링할 항목명입니다.', '-', 'ReactNode'],
-    ['SummaryListItem', 'children', '오른쪽 dd로 렌더링할 값입니다.', '-', 'ReactNode'],
-    ['SummaryListItem', 'empty', '미입력 값에 흐린 상태 색상을 적용합니다.', 'false', 'boolean'],
-    ['SummaryListItem', '...props', '행 스타일과 네이티브 div 속성을 전달합니다.', 'undefined', 'HTMLAttributes'],
+    ['SummaryList', 'children', 'SummaryListItem 목록입니다.', 'undefined', 'ReactNode'],
+    ['SummaryList', 'className · dl 속성', 'dl 에 그대로 전달합니다.', 'undefined', "ComponentPropsWithoutRef<'dl'>"],
+    ['SummaryListItem', 'term', '왼쪽 라벨(dt)입니다.', '필수', 'ReactNode'],
+    ['SummaryListItem', 'children', '오른쪽 값(dd)입니다. 배지 · 링크도 넣을 수 있습니다.', '필수', 'ReactNode'],
+    ['SummaryListItem', 'empty', '값 없음 표시용 흐린 색을 씁니다.', 'false', 'boolean'],
+    [
+        'SummaryListItem',
+        'className · div 속성',
+        '행 div 에 그대로 전달합니다.',
+        'undefined',
+        "Omit<ComponentPropsWithoutRef<'div'>, 'children'>",
+    ],
 ] as const
+
+const renderRows = (rows: readonly (readonly [string, string, boolean])[]) =>
+    rows.map(([term, detail, empty]) => (
+        <SummaryListItem key={term} term={term} empty={empty}>
+            {detail}
+        </SummaryListItem>
+    ))
 
 const SummaryListGuidePage = () => (
     <GuidePageShell
-        title="요약 목록 (SummaryList)"
-        description="라벨(좌)과 값(우)으로 정보를 나열하는 읽기 전용 목록입니다. 값 편집에는 쓰지 않습니다."
+        title="SummaryList"
+        description="라벨(왼쪽)과 값(오른쪽)을 나열하는 읽기 전용 목록입니다. 값 편집에는 쓰지 않습니다."
+        related={[
+            '/component-guide/selectable-summary-list',
+            '/component-guide/selected-item-summary',
+            '/component-guide/form-card',
+            '/component-guide/info-table',
+        ]}
     >
-        <BaseCard>
-            <section aria-labelledby="sl-basic" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="sl-basic" className="typo-h4-bold">
-                        기본 사용과 변형
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        흰 카드 박스 안에 행을 쌓습니다. 여백을 넓힐 때만 <code>className</code> 으로 덮습니다(예:
-                        하위계정 요약 <code>md:p-8</code>). 카드 제목과 버튼이 필요하면 <code>FormCard</code> 본문으로
-                        넣습니다.
-                    </p>
-                </div>
-                <div className="border-subtle-3 divide-subtle-3 flex flex-col divide-y border-t">
-                    <div className="flex flex-col gap-4 py-8 last:pb-0">
-                        <h3 className="typo-title-m-bold text-foreground">기본</h3>
-                        <p className="typo-body-l-regular text-label-foreground">
-                            <code>term</code> 은 라벨, children 은 값입니다. 값이 없는 행은 <code>empty</code> 로 더
-                            흐리게 표시합니다.
-                        </p>
-                        <FormCard title="기업정보">
-                            <SummaryList>
-                                {COMPANY_INFO.map(([term, detail, empty]) => (
-                                    <SummaryListItem key={term} term={term} empty={empty}>
-                                        {detail}
-                                    </SummaryListItem>
-                                ))}
-                            </SummaryList>
-                        </FormCard>
-                        <CodeBlock code={USAGE_CODE} language="tsx" copyLabel="복사" />
-                    </div>
-                    <div className="flex flex-col gap-4 py-8 last:pb-0">
-                        <h3 className="typo-title-m-bold text-foreground">제목과 버튼</h3>
-                        <p className="typo-body-l-regular text-label-foreground">
+        <GuideSection
+            name="기본 사용"
+            description={
+                <>
+                    <code>SummaryList</code>(dl) 안에 <code>SummaryListItem</code> 행을 쌓습니다.
+                    <br />
+                    박스(배경 · 테두리 · 라운드 · 여백)는 목록이 직접 그립니다.
+                </>
+            }
+        >
+            <SummaryList>{renderRows(BASIC_INFO)}</SummaryList>
+            <CodeBlock code={USAGE_CODE} language="tsx" copyLabel="복사" />
+        </GuideSection>
+
+        <GuideSection
+            name="상태"
+            description={
+                <>
+                    값이 없는 행은 <code>empty</code> 로 값을 더 흐리게 표시합니다.
+                </>
+            }
+        >
+            <SummaryList>{renderRows(EMPTY_INFO)}</SummaryList>
+            <CodeBlock code={EMPTY_CODE} language="tsx" copyLabel="복사" />
+        </GuideSection>
+
+        <GuideSection name="조합 예시">
+            <GuideSubBlockGroup>
+                <GuideSubBlock
+                    title="제목과 버튼"
+                    description={
+                        <>
                             <code>FormCard</code> 의 <code>title</code> · <code>action</code> 으로 헤더를 만들고 목록을
                             본문에 둡니다.
-                        </p>
-                        <FormCard
-                            title="기업정보"
-                            action={
-                                <Button variant="tertiary" size="sm">
-                                    수정
-                                </Button>
-                            }
-                        >
+                        </>
+                    }
+                >
+                    <FormCard
+                        titleAs="h4"
+                        title="기업정보"
+                        action={
+                            <Button variant="tertiary" size="sm">
+                                수정
+                            </Button>
+                        }
+                    >
+                        <SummaryList>{renderRows(COMPANY_INFO)}</SummaryList>
+                    </FormCard>
+                    <CodeBlock code={COMPOSED_CODE} language="tsx" copyLabel="복사" />
+                </GuideSubBlock>
+
+                <GuideSubBlock
+                    title="2열 배치"
+                    description={
+                        <>
+                            항목이 많으면 목록을 나란히 둡니다. 좁은 화면에서는 1열로 접힙니다.
+                            <br />
+                            제목 옆 건수는 <code>Badge type=&quot;number&quot;</code> 입니다.
+                        </>
+                    }
+                >
+                    <FormCard
+                        titleAs="h4"
+                        title={
+                            <span className="flex items-center gap-2">
+                                대표자 경력사항
+                                <Badge type="number" color="primary">
+                                    2
+                                </Badge>
+                            </span>
+                        }
+                        action={
+                            <Button variant="tertiary" size="sm">
+                                수정
+                            </Button>
+                        }
+                    >
+                        <div className="grid gap-6 md:grid-cols-2">
                             <SummaryList>
-                                {COMPANY_INFO.map(([term, detail, empty]) => (
-                                    <SummaryListItem key={term} term={term} empty={empty}>
+                                {CAREER_1.map(([term, detail]) => (
+                                    <SummaryListItem key={term} term={term}>
                                         {detail}
                                     </SummaryListItem>
                                 ))}
                             </SummaryList>
-                        </FormCard>
-                        <CodeBlock code={COMPOSED_CODE} language="tsx" copyLabel="복사" />
-                    </div>
-                    <div className="flex flex-col gap-4 py-8 last:pb-0">
-                        <h3 className="typo-title-m-bold text-foreground">2열 배치</h3>
-                        <p className="typo-body-l-regular text-label-foreground">
-                            항목이 많으면 목록을 나란히 둡니다. 제목 옆 건수는{' '}
-                            <code>Badge type=&quot;number&quot;</code> 입니다.
-                        </p>
-                        <FormCard
-                            title={
-                                <span className="flex items-center gap-2">
-                                    대표자 경력사항
-                                    <Badge type="number" color="primary">
-                                        2
-                                    </Badge>
-                                </span>
-                            }
-                            action={
-                                <Button variant="tertiary" size="sm">
-                                    수정
-                                </Button>
-                            }
-                        >
-                            <div className="grid gap-6 md:grid-cols-2">
-                                <SummaryList>
-                                    {CAREER_1.map(([term, detail]) => (
-                                        <SummaryListItem key={term} term={term}>
-                                            {detail}
-                                        </SummaryListItem>
-                                    ))}
-                                </SummaryList>
-                                <SummaryList>
-                                    {CAREER_2.map(([term, detail]) => (
-                                        <SummaryListItem key={term} term={term}>
-                                            {detail}
-                                        </SummaryListItem>
-                                    ))}
-                                </SummaryList>
-                            </div>
-                        </FormCard>
-                        <CodeBlock code={TWO_COLUMN_CODE} language="tsx" copyLabel="복사" />
-                    </div>
-                </div>
-            </section>
-        </BaseCard>
+                            <SummaryList>
+                                {CAREER_2.map(([term, detail]) => (
+                                    <SummaryListItem key={term} term={term}>
+                                        {detail}
+                                    </SummaryListItem>
+                                ))}
+                            </SummaryList>
+                        </div>
+                    </FormCard>
+                    <CodeBlock code={TWO_COLUMN_CODE} language="tsx" copyLabel="복사" />
+                </GuideSubBlock>
 
-        <BaseCard>
-            <section aria-labelledby="sl-choice" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="sl-choice" className="typo-h4-bold">
-                        컴포넌트 선택
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        이름이 비슷한 목록이 많습니다. 담는 내용으로 고릅니다.
-                    </p>
-                </div>
-                <Table caption="목록 컴포넌트 선택 기준" columns={CHOICE_COLUMNS} rows={CHOICE_ROWS} size="md" />
-            </section>
-        </BaseCard>
+                <GuideSubBlock
+                    title="여백 넓히기"
+                    description={
+                        <>
+                            박스 여백만 바꿀 때는 <code>className</code> 으로 덮습니다(예: 하위계정 요약{' '}
+                            <code>md:p-8</code>).
+                            <br />
+                            다른 요소에 같은 박스를 입힐 때는 <code>summaryListBoxClassName</code> 을 가져다 씁니다.
+                        </>
+                    }
+                >
+                    <CodeBlock code={PADDING_CODE} language="tsx" copyLabel="복사" />
+                </GuideSubBlock>
+            </GuideSubBlockGroup>
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="sl-a11y" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="sl-a11y" className="typo-h4-bold">
-                        접근성
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        구조와 읽기 순서는 컴포넌트가 처리합니다.
-                    </p>
-                </div>
-                <ul className="typo-body-l-regular text-label-foreground flex list-disc flex-col gap-2 pl-5">
-                    <li>
-                        <code>dl</code> · <code>dt</code> · <code>dd</code> 정의 목록이라 스크린리더가 라벨과 값을
-                        쌍으로 읽습니다[7.3.1][8.1.1].
-                    </li>
-                    <li>
-                        <code>empty</code> 값의 색은 흰 배경 대비 4.5:1 에 못 미칩니다. 본문 값이 아니라 값 없음
-                        표시에만 쓰고 &quot;미입력&quot; 같은 글자를 함께 둡니다[5.3.3][5.3.1].
-                    </li>
-                </ul>
-            </section>
-        </BaseCard>
+        <GuideSection name="컴포넌트 선택" description="이름이 비슷한 목록이 많습니다. 담는 내용으로 고릅니다.">
+            <Table caption="목록 컴포넌트 선택 기준" columns={CHOICE_COLUMNS} rows={CHOICE_ROWS} size="md" />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="sl-props" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="sl-props" className="typo-h4-bold">
-                        Props API
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        <code>SummaryList</code> · <code>SummaryListItem</code> 의 속성입니다. 카드 박스 클래스는{' '}
-                        <code>summaryListBoxClassName</code> 으로 따로 내보냅니다.
-                    </p>
-                </div>
-                <PropsTable items={PROPS_ITEMS} caption="SummaryList와 SummaryListItem Props 목록" />
-            </section>
-        </BaseCard>
+        <GuideSection name="접근성">
+            <GuideBulletList items={A11Y_ITEMS} />
+        </GuideSection>
+
+        <GuideSection name="Props API" description="카드 박스 클래스는 summaryListBoxClassName 으로 따로 내보냅니다.">
+            <PropsTable items={PROPS_ITEMS} caption="SummaryList와 SummaryListItem Props 목록" />
+        </GuideSection>
     </GuidePageShell>
 )
 

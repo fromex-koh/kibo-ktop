@@ -2,19 +2,18 @@
 
 import type {Metadata} from 'next'
 import Link from 'next/link'
-import {BaseCard} from '@/components/composite/base-card'
 import CodeBlock from '@/components/custom/code-block'
+import {GuideBulletList} from '@/components/custom/guide-lists'
 import GuidePageShell from '@/components/custom/guide-page-shell'
+import GuideSection from '@/components/custom/guide-section'
+import GuideSubBlock, {GuideSubBlockGroup} from '@/components/custom/guide-sub-block'
 import {PeerColumnChart, type PeerColumnItem} from '@/components/custom/peer-column-chart'
 import PropsTable from '@/components/custom/props-table'
 import {Table} from '@/components/custom/table'
 
-export const metadata: Metadata = {title: '피어 비교 막대 (PeerColumnChart)'}
+export const metadata: Metadata = {title: 'PeerColumnChart'}
 
 const LINK_CLASS = 'text-primary-strong underline underline-offset-4'
-const SECTION_HEAD = 'flex flex-col gap-2'
-const BLOCKS = 'border-subtle-3 divide-subtle-3 flex flex-col divide-y border-t'
-const BLOCK = 'flex flex-col gap-4 py-8 last:pb-0'
 
 const USAGE_CODE = `import {PeerColumnChart} from '@/components/custom/peer-column-chart'
 
@@ -124,7 +123,13 @@ const PROPS_ITEMS = [
         "'비교 막대를 불러오는 중입니다.'",
         'string',
     ],
-    ['PeerColumnChart', 'className', '바깥 figure 에 덧붙일 클래스입니다. 그 밖의 div 속성도 받습니다.', '-', 'string'],
+    [
+        'PeerColumnChart',
+        'className',
+        '바깥 figure 에 덧붙일 클래스입니다. 그 밖의 div 속성도 받습니다.',
+        'undefined',
+        'string',
+    ],
     ['PeerColumnItem', 'id', '항목을 구분하는 고유 값입니다.', '-', 'string'],
     ['PeerColumnItem', 'label', '막대 아래 이름입니다. 줄바꿈(\\n)은 두 줄로 섭니다.', '-', 'string'],
     ['PeerColumnItem', 'value', '값입니다.', '-', 'number'],
@@ -132,118 +137,121 @@ const PROPS_ITEMS = [
         'PeerColumnItem',
         'isApplicant',
         '신청기업 막대입니다. 진한 색을 받고, 막대가 하나뿐인 칸에서는 이름도 primary 색입니다.',
-        '-',
+        'undefined',
         'boolean',
     ],
     [
         'PeerColumnItem',
         'comparisonValue',
         '견줄 값입니다. 주면 칸마다 막대가 둘 서고 앞이 진한 색, 뒤가 옅은 색입니다.',
-        '-',
+        'undefined',
         'number',
     ],
 ] as const
 
+const A11Y_ITEMS = [
+    <>
+        차트는 <code>figure</code> 와 숨김 <code>figcaption</code>(<code>ariaLabel</code>)을 씁니다.
+        <br />
+        항목 이름은 막대 위 값과 한 덩어리로 읽히고, 아래 이름 줄은 읽지 않습니다[5.1.1].
+    </>,
+    <>
+        값은 막대 위 글자로 항상 적혀 있습니다.
+        <br />
+        신청기업은 색과 함께 이름으로도 구분합니다[5.3.1].
+    </>,
+    <>숨김 표와 툴팁은 없습니다. 값 전체가 글자로 노출되기 때문입니다.</>,
+    <>
+        불러오는 중에는 <code>loadingLabel</code> 이 읽힙니다.
+    </>,
+]
+
 const PeerColumnChartGuidePage = () => (
     <GuidePageShell
-        title="피어 비교 막대 (PeerColumnChart)"
+        title="PeerColumnChart"
         description="신청기업 하나와 견줄 집단 여럿을 같은 점수 눈금 위에 세우는 막대 그래프입니다."
+        related={['/component-guide/column-chart', '/component-guide/grouped-column-chart']}
     >
-        <BaseCard>
-            <section aria-labelledby="pcc-basic" className="flex flex-col gap-6">
-                <div className={SECTION_HEAD}>
-                    <h2 id="pcc-basic" className="typo-h4-bold">
-                        기본 사용
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        <code>data</code> 와 <code>ariaLabel</code> 을 넘기고, 신청기업 막대에만{' '}
-                        <code>isApplicant</code> 를 줍니다. 눈금은 점수 100 · 간격 20 이 기본이며, 이름에 줄바꿈(
-                        <code>\n</code>)을 넣으면 두 줄로 섭니다.
-                    </p>
-                </div>
-                <PeerColumnChart ariaLabel="기업 유형별 Tech-Index 비교" data={COMPANY_TYPE_ITEMS} />
-                <CodeBlock code={USAGE_CODE} language="tsx" copyLabel="복사" />
-            </section>
-        </BaseCard>
+        <GuideSection
+            name="기본 사용"
+            description={
+                <>
+                    <code>data</code> 와 <code>ariaLabel</code> 을 넘기고, 신청기업 막대에만 <code>isApplicant</code> 를
+                    줍니다.
+                    <br />
+                    눈금은 점수 100 · 간격 20 이 기본입니다. 이름에 줄바꿈(<code>\n</code>)을 넣으면 두 줄로 섭니다.
+                </>
+            }
+        >
+            <PeerColumnChart ariaLabel="기업 유형별 Tech-Index 비교" data={COMPANY_TYPE_ITEMS} />
+            <CodeBlock code={USAGE_CODE} language="tsx" copyLabel="복사" />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="pcc-variants" className="flex flex-col gap-6">
-                <div className={SECTION_HEAD}>
-                    <h2 id="pcc-variants" className="typo-h4-bold">
-                        변형 · 상태
-                    </h2>
-                </div>
-                <div className={BLOCKS}>
-                    <div className={BLOCK}>
-                        <h3 className="typo-title-m-bold text-foreground">두 값 견주기</h3>
-                        <p className="typo-body-l-regular text-label-foreground">
-                            항목마다 <code>comparisonValue</code> 를 주면 칸마다 막대가 둘 섭니다. 범례는 포함되지 않아
-                            구획 제목 줄에 따로 둡니다.
-                        </p>
-                        <PeerColumnChart ariaLabel="4대 혁신역량 비교" data={COMPETENCY_ITEMS} heightClassName="h-40" />
-                        <CodeBlock code={COMPARISON_CODE} language="tsx" copyLabel="두 값 견주기 코드 복사" />
-                    </div>
-                    <div className={BLOCK}>
-                        <h3 className="typo-title-m-bold text-foreground">항목이 많을 때</h3>
-                        <p className="typo-body-l-regular text-label-foreground">
-                            칸이 좁아지면 막대도 칸 폭에 맞춰 얇아집니다. 이름은 적힌 줄바꿈에서만 접힙니다.
-                        </p>
-                        <PeerColumnChart ariaLabel="지역별 Peer Group 비교" data={REGION_ITEMS} />
-                    </div>
-                    <div className={BLOCK}>
-                        <h3 className="typo-title-m-bold text-foreground">로딩</h3>
-                        <p className="typo-body-l-regular text-label-foreground">
-                            <code>isLoading</code> 을 켜면 같은 높이의 스켈레톤이 서고, 서버 렌더링 동안에도 보입니다.
-                        </p>
-                        <PeerColumnChart ariaLabel="기업 유형별 Tech-Index 비교" data={COMPANY_TYPE_ITEMS} isLoading />
-                    </div>
-                </div>
-            </section>
-        </BaseCard>
+        <GuideSection name="변형">
+            <GuideSubBlockGroup>
+                <GuideSubBlock
+                    title="두 값 견주기"
+                    description={
+                        <>
+                            항목마다 <code>comparisonValue</code> 를 주면 칸마다 막대가 둘 섭니다.
+                            <br />
+                            범례는 포함되지 않아 구획 제목 줄에 따로 둡니다.
+                        </>
+                    }
+                >
+                    <PeerColumnChart ariaLabel="4대 혁신역량 비교" data={COMPETENCY_ITEMS} heightClassName="h-40" />
+                    <CodeBlock code={COMPARISON_CODE} language="tsx" copyLabel="두 값 견주기 코드 복사" />
+                </GuideSubBlock>
+            </GuideSubBlockGroup>
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="pcc-choice" className="flex flex-col gap-6">
-                <div className={SECTION_HEAD}>
-                    <h2 id="pcc-choice" className="typo-h4-bold">
-                        컴포넌트 선택
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">비교할 값의 짜임으로 고릅니다.</p>
-                </div>
-                <Table caption="막대 차트 선택 기준" columns={CHOICE_COLUMNS} rows={CHOICE_ROWS} size="md" />
-            </section>
-        </BaseCard>
+        <GuideSection name="상태">
+            <GuideSubBlockGroup>
+                <GuideSubBlock
+                    title="항목이 많을 때"
+                    description={
+                        <>
+                            칸이 좁아지면 막대도 칸 폭에 맞춰 얇아집니다(최대 24px).
+                            <br />
+                            이름은 적힌 줄바꿈에서만 접힙니다.
+                        </>
+                    }
+                >
+                    <PeerColumnChart ariaLabel="지역별 Peer Group 비교" data={REGION_ITEMS} />
+                </GuideSubBlock>
+                <GuideSubBlock
+                    title="로딩"
+                    description={
+                        <>
+                            <code>isLoading</code> 을 켜면 같은 높이의 스켈레톤이 섭니다.
+                            <br />
+                            서버 렌더링 동안에도 스켈레톤이 보입니다.
+                        </>
+                    }
+                >
+                    <PeerColumnChart ariaLabel="기업 유형별 Tech-Index 비교" data={COMPANY_TYPE_ITEMS} isLoading />
+                </GuideSubBlock>
+            </GuideSubBlockGroup>
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="pcc-a11y" className="flex flex-col gap-6">
-                <div className={SECTION_HEAD}>
-                    <h2 id="pcc-a11y" className="typo-h4-bold">
-                        접근성
-                    </h2>
-                </div>
-                <ul className="typo-body-l-regular text-label-foreground flex list-disc flex-col gap-2 pl-5">
-                    <li>
-                        차트는 <code>figure</code> 와 숨김 <code>figcaption</code>(<code>ariaLabel</code>)을 씁니다.
-                        항목 이름은 막대 위 값과 한 덩어리로 읽히고, 아래 이름 줄은 읽지 않습니다[5.1.1].
-                    </li>
-                    <li>값은 막대 위 글자로 항상 적혀 있습니다. 신청기업은 색과 함께 이름으로도 구분합니다[5.3.1].</li>
-                    <li>숨김 표와 툴팁은 없습니다. 값 전체가 글자로 노출되기 때문입니다.</li>
-                </ul>
-            </section>
-        </BaseCard>
+        <GuideSection name="컴포넌트 선택" description="비교할 값의 짜임으로 고릅니다.">
+            <Table caption="막대 차트 선택 기준" columns={CHOICE_COLUMNS} rows={CHOICE_ROWS} size="md" />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="pcc-props" className="flex flex-col gap-6">
-                <div className={SECTION_HEAD}>
-                    <h2 id="pcc-props" className="typo-h4-bold">
-                        Props API
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        <code>data</code> 와 <code>ariaLabel</code> 만 필수입니다.
-                    </p>
-                </div>
-                <PropsTable items={PROPS_ITEMS} caption="PeerColumnChart Props 목록" />
-            </section>
-        </BaseCard>
+        <GuideSection name="접근성">
+            <GuideBulletList items={A11Y_ITEMS} />
+        </GuideSection>
+
+        <GuideSection
+            name="Props API"
+            description={
+                <>
+                    <code>data</code> 와 <code>ariaLabel</code> 만 필수입니다.
+                </>
+            }
+        >
+            <PropsTable items={PROPS_ITEMS} caption="PeerColumnChart Props 목록" />
+        </GuideSection>
     </GuidePageShell>
 )
 

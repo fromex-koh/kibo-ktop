@@ -9,8 +9,12 @@ import {
 import {BreadcrumbDotSeparator} from '@/components/composite/breadcrumb-dot-separator'
 import {PageTitleBar} from '@/components/composite/page-title-bar'
 import CreditInformationPolicy from '@/components/custom/credit-information-policy'
+import {createPageMetadata} from '@/lib/page-metadata'
 
-export const metadata: Metadata = {title: '신용정보 활용체제'}
+export const metadata: Metadata = createPageMetadata({
+    title: '신용정보 활용체제',
+    path: '/corp/credit-information-policy',
+})
 
 // SkipNav의 #main 도착 대상이며 tabIndex={-1}로 키보드 포커스를 받을 수 있다.
 // 공시 본문(안내·항목 1~8·시행일)은 CreditInformationPolicy 가 갖는다.

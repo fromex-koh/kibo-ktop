@@ -1,6 +1,10 @@
 import type {ReactNode} from 'react'
 import {SubPageLayout} from '@/components/composite/page-layout'
 import {ORG_PREVIEW_USERS} from '@/constants/preview-user'
+import {NO_INDEX_METADATA} from '@/constants/site'
+
+// 회원만 보는 화면이라 검색 수집을 거부한다(constants/site.ts).
+export const metadata = NO_INDEX_METADATA
 
 // 기관 회원 유형별 화면이 쓰는 레이아웃 — 헤더에 그 유형의 기관명을 넣는다.
 // 기본 기관 레이아웃((logged-in))과 나란히 두는 이유는, 헤더의 회원 정보를 화면마다 달리해야 하는데

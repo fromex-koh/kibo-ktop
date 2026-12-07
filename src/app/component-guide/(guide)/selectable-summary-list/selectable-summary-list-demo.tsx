@@ -50,7 +50,7 @@ export const SelectableSummaryListDisabledDemo = () => {
 export const SelectableSummaryListFormCardDemo = () => {
     const [value, setValue] = useState('neo-energy')
     return (
-        <FormCard title="기업 선택">
+        <FormCard titleAs="h3" title="기업 선택">
             <SelectableSummaryListGroup value={value} onValueChange={setValue} aria-label="기업 선택">
                 {COMPANIES.map((c) => (
                     <SelectableSummaryList key={c.value} value={c.value}>

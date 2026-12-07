@@ -1,27 +1,29 @@
 // [퍼블리싱 가이드 전용] 이 파일은 /component-guide 문서 화면이다. 서비스 화면과 무관하며 이식하지 않아도 된다.
 
 import type {Metadata} from 'next'
-import {BaseCard} from '@/components/composite/base-card'
 import {SubPageLayout} from '@/components/composite/page-layout'
 import CodeBlock from '@/components/custom/code-block'
+import {GuideBulletList} from '@/components/custom/guide-lists'
 import GuidePageShell from '@/components/custom/guide-page-shell'
+import GuideSection from '@/components/custom/guide-section'
+import GuideSubBlock, {GuideSubBlockGroup} from '@/components/custom/guide-sub-block'
 import PropsTable from '@/components/custom/props-table'
 import {Table} from '@/components/custom/table'
 import LayoutChoiceTable from './layout-choice-table'
 
-export const metadata: Metadata = {title: '서브페이지 레이아웃 (SubPageLayout)'}
+export const metadata: Metadata = {title: 'SubPageLayout'}
 
 const USAGE_CODE = `import type {ReactNode} from 'react'
 import {DEFAULT_HEADER_NAVIGATION} from '@/components/composite/header'
 import {SubPageLayout} from '@/components/composite/page-layout'
 
-// app/corp/(service)/layout.tsx 또는 app/org/(service)/layout.tsx
+// app/(user-type)/{corp|org}/(service)/(logged-in|logged-out)/layout.tsx
 const ServiceLayout = async ({children}: {children: ReactNode}) => {
   // 실제 인증 함수로 로그인 사용자 정보를 조회한다.
   const user = await getCurrentUser()
   const userType = user?.userType
   const headerUser = user
-    ? {name: user.name, sessionRemaining: user.sessionRemaining}
+    ? {name: user.name, loginId: user.loginId, sessionRemaining: user.sessionRemaining}
     : undefined
 
   return (
@@ -53,23 +55,23 @@ const PROPS_ITEMS = [
     [
         'SubPageLayout',
         'userType',
-        '로그인 후 확정된 사용자 유형입니다. 넘기면 Header 메뉴와 Footer 가 그 유형으로 고정됩니다.',
-        '-',
+        '로그인 후 확정된 사용자 유형입니다. 넘기면 Header 메뉴와 Footer 링크가 그 유형으로 고정됩니다.',
+        'undefined',
         "'corp' | 'org'",
     ],
     [
         'SubPageLayout',
         'showUserTypeToggle',
-        'Header 의 기업/기관 토글 노출 여부입니다. 넘기지 않으면 userType 이 없을 때만 보입니다.',
+        'Header 의 기업 · 기관 토글을 보일지 정합니다.',
         'userType === undefined',
         'boolean',
     ],
     [
         'SubPageLayout',
         'user',
-        '로그인 사용자 정보입니다. 넘기면 Header 에 사용자명 · 유형 배지 · 로그인 유지 시간이 보입니다. mypageHref 는 이름을 눌렀을 때 갈 경로(없으면 유형별 마이페이지), isSubAccount 는 기관 하위계정 여부(배지가 하위 기관, name 은 담당자명)입니다.',
-        '-',
-        'HeaderUser {name; sessionRemaining; mypageHref?; isSubAccount?}',
+        '로그인 사용자 정보입니다. 넘기면 Header 에 이름 · 유형 배지 · 남은 시간이 보입니다.',
+        'undefined',
+        'HeaderUser',
     ],
     [
         'SubPageLayout',
@@ -89,11 +91,22 @@ const PROPS_ITEMS = [
     [
         'SubPageLayout',
         'footerUserType',
-        'Footer 에만 적용할 사용자 유형입니다. 퍼블리싱 인덱스 화면 확인용이며 실제 서비스에서는 쓰지 않습니다.',
+        'Footer 에만 적용할 유형입니다. 퍼블리싱 인덱스 확인용이라 서비스 화면에서는 쓰지 않습니다.',
         'userType',
         "'corp' | 'org'",
     ],
-    ['SubPageLayout', 'children', 'Header 와 Footer 사이에 들어갈 페이지 본문입니다(필수).', '-', 'ReactNode'],
+    ['SubPageLayout', 'children', 'Header 와 Footer 사이의 페이지 본문입니다.', '필수', 'ReactNode'],
+    ['HeaderUser', 'name', '사용자명입니다. 하위계정이면 담당자명을 넣습니다.', '필수', 'string'],
+    ['HeaderUser', 'loginId', '계정 메뉴의 이름 아래에 보이는 아이디입니다.', 'undefined', 'string'],
+    ['HeaderUser', 'sessionRemaining', '로그인 남은 시간 문구입니다.', '필수', 'string'],
+    [
+        'HeaderUser',
+        'mypageHref',
+        '이름을 눌렀을 때 갈 경로입니다. 없으면 유형별 마이페이지입니다.',
+        'undefined',
+        'string',
+    ],
+    ['HeaderUser', 'isSubAccount', '기관 하위계정이면 true 입니다. 배지가 하위 기관으로 바뀝니다.', 'false', 'boolean'],
 ] as const
 
 const PARTS_COLUMNS = [
@@ -102,139 +115,124 @@ const PARTS_COLUMNS = [
 ] as const
 
 const PARTS = [
+    {
+        name: 'RouteScrollReset',
+        desc: '링크로 이동하면 맨 위에서 시작하고, 브라우저 뒤로 · 앞으로 가기는 떠날 때 위치로 돌아갑니다. 해시(#) 이동은 그대로 둡니다.',
+    },
     {name: 'SkipNav', desc: 'skipLinks 의 바로가기 링크를 Header 앞에 둡니다.'},
-    {name: 'RouteScrollReset', desc: '라우트가 바뀌면 스크롤을 맨 위로 되돌립니다.'},
-    {name: 'Header', desc: '화면 위쪽에 붙는(sticky) 헤더입니다. 테마 버튼이 보입니다.'},
-    {
-        name: 'children',
-        desc: '페이지 본문입니다. 레이아웃 최상위가 min-h-dvh flex-col 이므로 main 에 flex-1 을 주면 Footer 가 화면 아래에 붙습니다.',
-    },
-    {
-        name: 'Footer',
-        desc: 'subpage variant 의 Footer 입니다. userType(footerUserType 우선)에 따라 유틸 링크 경로가 정해집니다.',
-    },
+    {name: 'Header', desc: '위쪽에 붙는(sticky) Header 입니다. 테마 버튼이 함께 보입니다.'},
+    {name: 'children', desc: '페이지 본문입니다. main 에 flex-1 을 주면 Footer 가 화면 아래에 붙습니다.'},
+    {name: 'Footer', desc: '공통 Footer 입니다. footerUserType ?? userType 으로 유틸 링크 경로가 정해집니다.'},
 ] as const
+
+const A11Y_ITEMS = [
+    <>본문 바로가기 링크를 Header 앞에 둡니다. 키보드 포커스가 갔을 때만 보입니다[6.4.1].</>,
+    <>
+        본문은 <code>main id=&quot;main&quot; tabIndex=&#123;-1&#125;</code> 로 작성해 바로가기 대상이 되게 합니다.
+        <br />
+        <code>skipLinks</code> 를 바꾸면 각 <code>href</code> 대상에도 <code>id</code> 와{' '}
+        <code>tabIndex=&#123;-1&#125;</code> 을 줍니다[6.4.1].
+    </>,
+    <>
+        페이지마다 <code>metadata.title</code> 을 지정하고 <code>h1</code> 은 <code>PageTitleBar</code> 로 하나만
+        둡니다[6.4.2].
+    </>,
+]
 
 const SubPageLayoutGuidePage = () => (
     <GuidePageShell
-        title="서브페이지 레이아웃 (SubPageLayout)"
-        description="Header · 본문 · Footer 를 공유하는 일반 서비스 화면의 공통 레이아웃입니다."
+        title="SubPageLayout"
+        description="Header · 본문 · Footer 를 묶은 일반 서비스 화면의 공통 레이아웃입니다."
+        related={[
+            '/component-guide/main-page-layout',
+            '/component-guide/viewport-fit-layout',
+            '/component-guide/header',
+            '/component-guide/footer',
+            '/component-guide/skip-nav',
+            '/component-guide/page-title-bar',
+        ]}
     >
-        <BaseCard>
-            <section aria-labelledby="sub-page-layout-basic" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="sub-page-layout-basic" className="typo-h4-bold">
-                        기본 사용
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        <code>(service)/layout.tsx</code>에서 한 번 감싸고 <code>page.tsx</code>에는 본문만 작성합니다.
-                        로그인 전에는 <code>userType</code>을 생략하고, 로그인 후에는 조회한 <code>userType</code>과{' '}
-                        <code>user</code>를 넘깁니다.
-                    </p>
-                </div>
-                <div className="border-subtle-3 divide-subtle-3 flex flex-col divide-y border-t">
-                    <div className="flex flex-col gap-4 py-8 last:pb-0">
-                        <h3 className="typo-title-m-bold text-foreground">레이아웃</h3>
-                        <CodeBlock code={USAGE_CODE} language="tsx" copyLabel="SubPageLayout 사용 코드 복사" />
+        <GuideSection
+            name="기본 사용"
+            description={
+                <>
+                    <code>(service)</code> 아래 <code>layout.tsx</code> 에서 한 번 감싸고 <code>page.tsx</code> 에는
+                    본문만 씁니다.
+                    <br />
+                    로그인 전에는 <code>userType</code> 을 빼고, 로그인 후에는 조회한 <code>userType</code> 과{' '}
+                    <code>user</code> 를 넘깁니다.
+                </>
+            }
+        >
+            <GuideSubBlockGroup>
+                <GuideSubBlock
+                    title="미리보기"
+                    description={
+                        <>
+                            Header 의 기업 · 기관 토글로 유형별 메뉴를 확인합니다.
+                            <br />
+                            가이드 화면의 main 과 겹치지 않도록 본문을 section 으로 넣었습니다.
+                        </>
+                    }
+                >
+                    <div className="border-border h-160 overflow-auto rounded-lg border">
+                        <SubPageLayout>
+                            <section className="bg-surface flex-1">
+                                <div className="content-layout flex min-h-80 items-center justify-center py-16">
+                                    <p className="typo-title-l-bold">페이지 콘텐츠 영역</p>
+                                </div>
+                            </section>
+                        </SubPageLayout>
                     </div>
-                    <div className="flex flex-col gap-4 py-8 last:pb-0">
-                        <h3 className="typo-title-m-bold text-foreground">페이지 본문</h3>
-                        <p className="typo-body-l-regular text-label-foreground">
-                            본문은 <code>main id=&quot;main&quot;</code>으로 작성하고 콘텐츠 폭은{' '}
+                </GuideSubBlock>
+                <GuideSubBlock title="레이아웃">
+                    <CodeBlock code={USAGE_CODE} language="tsx" copyLabel="SubPageLayout 사용 코드 복사" />
+                </GuideSubBlock>
+                <GuideSubBlock
+                    title="페이지 본문"
+                    description={
+                        <>
+                            본문은 <code>main id=&quot;main&quot;</code> 으로 쓰고, 콘텐츠 폭은{' '}
                             <code>content-layout</code>(<code>max-w-content</code> 상한 + 그리드 가장자리 여백)으로
-                            잡습니다. 컬럼 그리드가 필요한 영역만 <code>grid-layout</code>을 씁니다.
-                        </p>
-                        <CodeBlock code={PAGE_USAGE_CODE} language="tsx" copyLabel="서브페이지 본문 코드 복사" />
-                    </div>
-                    <div className="flex flex-col gap-4 py-8 last:pb-0">
-                        <h3 className="typo-title-m-bold text-foreground">미리보기</h3>
-                        <p className="typo-body-l-regular text-label-foreground">
-                            Header 의 기업 · 기관 토글로 유형별 메뉴를 확인합니다. 가이드 화면의 main 과 겹치지 않도록
-                            본문을 section 으로 넣었습니다.
-                        </p>
-                        <div className="border-border h-160 overflow-auto rounded-lg border">
-                            <SubPageLayout>
-                                <section className="bg-surface flex-1">
-                                    <div className="content-layout flex min-h-80 items-center justify-center py-16">
-                                        <p className="typo-title-l-bold">페이지 콘텐츠 영역</p>
-                                    </div>
-                                </section>
-                            </SubPageLayout>
-                        </div>
-                    </div>
-                </div>
-            </section>
-        </BaseCard>
+                            잡습니다.
+                            <br />
+                            컬럼 그리드가 필요한 영역만 <code>grid-layout</code> 을 씁니다.
+                        </>
+                    }
+                >
+                    <CodeBlock code={PAGE_USAGE_CODE} language="tsx" copyLabel="서브페이지 본문 코드 복사" />
+                </GuideSubBlock>
+                <GuideSubBlock
+                    title="레이아웃이 그리는 영역"
+                    description="아래 영역은 레이아웃이 순서대로 그리므로 페이지에서 다시 넣지 않습니다."
+                >
+                    <Table
+                        caption="SubPageLayout 구성 요소 목록"
+                        columns={PARTS_COLUMNS}
+                        rows={PARTS.map((row) => ({
+                            key: row.name,
+                            cells: [<code key="name">{row.name}</code>, row.desc],
+                        }))}
+                        size="md"
+                    />
+                </GuideSubBlock>
+            </GuideSubBlockGroup>
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="sub-page-layout-parts" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="sub-page-layout-parts" className="typo-h4-bold">
-                        구성 요소
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        아래 영역을 레이아웃이 순서대로 그리므로 페이지에서 다시 넣지 않습니다.
-                    </p>
-                </div>
-                <Table
-                    caption="SubPageLayout 구성 요소 목록"
-                    columns={PARTS_COLUMNS}
-                    rows={PARTS.map((row) => ({
-                        key: row.name,
-                        cells: [<code key="name">{row.name}</code>, row.desc],
-                    }))}
-                    size="md"
-                />
-            </section>
-        </BaseCard>
+        <GuideSection
+            name="컴포넌트 선택"
+            description="화면 유형에 맞는 레이아웃을 고릅니다. Header 와 Footer 가 모두 필요하면 SubPageLayout 입니다."
+        >
+            <LayoutChoiceTable />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="sub-page-layout-choice" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="sub-page-layout-choice" className="typo-h4-bold">
-                        컴포넌트 선택
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        화면 유형에 맞는 레이아웃을 고릅니다. Header 와 Footer 가 모두 필요하면 SubPageLayout 입니다.
-                    </p>
-                </div>
-                <LayoutChoiceTable />
-            </section>
-        </BaseCard>
+        <GuideSection name="접근성" description="바로가기 링크와 Header · Footer 랜드마크는 레이아웃이 그립니다.">
+            <GuideBulletList items={A11Y_ITEMS} />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="sub-page-layout-a11y" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="sub-page-layout-a11y" className="typo-h4-bold">
-                        접근성
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        바로가기 링크와 Header · Footer 랜드마크는 레이아웃이 처리합니다.
-                    </p>
-                </div>
-                <ul className="typo-body-l-regular text-label-foreground flex list-disc flex-col gap-2 pl-5">
-                    <li>본문 바로가기 링크를 Header 앞에 둡니다. 키보드 포커스가 갔을 때만 보입니다[6.4.1].</li>
-                    <li>
-                        본문은 <code>main id=&quot;main&quot; tabIndex=&#123;-1&#125;</code>로 작성해 바로가기 대상이
-                        되게 합니다. <code>skipLinks</code>를 바꾸면 각 <code>href</code> 대상에도 <code>id</code>와{' '}
-                        <code>tabIndex=&#123;-1&#125;</code>을 줍니다[6.4.1].
-                    </li>
-                    <li>
-                        페이지마다 <code>metadata.title</code>을 지정하고 <code>h1</code>은 <code>PageTitleBar</code>로
-                        하나만 둡니다[6.4.2].
-                    </li>
-                </ul>
-            </section>
-        </BaseCard>
-
-        <BaseCard>
-            <section aria-labelledby="sub-page-layout-props" className="flex flex-col gap-6">
-                <h2 id="sub-page-layout-props" className="typo-h4-bold">
-                    Props API
-                </h2>
-                <PropsTable items={PROPS_ITEMS} caption="SubPageLayout Props 목록" />
-            </section>
-        </BaseCard>
+        <GuideSection name="Props API">
+            <PropsTable items={PROPS_ITEMS} caption="SubPageLayout Props 목록" />
+        </GuideSection>
     </GuidePageShell>
 )
 

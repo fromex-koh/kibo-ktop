@@ -4,6 +4,7 @@ import {
     SectionHeaderAction,
     SectionHeaderDescription,
     SectionHeaderTitle,
+    type SectionHeadingLevel,
 } from '@/components/composite/section-header'
 import {Card, CardContent} from '@/components/ui/card'
 import {cn} from '@/lib/utils'
@@ -12,6 +13,8 @@ import {cn} from '@/lib/utils'
 // SectionHeader와 CardContent 간격은 --card-spacing으로 공유하며, 내부 여백은 화면 폭에 따라 조정한다.
 type FormCardProps = {
     title?: ReactNode
+    /** 제목 단계. 기본 h2 — 다른 h2 섹션 안에 카드를 넣을 때만 h3 · h4 로 내린다[6.4.2]. */
+    titleAs?: SectionHeadingLevel
     subtitle?: ReactNode
     /** 안내가 목록일 때 켠다 — subtitle 을 <p> 로 감싸지 않고 넘긴 엘리먼트 그대로 그린다.
         <p> 안에는 <ul> 을 넣을 수 없어(HTML 규칙[8.1.1]) 그대로 두면 하이드레이션이 깨진다. */
@@ -47,6 +50,7 @@ const FORM_CARD_INSET_Y_CLASS: Record<FormCardInset, string> = {
 
 const FormCard = ({
     title,
+    titleAs,
     subtitle,
     subtitleAsChild,
     action,
@@ -66,7 +70,11 @@ const FormCard = ({
                 )}
             >
                 {/* break-keep — 옆에 액션이 있어 제목 칸이 좁아져도 낱말 가운데("경 / 력사항")에서 줄이 바뀌지 않게 한다. */}
-                {title ? <SectionHeaderTitle className="break-keep">{title}</SectionHeaderTitle> : null}
+                {title ? (
+                    <SectionHeaderTitle as={titleAs} className="break-keep">
+                        {title}
+                    </SectionHeaderTitle>
+                ) : null}
                 {subtitle ? (
                     <SectionHeaderDescription
                         asChild={subtitleAsChild}

@@ -501,7 +501,13 @@ const CustomerConsentNoticeEmail = () => {
             }
         >
             {/* 아이디·도메인을 분리 입력하고 제출 시 하나의 이메일 값으로 조합한다. */}
-            <EmailField name="additionalNoticeEmail" required onValueChange={handleValueChange} />
+            {/* label — 세 칸 그룹의 이름(스크린리더). 카드 제목과 같은 문구로 둔다. */}
+            <EmailField
+                name="additionalNoticeEmail"
+                label="부분발송 이메일등록"
+                required
+                onValueChange={handleValueChange}
+            />
         </FormCard>
     )
 }

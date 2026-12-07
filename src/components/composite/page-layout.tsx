@@ -1,6 +1,7 @@
 import type {ReactNode} from 'react'
 import Footer from '@/components/composite/footer'
 import Header, {type HeaderNavigationByUserType, type HeaderUser, type UserType} from '@/components/composite/header'
+import type {HeaderLayout} from '@/components/theme/header.variants'
 import RouteScrollReset from '@/components/composite/route-scroll-reset'
 import SkipNav, {type SkipLinkItem} from '@/components/composite/skip-nav'
 
@@ -22,6 +23,7 @@ const MAIN_PAGE_SKIP_LINKS: readonly SkipLinkItem[] = [{href: '#main', label: '�
 
 type PageLayoutBaseProps = Omit<PageLayoutProps, 'children' | 'skipLinks' | 'footerUserType'> & {
     overlay: boolean
+    headerLayout: HeaderLayout
     showThemeToggle: boolean
     skipLinks: readonly SkipLinkItem[]
     children: ReactNode
@@ -35,6 +37,7 @@ const PageLayoutBase = ({
     navigationByUserType,
     logoHref,
     overlay,
+    headerLayout,
     showThemeToggle,
     skipLinks,
     children,
@@ -47,6 +50,7 @@ const PageLayoutBase = ({
             <SkipNav links={skipLinks} />
             <Header
                 overlay={overlay}
+                layout={headerLayout}
                 showThemeToggle={showThemeToggle}
                 userType={userType}
                 user={user}
@@ -63,17 +67,19 @@ const PageLayoutBase = ({
 // userType·user를 전달하면 Header의 유형별 메뉴와 로그인 상태를 고정한다.
 const SubPageLayout = ({skipLinks = PAGE_LAYOUT_SKIP_LINKS, footerUserType, children, ...props}: PageLayoutProps) => (
     <div className="flex min-h-dvh flex-col">
-        <PageLayoutBase {...props} overlay={false} showThemeToggle skipLinks={skipLinks}>
+        <PageLayoutBase {...props} overlay={false} headerLayout="grid" showThemeToggle skipLinks={skipLinks}>
             {children}
         </PageLayoutBase>
-        <Footer variant="subpage" userType={footerUserType ?? props.userType} />
+        <Footer userType={footerUserType ?? props.userType} />
     </div>
 )
 
-// 메인 랜딩페이지가 StackPager 내부에서 사용하는 오버레이 Header 레이아웃.
-// Footer는 마지막 섹션의 배치가 필요하므로 children에서 직접 구성한다.
+// 메인 랜딩페이지(메인 홈)의 오버레이 Header 레이아웃.
+// Footer 는 그리지 않는다 — 메인 홈 전용 푸터를 children 에서 직접 둔다.
+// 메인페이지도 다른 화면과 같은 라이트 · 다크 테마를 따르므로(기본 다크) 테마 버튼을 둔다.
+// 헤더는 fluid — 데스크톱 기준 컨테이너(최대 1200 · 2xl 1600) + 왼쪽 로고 · 가운데 GNB · 오른쪽 유틸(태블릿 · 모바일은 서비스 화면과 같다).
 const MainPageLayout = ({skipLinks = MAIN_PAGE_SKIP_LINKS, children, ...props}: PageLayoutProps) => (
-    <PageLayoutBase {...props} overlay showThemeToggle={false} skipLinks={skipLinks}>
+    <PageLayoutBase {...props} overlay headerLayout="fluid" showThemeToggle skipLinks={skipLinks}>
         {children}
     </PageLayoutBase>
 )

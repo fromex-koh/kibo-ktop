@@ -2,15 +2,17 @@
 
 import type {Metadata} from 'next'
 import Link from 'next/link'
-import {BaseCard} from '@/components/composite/base-card'
 import {InfoTable} from '@/components/composite/info-table'
 import CodeBlock from '@/components/custom/code-block'
+import {GuideBulletList} from '@/components/custom/guide-lists'
 import GuidePageShell from '@/components/custom/guide-page-shell'
+import GuideSection from '@/components/custom/guide-section'
+import GuideSubBlock, {GuideSubBlockGroup} from '@/components/custom/guide-sub-block'
 import PropsTable from '@/components/custom/props-table'
 import {Table} from '@/components/custom/table'
 import {BothHeadTypeDemo, HorizontalTypeDemo, SplitValueTypeDemo, VerticalTypeDemo} from './info-table-types'
 
-export const metadata: Metadata = {title: '정보 표 (InfoTable)'}
+export const metadata: Metadata = {title: 'InfoTable'}
 
 const LINK_CLASS = 'text-primary-strong underline underline-offset-4'
 
@@ -238,195 +240,146 @@ const PROPS_ITEMS = [
     [
         'InfoTable',
         'items',
-        '이름 칸(label)과 값 칸(value) 쌍의 목록입니다. key 를 주면 목록 key 로 씁니다.',
-        '-',
+        '이름 칸(label)과 값 칸(value) 쌍의 목록입니다. key 를 주면 목록 key 로 쓰고, 없으면 순번을 씁니다. 필수입니다.',
+        'undefined',
         'readonly {label: ReactNode; value: ReactNode; key?: string}[]',
     ],
     [
         'InfoTable',
         'layout',
-        'responsive 는 xl 이상 두 쌍, 그 아래 한 쌍입니다. pairs 는 폭과 무관하게 늘 두 쌍이며 이름 칸이 w-40 입니다.',
-        "'responsive'",
-        "'responsive' | 'pairs'",
+        'responsive 는 xl 이상 두 쌍 · 그 아래 한 쌍이고 이름 칸이 w-28(md 이상 w-40)입니다. pairs 는 폭과 무관하게 두 쌍 · 이름 칸 w-40 입니다.',
+        '"responsive"',
+        '"responsive" | "pairs"',
     ],
+    ['InfoTable', 'aria-label', '표 이름입니다. 꼭 줍니다.', 'undefined', 'string'],
     ['InfoTable', 'className', 'dl 에 덧붙일 클래스입니다.', 'undefined', 'string'],
     [
         'InfoTable',
         '...props',
-        'aria-label 등 나머지 dl 속성을 전달합니다.',
-        '-',
+        '나머지 dl 속성을 전달합니다.',
+        'undefined',
         "Omit<ComponentPropsWithoutRef<'dl'>, 'children'>",
     ],
 ] as const
 
+const A11Y_ITEMS = [
+    <>
+        InfoTable 은 정의 목록(<code>dl · dt · dd</code>)이라 스크린리더가 &apos;이름: 값&apos; 쌍으로
+        읽습니다[7.3.2][8.1.1].
+        <br />표 이름은 <code>aria-label</code> 로 붙입니다.
+    </>,
+    <>
+        ui/table 로 그리는 표 유형은 표 이름을 <code>caption</code>(sr-only)으로 줍니다.
+        <br />열 머리는 <code>th scope=&quot;col&quot;</code>, 행 머리는 <code>th scope=&quot;row&quot;</code>{' '}
+        입니다[7.3.2].
+    </>,
+    <>
+        값 칸 나눔에서 <code>rowSpan</code> 으로 합친 행 머리는 합친 줄 전체의 값 칸에 이어져 읽힙니다.
+    </>,
+]
+
 const InfoTableGuidePage = () => (
     <GuidePageShell
-        title="정보 표 (InfoTable)"
-        description="머리 칸과 값 칸으로 정보를 보여 주는 조회용 표입니다. InfoTable 과 가로형 · 세로형 · 행·열 머리 · 값 칸 나눔 네 유형을 다룹니다."
+        title="InfoTable"
+        description="머리 칸과 값 칸으로 정보를 보여 주는 조회용 표입니다. InfoTable 과, ui/table 로 그리는 표 유형 네 가지를 다룹니다."
+        related={['/component-guide/title-detail-table', '/component-guide/summary-list', '/component-guide/table']}
     >
-        <BaseCard>
-            <section aria-labelledby="info-table-basic" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="info-table-basic" className="typo-h4-bold">
-                        기본 사용
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        <code>xl</code> 이상은 한 줄에 두 쌍, 그 아래는 한 쌍씩 세로로 쌓입니다. 긴 값은 칸 안에서
-                        줄바꿈되고 같은 줄의 칸이 함께 높아집니다. 창 폭을 줄여 확인해 보세요.
-                    </p>
-                </div>
-                <InfoTable aria-label="기업 정보" items={COMPANY_ITEMS} />
-                <CodeBlock code={USAGE_CODE} language="tsx" copyLabel="복사" />
-            </section>
-        </BaseCard>
+        <GuideSection
+            name="기본 사용"
+            description={
+                <>
+                    <code>xl</code> 이상은 한 줄에 두 쌍, 그 아래는 한 쌍씩 쌓입니다.
+                    <br />긴 값은 칸 안에서 줄바꿈되고 같은 줄의 칸이 함께 높아집니다.
+                </>
+            }
+        >
+            <InfoTable aria-label="기업 정보" items={COMPANY_ITEMS} />
+            <CodeBlock code={USAGE_CODE} language="tsx" copyLabel="복사" />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="info-table-variants" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="info-table-variants" className="typo-h4-bold">
-                        배치 (layout)
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        화면 전체가 PC 폭을 지키고 좁으면 가로로 넘기는 곳에서는 <code>pairs</code> 로 폭과 무관하게 두
-                        쌍을 유지합니다.
-                    </p>
-                </div>
-                <InfoTable aria-label="기업 정보(두 쌍 고정)" layout="pairs" items={COMPANY_ITEMS} />
-                <CodeBlock code={PAIRS_CODE} language="tsx" copyLabel="복사" />
-            </section>
-        </BaseCard>
+        <GuideSection
+            name="변형"
+            description={
+                <>
+                    InfoTable 은 <code>layout</code> 으로 배치를 고릅니다.
+                    <br />열 머리 · 칸 합치기가 필요하면 ui/table 에 <code>theme/info-table.variants.ts</code> 상수를
+                    붙여 그립니다. 선 · 면 · 글자가 InfoTable 과 같습니다.
+                </>
+            }
+        >
+            <GuideSubBlockGroup>
+                <GuideSubBlock
+                    title={'두 쌍 고정 (layout="pairs")'}
+                    description="화면 전체가 PC 폭을 지키고 좁으면 가로로 넘기는 곳에서 씁니다."
+                >
+                    <InfoTable aria-label="기업 정보(두 쌍 고정)" layout="pairs" items={COMPANY_ITEMS} />
+                    <CodeBlock code={PAIRS_CODE} language="tsx" copyLabel="복사" />
+                </GuideSubBlock>
+                <GuideSubBlock title="ui/table 표 유형 · 스타일 상수">
+                    <Table caption="정보 표 유형" columns={TYPE_COLUMNS} rows={TYPE_ROWS} size="md" />
+                    <Table caption="정보 표 스타일 상수" columns={STYLE_COLUMNS} rows={STYLE_ROWS} size="md" />
+                    <CodeBlock code={TYPE_IMPORT_CODE} language="tsx" copyLabel="복사" />
+                </GuideSubBlock>
+                <GuideSubBlock
+                    title="가로형 (horizontal)"
+                    description="맨 윗줄 열 머리 아래로 여러 건을 쌓습니다. 결제 내역처럼 같은 항목의 건이 여럿일 때 씁니다."
+                >
+                    <HorizontalTypeDemo />
+                    <CodeBlock code={HORIZONTAL_CODE} language="tsx" copyLabel="복사" />
+                </GuideSubBlock>
+                <GuideSubBlock
+                    title="세로형 (vertical)"
+                    description="줄마다 머리 한 칸과 값 한 칸을 둡니다. 쌍이 많아 촘촘히 두려면 InfoTable 을 씁니다."
+                >
+                    <VerticalTypeDemo />
+                    <CodeBlock code={VERTICAL_CODE} language="tsx" copyLabel="복사" />
+                </GuideSubBlock>
+                <GuideSubBlock
+                    title="행·열 머리 (th_multi)"
+                    description={
+                        <>
+                            윗줄은 열 머리, 왼쪽 칸은 행 머리입니다.
+                            <br />행 머리는 <code>infoTableRowHeadClassName</code>(Medium)으로 열 머리(Bold)와
+                            구분합니다.
+                        </>
+                    }
+                >
+                    <BothHeadTypeDemo />
+                    <CodeBlock code={BOTH_HEAD_CODE} language="tsx" copyLabel="복사" />
+                </GuideSubBlock>
+                <GuideSubBlock
+                    title="값 칸 나눔 (td_multi)"
+                    description={
+                        <>
+                            머리 칸을 <code>rowSpan</code> 으로 합치고, 다른 줄의 값 칸은 <code>colSpan</code> 으로 폭을
+                            맞춥니다.
+                            <br />
+                            나뉜 값의 왼쪽 칸은 <code>infoTableSplitCellClassName</code> 으로 세로 선을 둡니다.
+                        </>
+                    }
+                >
+                    <SplitValueTypeDemo />
+                    <CodeBlock code={SPLIT_CODE} language="tsx" copyLabel="복사" />
+                </GuideSubBlock>
+            </GuideSubBlockGroup>
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="info-table-types" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="info-table-types" className="typo-h4-bold">
-                        표 유형
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        InfoTable 로 담기 어려운 모양은 ui/table 에 아래 스타일 상수를 붙여 그립니다. 선 · 면 · 글자가
-                        InfoTable 과 같아 한 화면에 섞여도 같은 표로 보입니다.
-                    </p>
-                </div>
-                <Table caption="정보 표 유형" columns={TYPE_COLUMNS} rows={TYPE_ROWS} size="md" />
-                <Table caption="정보 표 스타일 상수" columns={STYLE_COLUMNS} rows={STYLE_ROWS} size="md" />
-                <CodeBlock code={TYPE_IMPORT_CODE} language="tsx" copyLabel="복사" />
-            </section>
-        </BaseCard>
+        <GuideSection name="컴포넌트 선택">
+            <Table
+                caption="InfoTable · TitleDetailTable · SummaryList 사용 기준"
+                columns={CHOICE_COLUMNS}
+                rows={CHOICE_ROWS}
+                size="md"
+            />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="info-table-horizontal" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="info-table-horizontal" className="typo-h4-bold">
-                        가로형 (horizontal)
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        맨 윗줄 열 머리 아래로 여러 건을 쌓습니다. 결제 내역처럼 같은 항목을 가진 건이 여럿일 때 씁니다.
-                    </p>
-                </div>
-                <HorizontalTypeDemo />
-                <CodeBlock code={HORIZONTAL_CODE} language="tsx" copyLabel="복사" />
-            </section>
-        </BaseCard>
+        <GuideSection name="접근성">
+            <GuideBulletList items={A11Y_ITEMS} />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="info-table-vertical" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="info-table-vertical" className="typo-h4-bold">
-                        세로형 (vertical)
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        줄마다 머리 한 칸과 값 한 칸을 둡니다. 쌍이 많아 촘촘히 두려면 위의 InfoTable 을 씁니다.
-                    </p>
-                </div>
-                <VerticalTypeDemo />
-                <CodeBlock code={VERTICAL_CODE} language="tsx" copyLabel="복사" />
-            </section>
-        </BaseCard>
-
-        <BaseCard>
-            <section aria-labelledby="info-table-both-head" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="info-table-both-head" className="typo-h4-bold">
-                        행·열 머리 (th_multi)
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        윗줄은 열 머리, 왼쪽 칸은 행 머리입니다. 행 머리는 Medium 으로 굵기를 낮춰 열 머리와 구분합니다.
-                    </p>
-                </div>
-                <BothHeadTypeDemo />
-                <CodeBlock code={BOTH_HEAD_CODE} language="tsx" copyLabel="복사" />
-            </section>
-        </BaseCard>
-
-        <BaseCard>
-            <section aria-labelledby="info-table-split" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="info-table-split" className="typo-h4-bold">
-                        값 칸 나눔 (td_multi)
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        한 머리 아래 값이 여러 칸 · 여러 줄이면 머리 칸을 rowSpan 으로 합치고, 나머지 줄의 값 칸은
-                        colSpan 으로 폭을 맞춥니다. 나뉜 값 사이에는 세로 선을 둡니다.
-                    </p>
-                </div>
-                <SplitValueTypeDemo />
-                <CodeBlock code={SPLIT_CODE} language="tsx" copyLabel="복사" />
-            </section>
-        </BaseCard>
-
-        <BaseCard>
-            <section aria-labelledby="info-table-choice" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="info-table-choice" className="typo-h4-bold">
-                        컴포넌트 선택
-                    </h2>
-                </div>
-                <Table
-                    caption="InfoTable · TitleDetailTable · SummaryList 사용 기준"
-                    columns={CHOICE_COLUMNS}
-                    rows={CHOICE_ROWS}
-                    size="md"
-                />
-            </section>
-        </BaseCard>
-
-        <BaseCard>
-            <section aria-labelledby="info-table-a11y" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="info-table-a11y" className="typo-h4-bold">
-                        접근성
-                    </h2>
-                </div>
-                <ul className="typo-body-l-regular text-label-foreground flex list-disc flex-col gap-2 pl-5">
-                    <li>
-                        마크업은 정의 목록(<code>dl · dt · dd</code>)이라 스크린리더가 &apos;이름: 값&apos; 쌍으로
-                        읽습니다[7.3.2][8.1.1].
-                    </li>
-                    <li>
-                        표 이름은 <code>aria-label</code> 로 붙입니다.
-                    </li>
-                    <li>
-                        표 유형은 <code>table</code> 마크업입니다. 표 이름은 <code>caption</code>(sr-only)으로, 열
-                        머리는 <code>th scope=&quot;col&quot;</code>, 행 머리는 <code>th scope=&quot;row&quot;</code> 로
-                        줍니다[7.3.2].
-                    </li>
-                    <li>
-                        값 칸 나눔에서 <code>rowSpan</code> 으로 합친 행 머리는 합친 줄 전체의 값 칸에 이어져 읽힙니다.
-                    </li>
-                </ul>
-            </section>
-        </BaseCard>
-
-        <BaseCard>
-            <section aria-labelledby="info-table-props" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="info-table-props" className="typo-h4-bold">
-                        Props API
-                    </h2>
-                </div>
-                <PropsTable items={PROPS_ITEMS} caption="InfoTable Props 목록" />
-            </section>
-        </BaseCard>
+        <GuideSection name="Props API">
+            <PropsTable items={PROPS_ITEMS} caption="InfoTable Props 목록" />
+        </GuideSection>
     </GuidePageShell>
 )
 

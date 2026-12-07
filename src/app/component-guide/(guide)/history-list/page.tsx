@@ -6,13 +6,16 @@ import {ChartArea, FolderSearch} from 'lucide-react'
 import {BaseCard} from '@/components/composite/base-card'
 import {HistoryAction, HistoryItem, HistoryList} from '@/components/composite/history-list'
 import CodeBlock from '@/components/custom/code-block'
+import {GuideBulletList} from '@/components/custom/guide-lists'
 import GuidePageShell from '@/components/custom/guide-page-shell'
+import GuideSection from '@/components/custom/guide-section'
+import GuideSubBlock, {GuideSubBlockGroup} from '@/components/custom/guide-sub-block'
 import PropsTable from '@/components/custom/props-table'
 import {Table} from '@/components/custom/table'
 import {Badge} from '@/components/ui/badge'
 import {Button} from '@/components/ui/button'
 
-export const metadata: Metadata = {title: '이력 목록 (HistoryList)'}
+export const metadata: Metadata = {title: 'HistoryList'}
 
 const BASIC_CODE = `import {HistoryList, HistoryItem, HistoryAction} from '@/components/composite/history-list'
 
@@ -164,40 +167,48 @@ const CHOICE_ROWS = [
     },
 ] as const
 
+const A11Y_ITEMS = [
+    <>
+        <code>ul</code> · <code>li</code> 로 마크업합니다.
+        <br />
+        제목은 <code>title</code> 에 요소째 넘겨 헤딩 단계를 사용처가 정합니다[6.4.2].
+    </>,
+    <>
+        <code>HistoryAction</code> 은 <code>button</code> 입니다. 실행할 수 없으면 <code>disabled</code> 로
+        둡니다[6.1.1].
+    </>,
+    <>
+        상태 · 등급 색은 글자와 함께 전합니다[5.3.1]. 아이콘은 <code>aria-hidden</code> 입니다.
+    </>,
+]
+
 const PROPS_ITEMS = [
     [
         'HistoryList',
-        'className',
-        'ul 에 덧붙일 클래스입니다. 위쪽 굵은 선과 항목 구분선이 이미 들어 있습니다.',
-        '-',
-        'string',
+        'className · ul 속성',
+        'ul 에 그대로 전달합니다. 위쪽 굵은 선(2px)이 들어 있습니다.',
+        'undefined',
+        "ComponentPropsWithoutRef<'ul'>",
     ],
+    ['HistoryItem', 'title', '항목 제목입니다. 헤딩 단계는 사용처가 정하도록 요소째 넘깁니다.', '필수', 'ReactNode'],
     [
         'HistoryItem',
         'badge',
-        '메타 줄 맨 앞에 오는 배지(평가 모형 등)입니다. 뒤 값들과 달리 구분선 없이 간격만 두고 놓입니다.',
+        '메타 줄 맨 앞 배지(평가 모형 등)입니다. 구분선 없이 간격만 두고 놓입니다.',
         'undefined',
         'ReactNode',
     ],
     [
         'HistoryItem',
         'meta',
-        '제목 위 한 줄에 오는 값들입니다. 세로 구분선으로 이어 그립니다. 넘기지 않으면 그 줄을 그리지 않습니다.',
+        '제목 위 한 줄의 값들입니다. 세로 구분선으로 이어 그립니다.',
         'undefined',
         'readonly ReactNode[]',
     ],
     [
         'HistoryItem',
-        '...props',
-        'li 의 네이티브 속성(className 포함)입니다. title 은 ReactNode 로 따로 받습니다.',
-        '-',
-        'LiHTMLAttributes',
-    ],
-    ['HistoryItem', 'title', '항목 제목입니다. 헤딩 단계는 쓰는 화면이 정하도록 요소째 넘깁니다.', '-', 'ReactNode'],
-    [
-        'HistoryItem',
         'action',
-        '제목 오른쪽에 오는 버튼 묶음입니다. 좁아지면 제목 아래로 내려갑니다.',
+        '제목 오른쪽 버튼 묶음입니다. 좁아지면 제목 아래로 내려갑니다.',
         'undefined',
         'ReactNode',
     ],
@@ -209,367 +220,332 @@ const PROPS_ITEMS = [
         'ReactNode',
     ],
     [
-        'HistoryAction',
-        'onClick',
-        '눌렀을 때 할 일입니다. 넘기지 않으면 아무 일도 하지 않습니다.',
+        'HistoryItem',
+        'className · li 속성',
+        'li 에 그대로 전달합니다.',
         'undefined',
-        '() => void',
+        "Omit<ComponentPropsWithoutRef<'li'>, 'title' | 'children'>",
     ],
-    ['HistoryAction', 'children', '버튼 글자입니다. 뒤에 아이콘이 자동으로 붙습니다.', '-', 'ReactNode'],
-    ['HistoryAction', 'disabled', '아직 실행할 수 없는 동작입니다. 꺼진 버튼으로 그려집니다.', 'false', 'boolean'],
+    ['HistoryAction', 'children', '버튼 글자입니다. 뒤에 새 창 아이콘이 붙습니다.', '필수', 'ReactNode'],
+    ['HistoryAction', 'onClick', '눌렀을 때 할 일입니다.', 'undefined', '() => void'],
+    ['HistoryAction', 'disabled', '실행할 수 없는 동작입니다.', 'undefined', 'boolean'],
 ] as const
 
 const HistoryListGuidePage = () => (
     <GuidePageShell
-        title="이력 목록 (HistoryList)"
-        description="날짜·상태로 시작해 제목, 버튼, 동작 버튼으로 이어지는 이력 항목의 목록입니다."
+        title="HistoryList"
+        description="날짜 · 상태로 시작해 제목 · 버튼 · 동작 버튼으로 이어지는 이력 항목의 목록입니다."
+        related={['/component-guide/mypage-shell', '/component-guide/review-list', '/component-guide/base-card']}
     >
-        <BaseCard>
-            <section aria-labelledby="hl-basic" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="hl-basic" className="typo-h4-bold">
-                        기본 사용과 변형
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        마이페이지 조회 화면처럼 건별 이력을 구분선으로 나눠 보여 줍니다. 값만 보여 주므로 필터와 페이지
-                        상태는 사용처가 가집니다.
-                    </p>
-                </div>
-                <div className="border-subtle-3 divide-subtle-3 flex flex-col divide-y border-t">
-                    <div className="flex flex-col gap-4 py-8 last:pb-0">
-                        <h3 className="typo-title-m-bold text-foreground">기본</h3>
-                        <p className="typo-body-l-regular text-label-foreground">
-                            <code>meta</code> 는 제목 위 한 줄의 값들입니다. 세로 구분선으로 이어지고 값마다 색은
-                            사용처가 span 에 줍니다.
-                        </p>
-                        <div className="border-border rounded-md border p-6">
-                            <HistoryList>
-                                <HistoryItem
-                                    meta={[
-                                        <span key="date" className="typo-body-l-regular text-foreground-subtle">
-                                            2026-05-15 14:30:12
-                                        </span>,
-                                        <span key="status" className="typo-body-l-bold text-primary-strong">
-                                            평가완료
-                                        </span>,
-                                        <span key="grade" className="typo-body-l-bold text-purple-600">
-                                            AA
-                                        </span>,
-                                    ]}
-                                    title={<h3 className="typo-title-m-bold text-foreground min-w-0">Tech-Index</h3>}
-                                >
-                                    <HistoryAction>은행전송</HistoryAction>
-                                    <HistoryAction>전송내역</HistoryAction>
-                                </HistoryItem>
-                                <HistoryItem
-                                    meta={[
-                                        <span key="date" className="typo-body-l-regular text-foreground-subtle">
-                                            2026-05-14 11:02:44
-                                        </span>,
-                                        <span key="status" className="typo-body-l-bold text-purple-600">
-                                            분석완료
-                                        </span>,
-                                        <span key="grade" className="typo-body-l-bold text-purple-600">
-                                            6.6
-                                        </span>,
-                                    ]}
-                                    title={
-                                        <h3 className="typo-title-m-bold text-foreground min-w-0">창업용 Tech-Index</h3>
-                                    }
-                                >
-                                    <HistoryAction>전송내역</HistoryAction>
-                                </HistoryItem>
-                            </HistoryList>
-                        </div>
-                        <CodeBlock code={BASIC_CODE} language="tsx" copyLabel="복사" />
-                    </div>
-                    <div className="flex flex-col gap-4 py-8 last:pb-0">
-                        <h3 className="typo-title-m-bold text-foreground">제목 옆 버튼</h3>
-                        <p className="typo-body-l-regular text-label-foreground">
-                            <code>action</code> 은 제목 오른쪽 버튼 묶음이며 좁아지면 제목 아래로 내려갑니다. 앞머리만
-                            굵게 하려면 뒷부분을 <code>typo-title-m-regular</code> span 으로 감쌉니다.
-                        </p>
-                        <div className="border-border rounded-md border p-6">
-                            <HistoryList>
-                                <HistoryItem
-                                    meta={[
-                                        <span key="date" className="typo-body-l-regular text-foreground-subtle">
-                                            2026-05-15 14:30:12
-                                        </span>,
-                                        <span key="status" className="typo-body-l-bold text-primary-strong">
-                                            평가완료
-                                        </span>,
-                                    ]}
-                                    title={
-                                        <h3 className="typo-title-m-bold text-foreground min-w-0">
-                                            자가진단<span className="typo-title-m-regular"> KTRS-FM</span>
-                                        </h3>
-                                    }
-                                    action={
-                                        <>
-                                            <Button type="button" variant="secondary" size="xs">
-                                                <ChartArea aria-hidden="true" />
-                                                일반분석
-                                            </Button>
-                                            <Button type="button" variant="secondary" size="xs">
-                                                <FolderSearch aria-hidden="true" />
-                                                심층분석
-                                            </Button>
-                                        </>
-                                    }
-                                >
-                                    <HistoryAction>은행전송</HistoryAction>
-                                    <HistoryAction>기관전송</HistoryAction>
-                                </HistoryItem>
-                            </HistoryList>
-                        </div>
-                        <CodeBlock code={ACTION_CODE} language="tsx" copyLabel="복사" />
-                    </div>
-                    <div className="flex flex-col gap-4 py-8 last:pb-0">
-                        <h3 className="typo-title-m-bold text-foreground">앞 배지</h3>
-                        <p className="typo-body-l-regular text-label-foreground">
-                            <code>badge</code> 는 메타 줄 맨 앞에 오며 구분선 없이 간격만 둡니다. 배지를 쓰지 않는 건은
-                            제목에 모형명까지 적습니다.
-                        </p>
-                        <div className="border-border rounded-md border p-6">
-                            <HistoryList>
-                                <HistoryItem
-                                    badge={
-                                        <Badge variant="outline" color="info" shape="pill">
-                                            KTRS-FM
-                                        </Badge>
-                                    }
-                                    meta={[
-                                        <span key="date" className="typo-body-l-regular text-foreground-subtle">
-                                            2026.05.15 14:30
-                                        </span>,
-                                        <span key="status" className="typo-body-l-bold text-primary-strong">
-                                            평가완료
-                                        </span>,
-                                        <span key="grade" className="typo-body-l-bold text-purple-600">
-                                            AA
-                                        </span>,
-                                    ]}
-                                    title={<h3 className="typo-title-m-bold text-foreground">자가진단</h3>}
-                                    action={
-                                        <>
-                                            <Button type="button" variant="secondary" size="xs">
-                                                <ChartArea aria-hidden="true" />
-                                                일반분석
-                                            </Button>
-                                            <Button type="button" variant="secondary" size="xs">
-                                                <FolderSearch aria-hidden="true" />
-                                                심층분석
-                                            </Button>
-                                        </>
-                                    }
-                                >
-                                    <HistoryAction>은행전송</HistoryAction>
-                                    <HistoryAction>기관전송</HistoryAction>
-                                </HistoryItem>
-                                <HistoryItem
-                                    badge={
-                                        <Badge variant="outline" color="info" shape="pill">
-                                            KTRS-FM
-                                        </Badge>
-                                    }
-                                    meta={[
-                                        <span key="date" className="typo-body-l-regular text-foreground-subtle">
-                                            2026.05.15 14:30
-                                        </span>,
-                                        <span key="status" className="typo-body-l-bold text-primary-strong">
-                                            평가완료
-                                        </span>,
-                                        <span key="grade" className="typo-body-l-bold text-purple-600">
-                                            AA
-                                        </span>,
-                                    ]}
-                                    title={<h3 className="typo-title-m-bold text-foreground">기술평가</h3>}
-                                    action={
+        <GuideSection
+            name="기본 사용"
+            description={
+                <>
+                    건별 이력을 구분선으로 나눠 보여 줍니다. 필터 · 페이지 상태는 사용처가 갖습니다.
+                    <br />
+                    <code>meta</code> 는 제목 위 한 줄의 값들이며 세로 구분선으로 이어집니다. 값마다 색은 사용처가 span
+                    에 줍니다.
+                </>
+            }
+        >
+            <div className="border-border rounded-md border p-6">
+                <HistoryList>
+                    <HistoryItem
+                        meta={[
+                            <span key="date" className="typo-body-l-regular text-foreground-subtle">
+                                2026-05-15 14:30:12
+                            </span>,
+                            <span key="status" className="typo-body-l-bold text-primary-strong">
+                                평가완료
+                            </span>,
+                            <span key="grade" className="typo-body-l-bold text-purple-600">
+                                AA
+                            </span>,
+                        ]}
+                        title={<h3 className="typo-title-m-bold text-foreground min-w-0">Tech-Index</h3>}
+                    >
+                        <HistoryAction>은행전송</HistoryAction>
+                        <HistoryAction>전송내역</HistoryAction>
+                    </HistoryItem>
+                    <HistoryItem
+                        meta={[
+                            <span key="date" className="typo-body-l-regular text-foreground-subtle">
+                                2026-05-14 11:02:44
+                            </span>,
+                            <span key="status" className="typo-body-l-bold text-purple-600">
+                                분석완료
+                            </span>,
+                            <span key="grade" className="typo-body-l-bold text-purple-600">
+                                6.6
+                            </span>,
+                        ]}
+                        title={<h3 className="typo-title-m-bold text-foreground min-w-0">창업용 Tech-Index</h3>}
+                    >
+                        <HistoryAction>전송내역</HistoryAction>
+                    </HistoryItem>
+                </HistoryList>
+            </div>
+            <CodeBlock code={BASIC_CODE} language="tsx" copyLabel="복사" />
+        </GuideSection>
+
+        <GuideSection name="변형">
+            <GuideSubBlockGroup>
+                <GuideSubBlock
+                    title="제목 옆 버튼"
+                    description={
+                        <>
+                            <code>action</code> 은 제목 오른쪽 버튼 묶음이며 좁아지면 제목 아래로 내려갑니다.
+                            <br />
+                            앞머리만 굵게 하려면 뒷부분을 <code>typo-title-m-regular</code> span 으로 감쌉니다.
+                        </>
+                    }
+                >
+                    <div className="border-border rounded-md border p-6">
+                        <HistoryList>
+                            <HistoryItem
+                                meta={[
+                                    <span key="date" className="typo-body-l-regular text-foreground-subtle">
+                                        2026-05-15 14:30:12
+                                    </span>,
+                                    <span key="status" className="typo-body-l-bold text-primary-strong">
+                                        평가완료
+                                    </span>,
+                                ]}
+                                title={
+                                    <h4 className="typo-title-m-bold text-foreground min-w-0">
+                                        자가진단<span className="typo-title-m-regular"> KTRS-FM</span>
+                                    </h4>
+                                }
+                                action={
+                                    <>
                                         <Button type="button" variant="secondary" size="xs">
                                             <ChartArea aria-hidden="true" />
                                             일반분석
                                         </Button>
-                                    }
-                                >
-                                    <HistoryAction>전송내역</HistoryAction>
-                                </HistoryItem>
-                                <HistoryItem
-                                    meta={[
-                                        <span key="date" className="typo-body-l-regular text-foreground-subtle">
-                                            2026.05.15 14:30
-                                        </span>,
-                                        <span key="status" className="typo-body-l-bold text-primary-strong">
-                                            평가완료
-                                        </span>,
-                                        <span key="grade" className="typo-body-l-bold text-purple-600">
-                                            AA
-                                        </span>,
-                                    ]}
-                                    title={<h3 className="typo-title-m-bold text-foreground">KTRS-FM 기술평가</h3>}
-                                    action={
+                                        <Button type="button" variant="secondary" size="xs">
+                                            <FolderSearch aria-hidden="true" />
+                                            심층분석
+                                        </Button>
+                                    </>
+                                }
+                            >
+                                <HistoryAction>은행전송</HistoryAction>
+                                <HistoryAction>기관전송</HistoryAction>
+                            </HistoryItem>
+                        </HistoryList>
+                    </div>
+                    <CodeBlock code={ACTION_CODE} language="tsx" copyLabel="복사" />
+                </GuideSubBlock>
+
+                <GuideSubBlock
+                    title="앞 배지"
+                    description={
+                        <>
+                            <code>badge</code> 는 메타 줄 맨 앞에 오며 구분선 없이 간격만 둡니다.
+                            <br />
+                            배지를 쓰지 않는 건은 제목에 모형명까지 적습니다.
+                        </>
+                    }
+                >
+                    <div className="border-border rounded-md border p-6">
+                        <HistoryList>
+                            <HistoryItem
+                                badge={
+                                    <Badge variant="outline" color="info" shape="pill">
+                                        KTRS-FM
+                                    </Badge>
+                                }
+                                meta={[
+                                    <span key="date" className="typo-body-l-regular text-foreground-subtle">
+                                        2026.05.15 14:30
+                                    </span>,
+                                    <span key="status" className="typo-body-l-bold text-primary-strong">
+                                        평가완료
+                                    </span>,
+                                    <span key="grade" className="typo-body-l-bold text-purple-600">
+                                        AA
+                                    </span>,
+                                ]}
+                                title={<h4 className="typo-title-m-bold text-foreground">자가진단</h4>}
+                                action={
+                                    <>
                                         <Button type="button" variant="secondary" size="xs">
                                             <ChartArea aria-hidden="true" />
                                             일반분석
                                         </Button>
-                                    }
-                                >
-                                    <HistoryAction>전송내역</HistoryAction>
-                                </HistoryItem>
-                            </HistoryList>
-                        </div>
-                        <CodeBlock code={BADGE_CODE} language="tsx" copyLabel="복사" />
-                    </div>
-                    <div className="flex flex-col gap-4 py-8 last:pb-0">
-                        <h3 className="typo-title-m-bold text-foreground">비활성 동작</h3>
-                        <p className="typo-body-l-regular text-label-foreground">
-                            실행할 수 없는 건은 버튼과 <code>HistoryAction</code> 에 <code>disabled</code> 를 줍니다.
-                        </p>
-                        <div className="border-border rounded-md border p-6">
-                            <HistoryList>
-                                <HistoryItem
-                                    meta={[
-                                        <span key="date" className="typo-body-l-regular text-foreground-subtle">
-                                            2026-05-08 10:15:58
-                                        </span>,
-                                        <span key="status" className="typo-body-l-bold text-disabled">
-                                            진행중
-                                        </span>,
-                                    ]}
-                                    title={<h3 className="typo-title-m-bold text-foreground min-w-0">투자모형</h3>}
-                                    action={
-                                        <Button type="button" variant="secondary" size="xs" disabled>
-                                            <ChartArea aria-hidden="true" />
-                                            일반분석
+                                        <Button type="button" variant="secondary" size="xs">
+                                            <FolderSearch aria-hidden="true" />
+                                            심층분석
                                         </Button>
-                                    }
-                                >
-                                    <HistoryAction disabled>은행전송</HistoryAction>
-                                    <HistoryAction disabled>전송내역</HistoryAction>
-                                </HistoryItem>
-                            </HistoryList>
-                        </div>
-                        <CodeBlock code={DISABLED_CODE} language="tsx" copyLabel="복사" />
+                                    </>
+                                }
+                            >
+                                <HistoryAction>은행전송</HistoryAction>
+                                <HistoryAction>기관전송</HistoryAction>
+                            </HistoryItem>
+                            <HistoryItem
+                                badge={
+                                    <Badge variant="outline" color="info" shape="pill">
+                                        KTRS-FM
+                                    </Badge>
+                                }
+                                meta={[
+                                    <span key="date" className="typo-body-l-regular text-foreground-subtle">
+                                        2026.05.15 14:30
+                                    </span>,
+                                    <span key="status" className="typo-body-l-bold text-primary-strong">
+                                        평가완료
+                                    </span>,
+                                    <span key="grade" className="typo-body-l-bold text-purple-600">
+                                        AA
+                                    </span>,
+                                ]}
+                                title={<h4 className="typo-title-m-bold text-foreground">기술평가</h4>}
+                                action={
+                                    <Button type="button" variant="secondary" size="xs">
+                                        <ChartArea aria-hidden="true" />
+                                        일반분석
+                                    </Button>
+                                }
+                            >
+                                <HistoryAction>전송내역</HistoryAction>
+                            </HistoryItem>
+                            <HistoryItem
+                                meta={[
+                                    <span key="date" className="typo-body-l-regular text-foreground-subtle">
+                                        2026.05.15 14:30
+                                    </span>,
+                                    <span key="status" className="typo-body-l-bold text-primary-strong">
+                                        평가완료
+                                    </span>,
+                                    <span key="grade" className="typo-body-l-bold text-purple-600">
+                                        AA
+                                    </span>,
+                                ]}
+                                title={<h4 className="typo-title-m-bold text-foreground">KTRS-FM 기술평가</h4>}
+                                action={
+                                    <Button type="button" variant="secondary" size="xs">
+                                        <ChartArea aria-hidden="true" />
+                                        일반분석
+                                    </Button>
+                                }
+                            >
+                                <HistoryAction>전송내역</HistoryAction>
+                            </HistoryItem>
+                        </HistoryList>
                     </div>
-                    <div className="flex flex-col gap-4 py-8 last:pb-0">
-                        <h3 className="typo-title-m-bold text-foreground">제목만</h3>
-                        <p className="typo-body-l-regular text-label-foreground">
+                    <CodeBlock code={BADGE_CODE} language="tsx" copyLabel="복사" />
+                </GuideSubBlock>
+
+                <GuideSubBlock
+                    title="제목만"
+                    description={
+                        <>
                             <code>meta</code> · <code>action</code> · 동작 버튼은 선택이며 넘기지 않으면 그 줄을 그리지
                             않습니다.
-                        </p>
-                        <div className="border-border rounded-md border p-6">
-                            <HistoryList>
-                                <HistoryItem
-                                    title={
-                                        <h3 className="typo-title-m-bold text-foreground">
-                                            2026년 1분기 기술평가 보고서
-                                        </h3>
-                                    }
-                                />
-                                <HistoryItem
-                                    title={
-                                        <h3 className="typo-title-m-bold text-foreground">
-                                            2025년 4분기 기술평가 보고서
-                                        </h3>
-                                    }
-                                />
-                            </HistoryList>
-                        </div>
-                        <CodeBlock code={MINIMAL_CODE} language="tsx" copyLabel="복사" />
+                        </>
+                    }
+                >
+                    <div className="border-border rounded-md border p-6">
+                        <HistoryList>
+                            <HistoryItem
+                                title={
+                                    <h4 className="typo-title-m-bold text-foreground">2026년 1분기 기술평가 보고서</h4>
+                                }
+                            />
+                            <HistoryItem
+                                title={
+                                    <h4 className="typo-title-m-bold text-foreground">2025년 4분기 기술평가 보고서</h4>
+                                }
+                            />
+                        </HistoryList>
                     </div>
-                    <div className="flex flex-col gap-4 py-8 last:pb-0">
-                        <h3 className="typo-title-m-bold text-foreground">카드에 담기</h3>
-                        <p className="typo-body-l-regular text-label-foreground">
-                            목록은 배경 위에 놓이는 것이 기본입니다. 카드가 필요하면 <code>BaseCard</code> 로 감싸고 맨
-                            위 선은 <code>border-t-0</code> 으로 끕니다.
-                        </p>
-                        <div className="bg-background rounded-md p-6">
-                            <BaseCard>
-                                <HistoryList className="border-t-0">
-                                    <HistoryItem
-                                        meta={[
-                                            <span key="date" className="typo-body-l-regular text-foreground-subtle">
-                                                2026-05-15
-                                            </span>,
-                                        ]}
-                                        title={
-                                            <h3 className="typo-title-m-bold text-foreground">평가 신청 오류 문의</h3>
-                                        }
-                                    />
-                                    <HistoryItem
-                                        meta={[
-                                            <span key="date" className="typo-body-l-regular text-foreground-subtle">
-                                                2026-05-14
-                                            </span>,
-                                        ]}
-                                        title={
-                                            <h3 className="typo-title-m-bold text-foreground">
-                                                자가진단 결과 오류 문의
-                                            </h3>
-                                        }
-                                    />
-                                </HistoryList>
-                            </BaseCard>
-                        </div>
-                        <CodeBlock code={CARD_CODE} language="tsx" copyLabel="복사" />
-                    </div>
-                </div>
-            </section>
-        </BaseCard>
+                    <CodeBlock code={MINIMAL_CODE} language="tsx" copyLabel="복사" />
+                </GuideSubBlock>
+            </GuideSubBlockGroup>
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="hl-choice" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="hl-choice" className="typo-h4-bold">
-                        컴포넌트 선택
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        이름이 비슷한 목록이 많습니다. 담는 내용으로 고릅니다.
-                    </p>
-                </div>
-                <Table caption="목록 컴포넌트 선택 기준" columns={CHOICE_COLUMNS} rows={CHOICE_ROWS} size="md" />
-            </section>
-        </BaseCard>
+        <GuideSection
+            name="상태"
+            description={
+                <>
+                    실행할 수 없는 건은 제목 옆 버튼과 <code>HistoryAction</code> 에 <code>disabled</code> 를 줍니다.
+                </>
+            }
+        >
+            <div className="border-border rounded-md border p-6">
+                <HistoryList>
+                    <HistoryItem
+                        meta={[
+                            <span key="date" className="typo-body-l-regular text-foreground-subtle">
+                                2026-05-08 10:15:58
+                            </span>,
+                            <span key="status" className="typo-body-l-bold text-disabled">
+                                진행중
+                            </span>,
+                        ]}
+                        title={<h3 className="typo-title-m-bold text-foreground min-w-0">투자모형</h3>}
+                        action={
+                            <Button type="button" variant="secondary" size="xs" disabled>
+                                <ChartArea aria-hidden="true" />
+                                일반분석
+                            </Button>
+                        }
+                    >
+                        <HistoryAction disabled>은행전송</HistoryAction>
+                        <HistoryAction disabled>전송내역</HistoryAction>
+                    </HistoryItem>
+                </HistoryList>
+            </div>
+            <CodeBlock code={DISABLED_CODE} language="tsx" copyLabel="복사" />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="hl-a11y" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="hl-a11y" className="typo-h4-bold">
-                        접근성
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        구조와 읽기 순서는 컴포넌트가 처리합니다.
-                    </p>
-                </div>
-                <ul className="typo-body-l-regular text-label-foreground flex list-disc flex-col gap-2 pl-5">
-                    <li>
-                        <code>ul</code> · <code>li</code> 로 마크업합니다. 제목의 헤딩 단계는 <code>title</code> 에
-                        요소째 넘겨 사용처가 정합니다[6.4.2].
-                    </li>
-                    <li>
-                        <code>HistoryAction</code> 은 <code>button</code> 이며 비활성은 <code>disabled</code> 로 눌리지
-                        않는 상태를 보여 줍니다[6.1.1].
-                    </li>
-                    <li>
-                        상태·등급 색은 글자와 함께 전달합니다[5.3.1]. 아이콘은 <code>aria-hidden</code> 입니다.
-                    </li>
-                </ul>
-            </section>
-        </BaseCard>
+        <GuideSection
+            name="조합 예시"
+            description={
+                <>
+                    목록은 배경 위에 놓이는 것이 기본입니다.
+                    <br />
+                    카드가 필요하면 <code>BaseCard</code> 로 감싸고 맨 위 선은 <code>border-t-0</code> 으로 끕니다.
+                </>
+            }
+        >
+            <div className="bg-background rounded-md p-6">
+                <BaseCard>
+                    <HistoryList className="border-t-0">
+                        <HistoryItem
+                            meta={[
+                                <span key="date" className="typo-body-l-regular text-foreground-subtle">
+                                    2026-05-15
+                                </span>,
+                            ]}
+                            title={<h3 className="typo-title-m-bold text-foreground">평가 신청 오류 문의</h3>}
+                        />
+                        <HistoryItem
+                            meta={[
+                                <span key="date" className="typo-body-l-regular text-foreground-subtle">
+                                    2026-05-14
+                                </span>,
+                            ]}
+                            title={<h3 className="typo-title-m-bold text-foreground">자가진단 결과 오류 문의</h3>}
+                        />
+                    </HistoryList>
+                </BaseCard>
+            </div>
+            <CodeBlock code={CARD_CODE} language="tsx" copyLabel="복사" />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="hl-props" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="hl-props" className="typo-h4-bold">
-                        Props API
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        <code>HistoryList</code> · <code>HistoryItem</code> · <code>HistoryAction</code> 의 속성입니다.
-                    </p>
-                </div>
-                <PropsTable items={PROPS_ITEMS} caption="HistoryList와 HistoryItem, HistoryAction Props 목록" />
-            </section>
-        </BaseCard>
+        <GuideSection name="컴포넌트 선택" description="이름이 비슷한 목록이 많습니다. 담는 내용으로 고릅니다.">
+            <Table caption="목록 컴포넌트 선택 기준" columns={CHOICE_COLUMNS} rows={CHOICE_ROWS} size="md" />
+        </GuideSection>
+
+        <GuideSection name="접근성">
+            <GuideBulletList items={A11Y_ITEMS} />
+        </GuideSection>
+
+        <GuideSection name="Props API">
+            <PropsTable items={PROPS_ITEMS} caption="HistoryList와 HistoryItem, HistoryAction Props 목록" />
+        </GuideSection>
     </GuidePageShell>
 )
 

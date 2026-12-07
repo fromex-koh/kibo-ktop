@@ -4,16 +4,19 @@ import type {ReactNode} from 'react'
 import type {Metadata} from 'next'
 import Link from 'next/link'
 import {cn} from '@/lib/utils'
-import {BaseCard} from '@/components/composite/base-card'
 import CodeBlock from '@/components/custom/code-block'
+import {GuideBulletList} from '@/components/custom/guide-lists'
 import GuidePageShell from '@/components/custom/guide-page-shell'
+import GuideSection from '@/components/custom/guide-section'
+import GuideSubBlock, {GuideSubBlockGroup} from '@/components/custom/guide-sub-block'
+import PropsTable from '@/components/custom/props-table'
 import {Table} from '@/components/custom/table'
 import {FIELD_FOCUS_RING} from '@/constants/form'
 import {Field, FieldContent, FieldDescription, FieldLabel} from '@/components/ui/field'
 import {RadioGroup, RadioGroupItem} from '@/components/ui/radio-group'
 import RadioFormDemo from './radio-form-demo'
 
-export const metadata: Metadata = {title: '라디오 (Radio)'}
+export const metadata: Metadata = {title: 'Radio'}
 
 const USAGE_CODE = `import {Field, FieldLabel} from '@/components/ui/field'
 import {RadioGroup, RadioGroupItem} from '@/components/ui/radio-group'
@@ -30,6 +33,8 @@ import {cn} from '@/lib/utils'
     <FieldLabel htmlFor="payment-transfer">계좌이체</FieldLabel>
   </Field>
 </RadioGroup>`
+
+const LINK_CLASS = 'text-primary-strong underline underline-offset-4'
 
 const STATE_COLUMNS = [
     {key: 'state', header: '상태', align: 'start', rowHeader: true},
@@ -129,211 +134,227 @@ const DESCRIPTION_CODE = `<RadioGroup defaultValue="email" aria-label="영수증
   </Field>
 </RadioGroup>`
 
-const API_COLUMNS = [
-    {key: 'scope', header: '대상', align: 'start', rowHeader: true},
-    {key: 'prop', header: 'Prop', align: 'start'},
-    {key: 'type', header: '값', align: 'start', wrap: true},
-    {key: 'note', header: '설명', align: 'start', wrap: true},
+const CHOICE_COLUMNS = [
+    {key: 'case', header: '사용 상황', align: 'start', rowHeader: true},
+    {key: 'component', header: '선택', align: 'start'},
+    {key: 'note', header: '기준', align: 'start', wrap: true},
 ] as const
 
-const API_ROWS = [
+const CHOICE_ROWS = [
     {
-        key: 'value',
+        key: 'radio',
         cells: [
-            'RadioGroup',
-            <code key="p">value / defaultValue / onValueChange</code>,
-            <code key="t">string / callback</code>,
-            '선택값(제어 · 비제어).',
+            '선택지 중 하나만 고름(목록형)',
+            <code key="component">Radio</code>,
+            '라벨이 짧고 세로 · 가로로 나열할 때 씁니다.',
         ],
     },
     {
-        key: 'form',
+        key: 'radio-chip',
         cells: [
-            'RadioGroup',
-            <code key="p">name / required / form</code>,
-            <code key="t">form attributes</code>,
-            '필드 이름 · 필수 · 연결할 form.',
+            '선택지마다 제목 + 설명 한두 줄이 붙음',
+            <Link key="component" href="/component-guide/radio-chip" className={LINK_CLASS}>
+                RadioChip
+            </Link>,
+            '글만 담는 상자 전체가 눌리는 영역입니다.',
         ],
     },
     {
-        key: 'group-a11y',
+        key: 'radio-card',
         cells: [
-            'RadioGroup',
-            <code key="p">aria-label / aria-labelledby / aria-invalid / aria-describedby</code>,
-            <code key="t">HTML attributes</code>,
-            '그룹 이름 · 오류 상태 · 메시지 연결.',
+            '선택지마다 설명 · 아이콘이 붙음',
+            <Link key="component" href="/component-guide/radio-card" className={LINK_CLASS}>
+                RadioCard
+            </Link>,
+            '카드 전체가 눌리는 영역입니다.',
         ],
     },
     {
-        key: 'disabled',
-        cells: ['RadioGroup', <code key="p">disabled</code>, <code key="t">boolean</code>, '그룹 전체를 비활성으로.'],
-    },
-    {
-        key: 'item',
+        key: 'checkbox',
         cells: [
-            'RadioGroupItem',
-            <code key="p">value / disabled</code>,
-            <code key="t">string / boolean</code>,
-            '항목의 값 · 그 항목만 비활성.',
-        ],
-    },
-    {
-        key: 'a11y',
-        cells: [
-            'RadioGroupItem',
-            <code key="p">id / aria-describedby</code>,
-            <code key="t">HTML attributes</code>,
-            'FieldLabel, 설명과 연결.',
+            '여러 개를 고르거나 선택을 취소할 수 있어야 함',
+            <Link key="component" href="/component-guide/checkbox" className={LINK_CLASS}>
+                Checkbox
+            </Link>,
+            'Radio 는 한 번 고르면 선택을 비울 수 없습니다.',
         ],
     },
 ] as const
+
+const PROPS_ITEMS = [
+    ['RadioGroup', 'value', '선택된 항목의 value 입니다. 제어 방식에 씁니다.', 'undefined', 'string'],
+    ['RadioGroup', 'defaultValue', '비제어 초기 선택값입니다.', 'undefined', 'string'],
+    ['RadioGroup', 'onValueChange', '선택이 바뀔 때 호출됩니다.', 'undefined', '(value: string) => void'],
+    ['RadioGroup', 'name', '폼 필드 이름입니다. 선택된 value 하나가 제출됩니다.', 'undefined', 'string'],
+    ['RadioGroup', 'required / form', '필수 여부와 연결할 form 입니다.', 'false / undefined', 'boolean / string'],
+    ['RadioGroup', 'disabled', '그룹 전체를 비활성으로 둡니다.', 'false', 'boolean'],
+    [
+        'RadioGroup',
+        'orientation',
+        '방향키 이동 방향입니다. 지정하지 않으면 네 방향키 모두 이동합니다.',
+        'undefined',
+        '"horizontal" | "vertical"',
+    ],
+    ['RadioGroup', 'loop', '끝 항목에서 방향키를 누르면 처음으로 돌아갑니다.', 'true', 'boolean'],
+    [
+        'RadioGroup',
+        'aria-label / aria-labelledby / aria-invalid / aria-describedby',
+        '그룹 이름 · 오류 상태 · 오류 메시지를 연결합니다.',
+        'undefined',
+        'HTML attributes',
+    ],
+    ['RadioGroup', 'className', '그룹에 덧붙일 클래스입니다. 기본은 grid w-full gap-2 입니다.', 'undefined', 'string'],
+    ['RadioGroupItem', 'value', '항목의 값입니다. 그룹 안에서 고유해야 합니다.', '필수', 'string'],
+    ['RadioGroupItem', 'disabled', '이 항목만 비활성으로 둡니다.', 'false', 'boolean'],
+    [
+        'RadioGroupItem',
+        'id / aria-describedby',
+        'FieldLabel · FieldDescription 과 연결합니다.',
+        'undefined',
+        'HTML attributes',
+    ],
+    ['RadioGroupItem', 'className', '항목 원에 덧붙일 클래스입니다.', 'undefined', 'string'],
+] as const
+
+const A11Y_ITEMS = [
+    <>
+        Radix 가 <code>role=&quot;radiogroup&quot;</code> · <code>radio</code> 와 <code>aria-checked</code> 를
+        제공합니다.
+        <br />
+        그룹 이름은 <code>aria-label</code> 또는 <code>FieldLegend</code> + <code>aria-labelledby</code> 로
+        붙입니다[7.4.1, 8.2.1].
+    </>,
+    <>
+        <kbd>Tab</kbd> 은 그룹에 한 번 들어가고, 방향키로 항목을 옮기며 선택합니다[6.1.1].
+    </>,
+    <>
+        포커스는 <code>focus-visible</code> 외곽선으로 표시됩니다[6.1.2].
+        <br />
+        가로 배치 <code>Field</code> 에 <code>FIELD_FOCUS_RING</code> 을 주면 라벨까지 감쌉니다.
+    </>,
+    <>
+        오류는 그룹의 <code>aria-invalid</code> + <code>aria-describedby</code> 로 <code>FieldError</code> 와
+        잇습니다[7.4.2].
+    </>,
+    <>선택은 색 외에 안쪽 점으로도 구분됩니다[5.3.1].</>,
+    <>원 둘레 12px 까지 눌리는 영역입니다. 인접 항목은 간격을 두어 겹치지 않게 합니다[6.1.3].</>,
+]
 
 const RadioGuidePage = () => (
     <GuidePageShell
-        title="라디오 (Radio)"
-        description="여러 선택지 중 하나만 고르는 입력입니다. 선택을 취소하거나 여러 개를 골라야 하면 Checkbox 를 씁니다."
+        title="Radio"
+        description="여러 선택지 중 하나만 고르는 입력입니다."
+        related={[
+            '/component-guide/checkbox',
+            '/component-guide/radio-chip',
+            '/component-guide/radio-card',
+            '/component-guide/form-fields',
+        ]}
     >
-        <BaseCard>
-            <section aria-labelledby="radio-usage" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="radio-usage" className="typo-h4-bold">
-                        기본 사용
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        선택값은 <code>RadioGroup</code> 이 갖고, 각 <code>RadioGroupItem</code> 에는 고유한{' '}
-                        <code>value</code> 와 <code>id</code> 를 줍니다. 그룹에는 <code>aria-label</code> 또는{' '}
-                        <code>aria-labelledby</code> 로 이름을 붙입니다. 크기는 24px 고정입니다.
-                    </p>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        카드 · 칩 모양의 단일 선택은{' '}
-                        <Link href="/component-guide/radio-card" className="text-primary-strong underline">
-                            RadioCard
-                        </Link>{' '}
-                        ·{' '}
-                        <Link href="/component-guide/radio-chip" className="text-primary-strong underline">
-                            RadioChip
-                        </Link>
-                        을 씁니다.
-                    </p>
-                </div>
-                <RadioGroup defaultValue="card" aria-label="결제 수단" className="flex flex-col gap-3">
-                    <Field orientation="horizontal" className={cn('w-fit', FIELD_FOCUS_RING)}>
-                        <RadioGroupItem value="card" id="radio-card" />
-                        <FieldLabel htmlFor="radio-card">신용카드</FieldLabel>
-                    </Field>
-                    <Field orientation="horizontal" className={cn('w-fit', FIELD_FOCUS_RING)}>
-                        <RadioGroupItem value="transfer" id="radio-transfer" />
-                        <FieldLabel htmlFor="radio-transfer">계좌이체</FieldLabel>
-                    </Field>
-                </RadioGroup>
-                <CodeBlock code={USAGE_CODE} language="tsx" copyLabel="복사" />
-            </section>
-        </BaseCard>
+        <GuideSection
+            name="기본 사용"
+            description={
+                <>
+                    선택값은 <code>RadioGroup</code> 이 갖고, 각 <code>RadioGroupItem</code> 에는 고유한{' '}
+                    <code>value</code> · <code>id</code> 를 줍니다.
+                    <br />
+                    그룹에는 <code>aria-label</code> 또는 <code>aria-labelledby</code> 로 이름을 붙입니다.
+                    <br />
+                    크기는 24px(<code>size-6</code>) 하나뿐이라 <code>size</code> prop 이 없습니다.
+                </>
+            }
+        >
+            <RadioGroup defaultValue="card" aria-label="결제 수단" className="flex flex-col gap-3">
+                <Field orientation="horizontal" className={cn('w-fit', FIELD_FOCUS_RING)}>
+                    <RadioGroupItem value="card" id="radio-card" />
+                    <FieldLabel htmlFor="radio-card">신용카드</FieldLabel>
+                </Field>
+                <Field orientation="horizontal" className={cn('w-fit', FIELD_FOCUS_RING)}>
+                    <RadioGroupItem value="transfer" id="radio-transfer" />
+                    <FieldLabel htmlFor="radio-transfer">계좌이체</FieldLabel>
+                </Field>
+            </RadioGroup>
+            <CodeBlock code={USAGE_CODE} language="tsx" copyLabel="복사" />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="radio-states" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="radio-states" className="typo-h4-bold">
-                        상태
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        상태는 미선택 · 선택 두 가지이고, 각 상태에 <code>disabled</code> 를 더하면 비활성이 됩니다.
-                    </p>
-                </div>
-                <Table caption="Radio 상태 지정 방법" columns={STATE_COLUMNS} rows={STATE_ROWS} size="md" />
-            </section>
-        </BaseCard>
+        <GuideSection
+            name="상태"
+            description={
+                <>
+                    미선택 · 선택 두 가지입니다.
+                    <br />각 상태에 <code>disabled</code> 를 더하면 비활성입니다.
+                </>
+            }
+        >
+            <Table caption="Radio 상태 지정 방법" columns={STATE_COLUMNS} rows={STATE_ROWS} size="md" />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="radio-description" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="radio-description" className="typo-h4-bold">
-                        설명과 비활성
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        설명이 있으면 <code>FieldContent</code> 안에 FieldLabel · FieldDescription 을 두고{' '}
-                        <code>aria-describedby</code>로 연결합니다. <code>disabled</code>는 항목 하나에도, 그룹 전체에도
-                        줄 수 있습니다.
-                    </p>
-                </div>
-                <RadioGroup defaultValue="email" aria-label="영수증 수신 방법" className="flex flex-col gap-4">
-                    <Field orientation="horizontal" className={cn('w-fit max-w-90', FIELD_FOCUS_RING)}>
-                        <RadioGroupItem value="email" id="radio-email" aria-describedby="radio-email-description" />
-                        <FieldContent>
-                            <FieldLabel htmlFor="radio-email" className="text-foreground font-bold">
-                                이메일
-                            </FieldLabel>
-                            <FieldDescription id="radio-email-description">
-                                등록된 이메일로 영수증을 전송합니다.
-                            </FieldDescription>
-                        </FieldContent>
-                    </Field>
-                    <Field orientation="horizontal" className={cn('w-fit', FIELD_FOCUS_RING)} data-disabled="true">
-                        <RadioGroupItem value="fax" id="radio-fax" disabled />
-                        <FieldLabel htmlFor="radio-fax">팩스 수신 불가</FieldLabel>
-                    </Field>
-                </RadioGroup>
-                <CodeBlock code={DESCRIPTION_CODE} language="tsx" copyLabel="라벨과 상태 코드 복사" />
-            </section>
-        </BaseCard>
+        <GuideSection name="조합 예시">
+            <GuideSubBlockGroup>
+                <GuideSubBlock
+                    title="설명과 비활성 항목"
+                    description={
+                        <>
+                            <code>FieldContent</code> 안에 <code>FieldLabel</code> · <code>FieldDescription</code> 을
+                            두고 <code>aria-describedby</code> 로 연결합니다.
+                            <br />
+                            <code>disabled</code> 는 항목 하나에도, 그룹 전체에도 줄 수 있습니다.
+                        </>
+                    }
+                >
+                    <RadioGroup defaultValue="email" aria-label="영수증 수신 방법" className="flex flex-col gap-4">
+                        <Field orientation="horizontal" className={cn('w-fit max-w-90', FIELD_FOCUS_RING)}>
+                            <RadioGroupItem value="email" id="radio-email" aria-describedby="radio-email-description" />
+                            <FieldContent>
+                                <FieldLabel htmlFor="radio-email" className="text-foreground font-bold">
+                                    이메일
+                                </FieldLabel>
+                                <FieldDescription id="radio-email-description">
+                                    등록된 이메일로 영수증을 전송합니다.
+                                </FieldDescription>
+                            </FieldContent>
+                        </Field>
+                        <Field orientation="horizontal" className={cn('w-fit', FIELD_FOCUS_RING)} data-disabled="true">
+                            <RadioGroupItem value="fax" id="radio-fax" disabled />
+                            <FieldLabel htmlFor="radio-fax">팩스 수신 불가</FieldLabel>
+                        </Field>
+                    </RadioGroup>
+                    <CodeBlock code={DESCRIPTION_CODE} language="tsx" copyLabel="복사" />
+                </GuideSubBlock>
+            </GuideSubBlockGroup>
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="radio-form" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="radio-form" className="typo-h4-bold">
-                        폼 제출
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        RadioGroup 에 <code>name</code>을 주면 선택된 <code>value</code> 하나가 제출됩니다. 오류는
-                        FieldSet 에 <code>data-invalid</code>를 주고, 메시지를 <code>aria-describedby</code>로
-                        연결합니다.
-                    </p>
-                </div>
-                <RadioFormDemo />
-                <CodeBlock code={FORM_CODE} language="tsx" copyLabel="폼 제출 코드 복사" />
-            </section>
-        </BaseCard>
+        <GuideSection
+            name="데이터 연결"
+            description={
+                <>
+                    <code>RadioGroup</code> 에 <code>name</code> 을 주면 선택된 <code>value</code> 하나가 제출됩니다.
+                    <br />
+                    오류는 <code>FieldSet</code> 에 <code>data-invalid</code> 를 주고, 메시지를{' '}
+                    <code>aria-describedby</code> 로 연결합니다.
+                </>
+            }
+        >
+            <RadioFormDemo />
+            <CodeBlock code={FORM_CODE} language="tsx" copyLabel="복사" />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="radio-a11y" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="radio-a11y" className="typo-h4-bold">
-                        접근성
-                    </h2>
-                </div>
-                <ul className="typo-body-l-regular text-label-foreground flex list-disc flex-col gap-2 pl-5">
-                    <li>
-                        Radix 가 <code>role=&quot;radiogroup&quot;</code> · <code>radio</code> 와{' '}
-                        <code>aria-checked</code> 를 제공합니다. 그룹 이름은 <code>aria-label</code> 또는{' '}
-                        <code>FieldLegend</code> + <code>aria-labelledby</code> 로 붙입니다[7.4.1, 8.2.1].
-                    </li>
-                    <li>
-                        <kbd>Tab</kbd> 은 그룹에 한 번 들어가고, <kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> 로
-                        항목을 옮기며 선택합니다[6.1.1]. 포커스는 <code>focus-visible</code> 외곽선, 가로 배치는{' '}
-                        <code>FIELD_FOCUS_RING</code> 으로 라벨까지 감쌉니다[6.1.2].
-                    </li>
-                    <li>
-                        오류는 그룹의 <code>aria-invalid</code> + <code>aria-describedby</code> 로{' '}
-                        <code>FieldError</code> 와 잇습니다[7.4.2]. 선택은 색 외에 안쪽 점으로도 구분됩니다[5.3.1].
-                    </li>
-                    <li>인접 항목은 간격을 두어 눌리는 영역이 겹치지 않게 합니다[6.1.3].</li>
-                </ul>
-            </section>
-        </BaseCard>
+        <GuideSection name="컴포넌트 선택" description="단일 선택은 모양과 선택지 내용에 따라 고릅니다.">
+            <Table
+                caption="Radio · RadioChip · RadioCard · Checkbox 사용 기준"
+                columns={CHOICE_COLUMNS}
+                rows={CHOICE_ROWS}
+                size="md"
+            />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="radio-api" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="radio-api" className="typo-h4-bold">
-                        Props API
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        대상 열로 그룹과 항목을 구분합니다. Radix RadioGroup 속성을 그대로 받고 size prop 은 없습니다.
-                    </p>
-                </div>
-                <Table caption="Radio Props API" columns={API_COLUMNS} rows={API_ROWS} size="md" />
-            </section>
-        </BaseCard>
+        <GuideSection name="접근성">
+            <GuideBulletList items={A11Y_ITEMS} />
+        </GuideSection>
+
+        <GuideSection name="Props API" description="그 밖의 속성은 Radix RadioGroup 과 같습니다.">
+            <PropsTable items={PROPS_ITEMS} caption="Radio Props 목록" />
+        </GuideSection>
     </GuidePageShell>
 )
 

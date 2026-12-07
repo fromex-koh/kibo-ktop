@@ -249,7 +249,7 @@ const HomeNoticePopup = ({items: allItems, onHideToday, onClose}: HomeNoticePopu
                 화면을 덮는 내용 상자가 막(검정 75%)을 직접 칠한다 — 막을 별도 요소로 두면 그 위의 글자
                 (번호 · 숨김 제목)가 배경색 없는 상자에 놓여, 접근성 검사 도구가 페이지 바탕색과 견주어
                 '대비 매우 낮음'으로 잡는다. 초점 가두기 · Esc · 스크롤 잠금은 radix 가 그대로 맡는다.
-                light — 메인 화면은 어두운 mainpage 테마라, 막과 카드 색을 라이트 토큰으로 고정한다. */}
+                light — 메인 화면의 테마(기본 다크)와 관계없이 막과 카드 색을 라이트 토큰으로 고정한다. */}
             <DialogPortal>
                 <DialogPrimitive.Content
                     data-slot="dialog-content"

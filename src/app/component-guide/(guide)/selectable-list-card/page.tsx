@@ -2,16 +2,16 @@
 
 import type {Metadata} from 'next'
 import Link from 'next/link'
-import {BaseCard} from '@/components/composite/base-card'
 import CodeBlock from '@/components/custom/code-block'
+import {GuideBulletList} from '@/components/custom/guide-lists'
 import GuidePageShell from '@/components/custom/guide-page-shell'
+import GuideSection from '@/components/custom/guide-section'
+import GuideSubBlock, {GuideSubBlockGroup} from '@/components/custom/guide-sub-block'
 import PropsTable from '@/components/custom/props-table'
 import {Table} from '@/components/custom/table'
 import {SelectableListCardDemo} from './selectable-list-card-demo'
 
-export const metadata: Metadata = {title: '선택 목록 카드 (SelectableListCard)'}
-
-const LINK_CLASS = 'text-primary-strong underline underline-offset-4'
+export const metadata: Metadata = {title: 'SelectableListCard'}
 
 const USAGE_CODE = `import {SelectableListCard, SelectableListCardGroup} from '@/components/composite/selectable-list-card'
 
@@ -90,32 +90,83 @@ const EDGE_ROWS = [
     },
 ] as const
 
+const STATE_COLUMNS = [
+    {key: 'state', header: '상태', align: 'start', rowHeader: true},
+    {key: 'look', header: '모습', align: 'start', wrap: true},
+    {key: 'how', header: '지정 방법', align: 'start', wrap: true},
+] as const
+
+const STATE_ROWS = [
+    {key: 'default', cells: ['기본', '면 bg-card · 테두리 border-subtle-3', '기본']},
+    {key: 'hover', cells: ['마우스 올림', '테두리 border-primary', '마우스를 올린 카드']},
+    {
+        key: 'checked',
+        cells: [
+            '선택',
+            '테두리 border-primary · 면 bg-primary-subtle + 라디오 표시',
+            <span key="how">
+                그룹 <code>value</code>
+            </span>,
+        ],
+    },
+    {
+        key: 'disabled',
+        cells: ['비활성', '카드 전체 50% 불투명도, 누를 수 없음', <code key="how">disabled</code>],
+    },
+    {key: 'focus', cells: ['포커스', '카드 바깥 2px 외곽선(outline-ring)', '키보드로 라디오에 포커스']},
+] as const
+
+const LINK_CLASS = 'text-primary-strong underline underline-offset-4'
+
 const CHOICE_COLUMNS = [
-    {key: 'component', header: '컴포넌트', align: 'start', rowHeader: true},
-    {key: 'use', header: '쓰는 곳', align: 'start', wrap: true},
+    {key: 'case', header: '사용 상황', align: 'start', rowHeader: true},
+    {key: 'component', header: '선택', align: 'start'},
+    {key: 'note', header: '기준', align: 'start', wrap: true},
 ] as const
 
 const CHOICE_ROWS = [
     {
-        key: 'list',
-        cells: [<code key="c">SelectableListCard</code>, '건수가 많은 검색 결과에서 한 건 고르기(1열 · 라디오 표시)'],
-    },
-    {
-        key: 'info',
+        key: 'list-card',
         cells: [
-            <Link key="c" href="/component-guide/selectable-info-card" className={LINK_CLASS}>
-                SelectableInfoCard
-            </Link>,
-            '항목 이름 · 값을 여러 줄로 나란히 비교(2열 · 라디오 표시 없음)',
+            '건수가 많은 검색 결과에서 한 건 선택',
+            <code key="component">SelectableListCard</code>,
+            '하나만. 1열 한 줄 카드에 라디오 표시가 있습니다.',
         ],
     },
     {
-        key: 'card',
+        key: 'info-card',
         cells: [
-            <Link key="c" href="/component-guide/selectable-card" className={LINK_CLASS}>
+            '이름 · 값 여러 줄을 나란히 비교해 선택',
+            <Link key="component" href="/component-guide/selectable-info-card" className={LINK_CLASS}>
+                SelectableInfoCard
+            </Link>,
+            '하나만. 2열 카드이고 컨트롤 표시 없이 테두리로 선택을 보입니다.',
+        ],
+    },
+    {
+        key: 'selectable-card',
+        cells: [
+            '한 줄 라벨(+ 배지)을 카드째 눌러 선택',
+            <Link key="component" href="/component-guide/selectable-card" className={LINK_CLASS}>
                 SelectableCard
             </Link>,
-            '한 줄 라벨의 라디오 · 체크박스 선택',
+            '하나(radio) 또는 여러 개(checkbox). 컨트롤 표시가 있습니다.',
+        ],
+    },
+    {
+        key: 'radio-card',
+        cells: [
+            '일러스트 · 부가 정보가 있는 큰 선택지',
+            <span key="component">
+                <Link href="/component-guide/radio-card" className={LINK_CLASS}>
+                    RadioCard
+                </Link>
+                {' · '}
+                <Link href="/component-guide/option-card" className={LINK_CLASS}>
+                    OptionCard
+                </Link>
+            </span>,
+            '라벨 한 줄보다 많은 내용을 담습니다.',
         ],
     },
 ] as const
@@ -125,104 +176,119 @@ const PROPS_ITEMS = [
         'SelectableListCardGroup',
         'value · onValueChange',
         '고른 카드의 value 와 바뀔 때 호출입니다.',
-        '-',
-        'string · (value) => void',
+        'undefined',
+        'string · (value: string) => void',
     ],
+    ['SelectableListCardGroup', 'defaultValue', '비제어 초기 선택값입니다.', 'undefined', 'string'],
+    ['SelectableListCardGroup', 'aria-label · aria-labelledby', '목록 이름입니다. 둘 중 하나를 줍니다.', '—', 'string'],
     [
         'SelectableListCardGroup',
-        'aria-label · aria-labelledby',
-        '목록의 이름입니다. 둘 중 하나를 줍니다.',
-        '-',
+        'className',
+        '기본 배치 grid w-full gap-2 뒤에 덧붙습니다. 목록은 늘 1열로 씁니다.',
+        'undefined',
         'string',
     ],
-    ['SelectableListCardGroup', 'className · RadioGroup 속성', '그대로 전달합니다.', '-', 'ComponentProps<RadioGroup>'],
-    ['SelectableListCard', 'value', '카드의 값입니다(필수).', '-', 'string'],
-    ['SelectableListCard', 'title', '제목입니다(필수).', '-', 'string'],
-    ['SelectableListCard', 'badge', '제목 옆 표시입니다.', '-', 'ReactNode'],
+    ['SelectableListCard', 'value', '카드 값입니다(필수).', '—', 'string'],
+    ['SelectableListCard', 'title', '제목입니다(필수). 띄어쓰기가 없으면 글자 사이에서 줄을 바꿉니다.', '—', 'string'],
+    ['SelectableListCard', 'badge', '제목 옆 표시(자사 등)입니다.', 'undefined', 'ReactNode'],
     [
         'SelectableListCard',
         'fieldRows',
-        '제목 아래 줄입니다. 한 줄 안의 label 은 겹치지 않아야 합니다.',
-        '-',
+        '제목 아래 줄입니다. 한 줄에 항목 여러 개를 잇고, 한 줄 안의 label 은 겹치지 않아야 합니다.',
+        'undefined',
         'readonly (readonly {label: string; value: string}[])[]',
     ],
-    ['SelectableListCard', 'trailing', '오른쪽 값입니다(건수 등).', '-', 'ReactNode'],
-    ['SelectableListCard', 'hasChevron', '오른쪽 끝 화살표입니다. md 미만에서는 보이지 않습니다.', 'false', 'boolean'],
-    ['SelectableListCard', 'disabled', '고를 수 없게 합니다.', 'false', 'boolean'],
-    ['SelectableListCard', 'id · className', '라디오의 id, 카드에 덧붙일 클래스입니다.', '-', 'string'],
+    ['SelectableListCard', 'trailing', '오른쪽 값(건수 등)입니다. 줄어들지 않습니다.', 'undefined', 'ReactNode'],
+    [
+        'SelectableListCard',
+        'hasChevron',
+        '오른쪽 끝 화살표입니다. 768px 미만에서는 보이지 않습니다.',
+        'false',
+        'boolean',
+    ],
+    ['SelectableListCard', 'disabled', '고를 수 없게 합니다.', 'undefined', 'boolean'],
+    ['SelectableListCard', 'id', '라디오의 id 입니다.', 'undefined', 'string'],
+    ['SelectableListCard', 'className', '카드에 덧붙일 클래스입니다.', 'undefined', 'string'],
 ] as const
+
+const A11Y_ITEMS = [
+    <>
+        방향키로 카드를 옮기고 고릅니다[6.1.1].
+        <br />
+        역할과 상태는 Radix RadioGroup 이 처리합니다[8.2.1].
+    </>,
+    <>
+        카드 안 글 전체가 라디오 이름입니다(<code>aria-labelledby</code>)[7.4.1].
+        <br />
+        그룹에는 <code>aria-label</code> 또는 <code>aria-labelledby</code> 를 줍니다.
+    </>,
+    <>고른 상태는 면 · 테두리 색과 함께 라디오 표시로도 전합니다[5.3.1].</>,
+    <>
+        포커스는 카드 외곽선으로 표시됩니다[6.1.2].
+        <br />
+        화살표는 꾸밈이라 <code>aria-hidden</code> 입니다.
+    </>,
+]
 
 const SelectableListCardGuidePage = () => (
     <GuidePageShell
-        title="선택 목록 카드 (SelectableListCard)"
+        title="SelectableListCard"
         description="건수가 많은 검색 결과에서 한 건을 고르는 한 줄 카드입니다."
+        related={[
+            '/component-guide/selectable-info-card',
+            '/component-guide/selectable-card',
+            '/component-guide/pagination',
+        ]}
     >
-        <BaseCard>
-            <section aria-labelledby="slc-usage" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="slc-usage" className="typo-h4-bold">
-                        기본 사용
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        카드 어디를 눌러도 고를 수 있습니다. 항목이 많으면 fieldRows 에 줄을 나눠 넘깁니다. 긴 제목 ·
-                        값은 말줄임 없이 줄을 바꿔 카드 높이가 늘어납니다(예시의 긴 글 카드).
-                    </p>
-                </div>
-                <SelectableListCardDemo />
-                <CodeBlock code={USAGE_CODE} language="tsx" copyLabel="복사" />
-            </section>
-        </BaseCard>
+        <GuideSection
+            name="기본 사용"
+            description={
+                <>
+                    <code>SelectableListCardGroup</code> 안에 카드를 넣고 카드마다 <code>value</code> ·{' '}
+                    <code>title</code> 을 넘깁니다.
+                    <br />
+                    카드 어디를 눌러도 고를 수 있습니다. 항목이 많으면 <code>fieldRows</code> 에 줄을 나눠 넘깁니다.
+                </>
+            }
+        >
+            <GuideSubBlockGroup>
+                <GuideSubBlock title="예시">
+                    <SelectableListCardDemo />
+                    <CodeBlock code={USAGE_CODE} language="tsx" copyLabel="복사" />
+                </GuideSubBlock>
 
-        <BaseCard>
-            <section aria-labelledby="slc-edge" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="slc-edge" className="typo-h4-bold">
-                        엣지 케이스
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        위 예시의 긴 글 카드로 바로 볼 수 있고, K-BIGx 기업혁신성장 조회 화면 목업에도 같은 경우가 들어
-                        있습니다.
-                    </p>
-                </div>
-                <Table caption="선택 목록 카드 엣지 케이스" columns={EDGE_COLUMNS} rows={EDGE_ROWS} size="md" />
-            </section>
-        </BaseCard>
+                <GuideSubBlock
+                    title="긴 글 · 많은 건수"
+                    description={
+                        <>
+                            말줄임 없이 줄을 바꿔 카드가 높아집니다.
+                            <br />위 예시의 긴 글 카드와 K-BIGx 기업혁신성장 조회 화면 목업에서 볼 수 있습니다.
+                        </>
+                    }
+                >
+                    <Table caption="선택 목록 카드 긴 글 처리" columns={EDGE_COLUMNS} rows={EDGE_ROWS} size="md" />
+                </GuideSubBlock>
+            </GuideSubBlockGroup>
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="slc-choice" className="flex flex-col gap-6">
-                <h2 id="slc-choice" className="typo-h4-bold">
-                    컴포넌트 선택
-                </h2>
-                <Table caption="선택 카드 고르는 기준" columns={CHOICE_COLUMNS} rows={CHOICE_ROWS} size="md" />
-            </section>
-        </BaseCard>
+        <GuideSection name="상태">
+            <Table caption="SelectableListCard 상태" columns={STATE_COLUMNS} rows={STATE_ROWS} size="md" />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="slc-a11y" className="flex flex-col gap-6">
-                <h2 id="slc-a11y" className="typo-h4-bold">
-                    접근성
-                </h2>
-                <ul className="typo-body-l-regular text-label-foreground flex list-disc flex-col gap-2 pl-5">
-                    <li>
-                        방향키로 카드를 옮기고 고릅니다. 역할과 상태는 Radix RadioGroup 이 처리합니다[6.1.1][8.2.1].
-                    </li>
-                    <li>
-                        카드 안 글이 라디오의 이름입니다[7.4.1]. 그룹에는 aria-label 또는 aria-labelledby 를 줍니다.
-                    </li>
-                    <li>고른 상태는 면 · 테두리 색뿐 아니라 라디오 표시로도 전합니다[5.3.1].</li>
-                    <li>포커스는 카드 외곽선으로 표시됩니다[6.1.2]. 화살표는 꾸밈이라 aria-hidden 입니다.</li>
-                </ul>
-            </section>
-        </BaseCard>
+        <GuideSection name="컴포넌트 선택" description="담는 내용과 고르는 개수로 나눕니다.">
+            <Table caption="선택 카드 사용 기준" columns={CHOICE_COLUMNS} rows={CHOICE_ROWS} size="md" />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="slc-props" className="flex flex-col gap-6">
-                <h2 id="slc-props" className="typo-h4-bold">
-                    Props API
-                </h2>
-                <PropsTable items={PROPS_ITEMS} caption="SelectableListCard Props 목록" />
-            </section>
-        </BaseCard>
+        <GuideSection name="접근성">
+            <GuideBulletList items={A11Y_ITEMS} />
+        </GuideSection>
+
+        <GuideSection
+            name="Props API"
+            description="SelectableListCardGroup 의 그 밖의 속성은 Radix RadioGroup 과 같습니다."
+        >
+            <PropsTable items={PROPS_ITEMS} caption="SelectableListCard Props 목록" />
+        </GuideSection>
     </GuidePageShell>
 )
 

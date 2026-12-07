@@ -1,7 +1,7 @@
 // 로그인 상태 화면이 쓰는 회원 목업 — 헤더의 사용자 이름과 마이페이지의 회원 정보가 같은 값을 본다.
 // 두 곳에 따로 적어 두면 한쪽만 고쳤을 때 같은 화면에서 다른 기업 이름이 보인다.
 //
-// [프론트엔드 연동] 로그인 세션(회원정보) 응답으로 바꾸는 자리다. 이름과 남은 시간 모두 서버가 준다.
+// [프론트엔드 연동] 로그인 세션(회원정보) 응답으로 바꾸는 자리다. 이름 · 아이디 · 남은 시간 모두 서버가 준다.
 
 // 법인 표기 — 기업명 앞이나 뒤에 붙는다(마이페이지 [기업명 표기]).
 export const CORPORATION_PREFIX = '(주)'
@@ -20,6 +20,7 @@ export const CORP_PREVIEW_COMPANY = {name: CORP_COMPANY_NAME, mark: 'prefix'} as
 
 export const CORP_PREVIEW_USER = {
     name: `${CORPORATION_PREFIX}${CORP_COMPANY_NAME}`,
+    loginId: 'ktop_corp01',
     sessionRemaining: '30:00',
 } as const
 
@@ -29,21 +30,25 @@ export const CORP_PREVIEW_USER = {
 export const ORG_PREVIEW_USERS = {
     partnerBank: {
         name: '부산은행 서면지점',
+        loginId: 'ktop_bank01',
         sessionRemaining: '30:00',
         mypageHref: '/org/mypage/profile-edit/partner-bank',
     },
     nonPartnerBank: {
         name: '광주은행 상무지점',
+        loginId: 'ktop_bank02',
         sessionRemaining: '30:00',
         mypageHref: '/org/mypage/profile-edit/non-partner-bank',
     },
     partnerAgency: {
         name: '서울산업진흥원',
+        loginId: 'ktop_agency01',
         sessionRemaining: '30:00',
         mypageHref: '/org/mypage/profile-edit/partner-agency',
     },
     nonPartnerAgency: {
         name: '경기테크노파크',
+        loginId: 'ktop_agency02',
         sessionRemaining: '30:00',
         mypageHref: '/org/mypage/profile-edit/non-partner-agency',
     },
@@ -51,6 +56,7 @@ export const ORG_PREVIEW_USERS = {
     // name 은 헤더 이름 자리(= 담당자명), 기관명은 orgName 이다(내 정보 화면의 회원명 · 기관명이 쓴다).
     subAccount: {
         name: '홍길동',
+        loginId: 'ktop_sub01',
         orgName: '서울산업진흥원 창업지원팀',
         isSubAccount: true,
         sessionRemaining: '30:00',
@@ -58,5 +64,6 @@ export const ORG_PREVIEW_USERS = {
     },
 } as const
 
-// 유형이 정해지지 않은 기관 화면(그 밖의 모든 로그인 화면)이 쓰는 기본 회원.
-export const ORG_PREVIEW_USER = {name: '한국미래은행서울강남중앙영업지점', sessionRemaining: '30:00'} as const
+// 유형이 정해지지 않은 기관 화면(그 밖의 모든 로그인 화면)이 쓰는 기본 회원 — 마이페이지에 정의된 협약은행 회원과 같은 계정이다.
+// 따로 적어 두면 헤더와 마이페이지(사이드바 · 내 정보)가 서로 다른 기관을 보여 준다.
+export const ORG_PREVIEW_USER = ORG_PREVIEW_USERS.partnerBank

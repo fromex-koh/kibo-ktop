@@ -17,7 +17,7 @@ import {
     type BulkDataSearchStatus,
 } from '@/content/service/bulk-data-search'
 
-// K-BIGx 보고서 · 대량정보조회 본문 — 카드 한 장과 그 아래 버튼. 상태는 다섯이다(시안 케이스).
+// K-BIGx 보고서 · 대량정보조회 본문 — 카드 한 장과 그 아래 버튼. 상태는 다섯이다.
 //   ① 업로드 전(idle)      — 안내 · 표준양식 업로드 상자 · [조회 실행](꺼짐)
 //   ② 업로드 후(uploaded)  — 상자가 고른 파일 한 줄(파일명 + 삭제 X)로 바뀜 · [조회 실행](켜짐)
 //   ③ 처리 중(processing)  — 카드가 '대량 조회 처리 중입니다.' 안내(스피너)로 바뀜 · 버튼 없음
@@ -33,7 +33,7 @@ import {
 // 실제 파일 경로를 건다.
 
 const EXCEL_FILE_NAME = 'bulkDataStandardExcel'
-// 표준양식 — 스프레드시트 3종, 1개, 50MB(시안 "지원 형식: XLSX, XLS, CSV (최대 50MB)").
+// 표준양식 — 스프레드시트 3종, 1개, 50MB(화면 안내 "지원 형식: XLSX, XLS, CSV (최대 50MB)"와 맞춘다).
 const EXCEL_ACCEPT = '.xlsx,.xls,.csv'
 const EXCEL_MAX_SIZE_MB = 50
 // 목업 처리 시간 — 처리 중 상태를 확인할 수 있게 둔다. API 연결 시 지운다.
@@ -152,8 +152,8 @@ const BulkDataSearchForm = ({
                     </ul>
                 }
             >
-                {/* 결과 패널 — [조회 실행] 뒤 도착하면 여기로 내려간다(헤더 높이만큼 띄움). */}
-                <div ref={resultRef} className="scroll-mt-18 empty:hidden md:scroll-mt-28 xl:scroll-mt-32">
+                {/* 결과 패널 — [조회 실행] 뒤 도착하면 여기로 내려간다(헤더 높이는 문서의 scroll-padding, 그 아래 여유 16). */}
+                <div ref={resultRef} className="scroll-mt-4 empty:hidden">
                     {status === 'complete' ? (
                         <FileUploadSuccess
                             title={MOCK_BULK_DATA_SEARCH_COMPLETE.title}

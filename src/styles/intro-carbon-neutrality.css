@@ -1,0 +1,852 @@
+@reference '../app/globals.css';
+
+/* 서비스 소개 > 탄소중립 그림 — 고정 크기 무대 6종(기능 알약 · 키워드 검색 | 자가진단 · 이용 대상 흐름 · 03 진단 카드 2장 · 04 기여 여부)
+   · 02 뒤 초록 번짐.
+   사용처: custom/intro-carbon-neutrality(.tsx · -visuals.tsx) · theme/intro-carbon-neutrality.variants.ts
+   (이 화면 page.tsx(기업 · 기관)가 직접 import 한다 — 다른 화면 번들에 실리지 않게)
+
+   무대 읽는 법
+   · 그림은 고정 크기 무대(01 = 1024 × 682, 03 = 2400 × 930, 04 = 1024 × 678 · 단위 px)에 그리고,
+     칸 크기에 맞춰 통째로 줄인다(--k = 배율, --fx = 좌우 위치 · 스크립트 useStageFit 이 칸 크기로 계산).
+   · 무대 안 좌표 · 크기는 무대 기준 px 을 --spacing(n) 으로 적는다(1n = 4px). 글자 크기는 rem(무대 기준 px 주석).
+     화면 폭과 무관한 그림 좌표라 [ST-004] 고정 크기 금지의 예외다.
+   · 상태는 칸 · 요소의 data-*(data-live = 화면 안 · data-paused = 멈춤 · data-on · data-state …)로 받는다.
+   · 동작 줄이기면 움직이지 않는다 — 스크립트가 마지막 장면을 그린다[6.3.1]. */
+
+@layer components {
+    /* ── 칸(role="img") — 무대 색 이름표 · 넘치는 무대는 자른다 ──
+       색은 모두 시맨틱 토큰에서 온다(라이트 · 다크 자동). 옅은 칸 면(chip)은 글자색을 묽게 섞어 카드 · 판 어디서나 같은 농도로 보이게 한다. */
+    .intro-cn-art {
+        --cn-card: var(--color-intro-panel-raised);
+        /* 글자 회색 — 라이트는 예시 화면 값(tuna · river-bed · pale-sky), 다크는 기존 글자 토큰과 같은 단계.
+           흐린 글자(faint)는 예시 #a3acb6 이 흰 바탕 대비 2.3:1 이라 sub(4.4:1)와 같은 색을 쓴다[5.3.3]. */
+        --cn-ink: var(--color-intro-cn-ink);
+        --cn-ink-2: var(--color-intro-cn-ink-2);
+        --cn-sub: var(--color-intro-cn-sub);
+        --cn-faint: var(--color-intro-cn-sub);
+        --cn-ghost: color-mix(in srgb, var(--color-foreground) 20%, transparent);
+        --cn-chip: color-mix(in srgb, var(--color-foreground) 5%, transparent);
+        --cn-chip-on: color-mix(in srgb, var(--color-foreground) 9%, transparent);
+        --cn-line: var(--color-subtle-3);
+        --cn-point: var(--color-intro-cn-point);
+        --cn-point-text: var(--color-intro-cn-text);
+        --cn-point-soft: var(--color-intro-cn-tint);
+        /* 떠 있는 카드 그림자 — 그림자 토큰 shadow-lift(아래 40 · 번짐 100, 다크는 더 짙은 검정이라 빛나 보이지 않는다) */
+        --cn-lift: var(--shadow-lift);
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+    }
+
+    /* 그림 속 아이콘 색(--hue) — 알약 · 반쪽 아이콘 · 이용 대상 카드가 data-hue 로 고른다.
+       색 값을 넘기는 자리라 단계 변수(--ds-<색>-<단계>)를 쓴다 — 다크에서 단계가 반사돼 어두운 카드 위에서도 보인다[PB-20].
+       흰 아이콘이 얹히는 이용 대상 카드 타일은 모드와 무관하게 같은 색이어야 해서 고정 값(--hue-fixed = --raw-*)을 쓴다. */
+    .intro-cn-art [data-hue='blue'] {
+        --hue: var(--ds-blue-500);
+        --hue-fixed: var(--raw-blue-500);
+    }
+    .intro-cn-art [data-hue='violet'] {
+        --hue: var(--ds-purple-500);
+        --hue-fixed: var(--raw-purple-500);
+    }
+    .intro-cn-art [data-hue='teal'] {
+        --hue: var(--ds-mint-700);
+        --hue-fixed: var(--raw-mint-700);
+    }
+    .intro-cn-art [data-hue='orange'] {
+        --hue: var(--ds-orange-500);
+        --hue-fixed: var(--raw-orange-500);
+    }
+    .intro-cn-art [data-hue='green'] {
+        --hue: var(--ds-green-600);
+        --hue-fixed: var(--raw-green-600);
+    }
+    .intro-cn-art [data-hue='pink'] {
+        --hue: var(--ds-error-400);
+        --hue-fixed: var(--raw-error-400);
+    }
+
+    /* ── 무대 — 칸 가운데에 두고 --k 만큼 줄인다(--fx 만큼 좌우로 민다). 무대 바로 아래 조각은 모두 절대 위치 ── */
+    .intro-cn-stage {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: --spacing(256); /* 1024px */
+        height: --spacing(170.5); /* 682px */
+        transform: translate(calc(-50% + var(--fx, 0px)), -50%) scale(var(--k, 0.58));
+        color: var(--cn-ink);
+        font-size: 1.875rem; /* 30px */
+        font-weight: var(--raw-font-weight-medium);
+        line-height: 1.4;
+        letter-spacing: -0.02em;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+        word-break: keep-all;
+
+        & > * {
+            position: absolute;
+        }
+        & svg {
+            display: block;
+        }
+    }
+    .intro-cn-stage-diag {
+        width: --spacing(600); /* 2400px */
+        height: --spacing(232.5); /* 930px */
+    }
+    .intro-cn-stage-check {
+        height: --spacing(169.5); /* 678px */
+    }
+
+    /* ── 01-1 기능 알약 5개(3 + 2줄) — 칸에 들어오면 차례로 떠오른다(--i × 90ms) ── */
+    .intro-cn-pills {
+        left: 0;
+        top: --spacing(58.25); /* 233px */
+        width: --spacing(256); /* 1024px */
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: --spacing(9.5); /* 38px */
+
+        & > div {
+            display: flex;
+            gap: --spacing(8.5); /* 34px */
+        }
+    }
+    .intro-cn-pill {
+        display: flex;
+        align-items: center;
+        gap: --spacing(4); /* 16px */
+        height: --spacing(22.5); /* 90px */
+        padding: 0 --spacing(7.5) 0 --spacing(3.5); /* 0 30px 0 14px */
+        border-radius: var(--radius-full);
+        background: var(--cn-card);
+        font-size: 2rem; /* 32px */
+        font-weight: var(--raw-font-weight-bold);
+        color: var(--cn-ink-2);
+
+        & > span {
+            display: grid;
+            place-items: center;
+            width: --spacing(15.5); /* 62px */
+            height: --spacing(15.5);
+            border-radius: var(--radius-full);
+            color: var(--hue);
+            background: color-mix(in srgb, var(--hue) 14%, transparent);
+        }
+        & svg {
+            width: --spacing(8); /* 32px */
+            height: --spacing(8);
+        }
+        @variant motion-safe {
+            [data-live] & {
+                animation: intro-cn-rise 0.9s var(--ease-roll) both;
+                animation-delay: calc(var(--i, 0) * 90ms);
+            }
+        }
+    }
+
+    /* ── 01-2 키워드 검색 | 자가진단 — 반쪽 두 칸(444 × 500) + 가운데 세로선 ──
+       예시처럼 판(intro-panel) 위에 바로 그린다. 다만 옅은 면(입력칸 · 아니요 · 진행 막대 바탕)이 판 색에 묻히지 않도록
+       칸 안의 면은 판보다 한 겹 뜬 카드 색(intro-panel-raised)으로 칠하고, 입력칸 · 답 버튼에는 낮은 그림자를 준다. */
+    .intro-cn-half {
+        --cn-chip: var(--cn-card);
+        top: --spacing(23); /* 92px */
+        width: --spacing(111); /* 444px */
+        height: --spacing(125); /* 500px */
+
+        & > * {
+            position: absolute;
+            left: --spacing(10); /* 40px */
+        }
+    }
+    .intro-cn-half-start {
+        left: --spacing(14); /* 56px */
+    }
+    .intro-cn-half-end {
+        left: --spacing(131); /* 524px */
+    }
+    .intro-cn-half-line {
+        left: --spacing(127.75); /* 511px */
+        top: --spacing(35); /* 140px */
+        width: --spacing(0.5); /* 2px */
+        height: --spacing(100); /* 400px */
+        background: var(--cn-line);
+    }
+    .intro-cn-half-icon {
+        top: --spacing(10); /* 40px */
+        display: grid;
+        place-items: center;
+        width: --spacing(21); /* 84px */
+        height: --spacing(21);
+        border-radius: --spacing(6); /* 24px */
+        color: var(--hue);
+        background: color-mix(in srgb, var(--hue) 14%, transparent);
+
+        & svg {
+            width: --spacing(11); /* 44px */
+            height: --spacing(11);
+        }
+    }
+    .intro-cn-half-title {
+        top: --spacing(38); /* 152px */
+        font-size: 2.25rem; /* 36px */
+        font-weight: var(--raw-font-weight-bold);
+    }
+    .intro-cn-half-text {
+        top: --spacing(51.5); /* 206px */
+        width: --spacing(90); /* 360px */
+        font-size: 1.5rem; /* 24px */
+        line-height: 1.45;
+        white-space: normal;
+        color: var(--cn-sub);
+    }
+    /* 키워드 입력칸 — 글자가 한 자씩 들어가는 동안(data-typing) 커서가 깜빡인다 */
+    .intro-cn-keyword {
+        top: --spacing(80); /* 320px */
+        width: --spacing(91); /* 364px */
+        height: --spacing(17.5); /* 70px */
+        display: flex;
+        align-items: center;
+        gap: --spacing(3); /* 12px */
+        padding: 0 --spacing(5.5); /* 0 22px */
+        border-radius: --spacing(5); /* 20px */
+        background: var(--cn-chip);
+        box-shadow: var(--shadow-1);
+        font-size: 1.625rem; /* 26px */
+        font-weight: var(--raw-font-weight-semibold);
+
+        & svg {
+            width: --spacing(7); /* 28px */
+            height: --spacing(7);
+            color: var(--cn-faint);
+        }
+    }
+    .intro-cn-caret {
+        display: inline-block;
+        width: --spacing(0.75); /* 3px */
+        height: 1em;
+        margin-left: --spacing(1); /* 4px(입력칸 gap 12px 에 더해짐) */
+        border-radius: --spacing(0.5); /* 2px */
+        background: var(--cn-point);
+        opacity: 0;
+
+        [data-typing] & {
+            opacity: 1;
+            animation: intro-cn-blink 1s step-end infinite;
+        }
+    }
+    /* 추천 결과 — 입력하는 동안(data-waiting) 숨었다가 떠오른다 */
+    .intro-cn-keyword-result {
+        top: --spacing(102.5); /* 410px */
+        display: flex;
+        align-items: center;
+        gap: --spacing(2.5); /* 10px */
+        font-size: 1.375rem; /* 22px */
+        font-weight: var(--raw-font-weight-semibold);
+        color: var(--cn-sub);
+        transition:
+            opacity 0.5s,
+            translate 0.5s var(--ease-roll);
+
+        [data-waiting] & {
+            opacity: 0;
+            translate: 0 --spacing(2.5); /* 10px */
+        }
+    }
+    .intro-cn-chip {
+        display: inline-flex;
+        align-items: center;
+        height: --spacing(12.5); /* 50px */
+        padding: 0 --spacing(5.5); /* 0 22px */
+        border-radius: var(--radius-full);
+        background: var(--cn-point-soft);
+        color: var(--cn-point-text);
+        font-size: 1.5rem; /* 24px */
+        font-weight: var(--raw-font-weight-bold);
+    }
+    /* 자가진단 — 질문 n / 8 · 진행 막대(--q = 0 ~ 1) · 예(data-on = 방금 고름) / 아니요 */
+    .intro-cn-question {
+        top: --spacing(81.5); /* 326px */
+        width: --spacing(91); /* 364px */
+        display: flex;
+        justify-content: space-between;
+        font-size: 1.375rem; /* 22px */
+        font-weight: var(--raw-font-weight-semibold);
+        color: var(--cn-sub);
+
+        & b {
+            font-weight: var(--raw-font-weight-bold);
+            color: var(--cn-ink-2);
+        }
+        & em {
+            font-style: normal;
+            color: var(--cn-point-text);
+        }
+    }
+    .intro-cn-question-bar {
+        top: --spacing(91.5); /* 366px */
+        width: --spacing(91); /* 364px */
+        height: --spacing(2.5); /* 10px */
+        overflow: hidden;
+        border-radius: var(--radius-full);
+        background: var(--cn-chip);
+
+        & > span {
+            display: block;
+            height: 100%;
+            width: calc(var(--q, 0) * 100%);
+            border-radius: inherit;
+            background: var(--cn-point);
+            transition: width 0.5s var(--ease-roll);
+        }
+    }
+    .intro-cn-answers {
+        top: --spacing(101); /* 404px */
+        width: --spacing(91); /* 364px */
+        display: flex;
+        gap: --spacing(3); /* 12px */
+
+        & > span {
+            flex: 1;
+            display: grid;
+            place-items: center;
+            height: --spacing(14.5); /* 58px */
+            border-radius: --spacing(4.5); /* 18px */
+            background: var(--cn-chip);
+            box-shadow: var(--shadow-1);
+            color: var(--cn-faint);
+            font-size: 1.5rem; /* 24px */
+            font-weight: var(--raw-font-weight-bold);
+            transition:
+                background-color 0.25s,
+                color 0.25s;
+
+            &[data-on] {
+                background: var(--cn-point-soft);
+                color: var(--cn-point-text);
+            }
+        }
+    }
+
+    /* ── 01-3 이용 대상 카드 6장(+ 같은 6장) — 28초에 한 바퀴 흐른다. 멈춤(data-paused)이면 그 자리에 선다 ── */
+    .intro-cn-marquee-mask {
+        inset: 0;
+        mask-image: linear-gradient(90deg, transparent, black 9% 91%, transparent);
+    }
+    .intro-cn-marquee {
+        position: absolute;
+        left: --spacing(10); /* 40px */
+        top: --spacing(44.5); /* 178px */
+        display: flex;
+        gap: --spacing(9); /* 36px */
+        width: max-content;
+
+        @variant motion-safe {
+            [data-live] & {
+                animation: intro-cn-marquee 28s linear infinite;
+            }
+            [data-paused] & {
+                animation-play-state: paused;
+            }
+        }
+    }
+    .intro-cn-audience {
+        position: relative;
+        flex: none;
+        width: --spacing(66.5); /* 266px */
+        height: --spacing(81); /* 324px */
+        border-radius: --spacing(10); /* 40px */
+        background: var(--cn-card);
+        /* 판 위에서 카드 경계가 또렷하도록 떠 있는 그림자 */
+        box-shadow: var(--shadow-device);
+
+        & > div {
+            position: absolute;
+            left: --spacing(9.5); /* 38px */
+            top: --spacing(10.5); /* 42px */
+            width: --spacing(49); /* 196px */
+            font-size: 1.875rem; /* 30px */
+            line-height: 1.35;
+            font-weight: var(--raw-font-weight-bold);
+            white-space: normal;
+        }
+        & > span {
+            position: absolute;
+            right: --spacing(7.5); /* 30px */
+            bottom: --spacing(7.5);
+            display: grid;
+            place-items: center;
+            width: --spacing(28); /* 112px */
+            height: --spacing(28);
+            border-radius: --spacing(7.5); /* 30px */
+            color: var(--color-white);
+            background: linear-gradient(
+                160deg,
+                color-mix(in srgb, var(--hue-fixed) 55%, var(--color-white)),
+                var(--hue-fixed)
+            );
+        }
+        & svg {
+            width: --spacing(14); /* 56px */
+            height: --spacing(14);
+        }
+    }
+
+    /* ── 03 떠 있는 흰 카드 2장(820 × 580) — Scope 1·2·3 반원 / 탄소중립 역량 진단 5단계 ── */
+    .intro-cn-lift {
+        width: --spacing(205); /* 820px */
+        height: --spacing(145); /* 580px */
+        overflow: hidden;
+        border-radius: --spacing(14); /* 56px */
+        background: var(--cn-card);
+        box-shadow: var(--cn-lift);
+
+        &::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            pointer-events: none;
+            background: radial-gradient(
+                90% 75% at var(--glow-x, 0%) 0%,
+                color-mix(in srgb, var(--cn-point) 9%, transparent),
+                transparent 70%
+            );
+        }
+        & > * {
+            position: absolute;
+        }
+    }
+    .intro-cn-lift-scope {
+        left: --spacing(85); /* 340px */
+        top: --spacing(20); /* 80px */
+    }
+    /* 5단계 카드 — 포인트를 청록 쪽으로(청록 70% + 초록) 옮겨 Scope 카드와 구분한다. 원 · 띠 · 번짐이 함께 바뀐다. */
+    .intro-cn-lift-steps {
+        --glow-x: 100%;
+        --cn-point: color-mix(in srgb, var(--raw-extra-cerulean) 70%, var(--color-intro-cn-point));
+        left: --spacing(310); /* 1240px */
+        top: --spacing(67.5); /* 270px */
+    }
+    .intro-cn-lift-title {
+        left: --spacing(22); /* 88px */
+        top: --spacing(19); /* 76px */
+        font-size: 2.5rem; /* 40px */
+        line-height: 1.5;
+        font-weight: var(--raw-font-weight-bold);
+
+        /* 강조 구절 — 굵기는 제목과 같게(strong 기본 bolder 900 막음). 라이트는 포인트 색(green-haze · 5단계 카드는 청록 섞음,
+           흰 카드 위 3.6:1 이상 — 40px 굵은 큰 글자 기준 3:1 충족), 다크는 밝은 초록 글자(mint.400). */
+        & strong {
+            font-weight: inherit;
+            color: var(--cn-point);
+
+            @variant dark {
+                color: var(--cn-point-text);
+            }
+        }
+    }
+    /* Scope 반원 — 그려지는 연출(data-live 때 가림막이 왼쪽부터 열림) · 조각 색 --seg · 켜진 조각(data-on)은 초록 */
+    .intro-cn-donut {
+        left: --spacing(20); /* 80px */
+        top: --spacing(72.5); /* 290px */
+        width: --spacing(100); /* 400px */
+        height: --spacing(46.25); /* 185px */
+
+        & svg {
+            position: absolute;
+            inset: 0;
+            overflow: visible;
+        }
+    }
+    .intro-cn-sweep {
+        @variant motion-safe {
+            [data-live] & {
+                animation: intro-cn-sweep 1.4s var(--ease-roll) both;
+            }
+        }
+    }
+    /* 조각 · 범례 점 색(--seg) — Scope 1 = 초록, 2 · 3 = 초록을 카드색에 62% · 34% 섞은 옅은 초록 */
+    .intro-cn-art [data-seg='0'] {
+        --seg: var(--cn-point);
+    }
+    .intro-cn-art [data-seg='1'] {
+        --seg: color-mix(in srgb, var(--cn-point) 62%, var(--cn-card));
+    }
+    .intro-cn-art [data-seg='2'] {
+        --seg: color-mix(in srgb, var(--cn-point) 34%, var(--cn-card));
+    }
+    .intro-cn-seg {
+        stroke: var(--seg);
+        opacity: 0.55;
+        transition:
+            opacity 0.9s var(--ease-roll),
+            stroke 0.9s var(--ease-roll);
+
+        &[data-on] {
+            stroke: var(--cn-point);
+            opacity: 1;
+        }
+    }
+    .intro-cn-donut-center {
+        position: absolute;
+        inset: auto 0 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        font-size: 1.5rem; /* 24px */
+        font-weight: var(--raw-font-weight-semibold);
+        color: var(--cn-sub);
+
+        & b {
+            font-size: 3.375rem; /* 54px */
+            line-height: 1.1;
+            font-weight: var(--raw-font-weight-bold);
+            color: var(--cn-ink);
+        }
+    }
+    .intro-cn-legend {
+        left: --spacing(130); /* 520px */
+        top: --spacing(75); /* 300px */
+        width: --spacing(57.5); /* 230px */
+        display: flex;
+        flex-direction: column;
+        gap: --spacing(3.5); /* 14px */
+        font-size: 1.5rem; /* 24px */
+
+        & li {
+            display: flex;
+            align-items: center;
+            gap: --spacing(3.5); /* 14px */
+            height: --spacing(15); /* 60px */
+            padding: 0 --spacing(4.5); /* 0 18px */
+            border-radius: --spacing(4.5); /* 18px */
+            opacity: 0.55;
+            transition:
+                background-color 0.9s,
+                opacity 0.9s,
+                translate 0.9s var(--ease-roll);
+
+            &[data-on] {
+                background: var(--cn-chip);
+                opacity: 1;
+                translate: --spacing(-1.5) 0; /* -6px */
+            }
+        }
+        & i {
+            flex: none;
+            width: --spacing(4); /* 16px */
+            height: --spacing(4);
+            border-radius: var(--radius-full);
+            background: var(--seg);
+        }
+        & span {
+            flex: 1;
+            font-weight: var(--raw-font-weight-semibold);
+            color: var(--cn-sub);
+        }
+        & b {
+            font-weight: var(--raw-font-weight-bold);
+            color: var(--cn-faint);
+        }
+        & li[data-on] span {
+            color: var(--cn-ink);
+        }
+        & li[data-on] b {
+            color: var(--cn-point-text);
+        }
+    }
+
+    /* 5단계 띠 — 지금 단계(--n)가 카드 가운데로 오도록 띠가 250 간격으로 왼쪽으로 민다. 채운 선 길이 = 250 × --f.
+       단계 data-state: done(초록 원 + 체크) · now(흰 원 + 빛 테두리 · 크게) · next(흐리게, 멀수록 더 흐림 --bl) */
+    .intro-cn-steps {
+        left: 0;
+        top: --spacing(57); /* 228px */
+        width: --spacing(205); /* 820px */
+        height: --spacing(67); /* 268px */
+        overflow: hidden;
+        mask-image: linear-gradient(
+            90deg,
+            transparent 0,
+            black --spacing(42.5),
+            black 72%,
+            transparent 100%
+        ); /* 170px */
+    }
+    .intro-cn-steps-strip {
+        position: absolute;
+        left: --spacing(92); /* 368px */
+        top: --spacing(17); /* 68px */
+        translate: calc(--spacing(-62.5) * var(--n, 0)) 0; /* -250px × n */
+        transition: translate 0.9s var(--ease-roll);
+
+        & > * {
+            position: absolute;
+        }
+    }
+    .intro-cn-steps-track,
+    .intro-cn-steps-fill {
+        left: --spacing(10.5); /* 42px */
+        top: --spacing(9.75); /* 39px */
+        height: --spacing(1.5); /* 6px */
+        border-radius: var(--radius-full);
+    }
+    .intro-cn-steps-track {
+        width: --spacing(250); /* 1000px */
+        background: var(--cn-chip);
+    }
+    .intro-cn-steps-fill {
+        width: calc(--spacing(62.5) * var(--f, 0)); /* 250px × f */
+        background: var(--cn-point);
+        transition: width 0.9s var(--ease-roll);
+    }
+    .intro-cn-step {
+        top: 0;
+        left: calc(--spacing(62.5) * var(--i, 0) - --spacing(19.5)); /* 250px × i - 78px */
+        width: --spacing(60); /* 240px */
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: --spacing(4.5); /* 18px */
+        transform-origin: top;
+        scale: 0.9;
+        transition:
+            scale 0.9s var(--ease-roll),
+            opacity 0.9s,
+            filter 0.9s;
+
+        & > span {
+            position: relative;
+            display: grid;
+            place-items: center;
+            width: --spacing(21); /* 84px */
+            height: --spacing(21);
+            border-radius: var(--radius-full);
+            background: var(--cn-chip);
+            color: var(--cn-faint);
+            font-size: 2.125rem; /* 34px */
+            font-weight: var(--raw-font-weight-bold);
+            transition:
+                background-color 0.9s,
+                box-shadow 0.9s,
+                color 0.9s;
+        }
+        & svg {
+            display: none;
+            width: --spacing(10.5); /* 42px */
+            height: --spacing(10.5);
+            color: var(--color-white);
+        }
+        & > div {
+            font-size: 1.625rem; /* 26px */
+            font-weight: var(--raw-font-weight-bold);
+            color: var(--cn-faint);
+            transition: color 0.9s;
+        }
+
+        &[data-state='done'] {
+            & > span {
+                background: var(--cn-point);
+            }
+            & svg {
+                display: block;
+            }
+            & b {
+                display: none;
+            }
+            & > div {
+                color: var(--cn-sub);
+            }
+        }
+        &[data-state='now'] {
+            scale: 1.14;
+
+            & > span {
+                background: var(--cn-card);
+                color: var(--cn-point-text);
+                box-shadow:
+                    inset 0 0 0 --spacing(1.5) var(--cn-point),
+                    0 0 --spacing(4.5) --spacing(1) color-mix(in srgb, var(--cn-point) 32%, transparent),
+                    0 0 --spacing(11) --spacing(3.5) color-mix(in srgb, var(--cn-point) 16%, transparent); /* 6px · 18px 4px · 44px 14px */
+            }
+            & > div {
+                color: var(--cn-ink);
+            }
+        }
+        &[data-state='next'] {
+            opacity: 0.75;
+            filter: blur(calc(var(--bl, 1) * 1.5px));
+        }
+    }
+    .intro-cn-steps-blur {
+        left: --spacing(150); /* 600px */
+        top: --spacing(57); /* 228px */
+        width: --spacing(55); /* 220px */
+        height: --spacing(67); /* 268px */
+        pointer-events: none;
+        backdrop-filter: blur(var(--blur-xs));
+        mask-image: linear-gradient(90deg, transparent, black 70%);
+    }
+
+    /* ── 04 녹색경제활동 기여 여부(1024 × 678) — 카드 data-state: ask(아무것도 안 고름) · press([예] 누르는 중) · yes([예] 고름) ── */
+    .intro-cn-check-glow {
+        inset: 0;
+        background: radial-gradient(
+            50% 50% at 50% 50%,
+            color-mix(in srgb, var(--color-foreground) 4%, transparent),
+            transparent 100%
+        );
+    }
+    /* 제목(2줄 · 102) + 사이 36 + 카드(500 × 204) 한 묶음을 무대(1024 × 678) 가운데에 둔다 — 묶음 높이 342 → 위 168,
+       카드 가운데 = 무대 가운데(x 512). 제목은 카드 왼쪽 끝에 맞춘다. */
+    .intro-cn-verdict-title {
+        left: --spacing(65.5); /* 262px */
+        top: --spacing(42); /* 168px */
+        font-size: 2.125rem; /* 34px */
+        line-height: 1.5;
+        font-weight: var(--raw-font-weight-bold);
+
+        /* 강조 구절 — 03 카드 제목과 같다(굵기 그대로 · 라이트 포인트 색 — 34px 굵은 큰 글자 3:1 충족 · 다크 mint.400) */
+        & strong {
+            font-weight: inherit;
+            color: var(--cn-point);
+
+            @variant dark {
+                color: var(--cn-point-text);
+            }
+        }
+    }
+    /* 카드 안 여백 — 위 · 아래 36 · 좌우 40(라벨 22px 줄 31 → 사이 17 → 선택지 84) */
+    .intro-cn-verdict {
+        left: --spacing(65.5); /* 262px */
+        top: --spacing(76.5); /* 306px */
+        width: --spacing(125); /* 500px */
+        height: --spacing(51); /* 204px */
+        border-radius: --spacing(10); /* 40px */
+        background: var(--cn-card);
+        box-shadow: var(--cn-lift);
+
+        & > * {
+            position: absolute;
+            left: --spacing(10); /* 40px */
+        }
+        & > div:first-child {
+            top: --spacing(9); /* 36px */
+            font-size: 1.375rem; /* 22px */
+            font-weight: var(--raw-font-weight-semibold);
+            color: var(--cn-sub);
+        }
+        & > div:last-child {
+            top: --spacing(21); /* 84px */
+            width: --spacing(105); /* 420px */
+            display: flex;
+            gap: --spacing(3.5); /* 14px */
+        }
+    }
+    .intro-cn-verdict-option {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        gap: --spacing(4); /* 16px */
+        height: --spacing(21); /* 84px */
+        padding: 0 --spacing(6); /* 0 24px */
+        border-radius: --spacing(5); /* 20px */
+        background: var(--cn-chip);
+        box-shadow: inset 0 0 0 --spacing(0.75) transparent; /* 3px */
+        font-size: 1.75rem; /* 28px */
+        color: var(--cn-ink-2);
+        transition:
+            background-color 0.9s,
+            box-shadow 0.9s,
+            color 0.9s;
+
+        & > i {
+            display: grid;
+            place-items: center;
+            flex: none;
+            width: --spacing(8); /* 32px */
+            height: --spacing(8);
+            border-radius: var(--radius-full);
+            box-shadow: inset 0 0 0 --spacing(0.75) var(--cn-ghost);
+            transition: box-shadow 0.9s;
+
+            &::after {
+                content: '';
+                width: --spacing(4); /* 16px */
+                height: --spacing(4);
+                border-radius: var(--radius-full);
+                background: var(--cn-point);
+                scale: 0;
+                opacity: 0;
+                transition:
+                    scale 0.9s var(--ease-roll),
+                    opacity 0.9s;
+            }
+        }
+
+        [data-state='press'] &[data-yes] {
+            background: var(--cn-chip-on);
+
+            & > i {
+                box-shadow: inset 0 0 0 --spacing(0.75) var(--cn-sub);
+            }
+        }
+        [data-state='yes'] &[data-yes] {
+            background: color-mix(in srgb, var(--cn-point) 10%, transparent);
+            box-shadow: inset 0 0 0 --spacing(0.75) var(--cn-point);
+            font-weight: var(--raw-font-weight-bold);
+            color: var(--cn-ink);
+
+            & > i {
+                box-shadow: inset 0 0 0 --spacing(0.75) var(--cn-point);
+
+                &::after {
+                    scale: 1;
+                    opacity: 1;
+                }
+            }
+        }
+    }
+
+    /* ── 02 뒤 초록 번짐 — 화면 전체 폭 · 구획 위아래 240 밖까지 부드럽게(가로 넘침은 <main> 의 overflow-x-clip 이 막는다).
+       DOM 에서 내용보다 앞에 두고 내용 쪽을 relative 로 올려 z-index 없이 뒤에 깐다 ── */
+    .intro-cn-halo {
+        --cn-halo: color-mix(in srgb, var(--color-intro-cn-point) 18%, transparent);
+        position: absolute;
+        left: 50%;
+        top: --spacing(-60); /* -240px */
+        bottom: --spacing(-60);
+        width: 100vw;
+        translate: -50% 0;
+        pointer-events: none;
+        background: radial-gradient(
+            70% 50% at 50% 50%,
+            var(--cn-halo) 0%,
+            color-mix(in srgb, var(--cn-halo) 55%, transparent) 45%,
+            transparent 100%
+        );
+    }
+}
+
+@keyframes intro-cn-rise {
+    from {
+        opacity: 0;
+        translate: 0 --spacing(6); /* 24px */
+    }
+}
+@keyframes intro-cn-blink {
+    50% {
+        opacity: 0;
+    }
+}
+@keyframes intro-cn-marquee {
+    to {
+        translate: --spacing(-453) 0; /* -1812px = 카드 6장(266 + 36) 한 벌 */
+    }
+}
+@keyframes intro-cn-sweep {
+    from {
+        stroke-dashoffset: 1;
+    }
+}

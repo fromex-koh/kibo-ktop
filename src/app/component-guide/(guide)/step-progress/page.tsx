@@ -2,17 +2,17 @@
 
 import type {Metadata} from 'next'
 import Link from 'next/link'
-import {BaseCard} from '@/components/composite/base-card'
 import {StepProgress} from '@/components/composite/step-progress'
 import CodeBlock from '@/components/custom/code-block'
+import {GuideBulletList} from '@/components/custom/guide-lists'
 import GuidePageShell from '@/components/custom/guide-page-shell'
+import GuideSection from '@/components/custom/guide-section'
 import PropsTable from '@/components/custom/props-table'
 import {Table} from '@/components/custom/table'
 import {SELF_DIAGNOSIS_STEPS} from '@/constants/technology-evaluation'
 
-export const metadata: Metadata = {title: '스텝 진행바 (StepProgress)'}
+export const metadata: Metadata = {title: 'StepProgress'}
 
-const SECTION_HEADER = 'flex flex-col gap-2'
 const LINK_CLASS = 'text-primary-strong underline underline-offset-4'
 
 const USAGE_CODE = `import {StepProgress} from '@/components/composite/step-progress'
@@ -78,107 +78,97 @@ const PROGRESS_ROWS = SELF_DIAGNOSIS_STEPS.map((step, index) => ({
     ],
 }))
 
+const A11Y_ITEMS = [
+    <>
+        바는 <code>role=&quot;progressbar&quot;</code>(<code>aria-valuemin</code> · <code>aria-valuemax</code> ·{' '}
+        <code>aria-valuenow</code>)입니다.
+        <br />
+        <code>aria-valuetext</code> 로 &quot;4단계 중 2단계 · 기업·기술정보 입력&quot;처럼 읽힙니다[8.2.1].
+    </>,
+    <>바 안의 점 · 채움 · 체크 표시와 다음 단계 화살표는 꾸밈이라 보조기기가 읽지 않습니다[5.1.1].</>,
+    <>
+        현재 단계는 &quot;2 / 4&quot; 숫자와 제목 글자로도 전해 색에만 의존하지 않습니다[5.3.1].
+        <br />
+        현재 번호는 대비를 위해 <code>text-primary-strong</code> 을 씁니다[5.3.3].
+    </>,
+    <>
+        <code>steps</code> 의 제목은 서로 겹치지 않게 넘깁니다(목록의 key 로도 쓰입니다).
+    </>,
+]
+
 const PROPS_ITEMS = [
-    ['StepProgress', 'steps', '단계 제목 목록입니다. 배열 길이가 전체 단계 수가 됩니다.', '-', 'readonly string[]'],
+    ['StepProgress', 'steps', '단계 제목 목록입니다. 배열 길이가 전체 단계 수가 됩니다.', '필수', 'readonly string[]'],
     [
         'StepProgress',
         'current',
         '현재 단계입니다(1부터). 범위를 벗어나면 첫 단계 또는 마지막 단계로 맞춥니다.',
-        '-',
+        '필수',
         'number',
     ],
-    ['StepProgress', 'className', '폭·여백을 덧붙입니다. 기본은 부모 폭을 채웁니다.', '-', 'string'],
-    ['StepProgress', 'div 속성', 'children 을 제외한 div 속성을 전달합니다.', '-', "ComponentPropsWithoutRef<'div'>"],
+    ['StepProgress', 'className', '폭 · 여백을 덧붙입니다. 기본은 부모 폭을 채웁니다(w-full).', 'undefined', 'string'],
+    [
+        'StepProgress',
+        '그 밖의 div 속성',
+        '바깥 div 에 그대로 전달됩니다(children 제외).',
+        '-',
+        "Omit<ComponentPropsWithoutRef<'div'>, 'children'>",
+    ],
 ] as const
 
 const StepProgressGuidePage = () => (
     <GuidePageShell
-        title="스텝 진행바 (StepProgress)"
-        description="다단계 흐름에서 현재 단계와 전체 단계 수, 현재·다음 단계 제목을 한 줄 바로 보여줍니다."
+        title="StepProgress"
+        description="다단계 흐름에서 현재 · 전체 단계 수와 현재 · 다음 단계 제목을 한 줄 바로 보여 줍니다."
+        related={['/component-guide/step-header', '/component-guide/step-navigation']}
     >
-        <BaseCard>
-            <section aria-labelledby="sp-usage" className="flex flex-col gap-6">
-                <div className={SECTION_HEADER}>
-                    <h2 id="sp-usage" className="typo-h4-bold">
-                        기본 사용
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        <code>steps</code> 에 단계 제목 배열을, <code>current</code> 에 현재 단계 번호(1부터)를
-                        넘깁니다. 전체 단계 수는 배열 길이입니다.
-                    </p>
-                </div>
-                <StepProgress steps={SELF_DIAGNOSIS_STEPS} current={2} className="max-w-147" />
-                <CodeBlock code={USAGE_CODE} language="tsx" copyLabel="복사" />
-            </section>
-        </BaseCard>
-        <BaseCard>
-            <section aria-labelledby="sp-variants" className="flex flex-col gap-6">
-                <div className={SECTION_HEADER}>
-                    <h2 id="sp-variants" className="typo-h4-bold">
-                        변형 · 상태
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        <code>current</code> 다음 항목의 제목이 오른쪽에 다음 단계로 표시됩니다. 마지막 단계에서는
-                        표시되지 않습니다.
-                    </p>
-                </div>
-                <Table
-                    size="md"
-                    caption="current 값별 스텝 진행바 미리보기"
-                    columns={PROGRESS_COLUMNS}
-                    rows={PROGRESS_ROWS}
-                />
-            </section>
-        </BaseCard>
-        <BaseCard>
-            <section aria-labelledby="sp-choice" className="flex flex-col gap-6">
-                <div className={SECTION_HEADER}>
-                    <h2 id="sp-choice" className="typo-h4-bold">
-                        컴포넌트 선택
-                    </h2>
-                </div>
-                <Table
-                    caption="StepProgress · StepHeader · StepNavigation 사용 기준"
-                    columns={CHOICE_COLUMNS}
-                    rows={CHOICE_ROWS}
-                    size="md"
-                />
-            </section>
-        </BaseCard>
-        <BaseCard>
-            <section aria-labelledby="sp-a11y" className="flex flex-col gap-6">
-                <div className={SECTION_HEADER}>
-                    <h2 id="sp-a11y" className="typo-h4-bold">
-                        접근성
-                    </h2>
-                </div>
-                <ul className="typo-body-l-regular text-label-foreground flex list-disc flex-col gap-2 pl-5">
-                    <li>
-                        바는 <code>role=&quot;progressbar&quot;</code>(<code>aria-valuemin</code> ·{' '}
-                        <code>aria-valuemax</code> · <code>aria-valuenow</code>)로 렌더링되고, 스크린리더는 &quot;4단계
-                        중 2단계 · 기업·기술정보 입력&quot; 형태로 읽습니다[8.2.1].
-                    </li>
-                    <li>바 안의 점 · 채움 · 체크 표시는 장식이라 스크린리더가 읽지 않습니다[5.1.1].</li>
-                    <li>
-                        현재 단계는 &quot;2 / 4&quot; 숫자와 제목 글자로도 전해 색에만 의존하지 않습니다[5.3.1]. 현재
-                        번호는 대비를 위해 <code>text-primary-strong</code> 을 씁니다[5.3.3].
-                    </li>
-                    <li>
-                        <code>steps</code> 의 제목은 서로 겹치지 않게 넘깁니다(목록의 key 로도 쓰입니다).
-                    </li>
-                </ul>
-            </section>
-        </BaseCard>
-        <BaseCard>
-            <section aria-labelledby="sp-props" className="flex flex-col gap-6">
-                <div className={SECTION_HEADER}>
-                    <h2 id="sp-props" className="typo-h4-bold">
-                        Props API
-                    </h2>
-                </div>
-                <PropsTable items={PROPS_ITEMS} caption="StepProgress Props 목록" />
-            </section>
-        </BaseCard>
+        <GuideSection
+            name="기본 사용"
+            description={
+                <>
+                    <code>steps</code> 에 단계 제목 배열을, <code>current</code> 에 현재 단계 번호(1부터)를 넘깁니다.
+                    <br />
+                    전체 단계 수는 배열 길이입니다. 폭은 부모를 채우므로 필요하면 <code>max-w-*</code> 로 줄입니다.
+                </>
+            }
+        >
+            <StepProgress steps={SELF_DIAGNOSIS_STEPS} current={2} className="max-w-147" />
+            <CodeBlock code={USAGE_CODE} language="tsx" copyLabel="복사" />
+        </GuideSection>
+
+        <GuideSection
+            name="상태"
+            description={
+                <>
+                    <code>current</code> 다음 항목의 제목이 오른쪽에 다음 단계로 표시됩니다.
+                    <br />
+                    마지막 단계에서는 표시되지 않습니다.
+                </>
+            }
+        >
+            <Table
+                size="md"
+                caption="current 값별 스텝 진행바 미리보기"
+                columns={PROGRESS_COLUMNS}
+                rows={PROGRESS_ROWS}
+            />
+        </GuideSection>
+
+        <GuideSection name="컴포넌트 선택">
+            <Table
+                caption="StepProgress · StepHeader · StepNavigation 사용 기준"
+                columns={CHOICE_COLUMNS}
+                rows={CHOICE_ROWS}
+                size="md"
+            />
+        </GuideSection>
+
+        <GuideSection name="접근성">
+            <GuideBulletList items={A11Y_ITEMS} />
+        </GuideSection>
+
+        <GuideSection name="Props API">
+            <PropsTable items={PROPS_ITEMS} caption="StepProgress Props 목록" />
+        </GuideSection>
     </GuidePageShell>
 )
 

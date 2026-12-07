@@ -34,19 +34,24 @@ const SECTION_HEADER_DESCRIPTION_TYPO: Record<SectionHeaderSize, string> = {
     lg: 'typo-title-m-regular',
 }
 
+// 제목 단계 — 기본은 h2(페이지 h1 바로 아래 섹션). 상위 제목 아래에 놓이면 단계를 내려
+// 헤딩 계층이 건너뛰거나 겹치지 않게 한다[6.4.2]. 크기는 size 로만 정하고 단계와 섞지 않는다.
+type SectionHeadingLevel = 'h2' | 'h3' | 'h4'
+
 const SectionHeaderTitle = ({
     size = 'md',
+    as: Heading = 'h2',
     className,
     children,
     ...props
-}: ComponentPropsWithoutRef<'h2'> & {size?: SectionHeaderSize}) => (
-    <h2
+}: ComponentPropsWithoutRef<'h2'> & {size?: SectionHeaderSize; as?: SectionHeadingLevel}) => (
+    <Heading
         data-slot="section-header-title"
         className={cn(SECTION_HEADER_TITLE_TYPO[size], 'text-foreground', className)}
         {...props}
     >
         {children}
-    </h2>
+    </Heading>
 )
 
 // asChild 로 <ul> 등 다른 요소에 설명 스타일을 씌운다 — 여러 줄 안내가 필요하면
@@ -78,4 +83,4 @@ const SectionHeaderAction = ({className, ...props}: ComponentPropsWithoutRef<'di
 )
 
 export {SectionHeader, SectionHeaderTitle, SectionHeaderDescription, SectionHeaderAction}
-export type {SectionHeaderSize}
+export type {SectionHeaderSize, SectionHeadingLevel}

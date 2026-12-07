@@ -2,23 +2,26 @@
 
 import type {Metadata} from 'next'
 import Link from 'next/link'
-import {BaseCard} from '@/components/composite/base-card'
 import {ChartSkeleton} from '@/components/composite/chart-skeleton'
 import CodeBlock from '@/components/custom/code-block'
+import {GuideBulletList} from '@/components/custom/guide-lists'
 import GuidePageShell from '@/components/custom/guide-page-shell'
+import GuideSection from '@/components/custom/guide-section'
+import GuideSubBlock, {GuideSubBlockGroup} from '@/components/custom/guide-sub-block'
 import {LicenseNotice, type LicenseLink} from '@/components/custom/license-notice'
 import {cn} from '@/lib/utils'
 import {LineChart, type LineChartItem, type LineChartSeries} from '@/components/custom/line-chart'
+import PropsTable from '@/components/custom/props-table'
 import {Table} from '@/components/custom/table'
 
-export const metadata: Metadata = {title: '선 그래프 (LineChart)'}
+export const metadata: Metadata = {title: 'LineChart'}
 
 const RECHARTS_LICENSE: LicenseLink = {
     name: 'Recharts',
     href: 'https://github.com/recharts/recharts/blob/main/LICENSE',
 }
 
-const EMPLOYEE_SERIES: LineChartSeries[] = [{key: 'employees', label: '종업원수', color: 'var(--raw-purple-600)'}]
+const EMPLOYEE_SERIES: LineChartSeries[] = [{key: 'employees', label: '종업원수', color: 'var(--ds-purple-600)'}]
 
 const toItems = (entries: readonly (readonly [string, number])[]): LineChartItem[] =>
     entries.map(([label, value]) => ({id: label, label, values: {employees: value}}))
@@ -77,7 +80,7 @@ const MANY_POINTS_DATA = toItems(
 
 const USAGE_CODE = `import {LineChart, type LineChartSeries} from '@/components/custom/line-chart'
 
-const series: LineChartSeries[] = [{key: 'employees', label: '종업원수', color: 'var(--raw-purple-600)'}]
+const series: LineChartSeries[] = [{key: 'employees', label: '종업원수', color: 'var(--ds-purple-600)'}]
 
 <LineChart
   appearance="cells"
@@ -118,6 +121,7 @@ const data: LineChartItem[] = employeesFromApi.map((item) => ({
 
 const LOADING_CODE = `import {ChartSkeleton} from '@/components/composite/chart-skeleton'
 
+// cells 는 'cells-line', columns 는 'columns-line' 을 같은 자리에 둔다.
 {isLoading ? (
   <ChartSkeleton type="cells-line" label="분기별 종업원수를 불러오는 중입니다." />
 ) : (
@@ -165,6 +169,28 @@ const CHOICE_ROWS = [
                 GradeHistoryChart
             </Link>,
             '시점마다 등급 글자가 든 원을 찍어 이력을 보여 줍니다.',
+        ],
+    },
+    {
+        key: 'print',
+        cells: [
+            'K-BIGx PDF 템플릿의 선 그래프',
+            <span key="component">
+                <Link
+                    href="/component-guide/value-line-chart"
+                    className="text-primary-strong underline underline-offset-4"
+                >
+                    ValueLineChart
+                </Link>
+                {' · '}
+                <Link
+                    href="/component-guide/marker-line-chart"
+                    className="text-primary-strong underline underline-offset-4"
+                >
+                    MarkerLineChart
+                </Link>
+            </span>,
+            '인쇄용으로 서버에서 그립니다. 한 계열은 ValueLineChart, 여러 계열은 MarkerLineChart 입니다.',
         ],
     },
 ] as const
@@ -294,43 +320,22 @@ const COLUMNS_SPECIAL_CASES = [
     },
 ] as const
 
-const PROPS_COLUMNS = [
-    {key: 'prop', header: 'Prop', align: 'start', rowHeader: true},
-    {key: 'type', header: '값', align: 'start'},
-    {key: 'default', header: '기본값', align: 'start'},
-    {key: 'note', header: '설명', align: 'start', wrap: true},
-] as const
-
 const PROPS_ITEMS = [
     [
         'LineChart',
         'data',
         "기간별 고유 id · 표시명과 series key 별 값입니다. 숫자가 아닌 값(NaN)은 값 없음으로 보고 선을 끊습니다. cells 는 그 자리에 '-' 를 적고 숨김 표도 '-' 로 읽습니다.",
-        '-',
+        '필수',
         'LineChartItem[]',
     ],
     [
         'LineChart',
         'series',
         '선마다 key · 표시명 · 색입니다. 색은 K-BIGx 보고서는 var(--ds-report-series-N), 그 밖은 var(--ds-<색>-<단계>)를 씁니다. 다크에서 밝은 단계로 바뀝니다.',
-        '-',
+        '필수',
         'LineChartSeries[]',
     ],
-    [
-        'LineChart',
-        'series[].dash',
-        "이 선의 모양(SVG stroke-dasharray)입니다. 예: '2 4' 점선 · '8 4 2 4' 일점쇄선 · '6 4' 파선. 안 주면 실선.",
-        'undefined',
-        'string',
-    ],
-    [
-        'LineChart',
-        'series[].marker',
-        "이 선의 점 모양입니다. 'circle' 은 흰 속의 원, 나머지는 계열 색으로 채웁니다. cells · columns 에서 쓰입니다.",
-        "'circle'",
-        "'circle' | 'circle-filled' | 'square' | 'diamond' | 'triangle'",
-    ],
-    ['LineChart', 'ariaLabel', '차트 이름입니다. 숨김 표의 캡션으로도 쓰입니다.', '-', 'string'],
+    ['LineChart', 'ariaLabel', '차트 이름입니다. 숨김 표의 캡션으로도 쓰입니다.', '필수', 'string'],
     [
         'LineChart',
         'appearance',
@@ -354,20 +359,20 @@ const PROPS_ITEMS = [
         'LineChart',
         'animate',
         '그리는 움직임입니다. 안 주면 ChartReveal 설정을 따릅니다. 인쇄용 문서처럼 바로 그려야 하면 끕니다.',
-        '문서 설정',
+        'undefined',
         'boolean',
     ],
     [
         'LineChart',
         'unit',
-        "툴팁과 숨김 표 머리글에 붙는 단위입니다. 'cells' 가 아니면 차트 왼쪽 위에도 '단위: …' 로 표시합니다.",
+        "툴팁과 숨김 표 머리글에 붙는 단위입니다. 'default' 는 차트 왼쪽 위에도 '단위: …' 로 표시합니다.",
         'undefined',
         'string',
     ],
     [
         'LineChart',
         'showUnitLabel',
-        '차트 왼쪽 위 단위 글자 표시 여부입니다. 단위를 그래프 밖(표 위 · 카드 머리)에 따로 적으면 끕니다.',
+        "차트 왼쪽 위 단위 글자 표시 여부입니다('default' 전용 — cells · columns 는 늘 감춥니다). 단위를 그래프 밖에 따로 적으면 끕니다.",
         'true',
         'boolean',
     ],
@@ -380,7 +385,13 @@ const PROPS_ITEMS = [
         'boolean',
     ],
     ['LineChart', 'showAxes', "축과 눈금선 표시 여부입니다('default' 전용).", 'true', 'boolean'],
-    ['LineChart', 'yAxisDomain', "y축 범위입니다('default' 전용).", '데이터 범위', '[number, number]'],
+    [
+        'LineChart',
+        'yAxisDomain',
+        "y축 범위입니다('default' 전용). 안 주면 0 을 포함한 값 범위를 yAxisStep 단위로 맞춥니다.",
+        'undefined',
+        '[number, number]',
+    ],
     ['LineChart', 'yAxisStep', "y축 눈금 간격입니다('default' 전용).", 'undefined', 'number'],
     ['LineChart', 'axisValueSuffix', "y축 눈금 숫자 뒤에 붙는 기호입니다('default' 전용).", "''", 'string'],
     [
@@ -397,295 +408,277 @@ const PROPS_ITEMS = [
         '200',
         '140 | 160 | 170 | 180 | 200',
     ],
+    ['LineChart', 'className', '루트 div 에 덧붙일 클래스입니다. 그 밖의 div 속성도 받습니다.', 'undefined', 'string'],
+    ['LineChartItem', 'id', '기간의 고유 값입니다.', '필수', 'string'],
+    ['LineChartItem', 'label', '가로축 · 숨김 표 행 머리 이름입니다.', '필수', 'string'],
+    ['LineChartItem', 'values', 'series key 별 값입니다. 키가 없으면 0 으로 봅니다.', '필수', 'Record<string, number>'],
+    ['LineChartSeries', 'key', 'values 의 키입니다.', '필수', 'string'],
+    ['LineChartSeries', 'label', '범례 · 툴팁 · 숨김 표 열 이름입니다.', '필수', 'string'],
+    ['LineChartSeries', 'color', '선 · 점 · 면 색(CSS 색 값)입니다.', '필수', 'string'],
+    [
+        'LineChartSeries',
+        'dash',
+        "이 선의 모양(SVG stroke-dasharray)입니다. 예: '2 4' 점선 · '8 4 2 4' 일점쇄선 · '6 4' 파선. 안 주면 실선.",
+        'undefined',
+        'string',
+    ],
+    [
+        'LineChartSeries',
+        'marker',
+        "이 선의 점 모양입니다. 'circle' 은 흰 속의 원, 나머지는 계열 색으로 채웁니다. cells · columns 에서 쓰입니다. 안 주면 흰 속의 원입니다.",
+        'undefined',
+        "'circle' | 'circle-filled' | 'square' | 'diamond' | 'triangle'",
+    ],
 ] as const
 
-const PROPS_ROWS = PROPS_ITEMS.map(([, name, note, defaultValue, type]) => ({
-    key: name,
-    cells: [
-        <code key="prop">{name}</code>,
-        <code key="type">{type}</code>,
-        <code key="default">{defaultValue}</code>,
-        note,
-    ],
-}))
-
-const BLOCK_CLASS = 'flex flex-col gap-4 py-8 last:pb-0'
-const BLOCKS_CLASS = 'border-subtle-3 divide-subtle-3 flex flex-col divide-y border-t'
 const FRAME_CLASS = 'border-subtle-3 bg-card rounded-sm border p-6'
+
+const COLUMNS_ITEMS = [
+    <>
+        계열마다 <code>dash</code>(선 모양) · <code>marker</code>(점 모양)를 주면 색과 함께 선을 가릅니다.
+        <br />
+        범례도 선 + 점 견본이 됩니다(안 주면 16 사각 견본).
+    </>,
+    <>보통 값 글자 · 면 없이 쓰고, 값은 별도 표로 읽게 합니다.</>,
+    <>칸 최소 폭은 80px 이고, 모자라면 그래프만 가로로 스크롤됩니다.</>,
+    <>
+        표 옆에 두는 카드(보고서 재무비율진단 · 에너지 사용량)는 <code>legendPlacement=&quot;bottom-center&quot;</code>{' '}
+        로 씁니다.
+    </>,
+]
+
+const A11Y_ITEMS = [
+    <>
+        그림은 <code>role=&quot;img&quot;</code> 와 <code>ariaLabel</code> 로 이름을 붙입니다[5.1.1].
+    </>,
+    <>
+        같은 값을 담은 숨김 표(<code>caption</code> · <code>th scope</code>)가 함께 렌더링되어 스크린리더가 값을
+        읽습니다[7.3.2].
+        <br />
+        줄여 적은 값 글자도 숨김 표에는 원래 값이 들어갑니다.
+    </>,
+    <>선 색만으로 계열을 구분하지 않도록 범례 텍스트를 함께 두고, columns 는 선 · 점 모양도 다르게 줍니다[5.3.1].</>,
+    <>
+        움직이는 시점은{' '}
+        <Link href="/component-guide/chart-reveal" className="text-primary-strong underline underline-offset-4">
+            ChartReveal
+        </Link>{' '}
+        규칙을 따르고, 동작 줄이기 설정이면 움직이지 않습니다. <code>animate</code> 로 끌 수도 있습니다[6.3.1].
+    </>,
+    <>
+        recharts 키보드 탐색 층(<code>accessibilityLayer</code>)은 끕니다. 값은 숨김 표가 읽어 줍니다[8.1.1].
+    </>,
+]
 
 const LineChartGuidePage = () => (
     <GuidePageShell
-        title="선 그래프 (LineChart)"
-        description="기간에 따라 값이 바뀌는 흐름을 점과 선(필요하면 면)으로 보여 주는 그래프입니다. PDF 템플릿용 선 그래프는 ValueLineChart(한 계열) · MarkerLineChart(여러 계열)를 씁니다."
+        title="LineChart"
+        description="기간에 따라 값이 바뀌는 흐름을 점과 선(필요하면 면)으로 보여 주는 그래프입니다."
+        related={[
+            '/component-guide/marker-line-chart',
+            '/component-guide/value-line-chart',
+            '/component-guide/grade-trend-chart',
+            '/component-guide/chart-reveal',
+        ]}
     >
-        <BaseCard>
-            <section aria-labelledby="lc-usage" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="lc-usage" className="typo-h4-bold">
-                        기본 사용
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        <code>data</code> 의 <code>values</code> 키가 <code>series</code> 의 <code>key</code> 와 같아야
-                        합니다. 틀 모양은 <code>appearance</code> 로 고릅니다.
-                    </p>
-                </div>
-                <div className={FRAME_CLASS}>
-                    <LineChart
-                        appearance="cells"
-                        variant="area"
-                        data={EMPLOYEE_DATA}
-                        series={EMPLOYEE_SERIES}
-                        showLegend={false}
-                        showValueLabels
-                        showTooltip={false}
-                        ariaLabel="분기별 종업원수 추이"
-                    />
-                </div>
-                <CodeBlock code={USAGE_CODE} language="tsx" copyLabel="복사" />
-            </section>
-        </BaseCard>
-
-        <BaseCard>
-            <section aria-labelledby="lc-appearance" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="lc-appearance" className="typo-h4-bold">
-                        틀 모양
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        <code>appearance</code> 세 가지와 각 모양의 로딩 스켈레톤입니다.
-                    </p>
-                </div>
-                <div className={BLOCKS_CLASS}>
-                    <div className={BLOCK_CLASS}>
-                        <h3 className="typo-title-m-bold text-foreground">default</h3>
-                        <p className="typo-body-l-regular text-label-foreground">
-                            y축과 가로 점선 눈금, 아래 범례가 있습니다. 값은 툴팁으로 읽습니다.
-                        </p>
-                        <div className={FRAME_CLASS}>
-                            <LineChart
-                                data={EMPLOYEE_DATA}
-                                series={EMPLOYEE_SERIES}
-                                unit="명"
-                                yAxisStep={10}
-                                ariaLabel="분기별 종업원수 추이"
-                            />
-                        </div>
-                        <CodeBlock code={DEFAULT_USAGE_CODE} language="tsx" copyLabel="복사" />
-                    </div>
-
-                    <div className={BLOCK_CLASS}>
-                        <h3 className="typo-title-m-bold text-foreground">cells</h3>
-                        <p className="typo-body-l-regular text-label-foreground">
-                            점마다 세로 점선과 바닥선만 두고 y축은 숨깁니다. 양 끝 점은 가장자리에서 24px 안쪽에 서고,
-                            값 글자는 점 위에 적습니다. 좁은 화면에서는 그래프 폭(576px)을 지키고 가로로 스크롤됩니다.
-                            로딩에는 <code>ChartSkeleton type=&quot;cells-line&quot;</code> 를 같은 자리에 둡니다.
-                        </p>
-                        <div className="grid gap-6 xl:grid-cols-2">
-                            <ChartSkeleton type="cells-line" label="분기별 종업원수를 불러오는 중입니다." />
-                            <LineChart
-                                appearance="cells"
-                                variant="area"
-                                data={EMPLOYEE_DATA}
-                                series={EMPLOYEE_SERIES}
-                                showLegend={false}
-                                showValueLabels
-                                showTooltip={false}
-                                ariaLabel="분기별 종업원수 추이"
-                            />
-                        </div>
-                        <CodeBlock code={LOADING_CODE} language="tsx" copyLabel="복사" />
-                    </div>
-
-                    <div className={BLOCK_CLASS}>
-                        <h3 className="typo-title-m-bold text-foreground">columns</h3>
-                        <p className="typo-body-l-regular text-label-foreground">
-                            항목마다 칸을 나누고 점을 칸 가운데에 세워 여러 선을 겹쳐 보입니다. 계열마다{' '}
-                            <code>dash</code>(선 모양) · <code>marker</code>(점 모양)를 주면 색과 함께 선을 가를 수
-                            있고, 범례도 선 + 점 견본으로 바뀝니다(안 주면 실선 · 흰 원 · 사각 견본). 값 글자는 쓰지
-                            않고 별도 표로 읽게 합니다. 칸 최소 폭은 80px 입니다. 표와 나란히 놓고 단위를 표 위에 적는
-                            카드(보고서 신용/재무정보 재무비율진단 · 활동성정보 에너지 사용량)는{' '}
-                            <code>legendPlacement=&quot;bottom-center&quot;</code> ·{' '}
-                            <code>showUnitLabel={'{false}'}</code> 로 씁니다. 로딩에는{' '}
-                            <code>ChartSkeleton type=&quot;columns-line&quot;</code> 를 씁니다.
-                        </p>
-                        <div className={cn(FRAME_CLASS, 'max-w-150')}>
-                            <LineChart
-                                appearance="columns"
-                                showTooltip={false}
-                                ariaLabel="연도별 주요재무비율"
-                                unit="%"
-                                valueFractionDigits={2}
-                                data={RATIO_CHART.data}
-                                series={RATIO_CHART.series}
-                            />
-                        </div>
-                        <div className="max-w-150">
-                            <ChartSkeleton type="columns-line" label="주요재무비율을 불러오는 중입니다." />
-                        </div>
-                        <CodeBlock code={COLUMNS_USAGE_CODE} language="tsx" copyLabel="복사" />
-                    </div>
-                </div>
-            </section>
-        </BaseCard>
-
-        <BaseCard>
-            <section aria-labelledby="lc-special" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="lc-special" className="typo-h4-bold">
-                        특이한 값
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        값의 범위 · 개수 · 길이가 달라도 컴포넌트가 처리하므로 받은 값을 그대로 넘기면 됩니다.
-                    </p>
-                </div>
-                <div className={BLOCKS_CLASS}>
-                    <div className={BLOCK_CLASS}>
-                        <h3 className="typo-title-m-bold text-foreground">cells</h3>
-                        <ul className="grid list-none gap-6 xl:grid-cols-2">
-                            {SPECIAL_CASES.map((item) => (
-                                <li key={item.title} className="flex min-w-0 flex-col gap-2">
-                                    <h4 className="typo-body-l-bold text-foreground">{item.title}</h4>
-                                    <p className="typo-body-m-regular text-label-foreground">{item.description}</p>
-                                    <LineChart
-                                        appearance="cells"
-                                        variant="area"
-                                        data={[...item.data]}
-                                        series={EMPLOYEE_SERIES}
-                                        showLegend={false}
-                                        showValueLabels
-                                        showTooltip={false}
-                                        ariaLabel={item.title}
-                                    />
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
-                    <div className={BLOCK_CLASS}>
-                        <h3 className="typo-title-m-bold text-foreground">columns</h3>
-                        <ul className="grid list-none gap-6 xl:grid-cols-2">
-                            {COLUMNS_SPECIAL_CASES.map((item) => (
-                                <li key={item.title} className="flex min-w-0 flex-col gap-2">
-                                    <h4 className="typo-body-l-bold text-foreground">{item.title}</h4>
-                                    <p className="typo-body-m-regular text-label-foreground">{item.description}</p>
-                                    <LineChart
-                                        appearance="columns"
-                                        showTooltip={false}
-                                        ariaLabel={item.title}
-                                        data={item.chart.data}
-                                        series={item.chart.series}
-                                    />
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
-                </div>
-            </section>
-        </BaseCard>
-
-        <BaseCard>
-            <section aria-labelledby="lc-data" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="lc-data" className="typo-h4-bold">
-                        데이터 연결
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        API 의 기간별 값을 <code>LineChartItem</code> 으로 바꿔 넘깁니다.
-                    </p>
-                </div>
-                <CodeBlock code={DATA_CODE} language="tsx" copyLabel="복사" />
-            </section>
-        </BaseCard>
-
-        <BaseCard>
-            <section aria-labelledby="lc-choice" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="lc-choice" className="typo-h4-bold">
-                        컴포넌트 선택
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        세로축의 값이 숫자인지 등급인지로 고릅니다.
-                    </p>
-                </div>
-                <Table
-                    caption="LineChart · GradeTrendChart · GradeHistoryChart 사용 기준"
-                    columns={CHOICE_COLUMNS}
-                    rows={CHOICE_ROWS}
-                    size="md"
+        <GuideSection
+            name="기본 사용"
+            description={
+                <>
+                    <code>data</code> 의 <code>values</code> 키가 <code>series</code> 의 <code>key</code> 와 같아야
+                    합니다.
+                    <br />틀 모양은 <code>appearance</code> 로 고릅니다.
+                </>
+            }
+        >
+            <div className={FRAME_CLASS}>
+                <LineChart
+                    appearance="cells"
+                    variant="area"
+                    data={EMPLOYEE_DATA}
+                    series={EMPLOYEE_SERIES}
+                    showLegend={false}
+                    showValueLabels
+                    showTooltip={false}
+                    ariaLabel="분기별 종업원수 추이"
                 />
-            </section>
-        </BaseCard>
+            </div>
+            <CodeBlock code={USAGE_CODE} language="tsx" copyLabel="복사" />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="lc-a11y" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="lc-a11y" className="typo-h4-bold">
-                        접근성
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        차트 값을 글로도 제공하므로 사용처는 의미 있는 <code>ariaLabel</code> 만 넘기면 됩니다.
-                    </p>
-                </div>
-                <ul className="typo-body-l-regular text-label-foreground flex list-disc flex-col gap-2 pl-5">
-                    <li>
-                        그림은 <code>role=&quot;img&quot;</code> 와 <code>ariaLabel</code> 로 이름을 붙입니다[5.1.1].
-                    </li>
-                    <li>
-                        같은 값을 담은 숨김 표(<code>caption</code> · <code>th scope</code>)가 함께 렌더링되어
-                        스크린리더가 값을 읽습니다[7.3.2]. 줄여 적은 값 글자도 숨김 표에는 원래 값이 들어갑니다.
-                    </li>
-                    <li>
-                        선 색만으로 계열을 구분하지 않도록 범례 텍스트를 함께 두고, columns 는 값을 별도 표로
-                        제공합니다[5.3.1].
-                    </li>
-                    <li>
-                        움직이는 시점은{' '}
-                        <Link
-                            href="/component-guide/chart-reveal"
-                            className="text-primary-strong underline underline-offset-4"
-                        >
-                            ChartReveal
-                        </Link>{' '}
-                        규칙을 따르고, 동작 줄이기 설정이면 움직이지 않습니다. <code>animate</code> 로 끌 수도
-                        있습니다[6.3.1].
-                    </li>
-                    <li>
-                        recharts 키보드 탐색 층(<code>accessibilityLayer</code>)은 끕니다. 값은 숨김 표가 읽어
-                        줍니다[8.1.1].
-                    </li>
-                </ul>
-            </section>
-        </BaseCard>
+        <GuideSection
+            name="변형"
+            description={
+                <>
+                    <code>appearance</code> 세 가지입니다. 선 아래 면은 <code>variant=&quot;area&quot;</code> 로
+                    채웁니다.
+                </>
+            }
+        >
+            <GuideSubBlockGroup>
+                <GuideSubBlock
+                    title="default"
+                    description="y축과 가로 점선 눈금, 아래 범례가 있습니다. 값은 툴팁으로 읽습니다."
+                >
+                    <div className={FRAME_CLASS}>
+                        <LineChart
+                            data={EMPLOYEE_DATA}
+                            series={EMPLOYEE_SERIES}
+                            unit="명"
+                            yAxisStep={10}
+                            ariaLabel="분기별 종업원수 추이"
+                        />
+                    </div>
+                    <CodeBlock code={DEFAULT_USAGE_CODE} language="tsx" copyLabel="복사" />
+                </GuideSubBlock>
 
-        <BaseCard>
-            <section aria-labelledby="lc-props" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="lc-props" className="typo-h4-bold">
-                        Props API
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        <code>data</code> · <code>series</code> · <code>ariaLabel</code> 이 필수입니다. 나머지
-                        <code> div</code> 속성은 루트 요소에 전달됩니다.
-                    </p>
-                </div>
-                <Table caption="LineChart Props 목록" columns={PROPS_COLUMNS} rows={PROPS_ROWS} size="md" />
-                <div className="flex flex-col gap-3">
-                    <h3 className="typo-title-m-bold text-foreground">데이터 타입</h3>
-                    <ul className="typo-body-l-regular text-label-foreground flex list-disc flex-col gap-2 pl-5">
-                        <li>
-                            <code>LineChartItem</code>:{' '}
-                            <code>{'{id: string; label: string; values: Record<string, number>}'}</code>
-                        </li>
-                        <li>
-                            <code>LineChartSeries</code>:{' '}
-                            <code>
-                                {'{key: string; label: string; color: string; dash?: string; marker?: LineMarker}'}
-                            </code>
-                        </li>
+                <GuideSubBlock
+                    title="cells"
+                    description={
+                        <>
+                            점마다 세로 점선과 바닥선만 두고 y축은 숨깁니다.
+                            <br />
+                            양 끝 점은 가장자리에서 24px 안쪽에 서고, 값 글자는 점 위에 적습니다.
+                            <br />
+                            좁은 화면에서는 그래프 폭(576px)을 지키고 가로로 스크롤됩니다.
+                        </>
+                    }
+                >
+                    <div className={FRAME_CLASS}>
+                        <LineChart
+                            appearance="cells"
+                            data={EMPLOYEE_DATA}
+                            series={EMPLOYEE_SERIES}
+                            showLegend={false}
+                            showValueLabels
+                            showTooltip={false}
+                            ariaLabel="분기별 종업원수 추이(선만)"
+                        />
+                    </div>
+                </GuideSubBlock>
+
+                <GuideSubBlock
+                    title="columns"
+                    description="항목마다 칸을 나누고 점을 칸 가운데에 세워 여러 선을 겹쳐 보입니다."
+                >
+                    <GuideBulletList items={COLUMNS_ITEMS} />
+                    <div className={cn(FRAME_CLASS, 'max-w-150')}>
+                        <LineChart
+                            appearance="columns"
+                            showTooltip={false}
+                            ariaLabel="연도별 주요재무비율"
+                            unit="%"
+                            valueFractionDigits={2}
+                            data={RATIO_CHART.data}
+                            series={RATIO_CHART.series}
+                        />
+                    </div>
+                    <CodeBlock code={COLUMNS_USAGE_CODE} language="tsx" copyLabel="복사" />
+                </GuideSubBlock>
+            </GuideSubBlockGroup>
+        </GuideSection>
+
+        <GuideSection
+            name="상태"
+            description="값의 범위 · 개수 · 길이가 달라도 컴포넌트가 처리하므로 받은 값을 그대로 넘기면 됩니다."
+        >
+            <GuideSubBlockGroup>
+                <GuideSubBlock title="특이 값 · cells">
+                    <ul className="grid list-none gap-6 xl:grid-cols-2">
+                        {SPECIAL_CASES.map((item) => (
+                            <li key={item.title} className="flex min-w-0 flex-col gap-2">
+                                <h4 className="typo-body-l-bold text-foreground">{item.title}</h4>
+                                <p className="typo-body-m-regular text-label-foreground">{item.description}</p>
+                                <LineChart
+                                    appearance="cells"
+                                    variant="area"
+                                    data={[...item.data]}
+                                    series={EMPLOYEE_SERIES}
+                                    showLegend={false}
+                                    showValueLabels
+                                    showTooltip={false}
+                                    ariaLabel={item.title}
+                                />
+                            </li>
+                        ))}
                     </ul>
-                </div>
-                <LicenseNotice libraries={[RECHARTS_LICENSE]} />
-            </section>
-        </BaseCard>
+                </GuideSubBlock>
+                <GuideSubBlock title="특이 값 · columns">
+                    <ul className="grid list-none gap-6 xl:grid-cols-2">
+                        {COLUMNS_SPECIAL_CASES.map((item) => (
+                            <li key={item.title} className="flex min-w-0 flex-col gap-2">
+                                <h4 className="typo-body-l-bold text-foreground">{item.title}</h4>
+                                <p className="typo-body-m-regular text-label-foreground">{item.description}</p>
+                                <LineChart
+                                    appearance="columns"
+                                    showTooltip={false}
+                                    ariaLabel={item.title}
+                                    data={item.chart.data}
+                                    series={item.chart.series}
+                                />
+                            </li>
+                        ))}
+                    </ul>
+                </GuideSubBlock>
+                <GuideSubBlock
+                    title="로딩"
+                    description={
+                        <>
+                            <code>ChartSkeleton</code> 을 같은 자리에 둡니다. cells 는{' '}
+                            <code>type=&quot;cells-line&quot;</code>, columns 는{' '}
+                            <code>type=&quot;columns-line&quot;</code> 입니다.
+                        </>
+                    }
+                >
+                    <div className="grid gap-6 xl:grid-cols-2">
+                        <ChartSkeleton type="cells-line" label="분기별 종업원수를 불러오는 중입니다." />
+                        <ChartSkeleton type="columns-line" label="주요재무비율을 불러오는 중입니다." />
+                    </div>
+                    <CodeBlock code={LOADING_CODE} language="tsx" copyLabel="복사" />
+                </GuideSubBlock>
+            </GuideSubBlockGroup>
+        </GuideSection>
+
+        <GuideSection
+            name="데이터 연결"
+            description={
+                <>
+                    API 의 기간별 값을 <code>LineChartItem</code> 으로 바꿔 넘깁니다.
+                </>
+            }
+        >
+            <CodeBlock code={DATA_CODE} language="tsx" copyLabel="복사" />
+        </GuideSection>
+
+        <GuideSection
+            name="컴포넌트 선택"
+            description="세로축의 값이 숫자인지 등급인지, 쓰는 곳이 어디인지로 고릅니다."
+        >
+            <Table caption="선 그래프 사용 기준" columns={CHOICE_COLUMNS} rows={CHOICE_ROWS} size="md" />
+        </GuideSection>
+
+        <GuideSection
+            name="접근성"
+            description={
+                <>
+                    차트 값을 글로도 제공하므로 사용처는 의미 있는 <code>ariaLabel</code> 만 넘기면 됩니다.
+                </>
+            }
+        >
+            <GuideBulletList items={A11Y_ITEMS} />
+        </GuideSection>
+
+        <GuideSection
+            name="Props API"
+            description={
+                <>
+                    <code>data</code> · <code>series</code> · <code>ariaLabel</code> 이 필수입니다.
+                </>
+            }
+        >
+            <PropsTable items={PROPS_ITEMS} caption="LineChart Props 목록" />
+            <LicenseNotice libraries={[RECHARTS_LICENSE]} />
+        </GuideSection>
     </GuidePageShell>
 )
 

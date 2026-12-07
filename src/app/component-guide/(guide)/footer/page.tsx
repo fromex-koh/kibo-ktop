@@ -1,91 +1,146 @@
 // [퍼블리싱 가이드 전용] 이 파일은 /component-guide 문서 화면이다. 서비스 화면과 무관하며 이식하지 않아도 된다.
 
 import type {Metadata} from 'next'
-import {BaseCard} from '@/components/composite/base-card'
-import {FooterDemo, type FooterVariant} from '@/components/composite/footer'
+import {FooterDemo} from '@/components/composite/footer'
 import CodeBlock from '@/components/custom/code-block'
+import GuideFramePreview from '@/components/custom/guide-frame-preview'
+import {GuideBulletList} from '@/components/custom/guide-lists'
 import GuidePageShell from '@/components/custom/guide-page-shell'
+import GuideSection from '@/components/custom/guide-section'
+import GuideSubBlock, {GuideSubBlockGroup} from '@/components/custom/guide-sub-block'
 import PropsTable from '@/components/custom/props-table'
 import {Table} from '@/components/custom/table'
 
-export const metadata: Metadata = {title: '푸터 (Footer)'}
+export const metadata: Metadata = {title: 'Footer'}
 
 const USAGE_CODE = `import Footer from '@/components/composite/footer'
 
-// 서비스 서브페이지 — SubPageLayout 이 Footer 를 함께 넣으므로 직접 넣지 않는다.
+// 서비스 화면 — SubPageLayout 이 Footer 를 넣어 준다(직접 넣지 않음).
 <SubPageLayout userType={user?.userType}>{children}</SubPageLayout>
 
-// 별도 레이아웃을 쓰는 화면에서만 직접 배치한다.
+// SubPageLayout 을 쓰지 않는 화면만 직접 넣는다.
 <main id="main">{/* 페이지 콘텐츠 */}</main>
-<Footer variant="subpage" userType="corp" />`
+<Footer userType="corp" />`
 
-const MAINPAGE_USAGE_CODE = `import Footer from '@/components/composite/footer'
+const MAIN_FOOTER_CODE = `import MainHomeFooter from '@/components/custom/main-home-footer'
 
-// 메인페이지 — 마지막 섹션 아래에 직접 배치한다.
-<div id="site-info" tabIndex={-1} className="bg-background relative mt-auto w-full pt-28 md:pt-2">
-  <Footer variant="mainpage" />
-</div>`
+// 메인 홈 — MainHomeScreen 이 넣어 준다(직접 넣지 않음).
+<MainHomeFooter userType="corp" />`
 
-const VARIANT_COLUMNS = [
-    {key: 'name', header: 'variant', align: 'start', rowHeader: true},
-    {key: 'usage', header: '사용 화면', align: 'start'},
-    {key: 'difference', header: '차이', align: 'start', wrap: true},
+// 한눈에 보는 두 푸터 — 쓰는 곳이 다르고 데이터(연락처 · 정책 링크)는 같다.
+const OVERVIEW_COLUMNS = [
+    {key: 'item', header: '항목', align: 'start', rowHeader: true},
+    {key: 'common', header: 'Footer (서비스 화면)', align: 'start', wrap: true},
+    {key: 'main', header: 'MainHomeFooter (메인 홈)', align: 'start', wrap: true},
 ] as const
 
-const VARIANTS = [
+const OVERVIEW_ROWS = [
+    {key: 'where', cells: ['넣는 곳', 'SubPageLayout', 'MainHomeScreen']},
+    {key: 'surface', cells: ['색', '페이지 테마(라이트 · 다크)를 따름', '테마와 관계없이 늘 어두움(main-footer)']},
     {
-        name: 'mainpage',
-        usage: '메인페이지 마지막 섹션',
-        difference: '페이지 배경 면에 기본 본문색을 쓰고, 관련사이트 셀렉트는 테두리 없는 채움형입니다.',
+        key: 'container',
+        cells: [
+            '안쪽 폭',
+            '헤더 · 본문과 같은 grid-layout(md 792 · xl 1200)',
+            '헤더와 같은 넓은 그리드(최대 1200 · 2xl 1600)',
+        ],
     },
+    {key: 'sitemap', cells: ['사이트맵', '없음', '있음(헤더 메뉴와 같은 데이터)']},
+    {key: 'family', cells: ['관련 사이트 셀렉트', '있음', '없음']},
     {
-        name: 'subpage',
-        usage: '서비스 서브페이지',
-        difference: '카드 면에 보조 본문색을 쓰고, 관련사이트 셀렉트는 기본 모양입니다.',
+        key: 'usertype',
+        cells: [
+            '헤더 기업|기관 토글',
+            '따라 바뀜 — 정책 링크 경로(userType 을 넘긴 경우)',
+            '따라 바뀜 — 사이트맵 메뉴 · 정책 링크 경로',
+        ],
     },
-] as const
-
-const THEMES: {
-    label: string
-    theme: 'mainpage' | 'light' | 'dark'
-    variant: FooterVariant
-}[] = [
-    {label: 'mainpage', theme: 'mainpage', variant: 'mainpage'},
-    {label: 'subpage (라이트)', theme: 'light', variant: 'subpage'},
-    {label: 'subpage (다크)', theme: 'dark', variant: 'subpage'},
 ]
 
-const COMPOSITION_COLUMNS = [
+// 화면 폭별 안쪽 폭(여백 · 최대 폭) — 안쪽 폭 = min(화면 폭 − 좌우 여백 × 2, 최대 폭).
+// 원본: Footer 는 서비스 헤더(grid) · 본문과 같은 grid-layout(composite/footer.tsx), MainHomeFooter 는 넓은 그리드(theme/page-layout.variants 의 wideGridClassName).
+const CONTAINER_COLUMNS = [
+    {key: 'width', header: '화면 폭', align: 'start', rowHeader: true},
+    {key: 'common', header: 'Footer (여백 · 최대 폭)', align: 'start'},
+    {key: 'main', header: 'MainHomeFooter (여백 · 최대 폭)', align: 'start'},
+] as const
+
+const CONTAINER_ROWS = [
+    {key: 'mobile', cells: ['md(768) 미만', '16 · 100%', '16 · 100%']},
+    {key: 'tablet', cells: ['md(768) ~ lg(1024) 미만', '24 · 792', '24 · 792']},
+    {key: 'lg', cells: ['lg(1024) ~ xl(1280) 미만', '24 · 792', '40 · 1200']},
+    {key: 'xl', cells: ['xl(1280) ~ 2xl(1536) 미만', '24 · 1200', '40 · 1200']},
+    {key: '2xl', cells: ['2xl(1536) 이상', '24 · 1200', '160 · 1600']},
+]
+
+const THEMES = [
+    {label: '라이트', theme: 'light'},
+    {label: '다크', theme: 'dark'},
+] as const
+
+const PART_COLUMNS = [
     {key: 'name', header: '영역', align: 'start', rowHeader: true},
     {key: 'description', header: '내용', align: 'start', wrap: true},
 ] as const
 
-const COMPOSITION = [
+const FOOTER_PARTS = [
+    {name: '로고', description: '기술보증기금 로고. 링크가 아니며 테마에 따라 컬러 · 흰색으로 바뀝니다.'},
     {
-        name: '로고',
-        description: '기술보증기금 로고입니다. 링크가 아니며, 테마에 따라 컬러 · 흰색 로고로 바뀝니다.',
-    },
-    {
-        name: '유틸 메뉴',
+        name: '정책 링크',
         description:
-            '이용약관 · 신용정보 활용체제 · 가격정책 · 개인정보처리방침 · 공지사항입니다. userType 을 넘기면 신용정보 활용체제 · 개인정보처리방침 · 공지사항이 그 유형의 경로로 연결되고, 나머지와 userType 이 없을 때는 # 입니다.',
+            '이용약관 · 신용정보 활용체제 · 가격정책 · 개인정보처리방침 · 공지사항. 경로가 있는 세 개만 userType 경로로 연결되고 나머지는 # 입니다.',
     },
+    {name: '기관 정보', description: '대표전화(tel: 링크) · 운영 시간 · 주소 · 저작권.'},
+    {name: '관련사이트', description: '셀렉트에서 고르면 새 창으로 열리고 셀렉트는 처음 상태로 돌아갑니다.'},
+] as const
+
+// 메인 홈 푸터 미리보기 — 배치가 화면 폭을 따르므로 정해진 폭의 iframe 으로 열어 상자에 맞춰 줄인다(custom/guide-frame-preview).
+const MAIN_FOOTER_PREVIEW_SRC = '/component-guide/preview/main-home-footer'
+// 미리보기 상자 폭 — PC 는 상자에 맞춰 줄이고, 태블릿(768) · 모바일(375)은 실제 크기(max-w-3xl 768 · max-w-sm 384 안)로 둔다.
+const MAIN_FOOTER_PREVIEW_BOX_CLASS_NAME = {
+    pc: 'w-full',
+    tablet: 'w-full max-w-3xl',
+    mobile: 'w-full max-w-sm',
+} as const
+const MAIN_FOOTER_PREVIEWS = [
     {
-        name: '기관 정보',
-        description: '대표전화(tel: 링크) · 운영 시간 · 주소 · 저작권 문구입니다.',
+        key: 'pc',
+        label: 'PC (1440)',
+        desc: '왼쪽 슬로건 | 오른쪽 사이트맵(4칸 × 2줄) · 연락처 · 정책 링크, 저작권은 두 칸 전체',
+        width: 1440,
     },
+    {key: 'tablet', label: '태블릿 (768)', desc: '위아래로 쌓이고(xl 미만), 사이트맵은 4칸 × 2줄 그대로', width: 768},
     {
-        name: '관련사이트',
-        description: '셀렉트에서 고르면 해당 외부 사이트가 새 창으로 열리고, 셀렉트는 미선택 상태로 돌아갑니다.',
+        key: 'mobile',
+        label: '모바일 (375)',
+        desc: '사이트맵이 2칸으로 줄고 빈 칸은 빠지며, 대표전화 · 운영 시간이 줄을 나눕니다',
+        width: 375,
     },
 ] as const
 
+const MAIN_FOOTER_PARTS = [
+    {
+        name: '슬로건',
+        description: '두 줄 고정. 22(md 부터 28) 굵게 · 흰 89%(styles/main-home.css text-main-footer-slogan).',
+    },
+    {
+        name: '사이트맵',
+        description:
+            '헤더 메뉴와 같은 데이터. 모든 폭에서 펼친 격자(아코디언 없음) — md 부터 4칸 × 2줄, 폰은 2칸. 칸 순서는 사용자 유형별로 정해져 있고(기업은 아래 줄 첫 칸이 빈 칸 — 폰에서는 빠짐 · 기관은 8칸을 모두 채움), 열 이름 14 · 항목 16(폰 15) 굵게.',
+    },
+    {name: '연락처', description: '대표전화(tel: 링크) | 운영 시간 / 주소.'},
+    {name: '정책 링크', description: '공용 Footer 와 같은 링크. 개인정보처리방침만 굵게 강조.'},
+    {name: '저작권', description: '맨 아래 한 줄 · 위 24. PC 는 두 칸 전체 폭.'},
+] as const
+
+const toRows = (items: readonly {name: string; description: string}[]) =>
+    items.map((item) => ({key: item.name, cells: [item.name, item.description]}))
+
 const PROPS_ITEMS = [
-    ['Footer', 'variant', '푸터가 놓이는 화면 유형입니다.', "'mainpage'", "'mainpage' | 'subpage'"],
     [
         'Footer',
         'userType',
-        '유틸 메뉴가 연결될 서비스 유형입니다. 생략하면 링크가 # 로 남습니다.',
+        '정책 링크 경로의 회원 유형입니다. 넘기면 이후 헤더의 기업|기관 토글을 따르고, 생략하면 링크가 # 로 남습니다.',
         'undefined',
         "'corp' | 'org'",
     ],
@@ -93,145 +148,165 @@ const PROPS_ITEMS = [
     [
         'Footer',
         'footer 속성',
-        'id 등 네이티브 footer 속성을 전달합니다. aria-label 은 "사이트 정보"로 고정됩니다.',
-        '-',
+        'id 등 footer 속성을 그대로 넘깁니다. aria-label 은 "사이트 정보"로 고정입니다.',
+        'undefined',
         "ComponentProps<'footer'>",
+    ],
+    [
+        'MainHomeFooter',
+        'userType',
+        '처음 보여 줄 회원 유형입니다(필수). 이후에는 헤더의 기업|기관 토글을 따릅니다.',
+        '-',
+        "'corp' | 'org'",
     ],
 ] as const
 
+const DATA_ITEMS = [
+    <>
+        연락처 · 정책 링크 · 관련 사이트 · 사이트맵 데이터는 <code>composite/footer-info.ts</code> 한 곳에서 고칩니다.
+    </>,
+    <>
+        MainHomeFooter 사이트맵은 헤더 메뉴(<code>DEFAULT_HEADER_NAVIGATION</code>)에서 만듭니다. 메뉴를 바꾸면 함께
+        바뀝니다.
+    </>,
+    <>
+        헤더 토글을 바꾸면 정책 링크 · 사이트맵이 그 유형으로 바뀝니다.
+        <br />
+        <code>hooks/use-header-user-type</code> 이 연결하므로 넘길 값이 없습니다.
+    </>,
+]
+
+const A11Y_ITEMS = [
+    <>
+        영역 이름: <code>footer</code> &quot;사이트 정보&quot; · 정책 링크 <code>nav</code> &quot;푸터 유틸
+        메뉴&quot;(메인 홈 &quot;이용 정책&quot;) · 셀렉트 &quot;관련 사이트&quot;[6.4.2][7.4.1]
+    </>,
+    <>
+        MainHomeFooter 의 사이트맵은 <code>nav</code> &quot;사이트맵&quot; 하나이고, 열 이름은 <code>h2</code> 입니다.
+        <br />빈 칸은 화면 읽기에서 뺍니다(<code>aria-hidden</code>)[6.4.2].
+    </>,
+    '로고 이미지는 장식이고, 기관명은 화면 읽기 전용 글자로 제공합니다[5.1.1].',
+    '링크 · 전화번호에 키보드 포커스 표시가 있습니다[6.1.2].',
+    '화면에 보이는 순서와 읽는 순서(DOM)가 같습니다[7.3.1].',
+    <>
+        관련 사이트 셀렉트는 고르는 즉시 새 창이 열립니다.
+        <br />
+        확인 버튼이 필요하면 서비스에서 보완합니다[7.2.1].
+    </>,
+]
+
 const FooterGuidePage = () => (
     <GuidePageShell
-        title="푸터 (Footer)"
-        description="메인페이지와 서브페이지 하단에 사이트 정보를 보여 주는 공통 푸터입니다. 서브페이지는 SubPageLayout 이 함께 그립니다."
+        title="Footer"
+        description="서비스 화면용 Footer 와 메인 홈 전용 MainHomeFooter 두 가지입니다. 둘 다 레이아웃이 넣어 줍니다."
+        related={[
+            '/component-guide/header',
+            '/component-guide/sub-page-layout',
+            '/component-guide/main-page-layout',
+            '/component-guide/main-home',
+        ]}
     >
-        <BaseCard>
-            <section aria-labelledby="footer-variant" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="footer-variant" className="typo-h4-bold">
-                        기본 사용
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        <code className="text-foreground font-mono">variant</code>로 푸터가 놓이는 화면 유형을 고릅니다.
-                        색상은 페이지 테마를 따르므로 사용처에서 색상 클래스나{' '}
-                        <code className="text-foreground font-mono">dark:</code> 분기를 덧붙이지 않습니다.
-                    </p>
-                </div>
-                <Table
-                    caption="Footer variant 선택 기준"
-                    columns={VARIANT_COLUMNS}
-                    rows={VARIANTS.map((variant) => ({
-                        key: variant.name,
-                        cells: [<code key="name">{variant.name}</code>, variant.usage, variant.difference],
-                    }))}
-                    size="md"
-                />
-                <div className="border-subtle-3 divide-subtle-3 flex flex-col divide-y border-t">
-                    <div className="flex flex-col gap-4 py-8 last:pb-0">
-                        <h3 className="typo-title-m-bold text-foreground">서브페이지</h3>
-                        <CodeBlock code={USAGE_CODE} language="tsx" copyLabel="복사" />
-                    </div>
-                    <div className="flex flex-col gap-4 py-8 last:pb-0">
-                        <h3 className="typo-title-m-bold text-foreground">메인페이지</h3>
-                        <CodeBlock code={MAINPAGE_USAGE_CODE} language="tsx" copyLabel="복사" />
-                    </div>
-                </div>
-            </section>
-        </BaseCard>
+        <GuideSection
+            name="기본 사용"
+            description={
+                <>
+                    모든 서비스 화면이 같은 Footer 하나를 씁니다.
+                    <br />
+                    색은 테마를 따르므로 색 클래스나 <code>dark:</code> 를 붙이지 않습니다.
+                </>
+            }
+        >
+            <CodeBlock code={USAGE_CODE} language="tsx" copyLabel="복사" />
+            <Table caption="Footer 구성 요소" columns={PART_COLUMNS} rows={toRows(FOOTER_PARTS)} size="md" />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="footer-theme" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="footer-theme" className="typo-h4-bold">
-                        테마별 미리보기
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        <code className="text-foreground font-mono">mainpage</code>는 메인페이지 스킨에서,{' '}
-                        <code className="text-foreground font-mono">subpage</code>는 사용자가 고른 라이트 · 다크
-                        테마에서 씁니다.
-                    </p>
-                </div>
-                <div className="border-foreground-subtle/30 bg-pastel-neutral/40 rounded-sm border p-5">
-                    <p className="typo-body-l-regular text-label-foreground">
-                        아래 미리보기의 <code className="text-foreground font-mono">.mainpage</code> ·{' '}
-                        <code className="text-foreground font-mono">.light</code> ·{' '}
-                        <code className="text-foreground font-mono">.dark</code> 래퍼는 가이드 전용입니다. 실제
-                        화면에서는 래퍼를 넣지 않습니다.
-                    </p>
-                </div>
-                <div className="border-subtle-3 divide-subtle-3 flex flex-col divide-y border-t">
+        <GuideSection name="변형">
+            <GuideSubBlockGroup>
+                <GuideSubBlock
+                    title="테마"
+                    description={
+                        <>
+                            Footer 는 사용자가 고른 테마를 따릅니다(기본 다크).
+                            <br />
+                            미리보기를 감싼 <code>.light</code> · <code>.dark</code> 는 가이드 전용입니다.
+                        </>
+                    }
+                >
                     {THEMES.map((theme) => (
-                        <div key={theme.theme} className="flex flex-col gap-4 py-8 last:pb-0">
-                            <h3 className="typo-title-m-bold text-foreground">{theme.label}</h3>
+                        <div key={theme.label} className="flex flex-col gap-3">
+                            <h4 className="typo-body-l-bold text-foreground">{theme.label}</h4>
                             {/* 가이드에서만 테마 스코프를 고정한다. 실제 화면은 ThemeProvider의 현재 테마를 따른다. */}
                             <div className={theme.theme}>
-                                <FooterDemo variant={theme.variant} theme={theme.theme} />
+                                <FooterDemo theme={theme.theme} />
                             </div>
                         </div>
                     ))}
-                </div>
-            </section>
-        </BaseCard>
+                </GuideSubBlock>
+                <GuideSubBlock
+                    title="MainHomeFooter (메인 홈 전용)"
+                    description={
+                        <>
+                            메인 홈 맨 아래에만 씁니다. Footer 정보에 헤더 메뉴와 같은 사이트맵을 더합니다.
+                            <br />
+                            스타일은 <code>theme/main-home-footer.variants.ts</code> 에서 고칩니다.
+                        </>
+                    }
+                >
+                    <CodeBlock code={MAIN_FOOTER_CODE} language="tsx" copyLabel="복사" />
+                    {MAIN_FOOTER_PREVIEWS.map((preview) => (
+                        <div key={preview.key} className="flex flex-col gap-3">
+                            <div className="flex flex-col gap-1">
+                                <h4 className="typo-body-l-bold text-foreground">{preview.label}</h4>
+                                <p className="typo-body-l-regular text-label-foreground">{preview.desc}</p>
+                            </div>
+                            <div className={MAIN_FOOTER_PREVIEW_BOX_CLASS_NAME[preview.key]}>
+                                <GuideFramePreview
+                                    src={MAIN_FOOTER_PREVIEW_SRC}
+                                    canvasWidth={preview.width}
+                                    title={`메인 홈 푸터 미리보기 — ${preview.label}`}
+                                    measureSelector="footer"
+                                />
+                            </div>
+                        </div>
+                    ))}
+                    <Table
+                        caption="MainHomeFooter 구성 요소"
+                        columns={PART_COLUMNS}
+                        rows={toRows(MAIN_FOOTER_PARTS)}
+                        size="md"
+                    />
+                </GuideSubBlock>
+            </GuideSubBlockGroup>
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="footer-composition" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="footer-composition" className="typo-h4-bold">
-                        구성 요소
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        두 variant 의 내용은 같습니다. 메뉴 · 관련사이트 · 연락처는{' '}
-                        <code className="text-foreground font-mono">footer.tsx</code> 상단의{' '}
-                        <code className="text-foreground font-mono">createUtilityLinks</code> ·{' '}
-                        <code className="text-foreground font-mono">FAMILY_SITES</code> ·{' '}
-                        <code className="text-foreground font-mono">CONTACT</code>에서 고칩니다.
-                    </p>
-                </div>
-                <Table
-                    caption="Footer 구성 요소 목록"
-                    columns={COMPOSITION_COLUMNS}
-                    rows={COMPOSITION.map((item) => ({key: item.name, cells: [item.name, item.description]}))}
-                    size="md"
-                />
-            </section>
-        </BaseCard>
+        <GuideSection name="데이터 연결">
+            <GuideBulletList items={DATA_ITEMS} />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="footer-accessibility" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="footer-accessibility" className="typo-h4-bold">
-                        접근성
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        이름과 포커스 표시는 컴포넌트가 처리합니다.
-                    </p>
-                </div>
-                <ul className="typo-body-l-regular text-label-foreground flex list-disc flex-col gap-2 pl-5">
-                    <li>
-                        <code>footer</code>에는 &quot;사이트 정보&quot;, 유틸 메뉴 <code>nav</code>에는 &quot;푸터 유틸
-                        메뉴&quot;, 셀렉트에는 &quot;관련 사이트&quot;라는 이름이 있습니다[6.4.2][7.4.1].
-                    </li>
-                    <li>로고 이미지는 장식이고 기관명은 스크린리더 전용 텍스트로 제공됩니다[5.1.1].</li>
-                    <li>유틸 링크와 전화번호에 키보드 포커스 표시가 있습니다[6.1.2].</li>
-                    <li>
-                        로고·유틸 메뉴는 <code>xl</code>(1280) 이상에서만 한 줄로 서고 그 미만은 로고 아래에 쌓입니다.
-                        DOM 순서와 읽는 순서는 같습니다[7.3.1].
-                    </li>
-                    <li>
-                        관련 사이트는 셀렉트에서 고르는 즉시 새 창이 열립니다[7.2.1]. 별도 확인 버튼이 필요하면
-                        서비스에서 보완합니다.
-                    </li>
-                </ul>
-            </section>
-        </BaseCard>
+        <GuideSection name="컴포넌트 선택" description="데이터(연락처 · 정책 링크)는 같고, 쓰는 곳과 모양이 다릅니다.">
+            <Table caption="Footer 와 MainHomeFooter 비교" columns={OVERVIEW_COLUMNS} rows={OVERVIEW_ROWS} size="md" />
+            <GuideSubBlock
+                title="화면 폭별 안쪽 폭"
+                description={
+                    <>
+                        둘 다 같은 화면의 헤더와 좌우 끝선이 맞습니다(Footer = 헤더 <code>grid</code> · MainHomeFooter =
+                        헤더 <code>fluid</code>).
+                        <br />
+                        안쪽 폭 = min(화면 폭 − 좌우 여백 × 2, 최대 폭).
+                    </>
+                }
+            >
+                <Table caption="화면 폭별 안쪽 폭(px)" columns={CONTAINER_COLUMNS} rows={CONTAINER_ROWS} size="md" />
+            </GuideSubBlock>
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="footer-props" className="flex flex-col gap-6">
-                <h2 id="footer-props" className="typo-h4-bold">
-                    Props API
-                </h2>
-                <PropsTable items={PROPS_ITEMS} caption="Footer Props 목록" />
-            </section>
-        </BaseCard>
+        <GuideSection name="접근성" description="아래는 컴포넌트가 처리합니다. 사용처에서 추가할 것은 없습니다.">
+            <GuideBulletList items={A11Y_ITEMS} />
+        </GuideSection>
+
+        <GuideSection name="Props API">
+            <PropsTable items={PROPS_ITEMS} caption="Footer · MainHomeFooter Props 목록" />
+        </GuideSection>
     </GuidePageShell>
 )
 

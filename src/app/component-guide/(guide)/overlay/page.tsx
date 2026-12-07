@@ -1,10 +1,12 @@
 // [퍼블리싱 가이드 전용] 이 파일은 /component-guide 문서 화면이다. 서비스 화면과 무관하며 이식하지 않아도 된다.
 
 import type {Metadata} from 'next'
-import {BaseCard} from '@/components/composite/base-card'
 import CodeBlock from '@/components/custom/code-block'
 import CopyChip from '@/components/custom/copy-chip'
+import {GuideBulletList, GuideStepList} from '@/components/custom/guide-lists'
 import GuidePageShell from '@/components/custom/guide-page-shell'
+import GuideSection from '@/components/custom/guide-section'
+import {Table} from '@/components/custom/table'
 import tokens from '@tokens'
 
 export const metadata: Metadata = {title: '오버레이 (Overlay)'}
@@ -25,92 +27,140 @@ const rawVar = (ref: string): string => {
     return `--raw-${name}-a${step}`
 }
 
-const BASIC_CODE = `<div className="bg-overlay-lg fixed inset-0" />`
+const BASIC_CODE = `<div className="bg-overlay-xl fixed inset-0" />`
+
+// 단계별 쓰는 곳 — sm ~ lg 는 xl 보다 옅은 막이 필요할 때 고르는 단계라 정해진 사용처가 없다.
+const OVERLAY_USAGE: Record<keyof typeof tokens.overlay, string> = {
+    sm: 'xl 보다 옅은 막이 필요할 때',
+    md: 'xl 보다 옅은 막이 필요할 때',
+    lg: 'xl 보다 옅은 막이 필요할 때',
+    xl: 'Dialog · Sheet 의 막(theme 에 지정) · 홈 공지 팝업',
+}
+const OVERLAY_USAGE_BY_NAME = new Map<string, string>(Object.entries(OVERLAY_USAGE))
+
+// 메인 홈 전용 받침 — 화면 전체를 덮는 막이 아니라 영상 위 글자를 읽히게 하는 옅은 그라데이션이다(styles/main-home.css).
+const SCREEN_SCRIM_COLUMNS = [
+    {key: 'class', header: '이름', align: 'start', rowHeader: true},
+    {key: 'what', header: '무엇', align: 'start', wrap: true},
+] as const
+const SCREEN_SCRIM_ROWS = [
+    {
+        key: 'stage',
+        cells: [
+            <code key="c" className="text-foreground font-mono">
+                clip-main-stage-card ::after
+            </code>,
+            '히어로 영상 아래쪽 옅은 남색 어둠(높이 52% → 아래 끝 42%). 영상 위 흰 슬로건이 읽히게 깔고, 확대가 시작되면 사라집니다.',
+        ],
+    },
+]
+
+const RULE_ITEMS = [
+    <>
+        <code>bg-black/10</code> · <code>bg-[rgba(...)]</code> 같은 직접 투명도는 쓰지 않습니다.
+    </>,
+    <>
+        배경 전용이라 <code>text-overlay-*</code> · <code>border-overlay-*</code> 는 없습니다.
+    </>,
+    <>Dialog · Sheet 는 theme 에 막이 지정돼 있으므로 사용처에서 다시 깔지 않습니다.</>,
+    <>
+        <code>src/app/tokens.css</code> 는 생성 파일이라 직접 고치지 않습니다.
+    </>,
+] as const
+
+const CHANGE_STEPS = [
+    {
+        command: 'tokens.json',
+        description: (
+            <>
+                <code>overlay</code> 에 light · dark 투명도를 둘 다 적습니다.
+            </>
+        ),
+    },
+    {command: 'yarn tokens', description: <>bg-overlay-* 를 다시 만듭니다.</>},
+    {
+        command: 'yarn verify',
+        description: <>전체 검사를 통과시킵니다. 메인 홈 글자 받침은 styles/main-home.css 에서 따로 바꿉니다.</>,
+    },
+] as const
 
 const OverlayGuidePage = () => (
     <GuidePageShell
         title="오버레이 (Overlay)"
-        description="Dialog·Sheet 뒤의 콘텐츠를 분리하는 반투명 배경 토큰입니다."
+        description="Dialog · Sheet 뒤 화면을 가리는 반투명 막(bg-overlay-*)입니다."
+        related={['/component-guide/blur', '/component-guide/dialog']}
     >
-        <BaseCard>
-            <section aria-labelledby="overlay-basic" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="overlay-basic" className="typo-h4-bold">
-                        기본 사용
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        <code>bg-overlay-*</code> 는 배경색 전용 유틸리티입니다. 단계가 커질수록 불투명해지며 light 는
-                        검정, dark 는 흰색 alpha 로 자동 전환됩니다.
-                    </p>
-                </div>
-                <CodeBlock code={BASIC_CODE} language="tsx" copyLabel="복사" />
-            </section>
-        </BaseCard>
+        <GuideSection
+            name="적용 방식"
+            description={
+                <>
+                    <code>bg-overlay-*</code> 는 배경 전용 클래스입니다. 단계가 클수록 진합니다.
+                    <br />
+                    라이트는 검정 · 다크는 흰색 반투명으로 자동으로 바뀝니다.
+                </>
+            }
+        >
+            <CodeBlock code={BASIC_CODE} language="tsx" copyLabel="복사" />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="overlay-scale" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="overlay-scale" className="typo-h4-bold">
-                        오버레이 목록
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        <code>tokens.json</code> 의 <code>overlay</code> 값입니다. 체커보드 위에 겹쳐 투명도를 보여
-                        줍니다.
-                    </p>
-                </div>
-                <ul className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
-                    {Object.entries(tokens.overlay).map(([name, ref]) => (
-                        <li key={name} className="border-border overflow-hidden rounded-xl border">
-                            {/* 투명도를 보이려면 겹침이 필요해 데모에 한해 absolute 를 쓴다(ST-005 예외). */}
-                            <div
-                                className="relative aspect-video"
-                                style={{
-                                    background:
-                                        'repeating-conic-gradient(var(--raw-gray-300) 0% 25%, var(--raw-common-white) 0% 50%) 0 0 / 1.25rem 1.25rem',
-                                }}
-                            >
-                                <span
-                                    aria-hidden="true"
-                                    className={`absolute inset-0 ${OVERLAY_CLASS_BY_NAME.get(name) ?? ''}`}
-                                />
-                            </div>
-                            <div className="border-border flex flex-col gap-1 border-t px-4 py-3">
-                                <CopyChip value={OVERLAY_CLASS_BY_NAME.get(name) ?? ''} />
-                                <span className="typo-body-l-regular text-foreground-subtle font-mono">
-                                    light {rawVar(ref.light)}
-                                </span>
-                                <span className="typo-body-l-regular text-foreground-subtle font-mono">
-                                    dark {rawVar(ref.dark)}
-                                </span>
-                            </div>
-                        </li>
-                    ))}
-                </ul>
-            </section>
-        </BaseCard>
+        <GuideSection
+            name="단계 (서비스 화면 공용)"
+            description={
+                <>
+                    <code>tokens.json</code> 의 <code>overlay</code> 값입니다. 체커보드 위에 겹쳐 투명도를 보입니다.
+                </>
+            }
+        >
+            <ul className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+                {Object.entries(tokens.overlay).map(([name, ref]) => (
+                    <li key={name} className="border-border overflow-hidden rounded-xl border">
+                        {/* 투명도를 보이려면 겹침이 필요해 데모에 한해 absolute 를 쓴다(ST-005 예외). */}
+                        <div
+                            className="relative aspect-video"
+                            style={{
+                                background:
+                                    'repeating-conic-gradient(var(--raw-gray-300) 0% 25%, var(--raw-common-white) 0% 50%) 0 0 / 1.25rem 1.25rem',
+                            }}
+                        >
+                            <span
+                                aria-hidden="true"
+                                className={`absolute inset-0 ${OVERLAY_CLASS_BY_NAME.get(name) ?? ''}`}
+                            />
+                        </div>
+                        <div className="border-border flex flex-col gap-1 border-t px-4 py-3">
+                            <CopyChip value={OVERLAY_CLASS_BY_NAME.get(name) ?? ''} />
+                            <span className="typo-body-l-regular text-label-foreground">
+                                {OVERLAY_USAGE_BY_NAME.get(name)}
+                            </span>
+                            <span className="typo-body-m-regular text-foreground-subtle font-mono break-all">
+                                light {rawVar(ref.light)} · dark {rawVar(ref.dark)}
+                            </span>
+                        </div>
+                    </li>
+                ))}
+            </ul>
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="overlay-rules" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="overlay-rules" className="typo-h4-bold">
-                        사용 규칙
-                    </h2>
-                </div>
-                <ul className="typo-body-l-regular text-label-foreground flex list-disc flex-col gap-2 pl-5">
-                    <li>
-                        <code>bg-black/10</code>·<code>bg-[rgba(...)]</code> 같은 직접 투명도는 쓰지 않습니다. 단계는{' '}
-                        <code>tokens.json</code> 의 <code>overlay</code> 를 수정하고 <code>yarn tokens</code> 를 실행해
-                        바꿉니다.
-                    </li>
-                    <li>
-                        배경 전용이라 <code>text-overlay-*</code>·<code>border-overlay-*</code> 는 없습니다.
-                    </li>
-                    <li>
-                        Dialog·Sheet 는 이미 theme 스타일에 오버레이가 지정돼 있으므로 사용처에서 다시 깔지 않습니다.
-                    </li>
-                </ul>
-            </section>
-        </BaseCard>
+        <GuideSection
+            name="전용 값"
+            description={
+                <>
+                    화면을 가리는 막이 아니라, 메인 홈 영상 위 흰 글자를 읽히게 하는 옅은 그라데이션입니다.
+                    <br />
+                    값은 <code>styles/main-home.css</code> 에서 바꿉니다.
+                </>
+            }
+        >
+            <Table size="md" caption="메인 홈 글자 받침" columns={SCREEN_SCRIM_COLUMNS} rows={SCREEN_SCRIM_ROWS} />
+        </GuideSection>
+
+        <GuideSection name="사용 규칙">
+            <GuideBulletList items={RULE_ITEMS} />
+        </GuideSection>
+
+        <GuideSection name="바꾸는 법">
+            <GuideStepList steps={CHANGE_STEPS} />
+        </GuideSection>
     </GuidePageShell>
 )
 

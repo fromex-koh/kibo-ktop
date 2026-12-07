@@ -38,13 +38,13 @@ import {
 } from '@/constants/evaluation-result'
 import {useIsMobile} from '@/hooks/use-mobile'
 
-// 기관 평가결과 조회 목록 — Figma "마이페이지_평가결과 조회 (KTRS-FM, 투자모형)"·"(Tech-Index, 창업용 Tech-Index)".
+// 기관 평가결과 조회 목록 — 화면 "마이페이지_평가결과 조회 (KTRS-FM, 투자모형)"·"(Tech-Index, 창업용 Tech-Index)".
 // 모형 탭(1depth) · 평가 방식(2depth) · 조회 필터 · 건수 · 결과 카드 · 페이지 이동이 한 덩어리로 움직인다.
 // 고른 값들을 들고 있어야 해서 client 로 두고, 화면(page.tsx)은 서버 컴포넌트로 유지한다.
 //
 // 데이터는 받아서 그리기만 한다 — 목업과 조회 API 의 교체 지점은 content/service/org-evaluation-history.ts 다.
 
-// 개별평가 결과 한 건 — 모형명·결과값 / 평가일·기업명·사업자번호·조회 기관 / 결과를 여는 버튼(시안).
+// 개별평가 결과 한 건 — 모형명·결과값 / 평가일·기업명·사업자번호·조회 기관 / 결과를 여는 버튼.
 // 버튼 수는 모형마다 다르다 — KTRS-FM 은 [보증추천](입력을 마쳤으면 [보증이력])까지 셋이고,
 // 나머지 모형은 결과 둘이다. 결과 버튼은 보조 · 왼쪽, 보증 버튼은 주요 · 오른쪽이다.
 const IndividualEvaluationCard = ({
@@ -57,7 +57,7 @@ const IndividualEvaluationCard = ({
     item: OrgIndividualEvaluationItem
     modelLabel: string
     unit: string
-    /** 이 건의 보증추천 입력이 끝났는지 — 끝났으면 [보증추천] 이 [보증이력] 이 된다(시안 주석). */
+    /** 이 건의 보증추천 입력이 끝났는지 — 끝났으면 [보증추천] 이 [보증이력] 이 된다. */
     isGuaranteeRecommended: boolean
     onGuaranteeCompleted: () => void
 }) => (
@@ -94,7 +94,7 @@ const IndividualEvaluationCard = ({
     </BaseCard>
 )
 
-// 일괄평가·대량정보조회 신청 한 건 — 진행 상태 배지 / 모형명·기업 수 / 신청 정보 / 상태가 정하는 버튼(시안).
+// 일괄평가·대량정보조회 신청 한 건 — 진행 상태 배지 / 모형명·기업 수 / 신청 정보 / 상태가 정하는 버튼.
 // 처리일은 승인·반려된 뒤에 생기므로 승인대기중 카드에는 그 칸이 없다.
 const EvaluationRequestCard = ({item, modelLabel}: {item: OrgEvaluationRequestItem; modelLabel: string}) => {
     const status = ORG_EVALUATION_REQUEST_STATUS[item.status]
@@ -169,7 +169,7 @@ const OrgEvaluationHistoryList = ({items, modelTabs, defaultPeriod, pageSize = 1
     const [model, setModel] = useState<string>(modelTabs[0].value)
     const [evaluationType, setEvaluationType] = useState<string>(ORG_EVALUATION_TYPES[0].value)
     const [page, setPage] = useState(1)
-    // 보증추천을 마친 건 — 그 카드의 버튼이 [보증이력] 으로 바뀐다(시안 주석).
+    // 보증추천을 마친 건 — 그 카드의 버튼이 [보증이력] 으로 바뀐다.
     // [프론트엔드 연동] 연동 후에는 조회 응답이 알려 주므로 이 상태 없이 item 의 값으로 판단하면 된다.
     const [recommendedIds, setRecommendedIds] = useState<readonly string[]>([])
     const typeLabelId = useId()
@@ -230,9 +230,9 @@ const OrgEvaluationHistoryList = ({items, modelTabs, defaultPeriod, pageSize = 1
     }
 
     return (
-        // 세로 간격은 시안 기준이다 — 탭·조회 카드·리스트 사이가 40.
+        // 세로 간격 — 탭·조회 카드·리스트 사이가 40.
         <Tabs value={model} onValueChange={handleModelChange} className="gap-10">
-            {/* 모형(1depth)과 평가 방식(2depth) 사이는 32(시안). */}
+            {/* 모형(1depth)과 평가 방식(2depth) 사이는 32. */}
             <div className="flex flex-col gap-8">
                 {/* 고른 모형으로 아래 목록 하나를 바꾼다 — 패널은 하나라 지금 고른 값의 TabsContent 만 둔다. */}
                 <TabsScrollArea variant="underline" aria-label="평가 모형">
@@ -243,7 +243,7 @@ const OrgEvaluationHistoryList = ({items, modelTabs, defaultPeriod, pageSize = 1
                     ))}
                 </TabsScrollArea>
 
-                {/* 2depth 는 이 모형에 평가 방식이 여럿일 때만 나온다(시안 "2depth 미노출"). */}
+                {/* 2depth 는 이 모형에 평가 방식이 여럿일 때만 나온다. */}
                 {hasEvaluationTypes ? (
                     <>
                         <span id={typeLabelId} className="sr-only">
@@ -258,7 +258,7 @@ const OrgEvaluationHistoryList = ({items, modelTabs, defaultPeriod, pageSize = 1
                             onValueChange={handleEvaluationTypeChange}
                             aria-labelledby={typeLabelId}
                             // 기간 칩과 달리 글자 수가 제각각이라(개별평가·대량정보조회) 폭을 글자에 맡기고
-                            // 좌우 여백만 24 로 준다(시안 104·104·131). 좁은 화면에서는 한 줄을 고르게 나눈다.
+                            // 좌우 여백만 24 로 준다. 좁은 화면에서는 한 줄을 고르게 나눈다.
                             className="*:w-auto *:px-6 max-sm:w-full max-sm:*:flex-1 max-sm:*:px-0"
                         >
                             {ORG_EVALUATION_TYPES.map((option) => (
@@ -274,7 +274,7 @@ const OrgEvaluationHistoryList = ({items, modelTabs, defaultPeriod, pageSize = 1
             {/* 조회 필터 — 공통 SearchFilterForm 을 쓴다.
                 layout="stack" : 사이드바 옆 폭(792)이라 라벨을 위에 둔다.
                 surface="card" : 아래 결과 카드와 같은 흰 면이다.
-                시안에는 라벨이 보이지 않아 감추되(labelHidden) 스크린리더에는 남긴다. */}
+                라벨은 화면에서 감추고(labelHidden) 스크린리더에는 남긴다. */}
             <SearchFilterForm
                 aria-label="평가결과 조회 필터"
                 layout="stack"
@@ -306,13 +306,13 @@ const OrgEvaluationHistoryList = ({items, modelTabs, defaultPeriod, pageSize = 1
             </SearchFilterForm>
 
             <TabsContent value={model} className="flex flex-col gap-10">
-                {/* 건수와 목록은 한 덩어리로 붙고(16), 페이지 이동만 멀리 떨어진다(40) — 시안. */}
+                {/* 건수와 목록은 한 덩어리로 붙고(16), 페이지 이동만 멀리 떨어진다(40). */}
                 {/* 화면 위에 붙어 있는 것들의 높이만큼 자리를 비워 둔다 — 페이지를 넘겨 이 자리로 굴러올 때
                     목록 머리가 그 아래에 가려지지 않는다. 붙어 있는 높이는 폭마다 다르다(K-BIGx 보고서 이력 목록과 같은 값).
-                      · md 미만 — 헤더(56) 아래에 마이페이지 메뉴 드롭다운 줄(152)까지 붙어 208 → 224(scroll-mt-56)
-                      · md~xl — 드롭다운 줄은 붙지 않고 헤더(100)만 → 112(scroll-mt-28)
-                      · xl 이상 — 헤더(112) → 128(scroll-mt-32) */}
-                <div ref={listRef} className="flex scroll-mt-56 flex-col gap-4 md:scroll-mt-28 xl:scroll-mt-32">
+                      · 헤더 높이는 문서의 scroll-padding 이 비운다(globals.css).
+                      · md 미만 — 헤더 아래에 마이페이지 메뉴 드롭다운 줄(152)까지 붙어 152 + 16 → scroll-mt-42
+                      · md 이상 — 드롭다운 줄은 붙지 않아 여유 16 → scroll-mt-4 */}
+                <div ref={listRef} className="flex scroll-mt-42 flex-col gap-4 md:scroll-mt-4">
                     {/* 건수만 굵고 브랜드 색이다 — 몇 건인지가 이 줄에서 읽을 값이다. */}
                     <p className="typo-body-xl-regular text-foreground">
                         총 <span className="typo-body-xl-bold text-primary-strong">{filteredItems.length}</span>건
@@ -337,7 +337,7 @@ const OrgEvaluationHistoryList = ({items, modelTabs, defaultPeriod, pageSize = 1
                             ))}
                         </ul>
                     ) : (
-                        // 빈 상태는 결과 카드와 같은 흰 면·모서리로 그 자리를 대신한다(시안 "내역없음").
+                        // 빈 상태는 결과 카드와 같은 흰 면·모서리로 그 자리를 대신한다.
                         <EmptyState title="검색내역이 없습니다." className="bg-card min-h-52 rounded-lg" />
                     )}
                 </div>

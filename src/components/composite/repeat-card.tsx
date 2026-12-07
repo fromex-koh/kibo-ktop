@@ -122,7 +122,7 @@ const RepeatCard = ({
                             className={cn('size-icon-sm', repeatCardToggleClosedOnlyClassName)}
                         />
                         {/* 여러 칸이 같은 "접기/열기" 문구를 쓰므로 어느 묶음인지 이름에 붙인다[6.4.3]. */}
-                        <span className="sr-only">{title}</span>
+                        <span className="sr-only">{` ${title}`}</span>
                     </CollapsibleTrigger>
                     <Button
                         type="button"

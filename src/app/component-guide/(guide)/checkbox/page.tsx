@@ -4,9 +4,11 @@ import type {ReactNode} from 'react'
 import type {Metadata} from 'next'
 import Link from 'next/link'
 import {cn} from '@/lib/utils'
-import {BaseCard} from '@/components/composite/base-card'
 import CodeBlock from '@/components/custom/code-block'
+import {GuideBulletList} from '@/components/custom/guide-lists'
 import GuidePageShell from '@/components/custom/guide-page-shell'
+import GuideSection from '@/components/custom/guide-section'
+import GuideSubBlock, {GuideSubBlockGroup} from '@/components/custom/guide-sub-block'
 import PropsTable from '@/components/custom/props-table'
 import {Table} from '@/components/custom/table'
 import {FIELD_FOCUS_RING} from '@/constants/form'
@@ -15,7 +17,7 @@ import {Field, FieldContent, FieldDescription, FieldLabel} from '@/components/ui
 import CheckboxFormDemo from './checkbox-form-demo'
 import CheckboxIndeterminateDemo from './checkbox-indeterminate-demo'
 
-export const metadata: Metadata = {title: '체크박스 (Checkbox)'}
+export const metadata: Metadata = {title: 'Checkbox'}
 
 const USAGE_CODE = `import {cn} from '@/lib/utils'
 import {Checkbox} from '@/components/ui/checkbox'
@@ -139,6 +141,16 @@ const CHOICE_ROWS = [
         ],
     },
     {
+        key: 'switch',
+        cells: [
+            '설정을 즉시 켜고 끔',
+            <Link key="component" href="/component-guide/switch" className={LINK_CLASS}>
+                Switch
+            </Link>,
+            '저장 버튼 없이 바로 적용되는 설정에 씁니다.',
+        ],
+    },
+    {
         key: 'consent-list',
         cells: [
             '약관 · 동의 항목을 묶어 받음',
@@ -165,7 +177,7 @@ const PROPS_ITEMS = [
         'undefined',
         '(checked: boolean | "indeterminate") => void',
     ],
-    ['Checkbox', 'defaultChecked', '비제어 초기 상태입니다.', 'false', 'boolean | "indeterminate"'],
+    ['Checkbox', 'defaultChecked', '비제어 초기 상태입니다.', 'undefined (미선택)', 'boolean | "indeterminate"'],
     [
         'Checkbox',
         'name / value',
@@ -182,158 +194,168 @@ const PROPS_ITEMS = [
         'undefined',
         'HTML attributes',
     ],
-    ['Checkbox', 'className', '체크박스에 덧붙일 클래스입니다.', 'undefined', 'string'],
+    [
+        'Checkbox',
+        'className',
+        '체크박스 상자에 덧붙일 클래스입니다. 공통 스타일은 theme/checkbox.variants.ts 에서 바꿉니다.',
+        'undefined',
+        'string',
+    ],
 ] as const
 
+const A11Y_ITEMS = [
+    <>
+        모든 Checkbox 에 <code>FieldLabel htmlFor</code> 를 연결합니다[7.4.1].
+        <br />
+        라벨을 눌러도 토글됩니다.
+    </>,
+    <>
+        오류는 <code>aria-invalid</code> + <code>aria-describedby</code> + <code>FieldError</code> 로 알립니다[7.4.2].
+        <br />
+        필수 표시 <code>*</code> 에는 <code>sr-only</code> &quot;(필수)&quot; 를 함께 둡니다[5.3.1].
+    </>,
+    <>
+        <kbd>Tab</kbd> 으로 이동하고 <kbd>Space</kbd> 로 토글합니다[6.1.1].
+    </>,
+    <>
+        포커스는 외곽선으로 표시됩니다[6.1.2].
+        <br />
+        <code>Field</code> 에 <code>FIELD_FOCUS_RING</code> 을 주면 외곽선이 라벨까지 감쌉니다.
+    </>,
+    <>
+        상자 둘레 12px 까지 눌리는 영역입니다[6.1.3].
+        <br />
+        세로로 쌓을 때는 <code>FieldGroup</code> 간격을 그대로 써서 인접 항목과 겹치지 않게 합니다.
+    </>,
+]
+
 const CheckboxGuidePage = () => (
-    <GuidePageShell title="체크박스 (Checkbox)" description="여러 개를 고르거나 동의 여부를 받는 입력입니다.">
-        <BaseCard>
-            <section aria-labelledby="checkbox-usage" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="checkbox-usage" className="typo-h4-bold">
-                        기본 사용
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        <code>FieldLabel</code> 의 <code>htmlFor</code> 와 <code>Checkbox</code> 의 <code>id</code> 를
-                        연결합니다. <code>Field</code> 에 <code>FIELD_FOCUS_RING</code> 을 주면 포커스 표시가 라벨까지
-                        감쌉니다. 크기는 24px 고정이라 size prop 이 없습니다.
-                    </p>
-                </div>
-                <Field orientation="horizontal" className={cn('w-fit', FIELD_FOCUS_RING)}>
-                    <Checkbox id="checkbox-terms" defaultChecked />
-                    <FieldLabel htmlFor="checkbox-terms">이용약관에 동의합니다</FieldLabel>
-                </Field>
-                <CodeBlock code={USAGE_CODE} language="tsx" copyLabel="복사" />
-            </section>
-        </BaseCard>
+    <GuidePageShell
+        title="Checkbox"
+        description="여러 개를 고르거나 동의 여부를 받는 입력입니다."
+        related={[
+            '/component-guide/radio',
+            '/component-guide/switch',
+            '/component-guide/consent-list',
+            '/component-guide/form-fields',
+        ]}
+    >
+        <GuideSection
+            name="기본 사용"
+            description={
+                <>
+                    <code>FieldLabel</code> 의 <code>htmlFor</code> 와 <code>Checkbox</code> 의 <code>id</code> 를
+                    연결합니다.
+                    <br />
+                    크기는 24px(<code>size-6</code>) 하나뿐이라 <code>size</code> prop 이 없습니다.
+                </>
+            }
+        >
+            <Field orientation="horizontal" className={cn('w-fit', FIELD_FOCUS_RING)}>
+                <Checkbox id="checkbox-terms" defaultChecked />
+                <FieldLabel htmlFor="checkbox-terms">이용약관에 동의합니다</FieldLabel>
+            </Field>
+            <CodeBlock code={USAGE_CODE} language="tsx" copyLabel="복사" />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="checkbox-variants" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="checkbox-variants" className="typo-h4-bold">
-                        상태와 조합
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        상태는 미선택 · 선택 · 부분 선택 세 가지이고, 각 상태에 <code>disabled</code> 를 더하면 비활성이
-                        됩니다. 제어(<code>checked</code>)와 비제어(<code>defaultChecked</code>) 모두 지원합니다.
-                    </p>
-                </div>
-                <div className="border-subtle-3 divide-subtle-3 flex flex-col divide-y border-t">
-                    <div className="flex flex-col gap-4 py-8 last:pb-0">
-                        <h3 className="typo-title-m-bold text-foreground">상태</h3>
-                        <Table caption="Checkbox 상태 지정 방법" columns={STATE_COLUMNS} rows={STATE_ROWS} size="md" />
+        <GuideSection
+            name="상태"
+            description={
+                <>
+                    미선택 · 선택 · 부분 선택 세 가지입니다.
+                    <br />각 상태에 <code>disabled</code> 를 더하면 비활성입니다. 제어(<code>checked</code>) · 비제어(
+                    <code>defaultChecked</code>) 모두 지원합니다.
+                </>
+            }
+        >
+            <Table caption="Checkbox 상태 지정 방법" columns={STATE_COLUMNS} rows={STATE_ROWS} size="md" />
+        </GuideSection>
+
+        <GuideSection name="조합 예시">
+            <GuideSubBlockGroup>
+                <GuideSubBlock
+                    title="라벨과 설명"
+                    description={
+                        <>
+                            <code>FieldContent</code> 안에 <code>FieldLabel</code> · <code>FieldDescription</code> 을
+                            둡니다.
+                            <br />
+                            설명은 <code>aria-describedby</code> 로 연결합니다.
+                        </>
+                    }
+                >
+                    <Field orientation="horizontal" className={cn('w-fit max-w-90', FIELD_FOCUS_RING)}>
+                        <Checkbox id="checkbox-notice" aria-describedby="checkbox-notice-description" />
+                        <FieldContent>
+                            <FieldLabel htmlFor="checkbox-notice" className="text-foreground font-bold">
+                                알림 수신
+                            </FieldLabel>
+                            <FieldDescription id="checkbox-notice-description">
+                                서비스 소식을 이메일로 받습니다.
+                            </FieldDescription>
+                        </FieldContent>
+                    </Field>
+                    <CodeBlock code={DESCRIPTION_CODE} language="tsx" copyLabel="복사" />
+                </GuideSubBlock>
+
+                <GuideSubBlock
+                    title="전체 선택"
+                    description={
+                        <>
+                            하위 항목이 일부만 선택되면 요약 Checkbox 를 <code>indeterminate</code> 로 둡니다.
+                            <br />
+                            요약 Checkbox 에는 <code>name</code> 을 주지 않아 하위 값만 제출됩니다.
+                        </>
+                    }
+                >
+                    <div className="border-foreground-subtle/30 bg-pastel-neutral/40 rounded-sm border p-5">
+                        <CheckboxIndeterminateDemo />
                     </div>
+                </GuideSubBlock>
+            </GuideSubBlockGroup>
+        </GuideSection>
 
-                    <div className="flex flex-col gap-4 py-8 last:pb-0">
-                        <h3 className="typo-title-m-bold text-foreground">라벨과 설명</h3>
-                        <p className="typo-body-l-regular text-label-foreground">
-                            설명이 있으면 <code>FieldContent</code> 안에 <code>FieldLabel</code> ·{' '}
-                            <code>FieldDescription</code> 을 두고 <code>aria-describedby</code> 로 연결합니다.
-                        </p>
-                        <Field orientation="horizontal" className={cn('w-fit max-w-90', FIELD_FOCUS_RING)}>
-                            <Checkbox id="checkbox-notice" aria-describedby="checkbox-notice-description" />
-                            <FieldContent>
-                                <FieldLabel htmlFor="checkbox-notice" className="text-foreground font-bold">
-                                    알림 수신
-                                </FieldLabel>
-                                <FieldDescription id="checkbox-notice-description">
-                                    서비스 소식을 이메일로 받습니다.
-                                </FieldDescription>
-                            </FieldContent>
-                        </Field>
-                        <CodeBlock code={DESCRIPTION_CODE} language="tsx" copyLabel="복사" />
-                    </div>
+        <GuideSection
+            name="데이터 연결"
+            description={
+                <>
+                    체크된 항목의 <code>name</code> · <code>value</code> 만 제출됩니다. 같은 <code>name</code> 의 여러
+                    값은 <code>FormData.getAll()</code> 로 읽습니다.
+                    <br />
+                    필수 동의 오류는 <code>Field</code> 의 <code>data-invalid</code> · <code>aria-invalid</code> ·{' '}
+                    <code>FieldError</code> 로 알리고, 첫 오류 항목으로 포커스를 옮깁니다.
+                </>
+            }
+        >
+            <CheckboxFormDemo />
+            <CodeBlock code={FORM_CODE} language="tsx" copyLabel="복사" />
+        </GuideSection>
 
-                    <div className="flex flex-col gap-4 py-8 last:pb-0">
-                        <h3 className="typo-title-m-bold text-foreground">전체 선택</h3>
-                        <p className="typo-body-l-regular text-label-foreground">
-                            하위 항목이 일부만 선택되면 요약 Checkbox 를 <code>indeterminate</code> 로 둡니다. 요약
-                            Checkbox 에는 <code>name</code> 을 주지 않아 제출에는 하위 값만 포함됩니다.
-                        </p>
-                        <div className="border-foreground-subtle/30 bg-pastel-neutral/40 rounded-sm border p-5">
-                            <CheckboxIndeterminateDemo />
-                        </div>
-                    </div>
+        <GuideSection name="컴포넌트 선택" description="하나만 고르는지, 여러 개를 고르는지, 동의 묶음인지로 나눕니다.">
+            <Table
+                caption="Checkbox · Radio · Switch · ConsentList 사용 기준"
+                columns={CHOICE_COLUMNS}
+                rows={CHOICE_ROWS}
+                size="md"
+            />
+        </GuideSection>
 
-                    <div className="flex flex-col gap-4 py-8 last:pb-0">
-                        <h3 className="typo-title-m-bold text-foreground">폼 제출과 오류</h3>
-                        <p className="typo-body-l-regular text-label-foreground">
-                            체크된 항목의 <code>name</code> · <code>value</code> 만 제출됩니다. 같은 <code>name</code>{' '}
-                            의 여러 값은 <code>FormData.getAll()</code> 로 읽습니다. 필수 동의 오류는 <code>Field</code>{' '}
-                            의 <code>data-invalid</code>, <code>aria-invalid</code>, <code>FieldError</code> 로 알리고
-                            첫 오류 항목으로 포커스를 옮깁니다.
-                        </p>
-                        <CheckboxFormDemo />
-                        <CodeBlock code={FORM_CODE} language="tsx" copyLabel="복사" />
-                    </div>
-                </div>
-            </section>
-        </BaseCard>
+        <GuideSection
+            name="접근성"
+            description={
+                <>
+                    체크박스 역할과 상태(<code>aria-checked</code>)는 Radix 가 처리합니다.
+                    <br />
+                    사용처는 라벨과 오류 연결을 맡습니다.
+                </>
+            }
+        >
+            <GuideBulletList items={A11Y_ITEMS} />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="checkbox-choice" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="checkbox-choice" className="typo-h4-bold">
-                        컴포넌트 선택
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        하나만 고르는지, 여러 개를 고르는지, 동의 묶음인지로 구분합니다.
-                    </p>
-                </div>
-                <Table
-                    caption="Checkbox · Radio · ConsentList 사용 기준"
-                    columns={CHOICE_COLUMNS}
-                    rows={CHOICE_ROWS}
-                    size="md"
-                />
-            </section>
-        </BaseCard>
-
-        <BaseCard>
-            <section aria-labelledby="checkbox-a11y" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="checkbox-a11y" className="typo-h4-bold">
-                        접근성
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        체크박스 역할과 상태(<code>aria-checked</code>)는 Radix 가 처리합니다. 사용처는 라벨과 오류
-                        연결을 책임집니다.
-                    </p>
-                </div>
-                <ul className="typo-body-l-regular text-label-foreground flex list-disc flex-col gap-2 pl-5">
-                    <li>
-                        모든 Checkbox 에 <code>FieldLabel htmlFor</code> 를 연결합니다[7.4.1]. 라벨 클릭으로도
-                        토글됩니다.
-                    </li>
-                    <li>
-                        오류는 <code>aria-invalid</code> + <code>aria-describedby</code> + <code>FieldError</code> 로
-                        알립니다[7.4.2]. 필수 표시 <code>*</code> 는 <code>sr-only</code> &quot;(필수)&quot; 를 함께
-                        둡니다[5.3.1].
-                    </li>
-                    <li>
-                        <kbd>Tab</kbd> 으로 이동하고 <kbd>Space</kbd> 로 토글합니다[6.1.1].
-                    </li>
-                    <li>
-                        포커스는 외곽선으로 표시되고 horizontal <code>Field</code> 에서는 라벨까지 감쌉니다[6.1.2].
-                    </li>
-                    <li>체크박스 주변에 눌리는 영역을 넓혀 두어 인접 항목과 겹치지 않게 간격을 둡니다[6.1.3].</li>
-                </ul>
-            </section>
-        </BaseCard>
-
-        <BaseCard>
-            <section aria-labelledby="checkbox-api" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="checkbox-api" className="typo-h4-bold">
-                        Props API
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        그 외 속성은 Radix Checkbox 와 같습니다.
-                    </p>
-                </div>
-                <PropsTable items={PROPS_ITEMS} caption="Checkbox Props 목록" />
-            </section>
-        </BaseCard>
+        <GuideSection name="Props API" description="그 밖의 속성은 Radix Checkbox 와 같습니다.">
+            <PropsTable items={PROPS_ITEMS} caption="Checkbox Props 목록" />
+        </GuideSection>
     </GuidePageShell>
 )
 

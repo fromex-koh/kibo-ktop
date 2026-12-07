@@ -1,4 +1,8 @@
 import Link from 'next/link'
+import {NO_INDEX_METADATA} from '@/constants/site'
+
+// 임시 시작 화면이라 검색 수집을 거부한다. 서비스 메인 화면으로 바꿀 때 이 metadata 도 함께 지운다.
+export const metadata = NO_INDEX_METADATA
 
 const Home = () => (
     <main className="bg-background text-foreground flex min-h-screen items-center justify-center px-6 py-16">

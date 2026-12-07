@@ -1,20 +1,19 @@
 // [퍼블리싱 가이드 전용] 이 파일은 /component-guide 문서 화면이다. 서비스 화면과 무관하며 이식하지 않아도 된다.
 import type {Metadata} from 'next'
 import Link from 'next/link'
-import {BaseCard} from '@/components/composite/base-card'
 import {ButterflyBarChartSkeleton} from '@/components/composite/butterfly-bar-chart-skeleton'
 import CodeBlock from '@/components/custom/code-block'
+import {GuideBulletList} from '@/components/custom/guide-lists'
 import GuidePageShell from '@/components/custom/guide-page-shell'
+import GuideSection from '@/components/custom/guide-section'
+import GuideSubBlock, {GuideSubBlockGroup} from '@/components/custom/guide-sub-block'
 import {ButterflyBarChart, type ButterflyBarItem, type ButterflyBarSide} from '@/components/custom/butterfly-bar-chart'
 import PropsTable from '@/components/custom/props-table'
 import {Table} from '@/components/custom/table'
 
-export const metadata: Metadata = {title: '나비 막대 (ButterflyBarChart)'}
+export const metadata: Metadata = {title: 'ButterflyBarChart'}
 
 const LINK_CLASS = 'text-primary-strong underline underline-offset-4'
-const SECTION_HEAD = 'flex flex-col gap-2'
-const BLOCKS = 'border-subtle-3 divide-subtle-3 flex flex-col divide-y border-t'
-const BLOCK = 'flex flex-col gap-4 py-8 last:pb-0'
 
 const COMPANY_SIDE: ButterflyBarSide = {title: '기업수(개)', color: 'var(--ds-report-series-3)'}
 const PATENT_SIDE: ButterflyBarSide = {title: '특허수(건)', color: 'var(--ds-report-series-2)'}
@@ -81,11 +80,12 @@ const USAGE_CODE = `import {ButterflyBarChart} from '@/components/custom/butterf
 />`
 
 const DATA_CODE = `// 값은 원래 개수를 넘긴다. 막대 길이와 줄임 표기('1.2만')는 컴포넌트가 계산한다.
+// 값이 없으면 NaN — 막대 없이 '-' 를 적는다(0 은 0 으로 적힌다).
 const data = salesScales.map((scale) => ({
   id: scale.code,
   label: scale.name,
-  left: scale.companyCount ?? 0,
-  right: scale.patentCount ?? 0,
+  left: scale.companyCount ?? Number.NaN,
+  right: scale.patentCount ?? Number.NaN,
 }))`
 
 const CHOICE_COLUMNS = [
@@ -140,12 +140,12 @@ const PROPS_ITEMS = [
         'ButterflyBarChart',
         'data',
         '항목 목록입니다. 항목마다 고유한 id · 이름 · 왼쪽 값 · 오른쪽 값이 필요합니다.',
-        '-',
+        '필수',
         'ButterflyBarItem[]',
     ],
-    ['ButterflyBarChart', 'left', '왼쪽으로 자라는 값의 제목 · 막대 색입니다.', '-', 'ButterflyBarSide'],
-    ['ButterflyBarChart', 'right', '오른쪽으로 자라는 값의 제목 · 막대 색입니다.', '-', 'ButterflyBarSide'],
-    ['ButterflyBarChart', 'ariaLabel', '차트 이름입니다. 숨김 표의 캡션으로 쓰입니다.', '-', 'string'],
+    ['ButterflyBarChart', 'left', '왼쪽으로 자라는 값의 제목 · 막대 색입니다.', '필수', 'ButterflyBarSide'],
+    ['ButterflyBarChart', 'right', '오른쪽으로 자라는 값의 제목 · 막대 색입니다.', '필수', 'ButterflyBarSide'],
+    ['ButterflyBarChart', 'ariaLabel', '차트 이름입니다. 숨김 표의 캡션으로 쓰입니다.', '필수', 'string'],
     ['ButterflyBarChart', 'categoryTitle', '숨김 표 머리의 항목 칸 이름입니다.', "'항목'", 'string'],
     [
         'ButterflyBarChart',
@@ -154,25 +154,31 @@ const PROPS_ITEMS = [
         '0',
         'number',
     ],
-    ['ButterflyBarChart', 'className', '바깥 div 에 덧붙일 클래스입니다. 그 밖의 div 속성도 받습니다.', '-', 'string'],
-    ['ButterflyBarSide', 'title', '머리 줄에 쓰는 제목입니다.', '-', 'string'],
+    [
+        'ButterflyBarChart',
+        'className',
+        '바깥 div 에 덧붙일 클래스입니다. 그 밖의 div 속성도 받습니다.',
+        'undefined',
+        'string',
+    ],
+    ['ButterflyBarSide', 'title', '머리 줄에 쓰는 제목입니다.', '필수', 'string'],
     [
         'ButterflyBarSide',
         'color',
-        '막대 색입니다. K-BIGx 보고서는 var(--ds-report-series-N), 그 밖은 var(--ds-<색>-<단계>)를 씁니다. 다크에서는 밝은 단계로 바뀝니다.',
-        '-',
+        '막대 색입니다. K-BIGx 보고서는 var(--ds-report-series-N), 그 밖은 var(--ds-<색>-<단계>)를 씁니다. 다크에서는 밝은 단계로 바뀝니다(var(--raw-*) 는 쓰지 않습니다).',
+        '필수',
         'string',
     ],
-    ['ButterflyBarItem', 'id', '항목을 구분하는 고유 값입니다.', '-', 'string'],
-    ['ButterflyBarItem', 'label', '가운데 칸에 쓰는 항목 이름입니다.', '-', 'string'],
+    ['ButterflyBarItem', 'id', '항목을 구분하는 고유 값입니다.', '필수', 'string'],
+    ['ButterflyBarItem', 'label', '가운데 칸에 쓰는 항목 이름입니다.', '필수', 'string'],
     [
         'ButterflyBarItem',
         'left',
         "왼쪽 값입니다. 숫자가 아니면(NaN) 막대 없이 '-'(숨김 표도 '-'), 0 은 '0'.",
-        '-',
+        '필수',
         'number',
     ],
-    ['ButterflyBarItem', 'right', '오른쪽 값입니다. 값 없음 처리는 left 와 같습니다.', '-', 'number'],
+    ['ButterflyBarItem', 'right', '오른쪽 값입니다. 값 없음 처리는 left 와 같습니다.', '필수', 'number'],
     [
         'ButterflyBarChartSkeleton',
         'label',
@@ -231,141 +237,141 @@ const SPECIAL_CASES = [
     },
 ] as const
 
+const A11Y_ITEMS = [
+    <>
+        그림은 <code>aria-hidden</code> 으로 감추고, 같은 값이 숨김 표(<code>caption</code> · <code>th scope</code>)로
+        들어 있어 스크린리더가 표로 읽습니다.
+        <br />
+        표의 캡션은 <code>ariaLabel</code>, 항목 칸 머리는 <code>categoryTitle</code> 입니다. 줄여 적은 긴 숫자도 표에는
+        원래 값이 있습니다[5.1.1].
+    </>,
+    '값이 막대 옆에 글자로 적혀 있고 양쪽은 제목으로 구분합니다. 색만으로 전하지 않습니다[5.3.1].',
+    <>
+        막대가 가운데에서 양쪽으로 자라고(<code>--animate-chart-wipe-*</code> · 0.6초), 다 자란 뒤 값 글자가 옅게
+        나타납니다(<code>--animate-chart-label</code> · 0.3초).
+        <br />
+        움직이는 시점은{' '}
+        <Link href="/component-guide/chart-reveal" className={LINK_CLASS}>
+            ChartReveal
+        </Link>{' '}
+        규칙을 따르고, 동작 줄이기 설정이면 움직이지 않습니다[6.3.1].
+    </>,
+    <>
+        <code>ButterflyBarChartSkeleton</code> 은 <code>role=&quot;status&quot;</code> 와 숨김 문구(<code>label</code>
+        )로 불러오는 중임을 알립니다.
+    </>,
+]
+
 const ButterflyBarChartGuidePage = () => (
     <GuidePageShell
-        title="나비 막대 (ButterflyBarChart)"
+        title="ButterflyBarChart"
         description="가운데 항목 이름을 두고 두 값(예: 기업수 · 특허수)을 왼쪽 · 오른쪽으로 자라는 가로 막대로 마주 놓습니다."
+        related={[
+            '/component-guide/diverging-rank-chart',
+            '/component-guide/dual-bar-table',
+            '/component-guide/rank-pyramid-chart',
+            '/component-guide/chart-reveal',
+        ]}
     >
-        <BaseCard>
-            <section aria-labelledby="bbc-basic" className="flex flex-col gap-6">
-                <div className={SECTION_HEAD}>
-                    <h2 id="bbc-basic" className="typo-h4-bold">
-                        기본 사용
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        항목마다 <code>left</code> · <code>right</code> 값을 한 행으로 넘깁니다. 막대 길이는 쪽마다 그
-                        쪽의 가장 큰 값을 기준으로 따로 재므로 두 쪽은 서로 견주지 않습니다. 값은 늘 글자로 적혀 툴팁이
-                        없습니다.
-                    </p>
-                </div>
-                <div className="border-subtle-3 bg-card flex min-w-0 flex-col gap-4 rounded-sm border p-6">
-                    <h3 className="typo-title-m-bold text-foreground">매출 규모별 기업 및 특허 현황</h3>
-                    <ButterflyBarChart
-                        ariaLabel="매출 규모별 기업 및 특허 현황"
-                        categoryTitle="매출 규모"
-                        data={SALES_SCALE_DATA}
-                        left={COMPANY_SIDE}
-                        right={PATENT_SIDE}
-                    />
-                </div>
-                <CodeBlock code={USAGE_CODE} language="tsx" copyLabel="복사" />
-                <CodeBlock code={DATA_CODE} language="tsx" copyLabel="데이터 연결 코드 복사" />
-            </section>
-        </BaseCard>
+        <GuideSection
+            name="기본 사용"
+            description={
+                <>
+                    항목마다 <code>left</code> · <code>right</code> 값을 한 행으로 넘깁니다.
+                    <br />
+                    막대 길이는 쪽마다 그 쪽의 가장 큰 값을 기준으로 따로 재므로 두 쪽은 서로 견주지 않습니다. 값은 늘
+                    글자로 적어 툴팁이 없습니다.
+                </>
+            }
+        >
+            <div className="border-subtle-3 bg-card flex min-w-0 flex-col gap-4 rounded-sm border p-6">
+                <h3 className="typo-title-m-bold text-foreground">매출 규모별 기업 및 특허 현황</h3>
+                <ButterflyBarChart
+                    ariaLabel="매출 규모별 기업 및 특허 현황"
+                    categoryTitle="매출 규모"
+                    data={SALES_SCALE_DATA}
+                    left={COMPANY_SIDE}
+                    right={PATENT_SIDE}
+                />
+            </div>
+            <CodeBlock code={USAGE_CODE} language="tsx" copyLabel="복사" />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="bbc-variants" className="flex flex-col gap-6">
-                <div className={SECTION_HEAD}>
-                    <h2 id="bbc-variants" className="typo-h4-bold">
-                        상태
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        값 글자가 카드를 넘거나 줄이 어긋날 수 있는 경우는 컴포넌트가 처리합니다.
-                    </p>
-                </div>
-                <div className={BLOCKS}>
-                    <div className={BLOCK}>
-                        <h3 className="typo-title-m-bold text-foreground">특이 값</h3>
-                        <ul className="grid list-none gap-6 xl:grid-cols-2">
-                            {SPECIAL_CASES.map((item) => (
-                                <li key={item.title} className="flex min-w-0 flex-col gap-2">
-                                    <h4 className="typo-body-l-bold text-foreground">{item.title}</h4>
-                                    <p className="typo-body-m-regular text-label-foreground">{item.description}</p>
-                                    <ButterflyBarChart
-                                        ariaLabel={item.title}
-                                        data={[...item.data]}
-                                        left={COMPANY_SIDE}
-                                        right={PATENT_SIDE}
-                                    />
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
-                    <div className={BLOCK}>
-                        <h3 className="typo-title-m-bold text-foreground">로딩</h3>
-                        <p className="typo-body-l-regular text-label-foreground">
-                            이 컴포넌트에는 <code>isLoading</code> 이 없습니다. 값을 기다리는 동안 같은 자리에{' '}
+        <GuideSection name="상태">
+            <GuideSubBlockGroup>
+                <GuideSubBlock
+                    title="특이 값"
+                    description="값 글자가 카드를 넘거나 줄이 어긋날 수 있는 경우는 컴포넌트가 처리합니다."
+                >
+                    <ul className="grid list-none gap-6 xl:grid-cols-2">
+                        {SPECIAL_CASES.map((item) => (
+                            <li key={item.title} className="flex min-w-0 flex-col gap-2">
+                                <h4 className="typo-body-l-bold text-foreground">{item.title}</h4>
+                                <p className="typo-body-m-regular text-label-foreground">{item.description}</p>
+                                <ButterflyBarChart
+                                    ariaLabel={item.title}
+                                    data={[...item.data]}
+                                    left={COMPANY_SIDE}
+                                    right={PATENT_SIDE}
+                                />
+                            </li>
+                        ))}
+                    </ul>
+                </GuideSubBlock>
+                <GuideSubBlock
+                    title="로딩"
+                    description={
+                        <>
+                            <code>isLoading</code> 이 없습니다. 값을 기다리는 동안 같은 자리에{' '}
                             <code>ButterflyBarChartSkeleton</code> 을 둡니다.
-                        </p>
-                        <div className="grid gap-6 xl:grid-cols-2">
-                            <ButterflyBarChartSkeleton label="매출 규모별 기업 및 특허 현황을 불러오는 중입니다." />
-                            <ButterflyBarChart
-                                ariaLabel="매출 규모별 기업 및 특허 현황"
-                                data={SALES_SCALE_DATA}
-                                left={COMPANY_SIDE}
-                                right={PATENT_SIDE}
-                            />
-                        </div>
+                        </>
+                    }
+                >
+                    <div className="grid gap-6 xl:grid-cols-2">
+                        <ButterflyBarChartSkeleton label="매출 규모별 기업 및 특허 현황을 불러오는 중입니다." />
+                        <ButterflyBarChart
+                            ariaLabel="매출 규모별 기업 및 특허 현황"
+                            data={SALES_SCALE_DATA}
+                            left={COMPANY_SIDE}
+                            right={PATENT_SIDE}
+                        />
                     </div>
-                </div>
-            </section>
-        </BaseCard>
+                </GuideSubBlock>
+            </GuideSubBlockGroup>
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="bbc-choice" className="flex flex-col gap-6">
-                <div className={SECTION_HEAD}>
-                    <h2 id="bbc-choice" className="typo-h4-bold">
-                        컴포넌트 선택
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">비교할 값의 짜임으로 고릅니다.</p>
-                </div>
-                <Table caption="좌우 막대 차트 선택 기준" columns={CHOICE_COLUMNS} rows={CHOICE_ROWS} size="md" />
-            </section>
-        </BaseCard>
+        <GuideSection
+            name="데이터 연결"
+            description={
+                <>
+                    API 의 구간별 행을 항목 목록으로 바꿉니다.
+                    <br />
+                    막대 색은 <code>var(--ds-*)</code> 로 넘깁니다. K-BIGx 보고서는{' '}
+                    <code>var(--ds-report-series-N)</code> 을 씁니다.
+                </>
+            }
+        >
+            <CodeBlock code={DATA_CODE} language="tsx" copyLabel="복사" />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="bbc-a11y" className="flex flex-col gap-6">
-                <div className={SECTION_HEAD}>
-                    <h2 id="bbc-a11y" className="typo-h4-bold">
-                        접근성
-                    </h2>
-                </div>
-                <ul className="typo-body-l-regular text-label-foreground flex list-disc flex-col gap-2 pl-5">
-                    <li>
-                        그림은 <code>aria-hidden</code> 으로 감추고, 같은 값이 숨김 표(<code>caption</code> ·{' '}
-                        <code>th scope</code>)로 들어 있어 스크린리더가 표로 읽습니다. 표의 항목 칸 머리는{' '}
-                        <code>categoryTitle</code> 입니다[5.1.1].
-                    </li>
-                    <li>
-                        값이 막대 옆에 글자로 적혀 있고 양쪽은 제목으로 구분합니다. 색만으로 전하지 않습니다[5.3.1].
-                    </li>
-                    <li>긴 숫자를 줄여 적어도 숨김 표에는 원래 값이 있습니다.</li>
-                    <li>
-                        막대가 가운데에서 양쪽으로 자라고(<code>--animate-chart-*</code> · 0.6초), 다 자란 뒤 값 글자가
-                        옅게 나타납니다(<code>--animate-chart-label</code> · 0.3초). 움직이는 시점은{' '}
-                        <Link href="/component-guide/chart-reveal" className={LINK_CLASS}>
-                            ChartReveal
-                        </Link>{' '}
-                        규칙을 따르고, 동작 줄이기 설정이면 움직이지 않습니다[6.3.1].
-                    </li>
-                </ul>
-            </section>
-        </BaseCard>
+        <GuideSection name="컴포넌트 선택" description="비교할 값의 짜임으로 고릅니다.">
+            <Table caption="좌우 막대 차트 선택 기준" columns={CHOICE_COLUMNS} rows={CHOICE_ROWS} size="md" />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="bbc-props" className="flex flex-col gap-6">
-                <div className={SECTION_HEAD}>
-                    <h2 id="bbc-props" className="typo-h4-bold">
-                        Props API
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        <code>data</code> · <code>left</code> · <code>right</code> · <code>ariaLabel</code> 이
-                        필수입니다.
-                    </p>
-                </div>
-                <PropsTable items={PROPS_ITEMS} caption="ButterflyBarChart Props 목록" />
-            </section>
-        </BaseCard>
+        <GuideSection name="접근성">
+            <GuideBulletList items={A11Y_ITEMS} />
+        </GuideSection>
+
+        <GuideSection
+            name="Props API"
+            description={
+                <>
+                    <code>data</code> · <code>left</code> · <code>right</code> · <code>ariaLabel</code> 이 필수입니다.
+                </>
+            }
+        >
+            <PropsTable items={PROPS_ITEMS} caption="ButterflyBarChart · ButterflyBarChartSkeleton Props 목록" />
+        </GuideSection>
     </GuidePageShell>
 )
 

@@ -1,0 +1,810 @@
+@reference '../app/globals.css';
+
+/* 서비스 소개 > 기술평가 — 유틸리티로 적기 어려운 규칙만 모은다(이 화면 page.tsx(기업 · 기관)가 직접 import 한다).
+   차례: 1 회색 판 번짐 · 노이즈 · 입력 막대 / 2 신청 절차 슬라이드 / 3 보고서 기기(노트북 · 휴대폰) / 4 기업 · 기관 카드
+   기기 안 글자 · 여백은 em 이다 — 기기 그림 전체가 화면 폭에 따라 한 덩어리로 커지고 작아져야 해서(글자 기준 크기 하나만 clamp 로 바뀐다).
+   색은 모두 시맨틱 토큰(var(--color-*))이고 다크는 클래스 안의 @variant dark 로 적는다. */
+
+/* ═════ 1. 공통 ═════ */
+/* 박스 노이즈(intro-noise · intro-noise-light)는 globals.css § 4 공용 유틸리티다 — 특허평가 흐름 그림도 함께 쓴다.
+   아래 알갱이 점은 그 유틸리티의 ::after 를 덮어써야 해서 utilities 층에 둔다(이 파일이 globals 뒤에 실려 같은 명시도면 이긴다). */
+@layer utilities {
+    /* 절차 화면 캡처 — 박스 노이즈 대신 또렷한 알갱이 점(240px 타일 · 밝기 절반 기준으로 점을 켜고 끔).
+       라이트 = 검은 점 3.5%(흰 화면 위) · 다크 = 흰 점 4.5%, 합성은 일반(normal). 사용처: theme(introTeShotClassName) */
+    .intro-te-noise-soft {
+        &::after {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.25' numOctaves='3' stitchTiles='stitch' seed='2062'/%3E%3CfeColorMatrix type='luminanceToAlpha'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='discrete' tableValues='1 0'/%3E%3C/feComponentTransfer%3E%3CfeComposite in='SourceGraphic' operator='in'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' fill='black' filter='url(%23n)'/%3E%3C/svg%3E");
+            background-size: --spacing(60) --spacing(60); /* 240px */
+            opacity: 0.035;
+            mix-blend-mode: normal;
+        }
+
+        @variant dark {
+            &::after {
+                background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.25' numOctaves='3' stitchTiles='stitch' seed='2062'/%3E%3CfeColorMatrix type='luminanceToAlpha'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='discrete' tableValues='1 0'/%3E%3C/feComponentTransfer%3E%3CfeComposite in='SourceGraphic' operator='in'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' fill='white' filter='url(%23n)'/%3E%3C/svg%3E");
+                opacity: 0.045;
+                mix-blend-mode: normal;
+            }
+        }
+    }
+}
+
+/* 입력 막대 깜빡임 — 1초에 한 번(초당 3회 미만이라 번쩍임 기준 [6.3.1] 밖). 동작 줄이기에서는 켜 둔 채 멈춘다.
+   사용처: theme(introTeScoreCaretClassName) — 01 Tech-Index 점수 판 */
+.intro-te-caret {
+    animation: intro-te-blink 1s step-end infinite;
+
+    @media (prefers-reduced-motion: reduce) {
+        animation: none;
+    }
+}
+@keyframes intro-te-blink {
+    50% {
+        opacity: 0;
+    }
+}
+
+/* ═════ 2. 기술평가 신청부터 결과 확인까지 — 화면 슬라이드 ═════
+   가운데 = 지금 단계 화면, 좌우 = 이전 · 다음 화면이 반투명(.4) · 작게(.86) 뒤에 겹쳐 일부만 보인다. 넘어갈 때 0.7초 미끄러진다.
+   --intro-te-d = 화면 순서 − 지금 단계(앞뒤로 이어지게 -2 ~ 1) · --intro-te-dx = 끄는 동안 움직인 거리. 값은 스크립트가 넣는다.
+   사용처: custom/intro-technology-evaluation-process */
+@layer components {
+    .intro-te-shots {
+        isolation: isolate;
+        touch-action: pan-y;
+        user-select: none;
+        cursor: grab;
+        mask-image: linear-gradient(90deg, transparent 0, black 6%, black 94%, transparent 100%);
+
+        &[data-dragging] {
+            cursor: grabbing;
+        }
+    }
+    .intro-te-shot {
+        grid-area: 1 / 1;
+        justify-self: center;
+        aspect-ratio: var(--aspect-intro-screen);
+        opacity: 0.4;
+        transform: translateX(calc(var(--intro-te-d, 0) * 84%)) scale(0.86);
+        translate: var(--intro-te-dx, 0px) 0;
+        cursor: pointer;
+        transition:
+            transform 0.7s var(--ease-roll),
+            opacity 0.7s var(--ease-roll);
+
+        & img {
+            pointer-events: none;
+            -webkit-user-drag: none;
+        }
+        &:not([data-active]) img {
+            filter: saturate(0.6);
+        }
+        /* 지금 단계 화면이 양옆 화면 위에 오도록 — 판(.intro-te-shots)이 isolation 으로 쌓임을 가두므로 이 안에서만 1 이다. */
+        &[data-active] {
+            z-index: 1;
+            opacity: 1;
+            transform: none;
+            cursor: grab;
+        }
+        &[data-far] {
+            opacity: 0;
+            pointer-events: none;
+        }
+        /* 맨 끝 ↔ 맨 앞으로 자리를 옮길 때는 순간 이동(화면 밖이라 보이지 않는다) */
+        &[data-jump] {
+            transition: none;
+        }
+        .intro-te-shots[data-dragging] & {
+            transition: none;
+            cursor: grabbing;
+        }
+
+        @variant motion-reduce {
+            transition: none;
+        }
+    }
+}
+
+/* ═════ 3. 평가가 끝나면 보고서로 바로 확인합니다 — 노트북 · 휴대폰 ═════
+   노트북 왼쪽 = 모형별 결과 판(같은 자리에 겹쳐 두고 data-on 만 보임), 오른쪽 = 평가결과 조회 목록(회색 막대), 휴대폰 = 같은 모형 요약.
+   노트북 폭 = 무대의 82%(lg 이상 왼쪽 5% 들임), 휴대폰 = 오른쪽 5% 에서 21% — 노트북 오른쪽 끝과 겹친다. 태블릿 이하(lg 미만)는 휴대폰 · 오른쪽 목록을 숨기고 노트북을 전체 폭으로 둔다.
+   사용처: custom/intro-technology-evaluation-report */
+@layer components {
+    .intro-te-dev-stage {
+        position: relative;
+        width: 100%;
+        max-width: --spacing(235); /* 940px */
+    }
+
+    /* ── 노트북 ── */
+    /* 노트북 — lg 미만은 콘텐츠의 94% 를 가운데 두어 받침(좌우 -3%)이 콘텐츠 끝에 닿지 않게 한다 */
+    .intro-te-lap {
+        width: 94%;
+        margin-inline: auto;
+
+        @variant lg {
+            width: 82%;
+            margin-left: 5%;
+        }
+    }
+    .intro-te-lap-screen {
+        position: relative;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2.2%;
+        aspect-ratio: 3 / 2;
+        padding: 2.6%;
+        overflow: hidden;
+        border: clamp(--spacing(1.5), 0.9vw, --spacing(2.75)) solid var(--color-intro-visual-dark); /* clamp(6px, .9vw, 11px) */
+        border-bottom-width: clamp(--spacing(2), 1.2vw, --spacing(3.5)); /* clamp(8px, 1.2vw, 14px) */
+        border-radius: clamp(--spacing(3.5), 1.8vw, --spacing(5.5)) clamp(--spacing(3.5), 1.8vw, --spacing(5.5))
+            --spacing(1.5) --spacing(1.5); /* clamp(14px, 1.8vw, 22px) · 6px */
+        background: var(--color-background);
+        font-size: 2.2vw;
+
+        /* lg 미만은 한 판(모형별 결과)만 보이고, 노트북 비율(폰 3:2 · sm 이상 16:10)을 지키며 글자 크기로 판을 화면 높이에 맞춘다. */
+        @variant sm {
+            aspect-ratio: 16 / 10;
+            font-size: 1.75vw;
+        }
+        @variant lg {
+            grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+            aspect-ratio: 16 / 10;
+            font-size: clamp(0.5625rem, 1.15vw, 0.875rem); /* clamp(9px, 1.15vw, 14px) */
+        }
+        @variant dark {
+            border-color: var(--color-black);
+        }
+    }
+    .intro-te-lap-base {
+        position: relative;
+        height: clamp(--spacing(2.5), 1.3vw, --spacing(4)); /* clamp(10px, 1.3vw, 16px) */
+        margin: 0 -3%;
+        border-radius: 0 0 --spacing(3.5) --spacing(3.5); /* 14px */
+        background: linear-gradient(var(--color-subtle-3), var(--color-subtle-1));
+        box-shadow: var(--shadow-device); /* 다크에서도 검정 그림자(shadow-lg 는 다크에서 흰 빛) */
+
+        /* 노트북 앞 홈(열림 손잡이) */
+        & i {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            width: 16%;
+            height: 45%;
+            translate: -50% 0;
+            border-radius: 0 0 --spacing(2) --spacing(2); /* 8px */
+            background: var(--color-subtle-1);
+        }
+
+        @variant lg {
+            margin: 0 -7%;
+        }
+        @variant dark {
+            background: linear-gradient(var(--color-subtle-2), var(--color-muted));
+
+            & i {
+                background: var(--color-muted);
+            }
+        }
+    }
+    .intro-te-lap-main,
+    .intro-te-lap-list {
+        position: relative;
+        border-radius: 1em;
+        background: var(--color-card);
+    }
+    .intro-te-lap-list {
+        display: none;
+        flex-direction: column;
+        gap: 0.75em;
+        padding: 1.2em 1.1em;
+        overflow: hidden;
+        background: var(--color-background);
+
+        @variant lg {
+            display: flex;
+        }
+    }
+
+    /* 판 제목(모형별 결과 · 평가결과 조회) */
+    .intro-te-rp-title {
+        font-size: 1.05em;
+        font-weight: var(--raw-font-weight-bold);
+        color: var(--color-foreground);
+    }
+
+    /* ── 평가결과 조회(오른쪽) — 모형 밑줄 탭 + 결과 카드(스켈레톤 막대) ── */
+    .intro-te-ls-tabs {
+        display: flex;
+        gap: 1em;
+        white-space: nowrap;
+
+        & span {
+            padding-bottom: 0.25em;
+            border-bottom: 2px solid transparent;
+            font-size: 0.74em;
+            font-weight: var(--raw-font-weight-bold);
+            color: var(--color-foreground-subtle);
+            transition:
+                color 0.3s,
+                border-color 0.3s;
+        }
+        & span[data-on] {
+            border-bottom-color: var(--color-foreground);
+            color: var(--color-foreground);
+        }
+    }
+    .intro-te-ls-set {
+        display: grid;
+        gap: 0.5em;
+    }
+    .intro-te-ls-card {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        column-gap: 0.8em;
+        row-gap: 0.5em;
+        padding: 0.85em 0.9em;
+        border-radius: 0.7em;
+        background: var(--color-card);
+
+        /* 모형명 · 평가일 · [결과] 버튼 자리 — 글 대신 회색 막대 */
+        & i {
+            display: block;
+            border-radius: 0.3em;
+            background: var(--color-subtle-3);
+        }
+        & i:nth-child(1) {
+            width: 58%;
+            height: 0.9em;
+        }
+        & i:nth-child(2) {
+            grid-column: 1;
+            width: 36%;
+            height: 0.8em;
+            background: var(--color-muted);
+        }
+        & i:nth-child(3) {
+            grid-column: 2;
+            grid-row: 1 / 3;
+            width: 4em;
+            height: 2.1em;
+            border-radius: 0.5em;
+        }
+    }
+
+    /* ── 모형별 결과 판(왼쪽) ── */
+    .intro-te-rp {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        padding: 1.3em 1.4em 1.1em;
+        opacity: 0;
+        visibility: hidden;
+        transition:
+            opacity 0.45s,
+            visibility 0.45s;
+
+        &[data-on] {
+            opacity: 1;
+            visibility: visible;
+        }
+    }
+    .intro-te-rp-chips {
+        margin-top: 0.7em;
+        display: flex;
+        gap: 0.4em;
+
+        & span {
+            padding: 0.25em 0.7em;
+            border-radius: 0.45em;
+            background: var(--color-muted);
+            font-size: 0.78em;
+            font-weight: var(--raw-font-weight-semibold);
+            color: var(--color-foreground-subtle);
+        }
+        & span:first-child {
+            background: var(--color-primary-subtle);
+            color: var(--color-primary-strong);
+        }
+    }
+    .intro-te-rp-caption {
+        margin-top: 1em;
+        font-size: 0.8em;
+        color: var(--color-foreground-subtle);
+    }
+    .intro-te-rp-big {
+        margin-top: 0.1em;
+        font-size: 2.3em;
+        font-weight: var(--raw-font-weight-extrabold);
+        line-height: 1.1;
+        color: var(--color-primary);
+    }
+    /* KTRS-FM 등급 막대 — 판이 켜질 때 아래에서 자란다. --intro-te-h = 막대 높이(0 ~ 1) */
+    .intro-te-bars {
+        flex: 1;
+        min-height: 0;
+        margin-top: 0.6em;
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 0.5em;
+        align-items: end;
+
+        & > span {
+            display: grid;
+            grid-template-rows: minmax(0, 1fr) auto;
+            gap: 0.35em;
+            height: 100%;
+        }
+        & i {
+            align-self: end;
+            height: calc(var(--intro-te-h) * 100%);
+            border-radius: 0.3em 0.3em 0 0;
+            background: var(--color-muted);
+            transform-origin: bottom;
+            transition:
+                background-color 0.3s,
+                transform 0.6s var(--ease-roll);
+        }
+        & > span[data-on] i {
+            background: var(--color-primary);
+        }
+        & em {
+            font-size: 0.68em;
+            font-style: normal;
+            font-weight: var(--raw-font-weight-semibold);
+            text-align: center;
+            color: var(--color-foreground-subtle);
+        }
+        .intro-te-rp:not([data-on]) & i {
+            transform: scaleY(0.05);
+        }
+    }
+    .intro-te-rp-sub {
+        margin-top: 0.8em;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.5em;
+
+        & div {
+            padding: 0.45em 0.6em;
+            border-radius: 0.5em;
+            background: var(--color-panel-inset);
+        }
+        & dt {
+            font-size: 0.68em;
+            color: var(--color-foreground-subtle);
+        }
+        & dd {
+            font-size: 0.95em;
+            font-weight: var(--raw-font-weight-bold);
+            color: var(--color-foreground);
+        }
+    }
+    /* (소액)보증 '가능' — 판 · 휴대폰 줄의 기본 글자색보다 앞서야 해서 부모와 함께 적는다 */
+    :is(.intro-te-rp-sub, .intro-te-pp-rows) .intro-te-ok {
+        color: var(--color-success);
+    }
+
+    /* Tech-Index — 지수 원 + 구간표 + 4대 혁신역량. --intro-te-d = 원이 찬 정도(0 ~ 100) */
+    .intro-te-ti {
+        flex: 1;
+        min-height: 0;
+        margin-top: 0.9em;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1em;
+        align-items: center;
+    }
+    .intro-te-donut {
+        position: relative;
+        width: 100%;
+        max-width: 9.5em;
+        justify-self: center;
+
+        & svg {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+        & circle {
+            fill: none;
+            stroke-width: 12;
+        }
+        & .intro-te-track {
+            stroke: var(--color-muted);
+        }
+        /* 원 색 — 라이트 mint.700(그래픽 3:1 충족) · 다크는 단계 반사(mint.100) [PB-20]. '양호' 글자는 본문 대비 4.5:1 을 위해 success 유지. */
+        & .intro-te-value {
+            stroke: var(--ds-mint-700);
+            stroke-linecap: round;
+            stroke-dasharray: var(--intro-te-d) 100;
+            transition: stroke-dasharray 1.1s var(--ease-roll);
+        }
+        .intro-te-rp:not([data-on]) & .intro-te-value {
+            stroke-dasharray: 0 100;
+        }
+        & > div {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            place-content: center;
+            text-align: center;
+            line-height: 1.15;
+        }
+        & small {
+            font-size: 0.62em;
+            color: var(--color-foreground-subtle);
+        }
+        & b {
+            font-size: 1.7em;
+            font-weight: var(--raw-font-weight-extrabold);
+            font-variant-numeric: tabular-nums;
+            color: var(--color-foreground);
+        }
+        & span {
+            font-size: 0.75em;
+            font-weight: var(--raw-font-weight-bold);
+            color: var(--color-success);
+        }
+    }
+    .intro-te-bands {
+        display: grid;
+        font-size: 0.74em;
+        text-align: center;
+        color: var(--color-foreground-subtle);
+
+        & > span {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            padding: 0.3em 0.2em;
+            border-bottom: 1px solid var(--color-subtle-3);
+        }
+        & > span[data-on] {
+            background: var(--color-primary-subtle);
+            font-weight: var(--raw-font-weight-bold);
+            color: var(--color-primary-strong);
+        }
+    }
+    .intro-te-caps {
+        margin-top: 0.8em;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0.4em;
+
+        & li {
+            display: grid;
+            gap: 0.1em;
+            padding: 0.4em 0.5em;
+            border-radius: 0.5em;
+            background: var(--color-panel-inset);
+        }
+        & span {
+            font-size: 0.66em;
+            color: var(--color-foreground-subtle);
+        }
+        & b {
+            font-size: 0.95em;
+            font-weight: var(--raw-font-weight-bold);
+            color: var(--color-foreground);
+        }
+    }
+
+    /* 투자모형 — 성장 · 최종 · 밸류업 반원(가운데가 가장 크다) + 등급 띠 3줄. --intro-te-d = 반원이 찬 비율(0 ~ 1) */
+    .intro-te-gauges {
+        flex: 1;
+        min-height: 0;
+        margin-top: 0.4em;
+        display: grid;
+        grid-template-columns: 1fr 1.3fr 1fr;
+        gap: 1.2em;
+        align-items: end;
+        align-content: center;
+
+        & > div {
+            position: relative;
+            display: grid;
+            justify-items: center;
+        }
+        /* 반원 + 등급 — 등급 글자는 반원 폭에 비례(cqw)하고, 반원 안쪽 가운데(호 양 끝 높이 위)에 앉는다. */
+        & .intro-te-gauge {
+            position: relative;
+            width: 100%;
+            max-width: 11em;
+            container-type: inline-size;
+        }
+        & svg {
+            display: block;
+            width: 100%;
+            height: auto;
+            overflow: visible;
+        }
+        & path {
+            fill: none;
+            stroke-width: 12;
+            stroke-linecap: round;
+        }
+        & .intro-te-track {
+            stroke: var(--color-muted);
+        }
+        & .intro-te-value {
+            stroke: var(--ds-blue-300);
+            stroke-dasharray: calc(var(--intro-te-d) * 100) 100;
+            transition: stroke-dasharray 1.1s var(--ease-roll) 0.1s;
+        }
+        .intro-te-rp:not([data-on]) & .intro-te-value {
+            stroke-dasharray: 0 100;
+        }
+        & b {
+            position: absolute;
+            inset-inline: 0;
+            bottom: 12%;
+            font-size: 16cqw;
+            font-weight: var(--raw-font-weight-extrabold);
+            line-height: 1;
+            text-align: center;
+            color: var(--color-foreground);
+        }
+        & > div > span {
+            margin-top: 0.25em;
+            font-size: 0.74em;
+            font-weight: var(--raw-font-weight-semibold);
+            color: var(--color-foreground-subtle);
+        }
+        & > div[data-main] {
+            & .intro-te-gauge {
+                max-width: 14.5em;
+            }
+            & path {
+                stroke-width: 13;
+            }
+            & .intro-te-value {
+                stroke: var(--color-primary);
+            }
+            & b {
+                color: var(--color-primary);
+            }
+        }
+    }
+    .intro-te-scales {
+        margin-top: 0.8em;
+        display: grid;
+        gap: 0.3em;
+
+        & > li {
+            display: grid;
+            grid-template-columns: 3.4em minmax(0, 1fr);
+            align-items: center;
+            gap: 0.4em;
+        }
+        & em {
+            font-size: 0.62em;
+            font-style: normal;
+            font-weight: var(--raw-font-weight-bold);
+            color: var(--color-foreground-subtle);
+        }
+        & ol {
+            display: grid;
+            grid-template-columns: repeat(14, minmax(0, 1fr));
+            gap: --spacing(0.5); /* 2px */
+        }
+        & ol li {
+            padding: 0.32em 0;
+            background: var(--color-muted);
+            font-size: 0.52em;
+            font-weight: var(--raw-font-weight-semibold);
+            text-align: center;
+            white-space: nowrap;
+            color: var(--color-foreground-subtle);
+        }
+        & ol li:first-child {
+            border-radius: 0.6em 0 0 0.6em;
+        }
+        & ol li:last-child {
+            border-radius: 0 0.6em 0.6em 0;
+        }
+        /* 켜진 칸 — 옅은 파랑 위 짙은 글자(흰 글자는 대비 1.9:1 로 미달 → gray.900 은 9:1). 그림 속 고정 칸이라 다크에서도 같은 단계 [PB-20] */
+        & ol li[data-on] {
+            background: var(--raw-blue-300);
+            color: var(--raw-gray-900);
+        }
+        & > li:first-child ol li[data-on] {
+            background: var(--color-primary);
+            color: var(--color-primary-foreground);
+        }
+    }
+
+    /* ── 휴대폰 ── */
+    .intro-te-phone {
+        position: absolute;
+        right: 5%;
+        bottom: -2%;
+        display: none;
+        width: 21%;
+        aspect-ratio: 9 / 18.6;
+        padding: 4.6% 1.3% 1.3%;
+        border: clamp(--spacing(1), 0.6vw, --spacing(1.75)) solid var(--color-intro-visual-dark); /* clamp(4px, .6vw, 7px) */
+        border-radius: clamp(--spacing(4.5), 2.6vw, --spacing(8)); /* clamp(18px, 2.6vw, 32px) */
+        background: var(--color-background);
+        box-shadow: var(--shadow-device); /* 다크에서도 검정 그림자(shadow-lg 는 다크에서 흰 빛) */
+        font-size: clamp(0.5rem, 1.05vw, 0.8125rem); /* clamp(8px, 1.05vw, 13px) */
+
+        /* 위쪽 스피커 홈 */
+        &::before {
+            content: '';
+            position: absolute;
+            top: 3%;
+            left: 50%;
+            width: 34%;
+            height: 3.4%;
+            translate: -50% 0;
+            border-radius: var(--radius-full);
+            background: var(--color-intro-visual-dark);
+        }
+
+        @variant lg {
+            display: block;
+        }
+        @variant dark {
+            border-color: var(--color-black);
+
+            &::before {
+                background: var(--color-black);
+            }
+        }
+    }
+    .intro-te-phone-screen {
+        position: relative;
+        height: 100%;
+        overflow: hidden;
+        border-radius: 1em;
+        background: var(--color-card);
+    }
+    .intro-te-pp {
+        position: absolute;
+        inset: 0;
+        padding: 1.1em 1em;
+        opacity: 0;
+        visibility: hidden;
+        transition:
+            opacity 0.45s 0.08s,
+            visibility 0.45s 0.08s;
+
+        &[data-on] {
+            opacity: 1;
+            visibility: visible;
+        }
+    }
+    .intro-te-pp-title {
+        font-size: 0.8em;
+        font-weight: var(--raw-font-weight-bold);
+        color: var(--color-foreground-subtle);
+    }
+    .intro-te-pp-value {
+        margin-top: 0.2em;
+        font-size: 1.1em;
+        font-weight: var(--raw-font-weight-bold);
+        color: var(--color-foreground);
+
+        & b {
+            font-size: 1.9em;
+            font-weight: var(--raw-font-weight-extrabold);
+            font-variant-numeric: tabular-nums;
+        }
+    }
+    .intro-te-pp-caption {
+        font-size: 0.7em;
+        font-weight: var(--raw-font-weight-semibold);
+        color: var(--color-primary);
+    }
+    .intro-te-pp-rows {
+        margin-top: 1.1em;
+        display: grid;
+        gap: 0.5em;
+
+        & li {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5em 0.6em;
+            border-radius: 0.5em;
+            background: var(--color-panel-inset);
+            font-size: 0.74em;
+        }
+        & span {
+            color: var(--color-foreground-subtle);
+        }
+        & b {
+            font-weight: var(--raw-font-weight-bold);
+            color: var(--color-foreground);
+        }
+    }
+    /* 휴대폰 막대 — --intro-te-v = 찬 비율(0 ~ 1). 판이 켜질 때 왼쪽부터 찬다. */
+    .intro-te-pp-bars {
+        margin-top: 1.1em;
+        display: grid;
+        gap: 0.75em;
+
+        & li {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            row-gap: 0.3em;
+            font-size: 0.7em;
+        }
+        & span {
+            color: var(--color-foreground-subtle);
+        }
+        & b {
+            font-weight: var(--raw-font-weight-bold);
+            color: var(--color-foreground);
+        }
+        & i {
+            grid-column: 1 / -1;
+            height: 0.45em;
+            border-radius: var(--radius-full);
+            background:
+                linear-gradient(var(--color-primary), var(--color-primary)) 0 0 / calc(var(--intro-te-v) * 100%) 100%
+                    no-repeat,
+                var(--color-muted);
+            transition: background-size 0.9s var(--ease-roll) 0.15s;
+        }
+        .intro-te-pp:not([data-on]) & i {
+            background-size:
+                0 100%,
+                auto;
+        }
+    }
+
+    /* 동작 줄이기 — 판 전환 · 막대 · 원은 바로 바뀐다 */
+    .intro-te-dev-stage :is(.intro-te-rp, .intro-te-pp, .intro-te-bars i, .intro-te-value, .intro-te-pp-bars i) {
+        @variant motion-reduce {
+            transition: none;
+        }
+    }
+}
+
+/* ═════ 4. 기업과 기관이 K-TechON에서 할 수 있는 일 — 어두운 카드 + 오른쪽 사진 ═════
+   PC(lg 이상) = 사진이 오른쪽 64%, 왼쪽 글 영역에서 사진 쪽으로 카드색이 옅어진다. 그 아래 = 사진이 위 띠, 아래쪽으로 카드색이 덮는다.
+   사용처: custom/intro-technology-evaluation-usage */
+@layer components {
+    .intro-te-usage-shade {
+        background: linear-gradient(
+            0deg,
+            var(--color-intro-visual-dark) 0%,
+            color-mix(in srgb, var(--color-intro-visual-dark) 0%, transparent) 40%
+        );
+
+        @variant lg {
+            background: linear-gradient(
+                90deg,
+                var(--color-intro-visual-dark) 0%,
+                var(--color-intro-visual-dark) 36%,
+                color-mix(in srgb, var(--color-intro-visual-dark) 55%, transparent) 50%,
+                color-mix(in srgb, var(--color-intro-visual-dark) 0%, transparent) 66%
+            );
+        }
+    }
+    /* 기관 사진은 하늘이 밝아 글 오른쪽 끝이 밝은 바탕에 걸린다 — 어두운 바탕을 더 넓게(PC 만) */
+    .intro-te-usage-shade-wide {
+        @variant lg {
+            background: linear-gradient(
+                90deg,
+                var(--color-intro-visual-dark) 0%,
+                var(--color-intro-visual-dark) 46%,
+                color-mix(in srgb, var(--color-intro-visual-dark) 90%, transparent) 52%,
+                color-mix(in srgb, var(--color-intro-visual-dark) 72%, transparent) 58%,
+                color-mix(in srgb, var(--color-intro-visual-dark) 50%, transparent) 64%,
+                color-mix(in srgb, var(--color-intro-visual-dark) 28%, transparent) 70%,
+                color-mix(in srgb, var(--color-intro-visual-dark) 10%, transparent) 76%,
+                color-mix(in srgb, var(--color-intro-visual-dark) 0%, transparent) 80%
+            );
+        }
+    }
+    /* 사진 기준점 — 카드 오른쪽 칸에 맞춰 잘릴 때 주제가 보이게(기업 = 테이블 · 의자, 기관 = 청사 입구) */
+    .intro-te-usage-photo-company {
+        object-position: 62% 50%;
+    }
+    .intro-te-usage-photo-institution {
+        object-position: 72% 60%;
+    }
+}

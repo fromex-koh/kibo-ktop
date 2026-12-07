@@ -218,7 +218,10 @@ const ISSUE_CATALOG: readonly IssueCatalogEntry[] = ISSUE_DEFINITIONS.map((issue
             ).length,
         0,
     ),
-    screens: SCREEN_MARKUP_RESULTS.filter((screen) => screen.kinds.includes(issue.kind)).length,
+    // 취소선 판정에 쓰는 인덱스 표가 아래에서 만들어지므로 읽을 때 센다.
+    get screens() {
+        return countScreens(SCREEN_MARKUP_RESULTS.filter((screen) => screen.kinds.includes(issue.kind)))
+    },
 }))
 type ProjectIssueSource = {
     kind: MarkupIssueKind
@@ -270,7 +273,7 @@ const routesWithKind = (kind: MarkupIssueKind) =>
 const PROJECT_ISSUES = PROJECT_ISSUE_SOURCES.map((issue) => ({...issue, routes: routesWithKind(issue.kind)}))
 
 const screenTotals = (screens: typeof SCREEN_MARKUP_RESULTS) => ({
-    screens: screens.length,
+    screens: countScreens(screens),
     errors: screens.reduce((sum, screen) => sum + screen.errors, 0),
     warnings: screens.reduce((sum, screen) => sum + screen.warnings, 0),
 })
@@ -328,6 +331,30 @@ const SCREEN_REGISTRY_BY_PATH = new Map(SCREEN_REGISTRY.map((screen) => [screen.
 const INDEXED_AUDIT_SCREEN_BY_KEY = new Map(
     INDEXED_AUDIT_SCREENS.filter((screen) => screen.registryKey).map((screen) => [screen.registryKey, screen]),
 )
+
+// 퍼블리싱 인덱스에서 취소선(isRed)인 화면 — 검사 뒤 삭제된 화면이다. 기록은 지우지 않고 인덱스처럼 취소선 · 빨간 글자로 표시한다.
+// 취소선 · 색만으로는 뜻을 읽어 주지 못하므로 말로도 알린다[5.3.1].
+const isCrossedOutScreen = (path: string) => {
+    const registryKey = SCREEN_REGISTRY_BY_PATH.get(path)?.key
+    return registryKey ? INDEXED_AUDIT_SCREEN_BY_KEY.get(registryKey)?.isRed === true : false
+}
+// 화면 수에는 취소선 화면을 세지 않는다 — 퍼블리싱 인덱스가 완료 · 전체 수에서 빼는 것과 같다. 행은 그대로 보인다.
+const countScreens = (screens: readonly {path: string}[]) =>
+    screens.filter((screen) => !isCrossedOutScreen(screen.path)).length
+const screenLinkToneClass = (path: string) => (isCrossedOutScreen(path) ? 'text-error' : 'text-primary')
+// 행 전체도 눈에 띄게 — 바탕은 옅은 빨강, 경로는 화면명과 같은 빨간 취소선.
+const crossedOutRowClass = (path: string) =>
+    isCrossedOutScreen(path) ? 'bg-pastel-error hover:bg-pastel-error' : undefined
+const crossedOutPathClass = (path: string) => (isCrossedOutScreen(path) ? 'text-error line-through' : undefined)
+const screenLinkLabel = (path: string, label: ReactNode) =>
+    isCrossedOutScreen(path) ? (
+        <s>
+            {label}
+            <span className="sr-only"> (삭제된 항목)</span>
+        </s>
+    ) : (
+        label
+    )
 
 // 화면별 검사 기록의 줄 순서 — 퍼블리싱 인덱스에 나오는 순서를 따른다. 검사 JSON 은 검사기가 돈 순서라
 // 인덱스에서 보던 화면을 표에서 다시 찾기 어렵다. 인덱스에 없는 화면은 그 묶음 끝에 원래 순서대로 둔다.
@@ -387,8 +414,8 @@ const AUDIT_SCOPE_NOTES = SCREEN_GROUPS.map((group) => {
 const auditScopeDescription = (note: (typeof AUDIT_SCOPE_NOTES)[number]) => {
     const missing = note.missingScreens.length > 0 ? `페이지가 없는 ${note.missingScreens.length}개를 제외` : ''
     const audited = missing
-        ? `${note.label}은 완료 ${note.completedCount}개 중 ${missing}해 ${note.screens.length}개입니다.`
-        : `${note.label}은 완료 ${note.completedCount}개이며, 검사 화면은 ${note.screens.length}개입니다.`
+        ? `${note.label}은 완료 ${note.completedCount}개 중 ${missing}해 ${countScreens(note.screens)}개입니다.`
+        : `${note.label}은 완료 ${note.completedCount}개이며, 검사 화면은 ${countScreens(note.screens)}개입니다.`
     const crossedOut =
         note.crossedOutScreens.length > 0
             ? ` 취소선 화면 ${note.crossedOutScreens.length}개는 검사 대상 밖에서 별도로 표시합니다.`
@@ -473,7 +500,7 @@ const SUMMARY_GROUPS = SCREEN_GROUPS.map((group) => {
                 ).length,
             0,
         ),
-        screens: group.screens.filter((screen) => screen.kinds.includes(issue.kind)).length,
+        screens: countScreens(group.screens.filter((screen) => screen.kinds.includes(issue.kind))),
     }))
     const unknownGroups = new Map<string, {count: number; paths: Set<string>}>()
     for (const screen of group.screens) {
@@ -494,7 +521,9 @@ const SUMMARY_GROUPS = SCREEN_GROUPS.map((group) => {
         return {
             ...issue,
             count: entries.reduce((sum, entry) => sum + entry.count, 0),
-            screens: group.screens.filter((screen) => issue.kinds.some((kind) => screen.kinds.includes(kind))).length,
+            screens: countScreens(
+                group.screens.filter((screen) => issue.kinds.some((kind) => screen.kinds.includes(kind))),
+            ),
         }
     }).filter((issue) => issue.count > 0)
     const libraryTotal = libraryIssues.reduce((sum, issue) => sum + issue.count, 0)
@@ -552,11 +581,8 @@ const SUMMARY_GROUPS = SCREEN_GROUPS.map((group) => {
     }
 })
 
-// sonner 관련 메시지 — 검사 대상인 서버 전송 HTML 에서는 217화면 모두 0건이고, 브라우저가 렌더한
-// DOM 을 직렬화해 넣으면 화면마다 아래만큼 나온다. 2026-08-24 에 /corp/home 과 /corp/mypage/profile 의
-// 직렬화본을 같은 검사기로 돌려 두 화면 모두 같은 값이었다.
-// 2026-07-31 회차의 charset 1024바이트 초과는 이번 재현에서 나오지 않아(직렬화본에서도 104바이트 위치)
-// 목록에서 내렸다.
+// sonner 관련 메시지 — 서버 전송 HTML 에서는 217화면 모두 0건이고, 브라우저가 렌더한 DOM 을
+// 직렬화해 검사하면 화면마다 아래만큼 나온다(/corp/home · /corp/mypage/profile 에서 같은 값).
 const SONNER_ISSUES = [
     {
         level: 'error',
@@ -929,6 +955,40 @@ const WAVE_JUSTIFIED_ISSUES = [
         owner: '고객사 요청 · 기술혁신정보 안내문 · Tech-Index 지수설명(text-justify)',
         verdict:
             '좌우를 꽉 채워 달라는 고객사 요청으로 양쪽 정렬을 유지한다. KWCAG 2.1 검사항목이 아닌 WCAG 1.4.8(AAA) 권고다',
+    },
+] as const
+
+// WAVE — 메인 홈 히어로의 꾸밈 영상 알림. WAVE 는 <video> 가 있으면 aria-hidden · muted 와 관계없이
+// '자막이 필요한지 확인하라'는 알림(Alert)을 낸다. 소리 없는 꾸밈 영상이고, 메인 홈 연출은 고객사 요청으로
+// 정지 버튼(KWCAG 6.2.2)을 두지 않는다. 기업 · 기관 홈 모두 같은 알림이 나온다.
+const WAVE_DECORATIVE_VIDEO_SCREEN_ROUTES = ['/corp/home', '/org/home'] as const
+const WAVE_DECORATIVE_VIDEO_ISSUES = [
+    {
+        level: 'warning',
+        message: 'HTML5 video or audio (1)',
+        count: 1,
+        screens: 1,
+        owner: '고객사 요청 · 메인 홈 히어로 꾸밈 영상(video)',
+        verdict:
+            '소리 없는 꾸밈 영상이라 자막(5.2.1) 대상이 아니다. 메인 홈 연출 우선(고객사 요청)으로 정지 버튼(6.2.2)은 두지 않는다',
+    },
+] as const
+
+// WAVE — 고객사 요청 UI 를 반영하며 생긴 중복 링크(Redundant link) 알림. 기관 메인 홈은 ③ 평가 · 분석의 마지막 카드
+// (Tech-Index)와 바로 다음 ⑤ 시작하기의 [기술평가 시작하기]가 같은 주소(Tech-Index 선택)다. 기관은 기술평가 시작 주소를
+// Tech-Index 선택으로 바꿔 쓰므로(lib/user-type-href) 두 링크가 잇달아 붙는다. 퍼블리싱의 기업 홈은 두 주소가 달라 나오지 않지만,
+// 실서버는 기업 · 기관이 같은 주소를 써 기업 홈에서도 나올 수 있다.
+// 알림을 없애려고 링크를 끼워 넣거나 버튼을 빼지 않는다.
+const WAVE_REDUNDANT_LINK_SCREEN_ROUTES = ['/org/home'] as const
+const WAVE_REDUNDANT_LINK_ISSUES = [
+    {
+        level: 'warning',
+        message: 'Redundant link (1)',
+        count: 1,
+        screens: 1,
+        owner: '고객사 요청 · 기관 메인 홈 Tech-Index 카드 · [기술평가 시작하기](같은 주소)',
+        verdict:
+            '고객사 요청 UI 의 카드 · 버튼 배치 그대로 유지한다. 두 링크 모두 문구로 목적을 알 수 있어 KWCAG 2.1 [6.4.3] 적절한 링크 텍스트를 충족한다',
     },
 ] as const
 
@@ -1599,6 +1659,21 @@ const WAVE_SCREEN_RESULTS = [
         issues: WAVE_JUSTIFIED_ISSUES,
         kinds: [{label: 'Justified text 2건', level: 'warning', target: 'wave-justified'}],
     },
+    {
+        name: '메인 홈 · 히어로',
+        path: WAVE_DECORATIVE_VIDEO_SCREEN_ROUTES[0],
+        issues: WAVE_DECORATIVE_VIDEO_ISSUES,
+        kinds: [{label: 'HTML5 video or audio 1건', level: 'warning', target: 'wave-video'}],
+    },
+    {
+        name: '기관 메인 홈 · 히어로 · 시작하기',
+        path: WAVE_DECORATIVE_VIDEO_SCREEN_ROUTES[1],
+        issues: [...WAVE_DECORATIVE_VIDEO_ISSUES, ...WAVE_REDUNDANT_LINK_ISSUES],
+        kinds: [
+            {label: 'HTML5 video or audio 1건', level: 'warning', target: 'wave-video'},
+            {label: 'Redundant link 1건', level: 'warning', target: 'wave-redundant-link'},
+        ],
+    },
 ] as const
 
 const countWaveIssues = (issues: readonly {level: 'error' | 'warning'; count: number}[], level: 'error' | 'warning') =>
@@ -1639,6 +1714,11 @@ const WAVE_SELECT_ERROR_SCREEN_ROUTES = WAVE_SCREEN_RECORDS.filter((screen) =>
 const WAVE_SELECT_WARNING_SCREEN_ROUTES = WAVE_SCREEN_RECORDS.filter((screen) =>
     screen.issues.some((issue) => issue.owner.startsWith('Radix Select') && issue.level === 'warning'),
 ).map((screen) => screen.path)
+
+// 고객사 요청 사례를 나누는 기준(owner 앞머리) — 양쪽 정렬 · 메인 홈 꾸밈 영상.
+const CLIENT_REQUEST_JUSTIFIED = '고객사 요청 · 기술혁신정보'
+const CLIENT_REQUEST_VIDEO = '고객사 요청 · 메인 홈 히어로 꾸밈 영상'
+const CLIENT_REQUEST_REDUNDANT_LINK = '고객사 요청 · 기관 메인 홈 Tech-Index 카드'
 
 const WAVE_SUMMARY_GROUPS = [
     {key: 'corp', label: '기업', screens: WAVE_SCREEN_RECORDS.filter((screen) => screen.path.startsWith('/corp/'))},
@@ -1702,13 +1782,44 @@ const WAVE_SUMMARY_GROUPS = [
             (sum, screen) =>
                 sum +
                 screen.issues.reduce(
-                    (issueSum, issue) => issueSum + (issue.owner.startsWith('고객사 요청') ? issue.count : 0),
+                    (issueSum, issue) =>
+                        issueSum + (issue.owner.startsWith(CLIENT_REQUEST_JUSTIFIED) ? issue.count : 0),
                     0,
                 ),
             0,
         ),
-        screens: group.screens.filter((screen) => screen.issues.some((issue) => issue.owner.startsWith('고객사 요청')))
-            .length,
+        screens: group.screens.filter((screen) =>
+            screen.issues.some((issue) => issue.owner.startsWith(CLIENT_REQUEST_JUSTIFIED)),
+        ).length,
+    },
+    video: {
+        count: group.screens.reduce(
+            (sum, screen) =>
+                sum +
+                screen.issues.reduce(
+                    (issueSum, issue) => issueSum + (issue.owner.startsWith(CLIENT_REQUEST_VIDEO) ? issue.count : 0),
+                    0,
+                ),
+            0,
+        ),
+        screens: group.screens.filter((screen) =>
+            screen.issues.some((issue) => issue.owner.startsWith(CLIENT_REQUEST_VIDEO)),
+        ).length,
+    },
+    redundantLink: {
+        count: group.screens.reduce(
+            (sum, screen) =>
+                sum +
+                screen.issues.reduce(
+                    (issueSum, issue) =>
+                        issueSum + (issue.owner.startsWith(CLIENT_REQUEST_REDUNDANT_LINK) ? issue.count : 0),
+                    0,
+                ),
+            0,
+        ),
+        screens: group.screens.filter((screen) =>
+            screen.issues.some((issue) => issue.owner.startsWith(CLIENT_REQUEST_REDUNDANT_LINK)),
+        ).length,
     },
     selectWarning: {
         count: group.screens.reduce(
@@ -1747,13 +1858,11 @@ type WaveScreenRow = {
 const WAVE_SCREEN_RECORD_BY_PATH = new Map<string, WaveScreenRecord>(
     WAVE_SCREEN_RECORDS.map((screen) => [screen.path, screen]),
 )
-// 아직 WAVE 를 돌리지 않은 화면 — 퍼블리싱 인덱스에는 있는데 검사 기록이 없어 목록에서 빠지던 줄이다.
-// 0건으로 두면 "검사했는데 깨끗한 화면"과 구분되지 않으므로 [미실행]로 표시한다.
-// 일괄평가 창업 갈래는 일반 갈래와 같은 화면을 모형만 바꿔 쓰는데, 신청 두 화면만 기록이 있었다.
-// note — 검사 칸에 숫자 대신 적을 말이다. '없음' 은 검사를 돌렸고 나온 오류가 없는 화면, '미실행' 은 아직
-// 돌리지 않은 화면이다. 숫자 0 으로 두면 둘을 구분할 수 없어 말로 적는다.
+// 아직 WAVE 를 돌리지 않은 화면 — 퍼블리싱 인덱스에는 있지만 검사 기록이 없는 화면.
+// note — 검사 칸에 숫자 대신 적는 말. '없음' = 검사했고 오류 없음, '미실행' = 아직 검사 안 함.
+// 0 으로 두면 둘을 구분할 수 없어 말로 적는다.
 const WAVE_PENDING_SCREENS = [
-    // 기관은 결제하기 화면 대신 이 팝업을 띄운다(삭제된 기관 결제하기 · 판매자 정보 · 결제 완료를 대신하는 현행 화면).
+    // 기관은 결제하기 화면 대신 이 팝업을 띄운다.
     {path: '/org/pricing/payment-unavailable', name: '결제 불가 팝업', note: '미실행'},
     {
         path: '/org/batch-evaluation/evaluation-history-or-batch/startup/bulk-data-request/final-review',
@@ -1808,7 +1917,7 @@ const WAVE_RECORD_GROUPS = SCREEN_GROUPS.map((group) => {
 })
 // 최근 검사 요약의 화면 수도 화면별 검사 기록과 같은 전체 화면 수를 쓴다. 오류·경고 건수는 기록 그대로다.
 const WAVE_SCREEN_COUNT_BY_GROUP = new Map<string, number>(
-    WAVE_RECORD_GROUPS.map((group) => [group.key, group.screens.length]),
+    WAVE_RECORD_GROUPS.map((group) => [group.key, countScreens(group.screens)]),
 )
 
 // 모달을 연 화면에서만 나오는 것들 — 모달 단독 확인 화면이 대표 예다.
@@ -2168,7 +2277,11 @@ const WAVE_NAV_GROUPS: readonly SectionNavGroup[] = [
     },
     {
         label: '고객사 요청',
-        links: [{href: '#wave-justified', label: '[양쪽 정렬] Justified text'}],
+        links: [
+            {href: '#wave-justified', label: '[양쪽 정렬] Justified text'},
+            {href: '#wave-video', label: '[꾸밈 영상] HTML5 video or audio'},
+            {href: '#wave-redundant-link', label: '[중복 링크] Redundant link'},
+        ],
     },
 ]
 
@@ -2551,6 +2664,9 @@ const AccessibilityExceptionsPage = () => (
                                         <TabsContent key={group.key} value={group.key}>
                                             <RecordFilter
                                                 label={`W3C ${group.label} 화면 목록`}
+                                                uncountedRows={group.screens.map((screen) =>
+                                                    isCrossedOutScreen(screen.path),
+                                                )}
                                                 rows={group.screens.map(
                                                     (screen) =>
                                                         screen.kinds.length > 0 || screen.errors + screen.warnings > 0,
@@ -2599,7 +2715,10 @@ const AccessibilityExceptionsPage = () => (
                                                                     screen.kinds.length > 0 ||
                                                                     screen.errors + screen.warnings > 0
                                                                 }
-                                                                className={RECORD_ROW_CLASS}
+                                                                className={cn(
+                                                                    RECORD_ROW_CLASS,
+                                                                    crossedOutRowClass(screen.path),
+                                                                )}
                                                             >
                                                                 <TableCell className="text-foreground-subtle text-center align-top tabular-nums">
                                                                     {index + 1}
@@ -2609,16 +2728,28 @@ const AccessibilityExceptionsPage = () => (
                                                                     <Link
                                                                         {...NEW_WINDOW_LINK_PROPS}
                                                                         href={screen.path}
-                                                                        className="typo-body-m-medium text-primary focus-visible:ring-ring rounded-xs underline underline-offset-4 focus-visible:ring-2 focus-visible:outline-none"
+                                                                        className={cn(
+                                                                            'typo-body-m-medium',
+                                                                            screenLinkToneClass(screen.path),
+                                                                            'focus-visible:ring-ring rounded-xs underline underline-offset-4 focus-visible:ring-2 focus-visible:outline-none',
+                                                                        )}
                                                                     >
-                                                                        {screenMenuLabel(screen.path, screen.name)}
+                                                                        {screenLinkLabel(
+                                                                            screen.path,
+                                                                            screenMenuLabel(screen.path, screen.name),
+                                                                        )}
                                                                         <span className="sr-only">
                                                                             {NEW_WINDOW_LABEL}
                                                                         </span>
                                                                     </Link>
                                                                 </TableCell>
                                                                 <TableCell className="max-w-70 align-top whitespace-normal">
-                                                                    <code className="typo-caption-regular font-mono break-all">
+                                                                    <code
+                                                                        className={cn(
+                                                                            'typo-caption-regular font-mono break-all',
+                                                                            crossedOutPathClass(screen.path),
+                                                                        )}
+                                                                    >
                                                                         {screen.path}
                                                                     </code>
                                                                 </TableCell>
@@ -2986,7 +3117,10 @@ const AccessibilityExceptionsPage = () => (
                                                                 </TableHeader>
                                                                 <TableBody>
                                                                     {MULTIPLE_EMPTY_OPTION_SCREENS.map((screen) => (
-                                                                        <TableRow key={screen.path}>
+                                                                        <TableRow
+                                                                            key={screen.path}
+                                                                            className={crossedOutRowClass(screen.path)}
+                                                                        >
                                                                             <TableCell className="align-top">
                                                                                 {screen.userType}
                                                                             </TableCell>
@@ -2994,16 +3128,31 @@ const AccessibilityExceptionsPage = () => (
                                                                                 <Link
                                                                                     {...NEW_WINDOW_LINK_PROPS}
                                                                                     href={screen.path}
-                                                                                    className="text-primary focus-visible:ring-ring rounded-xs font-medium underline underline-offset-4 focus-visible:ring-2 focus-visible:outline-none"
+                                                                                    className={cn(
+                                                                                        screenLinkToneClass(
+                                                                                            screen.path,
+                                                                                        ),
+                                                                                        'focus-visible:ring-ring rounded-xs font-medium underline underline-offset-4 focus-visible:ring-2 focus-visible:outline-none',
+                                                                                    )}
                                                                                 >
-                                                                                    {screen.name}
+                                                                                    {screenLinkLabel(
+                                                                                        screen.path,
+                                                                                        screen.name,
+                                                                                    )}
                                                                                     <span className="sr-only">
                                                                                         {NEW_WINDOW_LABEL}
                                                                                     </span>
                                                                                 </Link>
                                                                             </TableCell>
                                                                             <TableCell className="align-top whitespace-normal">
-                                                                                <code className="font-mono break-all">
+                                                                                <code
+                                                                                    className={cn(
+                                                                                        'font-mono break-all',
+                                                                                        crossedOutPathClass(
+                                                                                            screen.path,
+                                                                                        ),
+                                                                                    )}
+                                                                                >
                                                                                     {screen.path}
                                                                                 </code>
                                                                             </TableCell>
@@ -3198,9 +3347,12 @@ const AccessibilityExceptionsPage = () => (
                                                                 <Link
                                                                     {...NEW_WINDOW_LINK_PROPS}
                                                                     href={screen.path}
-                                                                    className="text-primary focus-visible:ring-ring rounded-xs font-medium underline underline-offset-4 focus-visible:ring-2 focus-visible:outline-none"
+                                                                    className={cn(
+                                                                        screenLinkToneClass(screen.path),
+                                                                        'focus-visible:ring-ring rounded-xs font-medium underline underline-offset-4 focus-visible:ring-2 focus-visible:outline-none',
+                                                                    )}
                                                                 >
-                                                                    {screen.name}
+                                                                    {screenLinkLabel(screen.path, screen.name)}
                                                                     <span className="sr-only">{NEW_WINDOW_LABEL}</span>
                                                                 </Link>{' '}
                                                                 · {screen.userType} · {screen.requiredSelectCount}건
@@ -4012,7 +4164,11 @@ const AccessibilityExceptionsPage = () => (
                                                 badge: '예외 검토',
                                                 color: 'success',
                                                 total:
-                                                    group.totals.errors + group.totals.warnings - group.justified.count,
+                                                    group.totals.errors +
+                                                    group.totals.warnings -
+                                                    group.justified.count -
+                                                    group.video.count -
+                                                    group.redundantLink.count,
                                                 reasons: [
                                                     {
                                                         name: 'Radix RadioGroup',
@@ -4048,7 +4204,10 @@ const AccessibilityExceptionsPage = () => (
                                                 label: '고객사 요청',
                                                 badge: '예외 검토',
                                                 color: 'success',
-                                                total: group.justified.count,
+                                                total:
+                                                    group.justified.count +
+                                                    group.video.count +
+                                                    group.redundantLink.count,
                                                 reasons: [
                                                     {
                                                         name: '양쪽 정렬 · Justified text',
@@ -4056,6 +4215,20 @@ const AccessibilityExceptionsPage = () => (
                                                         screens: group.justified.screens,
                                                         note: '기술혁신정보 안내문 · Tech-Index 지수설명',
                                                         href: '#wave-justified',
+                                                    },
+                                                    {
+                                                        name: '꾸밈 영상 · HTML5 video or audio',
+                                                        count: group.video.count,
+                                                        screens: group.video.screens,
+                                                        note: '메인 홈 히어로 영상',
+                                                        href: '#wave-video',
+                                                    },
+                                                    {
+                                                        name: '중복 링크 · Redundant link',
+                                                        count: group.redundantLink.count,
+                                                        screens: group.redundantLink.screens,
+                                                        note: '기관 메인 홈 Tech-Index 카드 · [기술평가 시작하기]',
+                                                        href: '#wave-redundant-link',
                                                     },
                                                 ],
                                             },
@@ -4099,6 +4272,9 @@ const AccessibilityExceptionsPage = () => (
                                         <RecordFilter
                                             label={`WAVE ${group.label} 화면 목록`}
                                             rows={group.screens.map((screen) => screen.kinds.length > 0)}
+                                            uncountedRows={group.screens.map((screen) =>
+                                                isCrossedOutScreen(screen.path),
+                                            )}
                                         >
                                             <Table className="border-t-foreground-subtle border-b-subtle-3 min-w-240 table-fixed border-t border-b">
                                                 <colgroup>
@@ -4136,7 +4312,10 @@ const AccessibilityExceptionsPage = () => (
                                                         <TableRow
                                                             key={screen.path}
                                                             data-has-issue={screen.kinds.length > 0}
-                                                            className={RECORD_ROW_CLASS}
+                                                            className={cn(
+                                                                RECORD_ROW_CLASS,
+                                                                crossedOutRowClass(screen.path),
+                                                            )}
                                                         >
                                                             <TableCell className="text-foreground-subtle text-center align-top tabular-nums">
                                                                 {index + 1}
@@ -4145,14 +4324,26 @@ const AccessibilityExceptionsPage = () => (
                                                                 <Link
                                                                     {...NEW_WINDOW_LINK_PROPS}
                                                                     href={screen.path}
-                                                                    className="typo-body-m-medium text-primary focus-visible:ring-ring rounded-xs underline underline-offset-4 focus-visible:ring-2 focus-visible:outline-none"
+                                                                    className={cn(
+                                                                        'typo-body-m-medium',
+                                                                        screenLinkToneClass(screen.path),
+                                                                        'focus-visible:ring-ring rounded-xs underline underline-offset-4 focus-visible:ring-2 focus-visible:outline-none',
+                                                                    )}
                                                                 >
-                                                                    {screenMenuLabel(screen.path, screen.name)}
+                                                                    {screenLinkLabel(
+                                                                        screen.path,
+                                                                        screenMenuLabel(screen.path, screen.name),
+                                                                    )}
                                                                     <span className="sr-only">{NEW_WINDOW_LABEL}</span>
                                                                 </Link>
                                                             </TableCell>
                                                             <TableCell className="max-w-70 align-top whitespace-normal">
-                                                                <code className="typo-caption-regular font-mono break-all">
+                                                                <code
+                                                                    className={cn(
+                                                                        'typo-caption-regular font-mono break-all',
+                                                                        crossedOutPathClass(screen.path),
+                                                                    )}
+                                                                >
                                                                     {screen.path}
                                                                 </code>
                                                             </TableCell>
@@ -4631,93 +4822,302 @@ const AccessibilityExceptionsPage = () => (
                         }
                         action={<Badge color="success">예외 검토</Badge>}
                     >
-                        <section aria-labelledby="wave-justified" className="flex flex-col gap-3">
-                            <SectionHeader>
-                                <SectionHeaderTitle className="typo-title-l-bold scroll-mt-24" id="wave-justified">
-                                    {sectionHeading('양쪽 정렬', 'Justified text')}
-                                </SectionHeaderTitle>
-                                <SectionHeaderDescription>
-                                    K-BIGx 웹 보고서 기술혁신정보 탭 안내문 · Tech-Index 탭 지수설명에서 탭마다 1건씩
-                                    나옵니다
-                                </SectionHeaderDescription>
-                            </SectionHeader>
-                            <IssueTable
-                                caption="WAVE 가 보고한 Justified text 알림과 건수"
-                                issues={WAVE_JUSTIFIED_ISSUES}
-                            />
-                            <LibraryDetailAccordion
-                                rows={[
-                                    {
-                                        term: '한눈에 보기',
-                                        body: (
-                                            <Alert variant="outline" color="info">
-                                                <Info aria-hidden="true" />
-                                                <AlertDescription>
-                                                    고객사 요청으로 안내문을 양쪽 정렬한 화면에서 WAVE가 표시한
-                                                    알림(Alert)입니다.{' '}
+                        <div className="divide-subtle-3 flex flex-col divide-y">
+                            <section
+                                aria-labelledby="wave-justified"
+                                className="flex flex-col gap-3 py-10 first:pt-0 last:pb-0"
+                            >
+                                <SectionHeader>
+                                    <SectionHeaderTitle className="typo-title-l-bold scroll-mt-24" id="wave-justified">
+                                        {sectionHeading('양쪽 정렬', 'Justified text')}
+                                    </SectionHeaderTitle>
+                                    <SectionHeaderDescription>
+                                        K-BIGx 웹 보고서 기술혁신정보 탭 안내문 · Tech-Index 탭 지수설명에서 탭마다
+                                        1건씩 나옵니다
+                                    </SectionHeaderDescription>
+                                </SectionHeader>
+                                <IssueTable
+                                    caption="WAVE 가 보고한 Justified text 알림과 건수"
+                                    issues={WAVE_JUSTIFIED_ISSUES}
+                                />
+                                <LibraryDetailAccordion
+                                    rows={[
+                                        {
+                                            term: '한눈에 보기',
+                                            body: (
+                                                <Alert variant="outline" color="info">
+                                                    <Info aria-hidden="true" />
+                                                    <AlertDescription>
+                                                        고객사 요청으로 안내문을 양쪽 정렬한 화면에서 WAVE가 표시한
+                                                        알림(Alert)입니다.{' '}
+                                                        <strong>
+                                                            오류가 아니며, 본 프로젝트 기준인 KWCAG 2.1 검사항목에도
+                                                            해당하지 않습니다.
+                                                        </strong>
+                                                    </AlertDescription>
+                                                </Alert>
+                                            ),
+                                        },
+                                        {
+                                            term: '알림의 뜻',
+                                            body: (
+                                                <p>
+                                                    양쪽 정렬은 단어 사이 간격이 고르지 않아 일부 사용자가 읽기 어려울
+                                                    수 있으니 확인하라는 의미입니다. WCAG 2.1 성공기준 1.4.8 시각적
+                                                    표현(AAA)에서 온 권고입니다.
+                                                </p>
+                                            ),
+                                        },
+                                        {
+                                            term: '고객사 요청',
+                                            body: (
+                                                <p>
+                                                    고객사 피드백으로 두 단락을 출력물(PDF 템플릿)과 같게 해 달라는
+                                                    요청을 받았습니다. 기술혁신정보 안내문은 왼쪽 정렬이나 임의 줄 나눔
+                                                    없이 좌우로 꽉 차게, Tech-Index 지수설명은 제목을 지우고 문장을
+                                                    줄바꿈 없이 한 문단으로 이어 적게 했습니다. PDF 템플릿의 장 첫머리
+                                                    안내문이 이미 양쪽 정렬이라 웹 보고서도 같게 맞췄습니다.
+                                                </p>
+                                            ),
+                                        },
+                                        {
+                                            term: '영향과 조치',
+                                            body: (
+                                                <p>
+                                                    <code className="font-mono">break-keep</code>으로 어절 중간에서 줄이
+                                                    끊기지 않고, 마지막 줄은 왼쪽에 붙습니다. 이 두 단락에만 쓰고 표 ·
+                                                    목록 · 입력 안내에는 쓰지 않습니다.{' '}
                                                     <strong>
-                                                        오류가 아니며, 본 프로젝트 기준인 KWCAG 2.1 검사항목에도
-                                                        해당하지 않습니다.
+                                                        고객사 요청이 유지되는 동안 예외 검토 항목으로 관리합니다.
                                                     </strong>
-                                                </AlertDescription>
-                                            </Alert>
-                                        ),
-                                    },
-                                    {
-                                        term: '알림의 뜻',
-                                        body: (
-                                            <p>
-                                                양쪽 정렬은 단어 사이 간격이 고르지 않아 일부 사용자가 읽기 어려울 수
-                                                있으니 확인하라는 의미입니다. WCAG 2.1 성공기준 1.4.8 시각적
-                                                표현(AAA)에서 온 권고입니다.
-                                            </p>
-                                        ),
-                                    },
-                                    {
-                                        term: '고객사 요청',
-                                        body: (
-                                            <p>
-                                                고객사 피드백으로 두 단락을 출력물(PDF 템플릿)과 같게 해 달라는 요청을
-                                                받았습니다. 기술혁신정보 안내문은 왼쪽 정렬이나 임의 줄 나눔 없이 좌우로
-                                                꽉 차게, Tech-Index 지수설명은 제목을 지우고 문장을 줄바꿈 없이 한
-                                                문단으로 이어 적게 했습니다. PDF 템플릿의 장 첫머리 안내문이 이미 양쪽
-                                                정렬이라 웹 보고서도 같게 맞췄습니다.
-                                            </p>
-                                        ),
-                                    },
-                                    {
-                                        term: '영향과 조치',
-                                        body: (
-                                            <p>
-                                                <code className="font-mono">break-keep</code>으로 어절 중간에서 줄이
-                                                끊기지 않고, 마지막 줄은 왼쪽에 붙습니다. 이 두 단락에만 쓰고 표 · 목록
-                                                · 입력 안내에는 쓰지 않습니다.{' '}
-                                                <strong>
-                                                    고객사 요청이 유지되는 동안 예외 검토 항목으로 관리합니다.
-                                                </strong>
-                                            </p>
-                                        ),
-                                    },
-                                    {
-                                        term: '발생 화면',
-                                        body: <OccurrenceScreensAccordion routes={WAVE_CLIENT_REQUEST_SCREEN_ROUTES} />,
-                                    },
-                                    {
-                                        term: '근거',
-                                        body: (
-                                            <div className="flex flex-col items-start gap-1">
-                                                <ReferenceLink href="https://wave.webaim.org/api/docs?format=html#text_justified">
-                                                    WAVE Justified text 설명
-                                                </ReferenceLink>
-                                                <ReferenceLink href="https://www.w3.org/WAI/WCAG21/Understanding/visual-presentation.html">
-                                                    WCAG 2.1 1.4.8 Visual Presentation(AAA)
-                                                </ReferenceLink>
-                                            </div>
-                                        ),
-                                    },
-                                ]}
-                            />
-                        </section>
+                                                </p>
+                                            ),
+                                        },
+                                        {
+                                            term: '발생 화면',
+                                            body: (
+                                                <OccurrenceScreensAccordion
+                                                    routes={WAVE_CLIENT_REQUEST_SCREEN_ROUTES}
+                                                />
+                                            ),
+                                        },
+                                        {
+                                            term: '근거',
+                                            body: (
+                                                <div className="flex flex-col items-start gap-1">
+                                                    <ReferenceLink href="https://wave.webaim.org/api/docs?format=html#text_justified">
+                                                        WAVE Justified text 설명
+                                                    </ReferenceLink>
+                                                    <ReferenceLink href="https://www.w3.org/WAI/WCAG21/Understanding/visual-presentation.html">
+                                                        WCAG 2.1 1.4.8 Visual Presentation(AAA)
+                                                    </ReferenceLink>
+                                                </div>
+                                            ),
+                                        },
+                                    ]}
+                                />
+                            </section>
+                            <section
+                                aria-labelledby="wave-video"
+                                className="flex flex-col gap-3 py-10 first:pt-0 last:pb-0"
+                            >
+                                <SectionHeader>
+                                    <SectionHeaderTitle className="typo-title-l-bold scroll-mt-24" id="wave-video">
+                                        {sectionHeading('꾸밈 영상', 'HTML5 video or audio')}
+                                    </SectionHeaderTitle>
+                                    <SectionHeaderDescription>
+                                        메인 홈 히어로의 배경 영상에서 1건 나옵니다
+                                    </SectionHeaderDescription>
+                                </SectionHeader>
+                                <IssueTable
+                                    caption="WAVE 가 보고한 HTML5 video or audio 알림과 건수"
+                                    issues={WAVE_DECORATIVE_VIDEO_ISSUES}
+                                />
+                                <LibraryDetailAccordion
+                                    rows={[
+                                        {
+                                            term: '한눈에 보기',
+                                            body: (
+                                                <Alert variant="outline" color="info">
+                                                    <Info aria-hidden="true" />
+                                                    <AlertDescription>
+                                                        영상 태그가 있는 화면이면 WAVE가 항상 표시하는
+                                                        알림(Alert)입니다.{' '}
+                                                        <strong>
+                                                            오류가 아니며, 소리 없는 꾸밈 영상이라 자막 대상도 아닙니다.
+                                                        </strong>
+                                                    </AlertDescription>
+                                                </Alert>
+                                            ),
+                                        },
+                                        {
+                                            term: '알림의 뜻',
+                                            body: (
+                                                <p>
+                                                    영상 · 음성에 자막이나 대본이 필요한지 사람이 확인하라는 뜻입니다.
+                                                    화면 낭독 숨김(<code className="font-mono">aria-hidden</code>) ·
+                                                    음소거(<code className="font-mono">muted</code>)와 관계없이{' '}
+                                                    <code className="font-mono">&lt;video&gt;</code> 가 있으면 나오므로,
+                                                    영상을 쓰는 한 코드로 없앨 수 없습니다.
+                                                </p>
+                                            ),
+                                        },
+                                        {
+                                            term: '현재 처리',
+                                            body: (
+                                                <p>
+                                                    영상 영역은 화면 낭독에서 숨기고, 서비스 정보는 옆 서비스 목록이
+                                                    글로 전합니다(5.1.1). 소리가 없어 자막(5.2.1) · 자동 재생
+                                                    소리(5.3.4) 대상이 아닙니다. 동작 줄이기 설정이면 재생하지 않고
+                                                    영상도 미리 받지 않습니다 (6.3.1).
+                                                </p>
+                                            ),
+                                        },
+                                        {
+                                            term: '고객사 요청',
+                                            body: (
+                                                <p>
+                                                    메인 홈은 브랜드 인상을 위한 연출을 우선하기로 했습니다. 그래서
+                                                    스크롤에 따라 반복 재생하는 영상에 정지 버튼(6.2.2 정지 기능 제공)을
+                                                    두지 않습니다.{' '}
+                                                    <strong>
+                                                        인증 심사 표본에 메인 홈이 들어가면 정지 버튼 요구로 지적될 수
+                                                        있으므로, 고객사 요청이 유지되는 동안 예외 검토 항목으로
+                                                        관리합니다.
+                                                    </strong>
+                                                </p>
+                                            ),
+                                        },
+                                        {
+                                            term: '발생 화면',
+                                            body: (
+                                                <OccurrenceScreensAccordion
+                                                    routes={WAVE_DECORATIVE_VIDEO_SCREEN_ROUTES}
+                                                />
+                                            ),
+                                        },
+                                        {
+                                            term: '근거',
+                                            body: (
+                                                <div className="flex flex-col items-start gap-1">
+                                                    <ReferenceLink href="https://wave.webaim.org/api/docs?format=html#html5_video_audio">
+                                                        WAVE HTML5 video or audio 설명
+                                                    </ReferenceLink>
+                                                    <ReferenceLink href="https://www.w3.org/WAI/WCAG21/Understanding/pause-stop-hide.html">
+                                                        WCAG 2.1 2.2.2 Pause, Stop, Hide
+                                                    </ReferenceLink>
+                                                </div>
+                                            ),
+                                        },
+                                    ]}
+                                />
+                            </section>
+                            <section
+                                aria-labelledby="wave-redundant-link"
+                                className="flex flex-col gap-3 py-10 first:pt-0 last:pb-0"
+                            >
+                                <SectionHeader>
+                                    <SectionHeaderTitle
+                                        className="typo-title-l-bold scroll-mt-24"
+                                        id="wave-redundant-link"
+                                    >
+                                        {sectionHeading('중복 링크', 'Redundant link')}
+                                    </SectionHeaderTitle>
+                                    <SectionHeaderDescription>
+                                        기관 메인 홈의 Tech-Index 카드와 [기술평가 시작하기] 사이에서 1건 나옵니다
+                                    </SectionHeaderDescription>
+                                </SectionHeader>
+                                <IssueTable
+                                    caption="WAVE 가 보고한 Redundant link 알림과 건수"
+                                    issues={WAVE_REDUNDANT_LINK_ISSUES}
+                                />
+                                <LibraryDetailAccordion
+                                    rows={[
+                                        {
+                                            term: '한눈에 보기',
+                                            body: (
+                                                <Alert variant="outline" color="info">
+                                                    <Info aria-hidden="true" />
+                                                    <AlertDescription>
+                                                        이웃한 두 링크가 같은 주소로 갈 때 WAVE가 표시하는
+                                                        알림(Alert)입니다.{' '}
+                                                        <strong>
+                                                            오류가 아니며, 같은 주소 링크가 여럿인 것은 KWCAG 2.1 위반이
+                                                            아닙니다.
+                                                        </strong>
+                                                    </AlertDescription>
+                                                </Alert>
+                                            ),
+                                        },
+                                        {
+                                            term: '알림의 뜻',
+                                            body: (
+                                                <p>
+                                                    키보드 · 화면 낭독 사용자가 같은 곳으로 가는 링크를 두 번 거치게
+                                                    되니 하나로 합칠 수 있는지 확인하라는 뜻입니다.
+                                                </p>
+                                            ),
+                                        },
+                                        {
+                                            term: '발생 원인',
+                                            body: (
+                                                <p>
+                                                    ③ 평가 · 분석의 마지막 카드(Tech-Index)와 바로 다음 ⑤ 시작하기의
+                                                    [기술평가 시작하기]가 이웃합니다. 기관은 기술평가 시작 주소를
+                                                    Tech-Index 선택으로 바꿔 쓰므로 두 링크의 주소가 같아집니다.
+                                                    퍼블리싱의 기업 홈은 두 주소가 달라 나오지 않습니다.
+                                                </p>
+                                            ),
+                                        },
+                                        {
+                                            term: '실서버 참고',
+                                            body: (
+                                                <p>
+                                                    퍼블리싱에서는 권한(기업 · 기관)별 화면을 구분하려고 경로를 나눠
+                                                    두었을 뿐, 실서버에서는 기업 · 기관이 같은 화면 · 같은 주소를
+                                                    씁니다. 그래서 Tech-Index 카드와 [기술평가 시작하기]가 같은 주소로
+                                                    이어져,{' '}
+                                                    <strong>
+                                                        실서버에서는 기업 홈에서도 같은 경고가 나올 수 있습니다.
+                                                    </strong>
+                                                </p>
+                                            ),
+                                        },
+                                        {
+                                            term: '고객사 요청',
+                                            body: (
+                                                <p>
+                                                    고객사 요청 UI 를 반영하면서 생긴 배치입니다. 카드와 버튼은 각각
+                                                    문구로 목적을 알 수 있어 [6.4.3] 적절한 링크 텍스트를 충족합니다.{' '}
+                                                    <strong>
+                                                        알림을 없애려고 링크를 끼워 넣거나 버튼을 빼지 않고, 고객사
+                                                        요청이 유지되는 동안 예외 검토 항목으로 관리합니다.
+                                                    </strong>
+                                                </p>
+                                            ),
+                                        },
+                                        {
+                                            term: '발생 화면',
+                                            body: (
+                                                <OccurrenceScreensAccordion
+                                                    routes={WAVE_REDUNDANT_LINK_SCREEN_ROUTES}
+                                                />
+                                            ),
+                                        },
+                                        {
+                                            term: '근거',
+                                            body: (
+                                                <div className="flex flex-col items-start gap-1">
+                                                    <ReferenceLink href="https://wave.webaim.org/api/docs?format=html#link_redundant">
+                                                        WAVE Redundant link 설명
+                                                    </ReferenceLink>
+                                                </div>
+                                            ),
+                                        },
+                                    ]}
+                                />
+                            </section>
+                        </div>
                     </BaseCard>
                 </div>
             </TabsContent>

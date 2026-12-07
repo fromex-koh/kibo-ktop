@@ -115,7 +115,7 @@ const QuestionListFormDemoBody = ({onReset}: FormResetProps) => {
                     <QuestionItem
                         align="control"
                         helper={
-                            <Link href="#question-form" className="inline-flex items-center gap-0.5 hover:underline">
+                            <Link href="#s-data" className="inline-flex items-center gap-0.5 hover:underline">
                                 TRL 확인 <ChevronRight aria-hidden="true" className="size-icon-xs" />
                             </Link>
                         }

@@ -1,6 +1,6 @@
 {
     "name": "kibo-ktop-frontend-handoff",
-    "version": "3.5.5",
+    "version": "3.5.7",
     "private": true,
     "packageManager": "yarn@1.22.22",
     "scripts": {
@@ -10,7 +10,8 @@
         "dev": "next dev",
         "build": "next build",
         "start": "next start",
-        "typecheck": "next typegen && tsc --noEmit"
+        "typecheck": "next typegen && tsc --noEmit",
+        "check:seo": "node scripts/check-seo-paths.mjs"
     },
     "dependencies": {
         "@base-ui/react": "^1.6.0",

@@ -25,11 +25,11 @@ const ROWS = [
     {
         key: 'main',
         cells: [
-            '메인 랜딩페이지(StackPager 풀스크린 섹션)',
+            '메인 랜딩페이지(메인 홈)',
             <Link key="layout" href="/component-guide/main-page-layout" className={LINK_CLASS}>
                 MainPageLayout
             </Link>,
-            '본문 위에 겹치는 overlay Header 만 그립니다. Footer 는 마지막 섹션에 직접 넣습니다.',
+            '본문 위에 겹치는 overlay Header 만 그립니다. Footer 는 본문 뒤에 직접 넣습니다.',
         ],
     },
     {

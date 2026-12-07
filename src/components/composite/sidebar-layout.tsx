@@ -6,6 +6,8 @@ import {usePathname} from 'next/navigation'
 import {
     ArrowUpRight,
     Blocks,
+    BookOpen,
+    Briefcase,
     ChevronRight,
     Component,
     FolderKanban,
@@ -64,6 +66,8 @@ const SECTION_ICONS: Record<GuideNavIconKey, LucideIcon> = {
     effect: Sparkles,
     layout: LayoutGrid,
     component: Component,
+    domain: Briefcase,
+    pattern: BookOpen,
 }
 
 // 반복 영역 건너뛰기 링크(KWCAG 6.4.1). 모바일 메뉴 진입은 헤더의 SidebarTrigger 로 한다.

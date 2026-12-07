@@ -3,14 +3,16 @@
 import type {Metadata} from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
-import {BaseCard} from '@/components/composite/base-card'
 import {OptionCard} from '@/components/composite/option-card'
 import CodeBlock from '@/components/custom/code-block'
+import {GuideBulletList} from '@/components/custom/guide-lists'
 import GuidePageShell from '@/components/custom/guide-page-shell'
+import GuideSection from '@/components/custom/guide-section'
 import PropsTable from '@/components/custom/props-table'
 import {Table} from '@/components/custom/table'
+import {GUIDE_SECTION_IDS} from '@/constants/guide-sections'
 
-export const metadata: Metadata = {title: '옵션 카드 (OptionCard)'}
+export const metadata: Metadata = {title: 'OptionCard'}
 
 // 그림은 148×100 자리 가운데에 원본 비율대로(illustrationSize) 놓는다 — 실제 선택 화면과 같다.
 const ILLUSTRATION_SIZE = {width: 148, height: 100} as const
@@ -44,7 +46,7 @@ const USAGE_CODE = `import {OptionCard} from '@/components/composite/option-card
 
 const models = [
   {
-    href: '/self-diagnosis/customer-consent',
+    href: '/corp/technology-evaluation/ktrs-fm/customer-consent',
     badge: 'KTRS-FM',
     title: '신속표준모형',
     description: [
@@ -130,134 +132,152 @@ const CHOICE_ROWS = [
     },
 ] as const
 
+const STATE_COLUMNS = [
+    {key: 'state', header: '상태', align: 'start', rowHeader: true},
+    {key: 'border', header: '테두리 · 배경', align: 'start', wrap: true},
+    {key: 'arrow', header: '화살표', align: 'start', wrap: true},
+] as const
+
+const STATE_ROWS = [
+    {
+        key: 'rest',
+        cells: ['기본', <code key="border">border-subtle-3 · bg-card</code>, '아이콘만 표시'],
+    },
+    {
+        key: 'active',
+        cells: [
+            'hover · 키보드 포커스',
+            <code key="border">border-primary · bg-blue-10</code>,
+            <>
+                원형 <code>bg-primary</code> 버튼 + 흰 아이콘
+            </>,
+        ],
+    },
+] as const
+
 const PROPS_ITEMS = [
-    ['OptionCard', 'href', '카드 전체가 이동하는 링크 경로입니다.', '-', 'string'],
-    ['OptionCard', 'title', '카드 제목입니다. heading 이 아니라 링크 텍스트로 렌더링됩니다.', '-', 'ReactNode'],
+    ['OptionCard', 'href', '카드 전체가 이동하는 링크 경로입니다.', '필수', 'string'],
+    ['OptionCard', 'title', '카드 제목입니다. heading 이 아니라 링크 텍스트로 렌더링됩니다.', '필수', 'ReactNode'],
     [
         'OptionCard',
         'badge',
         '제목 위 배지입니다. 문자열은 기본 Badge(solid · info · pill · sm)로 표시하고, 요소는 그대로 표시합니다.',
-        '-',
+        'undefined',
         'ReactNode',
     ],
-    ['OptionCard', 'subtitle', '제목 아래 보조 제목입니다.', '-', 'ReactNode'],
-    ['OptionCard', 'description', '카드 설명입니다. 줄바꿈이 필요하면 요소로 전달합니다.', '-', 'ReactNode'],
+    ['OptionCard', 'subtitle', '제목 아래 보조 제목입니다.', 'undefined', 'ReactNode'],
+    ['OptionCard', 'description', '카드 설명(p)입니다. 줄바꿈이 필요하면 요소로 전달합니다.', 'undefined', 'ReactNode'],
     [
         'OptionCard',
         'illustration',
         '일러스트 영역입니다. md 이상에서는 제목 오른쪽, md 미만에서는 제목 아래에 놓입니다.',
-        '-',
+        'undefined',
         'ReactNode',
     ],
     [
         'OptionCard',
-        'Link 속성',
+        'className · Link 속성',
         'className 등 next/link 속성을 전달합니다.',
-        '-',
+        'undefined',
         "Omit<ComponentPropsWithoutRef<typeof Link>, 'href' | 'title'>",
     ],
 ] as const
 
+const A11Y_ITEMS = [
+    <>
+        카드 전체가 하나의 <code>next/link</code> 이고 화살표는 <code>aria-hidden</code> 장식입니다.
+        <br />
+        제목 · 보조 제목 · 설명이 모두 링크 텍스트가 됩니다[6.4.3].
+    </>,
+    <>제목은 heading 이 아닙니다. 사용처가 상위 section 의 heading 으로 목록을 묶습니다[6.4.2].</>,
+    <>카드 안에 버튼이나 다른 링크를 넣지 않습니다[8.1.1].</>,
+    <>
+        장식용 일러스트에는 빈 <code>alt</code> 를 줍니다[5.1.1].
+    </>,
+    <>
+        키보드 포커스는 파란 테두리와 <code>focus-visible</code> 외곽선으로 표시됩니다[6.1.2].
+    </>,
+]
+
 const OptionCardGuidePage = () => (
     <GuidePageShell
-        title="옵션 카드 (OptionCard)"
+        title="OptionCard"
         description="평가모형처럼 여러 선택지 중 하나의 다음 화면으로 이동할 때 사용하는 링크 카드입니다."
+        related={['/component-guide/radio-card', '/component-guide/selectable-card', '/component-guide/base-card']}
     >
-        <BaseCard>
-            <section aria-labelledby="option-card-preview" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="option-card-preview" className="typo-h4-bold">
-                        기본 사용
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        <code>href</code>와 <code>title</code>은 필수이고 배지·보조 제목·설명·일러스트는 선택입니다.
-                        카드는 놓인 칸의 폭과 높이를 채우므로 사용처에서 그리드로 배치합니다.
-                    </p>
-                </div>
-                <div className="grid gap-6 md:grid-cols-2">
-                    {MODEL_OPTIONS.map((model) => (
-                        <OptionCard
-                            key={model.title}
-                            href="#option-card-props"
-                            badge={model.badge}
-                            title={model.title}
-                            description={
-                                <>
-                                    {model.description[0]}
-                                    <br />
-                                    {model.description[1]}
-                                </>
-                            }
-                            illustration={
-                                <span className="flex items-center justify-center" style={ILLUSTRATION_SIZE}>
-                                    <Image
-                                        src={model.illustration}
-                                        alt=""
-                                        draggable={false}
-                                        {...model.illustrationSize}
-                                        style={model.illustrationSize}
-                                    />
-                                </span>
-                            }
-                        />
-                    ))}
-                </div>
-                <CodeBlock code={USAGE_CODE} language="tsx" copyLabel="복사" />
-            </section>
-        </BaseCard>
+        <GuideSection
+            name="기본 사용"
+            description={
+                <>
+                    <code>href</code>와 <code>title</code>은 필수이고 배지 · 보조 제목 · 설명 · 일러스트는 선택입니다.
+                    <br />
+                    카드는 놓인 칸의 폭과 높이를 채우므로 사용처에서 그리드로 배치합니다.
+                </>
+            }
+        >
+            <div className="grid gap-6 md:grid-cols-2">
+                {MODEL_OPTIONS.map((model) => (
+                    <OptionCard
+                        key={model.title}
+                        href={`#${GUIDE_SECTION_IDS['Props API']}`}
+                        badge={model.badge}
+                        title={model.title}
+                        description={
+                            <>
+                                {model.description[0]}
+                                <br />
+                                {model.description[1]}
+                            </>
+                        }
+                        illustration={
+                            <span className="flex items-center justify-center" style={ILLUSTRATION_SIZE}>
+                                <Image
+                                    src={model.illustration}
+                                    alt=""
+                                    draggable={false}
+                                    {...model.illustrationSize}
+                                    style={model.illustrationSize}
+                                />
+                            </span>
+                        }
+                    />
+                ))}
+            </div>
+            <CodeBlock code={USAGE_CODE} language="tsx" copyLabel="복사" />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="option-card-choice" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="option-card-choice" className="typo-h4-bold">
-                        컴포넌트 선택
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        이동하는 카드인지 값을 고르는 카드인지로 나눕니다.
-                    </p>
-                </div>
-                <Table
-                    caption="OptionCard · RadioCard · RadioChip · SelectableCard 사용 기준"
-                    columns={CHOICE_COLUMNS}
-                    rows={CHOICE_ROWS}
-                    size="md"
-                />
-            </section>
-        </BaseCard>
+        <GuideSection
+            name="상태"
+            description={
+                <>
+                    별도 variant 없이 hover · 키보드 포커스에서 강조됩니다.
+                    <br />
+                    테두리 두께는 2px 로 고정하고 색만 바뀌어 레이아웃이 흔들리지 않습니다.
+                </>
+            }
+        >
+            <Table caption="OptionCard 상태별 모양" columns={STATE_COLUMNS} rows={STATE_ROWS} size="md" />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="option-card-accessibility" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="option-card-accessibility" className="typo-h4-bold">
-                        접근성
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        링크 마크업과 포커스 표시는 컴포넌트가 처리합니다. 목록 제목과 일러스트 alt 는 사용처 몫입니다.
-                    </p>
-                </div>
-                <ul className="typo-body-l-regular text-label-foreground flex list-disc flex-col gap-2 pl-5">
-                    <li>
-                        카드 전체가 하나의 <code>next/link</code>이고 화살표는 <code>aria-hidden</code> 장식입니다
-                        [6.4.3]. 제목 · 보조 제목 · 설명이 모두 링크 텍스트가 됩니다.
-                    </li>
-                    <li>제목은 heading 이 아닙니다. 사용처가 상위 section 의 heading 으로 목록을 묶습니다[6.4.2].</li>
-                    <li>카드 안에 버튼이나 다른 링크를 넣지 않습니다[8.1.1].</li>
-                    <li>
-                        장식용 일러스트에는 빈 <code>alt</code>를 줍니다[5.1.1].
-                    </li>
-                    <li>키보드 포커스는 파란 테두리와 외곽선으로 표시됩니다[6.1.2].</li>
-                </ul>
-            </section>
-        </BaseCard>
+        <GuideSection name="컴포넌트 선택" description="이동하는 카드인지 값을 고르는 카드인지로 나눕니다.">
+            <Table
+                caption="OptionCard · RadioCard · RadioChip · SelectableCard 사용 기준"
+                columns={CHOICE_COLUMNS}
+                rows={CHOICE_ROWS}
+                size="md"
+            />
+        </GuideSection>
 
-        <BaseCard>
-            <section id="option-card-props" aria-labelledby="option-card-props-title" className="flex flex-col gap-6">
-                <h2 id="option-card-props-title" className="typo-h4-bold">
-                    Props API
-                </h2>
-                <PropsTable items={PROPS_ITEMS} caption="OptionCard Props 목록" />
-            </section>
-        </BaseCard>
+        <GuideSection
+            name="접근성"
+            description="링크 마크업과 포커스 표시는 컴포넌트가 처리합니다. 목록 제목과 일러스트 alt 는 사용처 몫입니다."
+        >
+            <GuideBulletList items={A11Y_ITEMS} />
+        </GuideSection>
+
+        <GuideSection name="Props API">
+            <PropsTable items={PROPS_ITEMS} caption="OptionCard Props 목록" />
+        </GuideSection>
     </GuidePageShell>
 )
 

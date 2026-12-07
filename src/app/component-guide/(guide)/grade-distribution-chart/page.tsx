@@ -2,15 +2,18 @@
 
 import type {Metadata} from 'next'
 import Link from 'next/link'
-import {BaseCard} from '@/components/composite/base-card'
 import {ChartSkeleton} from '@/components/composite/chart-skeleton'
 import CodeBlock from '@/components/custom/code-block'
 import {GradeDistributionChart, type GradeDistributionPoint} from '@/components/custom/grade-distribution-chart'
+import {GuideBulletList} from '@/components/custom/guide-lists'
 import GuidePageShell from '@/components/custom/guide-page-shell'
+import GuideSection from '@/components/custom/guide-section'
+import GuideSubBlock, {GuideSubBlockGroup} from '@/components/custom/guide-sub-block'
 import {LicenseNotice, type LicenseLink} from '@/components/custom/license-notice'
+import PropsTable from '@/components/custom/props-table'
 import {Table} from '@/components/custom/table'
 
-export const metadata: Metadata = {title: '등급 분포 곡선 (GradeDistributionChart)'}
+export const metadata: Metadata = {title: 'GradeDistributionChart'}
 
 const RECHARTS_LICENSE: LicenseLink = {
     name: 'Recharts',
@@ -100,6 +103,25 @@ const distribution = [
 
 const LINK_CLASS = 'text-primary-strong underline underline-offset-4'
 
+const STRUCTURE_ITEMS = [
+    <>
+        곡선과 표가 같은 격자(왼쪽 이름 칸 + 등급 수만큼의 같은 폭 칸)를 씁니다.
+        <br />
+        그래서 곡선의 등급 위치와 표의 열이 어긋나지 않습니다.
+    </>,
+    <>곡선에는 축 · 눈금 · 툴팁이 없습니다. 값은 아래 표가 보여 줍니다.</>,
+    <>
+        곡선 칸 높이는 144px(<code>h-36</code>)이고, 맨 위에 진한 선 · 등급 칸 사이에 세로 점선이 있습니다.
+    </>,
+    <>
+        평가대상 등급 칸은 곡선부터 표 끝까지 옅은 파랑 면(<code>bg-blue-50</code>)으로 강조하고, 글자를 굵게 ·{' '}
+        <code>text-primary-strong</code> 으로 바꿉니다.
+    </>,
+    <>
+        곡선 색은 <code>--ds-primary</code> 로 고정입니다. 색을 바꾸는 prop 은 없습니다.
+    </>,
+]
+
 const CHOICE_COLUMNS = [
     {key: 'case', header: '표현할 값', align: 'start', rowHeader: true},
     {key: 'component', header: '선택', align: 'start'},
@@ -127,221 +149,127 @@ const CHOICE_ROWS = [
     },
 ] as const
 
-const PROPS_COLUMNS = [
-    {key: 'prop', header: 'Prop', align: 'start', rowHeader: true},
-    {key: 'type', header: '값', align: 'start'},
-    {key: 'default', header: '기본값', align: 'start'},
-    {key: 'note', header: '설명', align: 'start', wrap: true},
-] as const
+const A11Y_ITEMS = [
+    <>
+        곡선은 <code>role=&quot;img&quot;</code> 와 <code>ariaLabel</code> 로 이름을 붙입니다. 평가대상 등급이 드러나게
+        씁니다[5.1.1].
+    </>,
+    <>
+        아래 표는 <code>table</code> 요소가 아니라 CSS 격자로 그린 글자 칸입니다.
+        <br />
+        <code>th scope</code> · 숨김 표가 없어 스크린리더는 줄 이름 · 칸 값을 순서대로 읽습니다[7.3.2].
+    </>,
+    <>강조 칸은 색과 함께 글자 굵기를 바꿔 색에만 의존하지 않습니다[5.3.1].</>,
+    <>곡선은 움직임 없이 그려집니다[6.3.1].</>,
+    <>
+        recharts 키보드 탐색 층(<code>accessibilityLayer</code>)은 끕니다. 값은 아래 표 글자가 전합니다[8.1.1].
+    </>,
+]
 
-type PropRow = readonly [name: string, note: string, defaultValue: string, type: string]
+const G = 'GradeDistributionChart'
+const P = 'GradeDistributionPoint'
 
-const toRows = (items: readonly PropRow[]) =>
-    items.map(([name, note, defaultValue, type]) => ({
-        key: name,
-        cells: [
-            <code key="prop">{name}</code>,
-            <code key="type">{type}</code>,
-            <code key="default">{defaultValue}</code>,
-            note,
-        ],
-    }))
-
-const PROPS_ROWS = toRows([
-    ['data', '등급 · 비율 · 누적비율 목록입니다. 넣은 순서대로 칸이 생깁니다.', '-', 'GradeDistributionPoint[]'],
-    ['ariaLabel', '곡선 그림의 이름입니다.', '-', 'string'],
+const PROPS_ITEMS = [
+    [G, 'data', '등급 · 비율 · 누적비율 목록입니다. 넣은 순서대로 칸이 생깁니다.', '필수', 'GradeDistributionPoint[]'],
+    [G, 'ariaLabel', '곡선 그림의 이름입니다.', '필수', 'string'],
     [
+        G,
         'activeGrade',
         '평가대상 등급입니다. 그 칸을 곡선부터 표까지 강조합니다. 목록에 없으면 강조하지 않습니다.',
         'undefined',
         'string',
     ],
-    ['gradeRowLabel', '표 첫 줄 이름입니다.', "'등급'", 'string'],
-    ['percentRowLabel', '표 둘째 줄 이름입니다.', "'백분율(%)'", 'string'],
-    ['cumulativeRowLabel', '표 셋째 줄 이름입니다.', "'누적비율(%)'", 'string'],
-])
-
-const FIELD_ROWS = (
-    [
-        ['grade', 'string', '등급 이름입니다.'],
-        ['percent', 'number', '등급 비율(%)입니다. 곡선의 높이이며 표의 둘째 줄에 적힙니다.'],
-        ['cumulative', 'number', '누적비율(%)입니다. 표의 셋째 줄에 적힙니다.'],
-    ] as const
-).map(([name, type, note]) => ({
-    key: name,
-    cells: [<code key="field">{name}</code>, <code key="type">{type}</code>, note],
-}))
-
-const FIELD_COLUMNS = [
-    {key: 'field', header: 'GradeDistributionPoint', align: 'start', rowHeader: true},
-    {key: 'type', header: '값', align: 'start'},
-    {key: 'note', header: '설명', align: 'start', wrap: true},
+    [G, 'gradeRowLabel', '표 첫 줄 이름입니다.', "'등급'", 'string'],
+    [G, 'percentRowLabel', '표 둘째 줄 이름입니다.', "'백분율(%)'", 'string'],
+    [G, 'cumulativeRowLabel', '표 셋째 줄 이름입니다.', "'누적비율(%)'", 'string'],
+    [G, 'className', '루트 요소 클래스입니다. 나머지 div 속성도 루트에 전달됩니다.', 'undefined', 'string'],
+    [P, 'grade', '등급 이름입니다. 표 첫 줄에 적힙니다.', '필수', 'string'],
+    [P, 'percent', "등급 비율(%)입니다. 곡선 높이이며 표 둘째 줄에 '%' 를 붙여 적힙니다.", '필수', 'number'],
+    [P, 'cumulative', '누적비율(%)입니다. 표 셋째 줄에 적힙니다.', '필수', 'number'],
 ] as const
-
-const BLOCK_CLASS = 'flex flex-col gap-4 py-8 last:pb-0'
-const BLOCKS_CLASS = 'border-subtle-3 divide-subtle-3 flex flex-col divide-y border-t'
 
 const GradeDistributionChartGuidePage = () => (
     <GuidePageShell
-        title="등급 분포 곡선 (GradeDistributionChart)"
+        title="GradeDistributionChart"
         description="등급별 비율을 곡선으로 그리고 같은 칸에 맞춘 표(등급 · 백분율 · 누적비율)를 붙입니다. 평가대상 등급 칸은 곡선부터 표까지 이어 강조합니다."
+        related={['/component-guide/distribution-curve-chart', '/component-guide/skeleton']}
     >
-        <BaseCard>
-            <section aria-labelledby="gdc-usage" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="gdc-usage" className="typo-h4-bold">
-                        기본 사용
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        곡선과 표가 같은 격자(왼쪽 이름 칸과 등급 수만큼의 같은 폭 칸)를 써서 등급 위치가 어긋나지
-                        않습니다. 곡선에는 축과 눈금이 없고 값은 표가 보여 줍니다.
-                    </p>
-                </div>
-                <GradeDistributionChart
-                    ariaLabel="기술다양성 등급 분포 — 평가대상 등급 AA"
-                    data={REPORT_CASE}
-                    activeGrade="AA"
-                />
-                <CodeBlock code={USAGE_CODE} language="tsx" copyLabel="복사" />
-            </section>
-        </BaseCard>
+        <GuideSection
+            name="기본 사용"
+            description={
+                <>
+                    등급 목록과 평가대상 등급을 넘깁니다.
+                    <br />
+                    특허평가 결과 보고서의 항목별 쪽에서 씁니다.
+                </>
+            }
+        >
+            <GradeDistributionChart
+                ariaLabel="기술다양성 등급 분포 — 평가대상 등급 AA"
+                data={REPORT_CASE}
+                activeGrade="AA"
+            />
+            <CodeBlock code={USAGE_CODE} language="tsx" copyLabel="복사" />
+            <GuideSubBlockGroup>
+                <GuideSubBlock title="짜임">
+                    <GuideBulletList items={STRUCTURE_ITEMS} />
+                </GuideSubBlock>
+            </GuideSubBlockGroup>
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="gdc-states" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="gdc-states" className="typo-h4-bold">
-                        상태와 특이한 값
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        강조 칸의 자리와 값의 모양에 따른 표시입니다.
-                    </p>
-                </div>
-                <div className={BLOCKS_CLASS}>
-                    <div className={BLOCK_CLASS}>
-                        <h3 className="typo-title-m-bold text-foreground">로딩</h3>
-                        <p className="typo-body-l-regular text-label-foreground">
-                            <code>isLoading</code> prop 은 없습니다. 곡선은 하이드레이션 뒤에 그려지므로 그 전에는{' '}
-                            <code>ChartSkeleton type=&quot;grade-distribution&quot;</code> 이 곡선 자리를 채우고, 표는
-                            글자라 그대로 보입니다.
-                        </p>
-                        <ChartSkeleton type="grade-distribution" label="등급 분포를 불러오는 중입니다." />
-                    </div>
-                    <div className={BLOCK_CLASS}>
-                        <h3 className="typo-title-m-bold text-foreground">특이한 값</h3>
-                        <ul className="flex list-none flex-col gap-8">
-                            {SPECIAL_CASES.map((item) => (
-                                <li key={item.title} className="flex min-w-0 flex-col gap-2">
-                                    <h4 className="typo-body-l-bold text-foreground">{item.title}</h4>
-                                    <p className="typo-body-m-regular text-label-foreground">{item.description}</p>
-                                    <GradeDistributionChart
-                                        ariaLabel={item.title}
-                                        data={item.data}
-                                        activeGrade={item.grade}
-                                    />
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
-                </div>
-            </section>
-        </BaseCard>
+        <GuideSection name="상태" description="강조 칸의 자리와 값의 모양에 따른 표시입니다.">
+            <GuideSubBlockGroup>
+                <GuideSubBlock
+                    title="로딩"
+                    description={
+                        <>
+                            <code>isLoading</code> prop 은 없습니다. 곡선은 하이드레이션 뒤에 그려집니다.
+                            <br />그 전에는 <code>ChartSkeleton type=&quot;grade-distribution&quot;</code> 이 곡선
+                            자리를 채우고, 표는 글자라 그대로 보입니다.
+                        </>
+                    }
+                >
+                    <ChartSkeleton type="grade-distribution" label="등급 분포를 불러오는 중입니다." />
+                </GuideSubBlock>
+                <GuideSubBlock title="특이한 값">
+                    <ul className="flex list-none flex-col gap-8">
+                        {SPECIAL_CASES.map((item) => (
+                            <li key={item.title} className="flex min-w-0 flex-col gap-2">
+                                <h4 className="typo-body-l-bold text-foreground">{item.title}</h4>
+                                <p className="typo-body-m-regular text-label-foreground">{item.description}</p>
+                                <GradeDistributionChart
+                                    ariaLabel={item.title}
+                                    data={item.data}
+                                    activeGrade={item.grade}
+                                />
+                            </li>
+                        ))}
+                    </ul>
+                </GuideSubBlock>
+            </GuideSubBlockGroup>
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="gdc-data" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="gdc-data" className="typo-h4-bold">
-                        데이터 연결
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        등급 · 비율 · 누적비율을 받은 그대로 넘깁니다.
-                    </p>
-                </div>
-                <CodeBlock code={DATA_CODE} language="tsx" copyLabel="복사" />
-            </section>
-        </BaseCard>
+        <GuideSection name="데이터 연결" description="등급 · 비율 · 누적비율을 받은 그대로 넘깁니다.">
+            <CodeBlock code={DATA_CODE} language="tsx" copyLabel="복사" />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="gdc-choice" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="gdc-choice" className="typo-h4-bold">
-                        컴포넌트 선택
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        등급별 비율 표가 필요한지, 점수 분포인지로 고릅니다.
-                    </p>
-                </div>
-                <Table
-                    caption="GradeDistributionChart · DistributionCurveChart 사용 기준"
-                    columns={CHOICE_COLUMNS}
-                    rows={CHOICE_ROWS}
-                    size="md"
-                />
-            </section>
-        </BaseCard>
+        <GuideSection name="컴포넌트 선택" description="등급별 비율 표가 필요한지, 점수 분포인지로 고릅니다.">
+            <Table
+                caption="GradeDistributionChart · DistributionCurveChart 사용 기준"
+                columns={CHOICE_COLUMNS}
+                rows={CHOICE_ROWS}
+                size="md"
+            />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="gdc-a11y" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="gdc-a11y" className="typo-h4-bold">
-                        접근성
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        곡선은 그림이고, 값은 아래 표 글자로 전달됩니다.
-                    </p>
-                </div>
-                <ul className="typo-body-l-regular text-label-foreground flex list-disc flex-col gap-2 pl-5">
-                    <li>
-                        곡선은 <code>role=&quot;img&quot;</code> 와 <code>ariaLabel</code> 로 이름을 붙입니다. 평가대상
-                        등급이 드러나게 작성합니다[5.1.1].
-                    </li>
-                    <li>
-                        표는 <code>table</code> 요소가 아니라 CSS 격자로 그린 글자 칸이라 별도 숨김 표나{' '}
-                        <code>th scope</code> 는 없습니다[7.3.2].
-                    </li>
-                    <li>강조 칸은 색과 함께 글자 굵기를 바꿔 색에만 의존하지 않습니다[5.3.1].</li>
-                    <li>곡선은 움직임 없이 그려집니다.</li>
-                    <li>
-                        recharts 키보드 탐색 층(<code>accessibilityLayer</code>)은 끕니다. 값은 아래 표 글자가
-                        전합니다[8.1.1].
-                    </li>
-                </ul>
-            </section>
-        </BaseCard>
+        <GuideSection name="접근성" description="곡선은 그림이고, 값은 아래 표 글자로 전달됩니다.">
+            <GuideBulletList items={A11Y_ITEMS} />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="gdc-props" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="gdc-props" className="typo-h4-bold">
-                        Props API
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        <code>data</code> · <code>ariaLabel</code> 이 필수입니다. 나머지 <code>div</code> 속성은 루트
-                        요소에 전달됩니다.
-                    </p>
-                </div>
-                <div className={BLOCKS_CLASS}>
-                    <div className={BLOCK_CLASS}>
-                        <h3 className="typo-title-m-bold text-foreground">GradeDistributionChart</h3>
-                        <Table
-                            caption="GradeDistributionChart Props 목록"
-                            columns={PROPS_COLUMNS}
-                            rows={PROPS_ROWS}
-                            size="md"
-                        />
-                    </div>
-                    <div className={BLOCK_CLASS}>
-                        <h3 className="typo-title-m-bold text-foreground">GradeDistributionPoint</h3>
-                        <Table
-                            caption="GradeDistributionPoint 필드 목록"
-                            columns={FIELD_COLUMNS}
-                            rows={FIELD_ROWS}
-                            size="md"
-                        />
-                    </div>
-                </div>
-                <LicenseNotice libraries={[RECHARTS_LICENSE]} />
-            </section>
-        </BaseCard>
+        <GuideSection name="Props API">
+            <PropsTable items={PROPS_ITEMS} caption="GradeDistributionChart · GradeDistributionPoint Props 목록" />
+            <LicenseNotice libraries={[RECHARTS_LICENSE]} />
+        </GuideSection>
     </GuidePageShell>
 )
 

@@ -1,7 +1,6 @@
 // [퍼블리싱 가이드 전용] 이 파일은 /component-guide 문서 화면이다. 서비스 화면과 무관하며 이식하지 않아도 된다.
 
 import type {Metadata} from 'next'
-import type {ReactNode} from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import {
@@ -13,17 +12,18 @@ import {
 import type {LucideIcon} from 'lucide-react'
 import {
     ArrowDown,
-    ArrowLeft,
     ArrowRight,
     ArrowUp,
     ArrowUpDown,
     ArrowUpRight,
     Award,
-    Blocks,
     Braces,
     BriefcaseBusiness,
     Building2,
     Calendar,
+    ChartColumn,
+    ChartNoAxesColumn,
+    ChartNoAxesColumnIncreasing,
     Check,
     ChevronDown,
     ChevronLeft,
@@ -31,20 +31,18 @@ import {
     ChevronUp,
     CircleAlert,
     CircleCheck,
-    CircleCheckBig,
+    CircleDot,
     CircleQuestionMark,
     CircleX,
     ClipboardCheck,
     ClipboardList,
-    Component,
-    Copy,
     CreditCard,
+    Database,
     Download,
     EllipsisVertical,
     ExternalLink,
     Eye,
     EyeOff,
-    File,
     FileBadge,
     FileCheckCorner,
     FileClock,
@@ -52,43 +50,41 @@ import {
     FilePenLine,
     FileSearch,
     FileSearchCorner,
-    Folder,
-    FolderKanban,
+    FileText,
     FolderOpen,
     FolderSearch,
+    Gauge,
     GitBranch,
-    Globe,
-    History,
-    Home,
     Info,
-    Layers,
-    LayoutGrid,
+    Leaf,
     Lightbulb,
+    ListChecks,
+    Loader,
     LoaderCircle,
     Menu,
     MessageCircleMore,
     Minus,
     Moon,
-    MoveRight,
     NotepadText,
     Palette,
     Paperclip,
     Pause,
+    Pencil,
     PencilLine,
-    Pin,
     Play,
     Plus,
     Printer,
     RotateCcw,
     ScrollText,
     Search,
+    Share2,
     ShieldCheck,
     Sparkles,
     SquareArrowOutUpRight,
     Star,
     Sun,
     ThumbsUp,
-    TimerReset,
+    Timer,
     TrendingUp,
     Triangle,
     Trophy,
@@ -96,12 +92,15 @@ import {
     User,
     UserSearch,
     X,
+    Zap,
 } from 'lucide-react'
 import CodeBlock from '@/components/custom/code-block'
+import {GuideBulletList} from '@/components/custom/guide-lists'
 import GuidePageShell from '@/components/custom/guide-page-shell'
+import GuideSection from '@/components/custom/guide-section'
+import GuideSubBlock, {GuideSubBlockGroup} from '@/components/custom/guide-sub-block'
 import PropsTable from '@/components/custom/props-table'
 import {Table} from '@/components/custom/table'
-import {BaseCard} from '@/components/composite/base-card'
 import {Icon, type IconSymbol} from '@/components/custom/icon'
 import packageJson from '@package'
 import tokens from '@tokens'
@@ -137,41 +136,8 @@ import medalB from '@public/images/grade-medal/b.webp'
 import medalCcc from '@public/images/grade-medal/ccc.webp'
 import medalCc from '@public/images/grade-medal/cc.webp'
 import medalC from '@public/images/grade-medal/c.webp'
-import ktrsFmIcon from '@public/images/platform-technology-evaluation/ktrs-fm-icon.webp'
-import economicUseIcon from '@public/images/platform-patent-evaluation/economic-use.webp'
-import patentTradeIcon from '@public/images/platform-patent-evaluation/patent-trade.webp'
-import patentedKnowledgeIcon from '@public/images/platform-patent-evaluation/patented-knowledge.webp'
-import kbigxAiAnalysisReportDarkIcon from '@public/images/platform-k-bigx-report/ai-analysis-report-dark.webp'
-import kbigxPeerComparisonDarkIcon from '@public/images/platform-k-bigx-report/peer-comparison-dark.webp'
-import kbigxIndustryTrendDarkIcon from '@public/images/platform-k-bigx-report/industry-trend-dark.webp'
-import kbigxInsightDarkIcon from '@public/images/platform-k-bigx-report/insight-dark.webp'
-import kbigxApplicantDarkIcon from '@public/images/platform-k-bigx-report/applicant-dark.webp'
-import kbigxPatentInfoDarkIcon from '@public/images/platform-k-bigx-report/patent-info-dark.webp'
-import kbigxCompanyInfoDarkIcon from '@public/images/platform-k-bigx-report/company-info-dark.webp'
-import kbigxLlmDarkIcon from '@public/images/platform-k-bigx-report/llm-dark.webp'
-import kbigxReportDarkIcon from '@public/images/platform-k-bigx-report/k-bigx-report-dark.webp'
-import carbonEmissionDiagnosisDarkIcon from '@public/images/platform-carbon-neutrality/emission-diagnosis-dark.webp'
-import carbonReductionPlanDarkIcon from '@public/images/platform-carbon-neutrality/reduction-plan-dark.webp'
-import carbonKeywordSearchDarkIcon from '@public/images/platform-carbon-neutrality/keyword-search-dark.webp'
-import carbonSelfDiagnosisDarkIcon from '@public/images/platform-carbon-neutrality/self-diagnosis-dark.webp'
-import patentedKnowledgeDarkIcon from '@public/images/platform-patent-evaluation/patented-knowledge-dark.webp'
-import patentTradeDarkIcon from '@public/images/platform-patent-evaluation/patent-trade-dark.webp'
-import economicUseDarkIcon from '@public/images/platform-patent-evaluation/economic-use-dark.webp'
-import kbigxAiAnalysisReportIcon from '@public/images/platform-k-bigx-report/ai-analysis-report.webp'
-import carbonEmissionDiagnosisIcon from '@public/images/platform-carbon-neutrality/emission-diagnosis.webp'
-import carbonReductionPlanIcon from '@public/images/platform-carbon-neutrality/reduction-plan.webp'
-import carbonKeywordSearchIcon from '@public/images/platform-carbon-neutrality/keyword-search.webp'
-import carbonSelfDiagnosisIcon from '@public/images/platform-carbon-neutrality/self-diagnosis.webp'
-import kbigxApplicantIcon from '@public/images/platform-k-bigx-report/applicant.webp'
-import kbigxCompanyInfoIcon from '@public/images/platform-k-bigx-report/company-info.webp'
-import kbigxIndustryTrendIcon from '@public/images/platform-k-bigx-report/industry-trend.webp'
-import kbigxInsightIcon from '@public/images/platform-k-bigx-report/insight.webp'
-import kbigxReportIcon from '@public/images/platform-k-bigx-report/k-bigx-report.webp'
-import kbigxLlmIcon from '@public/images/platform-k-bigx-report/llm.webp'
-import kbigxPatentInfoIcon from '@public/images/platform-k-bigx-report/patent-info.webp'
-import kbigxPeerComparisonIcon from '@public/images/platform-k-bigx-report/peer-comparison.webp'
 
-export const metadata: Metadata = {title: '아이콘 (Icon)'}
+export const metadata: Metadata = {title: 'Icon'}
 
 // ── 이미지 아이콘 ───────────────────────────────────────────────────────────────────────────────────
 // lucide 에 없는 그림(브랜드 · 상징 · 등급 그림)만 webp 로 둔다. 새 이미지 아이콘을 쓰면 이 목록에 묶음째 추가한다.
@@ -192,7 +158,7 @@ const IMAGE_ICON_SURFACE_CLASS: Record<ImageIconSurface, string> = {
 type ImageIconItem = Omit<GuideAssetItem, 'surfaceClassName' | 'surfaceNote'> & {surface?: ImageIconSurface}
 
 // 문서 위계 — 분류 > 묶음 > 그림 카드.
-const IMAGE_ICON_CATEGORIES = ['서비스 소개', '보고서', '요금 · 공통'] as const
+const IMAGE_ICON_CATEGORIES = ['보고서', '요금 · 공통'] as const
 
 type ImageIconGroup = Omit<GuideAssetGroupData, 'items'> & {
     category: (typeof IMAGE_ICON_CATEGORIES)[number]
@@ -289,7 +255,7 @@ const IMAGE_ICON_GROUPS: readonly ImageIconGroup[] = [
         title: '원화 표시',
         description: '요금 안내의 금액 앞 원화 표시입니다.',
         folder: 'public/images/pricing/',
-        usedIn: 'custom/pricing-policy.tsx',
+        usedIn: 'composite/pricing-card.tsx',
         size: 'size-8',
         items: [
             {
@@ -307,195 +273,13 @@ const IMAGE_ICON_GROUPS: readonly ImageIconGroup[] = [
         title: '이용권 등급',
         description: '이용권 등급 그림입니다. size-13 에서는 원본이 2배입니다(그 외 아이콘은 3배).',
         folder: 'public/images/ticket-grade/',
-        usedIn: 'custom/pricing-policy.tsx · custom/paid-service-history.tsx',
-        size: 'size-8 · size-13',
+        usedIn: 'custom/paid-service-history.tsx',
+        size: 'size-13',
         items: [
             {file: 'ticket-grade-minimum.webp', label: '1회권', src: ticketGradeMinimum, className: 'size-13'},
             {file: 'ticket-grade-basic.webp', label: '베이직', src: ticketGradeBasic, className: 'size-13'},
             {file: 'ticket-grade-standard.webp', label: '스탠다드', src: ticketGradeStandard, className: 'size-13'},
             {file: 'ticket-grade-premium.webp', label: '프리미엄', src: ticketGradePremium, className: 'size-13'},
-        ],
-    },
-    {
-        key: 'evaluation-model',
-        category: '서비스 소개',
-        title: '평가모형 아이콘',
-        description: '기술평가 모형 구조도의 모형 아이콘입니다. 다크 파일은 없습니다.',
-        folder: 'public/images/platform-technology-evaluation/',
-        usedIn: 'custom/ktrs-fm-structure-diagram.tsx',
-        size: 'size-15 · 칸 size-30',
-        items: [{file: 'ktrs-fm-icon.webp', label: 'KTRS-FM', src: ktrsFmIcon, className: 'size-15'}],
-    },
-    {
-        key: 'patent-evaluation',
-        category: '서비스 소개',
-        title: '특허평가 관점 아이콘',
-        description: '특허평가 구조도의 세 관점 아이콘입니다. 탄소중립 수준 진단 · 전문평가도 같은 파일을 씁니다.',
-        folder: 'public/images/platform-patent-evaluation/',
-        usedIn: 'custom/platform-patent-evaluation.tsx · custom/platform-carbon-neutrality.tsx',
-        size: 'size-15',
-        items: [
-            {
-                file: 'patented-knowledge.webp',
-                label: '특허화된 기술지식',
-                src: patentedKnowledgeIcon,
-                className: 'size-15',
-                tile: 'bg-panel-inset',
-                dark: {file: 'patented-knowledge-dark.webp', src: patentedKnowledgeDarkIcon},
-            },
-            {
-                file: 'patent-trade.webp',
-                label: '특허 매매',
-                src: patentTradeIcon,
-                className: 'size-15',
-                tile: 'bg-panel-inset',
-                dark: {file: 'patent-trade-dark.webp', src: patentTradeDarkIcon},
-            },
-            {
-                file: 'economic-use.webp',
-                label: '경제적 활용',
-                src: economicUseIcon,
-                className: 'size-15',
-                tile: 'bg-panel-inset',
-                dark: {file: 'economic-use-dark.webp', src: economicUseDarkIcon},
-            },
-        ],
-    },
-    {
-        key: 'k-bigx-feature',
-        category: '서비스 소개',
-        title: 'K-BIGx 보고서 분석 기능 아이콘',
-        description: 'K-BIGx 소개의 분석 기능 아이콘입니다.',
-        folder: 'public/images/platform-k-bigx-report/',
-        usedIn: 'custom/platform-k-bigx-report.tsx',
-        size: 'size-10 · 칸 size-20',
-        items: [
-            {
-                file: 'ai-analysis-report.webp',
-                label: 'AI 기반 종합 분석 보고서',
-                src: kbigxAiAnalysisReportIcon,
-                className: 'size-10',
-                tile: 'bg-platform-icon-surface',
-                dark: {file: 'ai-analysis-report-dark.webp', src: kbigxAiAnalysisReportDarkIcon},
-            },
-            {
-                file: 'peer-comparison.webp',
-                label: '동종업계 비교 분석',
-                src: kbigxPeerComparisonIcon,
-                className: 'size-10',
-                tile: 'bg-platform-icon-surface',
-                dark: {file: 'peer-comparison-dark.webp', src: kbigxPeerComparisonDarkIcon},
-            },
-            {
-                file: 'industry-trend.webp',
-                label: '산업 동향 정보',
-                src: kbigxIndustryTrendIcon,
-                className: 'size-10',
-                tile: 'bg-platform-icon-surface',
-                dark: {file: 'industry-trend-dark.webp', src: kbigxIndustryTrendDarkIcon},
-            },
-            {
-                file: 'insight.webp',
-                label: '인사이트 제공',
-                src: kbigxInsightIcon,
-                className: 'size-10',
-                tile: 'bg-platform-icon-surface',
-                dark: {file: 'insight-dark.webp', src: kbigxInsightDarkIcon},
-            },
-        ],
-    },
-    {
-        key: 'k-bigx-flow',
-        category: '서비스 소개',
-        title: 'K-BIGx 보고서 흐름도 아이콘',
-        description: 'K-BIGx 보고서 흐름도 아이콘입니다.',
-        folder: 'public/images/platform-k-bigx-report/',
-        usedIn: 'custom/k-bigx-report-flow-diagram.tsx',
-        size: '신청기업 size-8 · 정보 칸 size-10 · 보고서 size-15',
-        items: [
-            {
-                file: 'applicant.webp',
-                label: '신청기업',
-                src: kbigxApplicantIcon,
-                className: 'size-8',
-                tile: 'bg-platform-kbigx-flow-applicant',
-                dark: {file: 'applicant-dark.webp', src: kbigxApplicantDarkIcon},
-            },
-            {
-                file: 'patent-info.webp',
-                label: '특허정보',
-                src: kbigxPatentInfoIcon,
-                className: 'size-10',
-                tile: 'bg-platform-kbigx-source-icon-surface',
-                dark: {file: 'patent-info-dark.webp', src: kbigxPatentInfoDarkIcon},
-            },
-            {
-                file: 'company-info.webp',
-                label: '기업정보',
-                src: kbigxCompanyInfoIcon,
-                className: 'size-10',
-                tile: 'bg-platform-kbigx-source-icon-surface',
-                dark: {file: 'company-info-dark.webp', src: kbigxCompanyInfoDarkIcon},
-            },
-            {
-                file: 'llm.webp',
-                label: 'LLM',
-                src: kbigxLlmIcon,
-                className: 'size-10',
-                tile: 'bg-platform-kbigx-source-icon-surface',
-                dark: {file: 'llm-dark.webp', src: kbigxLlmDarkIcon},
-            },
-            {
-                file: 'k-bigx-report.webp',
-                label: '보고서',
-                src: kbigxReportIcon,
-                className: 'size-15',
-                tile: 'bg-platform-icon-surface',
-                dark: {file: 'k-bigx-report-dark.webp', src: kbigxReportDarkIcon},
-            },
-        ],
-    },
-    {
-        key: 'carbon-feature',
-        category: '서비스 소개',
-        title: '탄소중립 분석 기능 아이콘',
-        description: '탄소중립 소개의 분석 기능 아이콘입니다. 수준 진단 · 전문평가는 위 특허평가 파일을 함께 씁니다.',
-        folder: 'public/images/platform-carbon-neutrality/',
-        usedIn: 'custom/platform-carbon-neutrality.tsx',
-        size: 'size-10 · 칸 size-20',
-        items: [
-            {
-                file: 'emission-diagnosis.webp',
-                label: '배출량 진단',
-                src: carbonEmissionDiagnosisIcon,
-                className: 'size-10',
-                tile: 'bg-platform-icon-surface',
-                dark: {file: 'emission-diagnosis-dark.webp', src: carbonEmissionDiagnosisDarkIcon},
-            },
-            {
-                file: 'reduction-plan.webp',
-                label: '감축계획 수립',
-                src: carbonReductionPlanIcon,
-                className: 'size-10',
-                tile: 'bg-platform-icon-surface',
-                dark: {file: 'reduction-plan-dark.webp', src: carbonReductionPlanDarkIcon},
-            },
-            {
-                file: 'keyword-search.webp',
-                label: '키워드 검색',
-                src: carbonKeywordSearchIcon,
-                className: 'size-10',
-                tile: 'bg-platform-icon-surface',
-                dark: {file: 'keyword-search-dark.webp', src: carbonKeywordSearchDarkIcon},
-            },
-            {
-                file: 'self-diagnosis.webp',
-                label: '자가진단',
-                src: carbonSelfDiagnosisIcon,
-                className: 'size-10',
-                tile: 'bg-platform-icon-surface',
-                dark: {file: 'self-diagnosis-dark.webp', src: carbonSelfDiagnosisDarkIcon},
-            },
         ],
     },
     {
@@ -652,7 +436,7 @@ const IMAGE_RULE_ROWS = [
 
 const ICON_SIZE_COLUMNS = [
     {key: 'preview', header: '미리보기', align: 'start'},
-    {key: 'class', header: '클래스 (클릭 복사)', align: 'start', rowHeader: true},
+    {key: 'class', header: '클래스', align: 'start', rowHeader: true},
     {key: 'value', header: '값', align: 'start'},
 ] as const
 
@@ -702,17 +486,18 @@ const ICON_SIZES = [
 // ui/ 셸 내부 아이콘과 가이드 · 시작 페이지에서만 쓰는 아이콘(GitBranch 등)은 넣지 않는다.
 const CURATED_ICONS = [
     {name: 'ArrowDown', Icon: ArrowDown},
-    {name: 'ArrowLeft', Icon: ArrowLeft},
     {name: 'ArrowRight', Icon: ArrowRight},
     {name: 'ArrowUp', Icon: ArrowUp},
     {name: 'ArrowUpDown', Icon: ArrowUpDown},
     {name: 'ArrowUpRight', Icon: ArrowUpRight},
     {name: 'Award', Icon: Award},
-    {name: 'Blocks', Icon: Blocks},
     {name: 'Braces', Icon: Braces},
     {name: 'BriefcaseBusiness', Icon: BriefcaseBusiness},
     {name: 'Building2', Icon: Building2},
     {name: 'Calendar', Icon: Calendar},
+    {name: 'ChartColumn', Icon: ChartColumn},
+    {name: 'ChartNoAxesColumn', Icon: ChartNoAxesColumn},
+    {name: 'ChartNoAxesColumnIncreasing', Icon: ChartNoAxesColumnIncreasing},
     {name: 'Check', Icon: Check},
     {name: 'ChevronDown', Icon: ChevronDown},
     {name: 'ChevronLeft', Icon: ChevronLeft},
@@ -720,20 +505,18 @@ const CURATED_ICONS = [
     {name: 'ChevronUp', Icon: ChevronUp},
     {name: 'CircleAlert', Icon: CircleAlert},
     {name: 'CircleCheck', Icon: CircleCheck},
-    {name: 'CircleCheckBig', Icon: CircleCheckBig},
+    {name: 'CircleDot', Icon: CircleDot},
     {name: 'CircleQuestionMark', Icon: CircleQuestionMark},
     {name: 'CircleX', Icon: CircleX},
     {name: 'ClipboardCheck', Icon: ClipboardCheck},
     {name: 'ClipboardList', Icon: ClipboardList},
-    {name: 'Component', Icon: Component},
-    {name: 'Copy', Icon: Copy},
     {name: 'CreditCard', Icon: CreditCard},
+    {name: 'Database', Icon: Database},
     {name: 'Download', Icon: Download},
     {name: 'EllipsisVertical', Icon: EllipsisVertical},
     {name: 'ExternalLink', Icon: ExternalLink},
     {name: 'Eye', Icon: Eye},
     {name: 'EyeOff', Icon: EyeOff},
-    {name: 'File', Icon: File},
     {name: 'FileBadge', Icon: FileBadge},
     {name: 'FileCheckCorner', Icon: FileCheckCorner},
     {name: 'FileClock', Icon: FileClock},
@@ -741,42 +524,40 @@ const CURATED_ICONS = [
     {name: 'FilePenLine', Icon: FilePenLine},
     {name: 'FileSearch', Icon: FileSearch},
     {name: 'FileSearchCorner', Icon: FileSearchCorner},
-    {name: 'Folder', Icon: Folder},
-    {name: 'FolderKanban', Icon: FolderKanban},
+    {name: 'FileText', Icon: FileText},
     {name: 'FolderOpen', Icon: FolderOpen},
     {name: 'FolderSearch', Icon: FolderSearch},
-    {name: 'Globe', Icon: Globe},
-    {name: 'History', Icon: History},
-    {name: 'Home', Icon: Home},
+    {name: 'Gauge', Icon: Gauge},
     {name: 'Info', Icon: Info},
-    {name: 'Layers', Icon: Layers},
-    {name: 'LayoutGrid', Icon: LayoutGrid},
+    {name: 'Leaf', Icon: Leaf},
     {name: 'Lightbulb', Icon: Lightbulb},
+    {name: 'ListChecks', Icon: ListChecks},
+    {name: 'Loader', Icon: Loader},
     {name: 'LoaderCircle', Icon: LoaderCircle},
     {name: 'Menu', Icon: Menu},
     {name: 'MessageCircleMore', Icon: MessageCircleMore},
     {name: 'Minus', Icon: Minus},
     {name: 'Moon', Icon: Moon},
-    {name: 'MoveRight', Icon: MoveRight},
     {name: 'NotepadText', Icon: NotepadText},
     {name: 'Palette', Icon: Palette},
     {name: 'Paperclip', Icon: Paperclip},
     {name: 'Pause', Icon: Pause},
+    {name: 'Pencil', Icon: Pencil},
     {name: 'PencilLine', Icon: PencilLine},
-    {name: 'Pin', Icon: Pin},
     {name: 'Play', Icon: Play},
     {name: 'Plus', Icon: Plus},
     {name: 'Printer', Icon: Printer},
     {name: 'RotateCcw', Icon: RotateCcw},
     {name: 'ScrollText', Icon: ScrollText},
     {name: 'Search', Icon: Search},
+    {name: 'Share2', Icon: Share2},
     {name: 'ShieldCheck', Icon: ShieldCheck},
     {name: 'Sparkles', Icon: Sparkles},
     {name: 'SquareArrowOutUpRight', Icon: SquareArrowOutUpRight},
     {name: 'Star', Icon: Star},
     {name: 'Sun', Icon: Sun},
     {name: 'ThumbsUp', Icon: ThumbsUp},
-    {name: 'TimerReset', Icon: TimerReset},
+    {name: 'Timer', Icon: Timer},
     {name: 'TrendingUp', Icon: TrendingUp},
     {name: 'Triangle', Icon: Triangle},
     {name: 'Trophy', Icon: Trophy},
@@ -784,10 +565,11 @@ const CURATED_ICONS = [
     {name: 'User', Icon: User},
     {name: 'UserSearch', Icon: UserSearch},
     {name: 'X', Icon: X},
+    {name: 'Zap', Icon: Zap},
 ] as const
 
 // Solid(원형 배지) 스타일은 강조·알림 배지 용도라 실제로 몇 개만 큐레이션한다. lucide에 채운 글리프가
-// 없는 Info·CircleAlert는 기존 디자인대로 원형 배지 안에 문자 i·!를 사용한다.
+// 없는 Info·CircleAlert는 원형 배지 안에 문자 i·!를 사용한다.
 type SolidIconItem = {name: string; icon: LucideIcon; symbol?: never} | {name: string; icon?: never; symbol: IconSymbol}
 
 const SOLID_ICONS: readonly SolidIconItem[] = [
@@ -801,25 +583,25 @@ const PROPS_ITEMS = [
     [
         'Icon',
         'symbol',
-        '문자형 아이콘입니다. icon 과 함께 쓸 수 없고 variant="solid" 가 필요합니다.',
+        '문자형 아이콘(i · !)입니다. icon 과 함께 쓸 수 없고 variant="solid" 가 필요합니다.',
         '조건부 필수',
-        "'info' | 'alert'",
+        '"info" | "alert"',
     ],
     [
         'Icon',
         'variant',
-        '글리프만 그리는 outline 과 원형 배지 안에 담는 solid 중 고릅니다. symbol 은 solid 만 지원합니다.',
-        "'outline'",
-        "'outline' | 'solid'",
+        '글리프만 그리는 outline, 원형 배지 안에 담는 solid 입니다. symbol 은 solid 만 됩니다.',
+        '"outline"',
+        '"outline" | "solid"',
     ],
     [
         'Icon',
         'symbolClassName',
-        'symbol 글자 크기(typo-*)입니다. 배지를 키우면 함께 키웁니다.',
-        "'typo-title-l-bold'",
+        'symbol 글자 크기(typo-*)입니다. 배지를 키우면 함께 키웁니다. symbol 일 때만 받습니다.',
+        '"typo-title-l-bold"',
         'string',
     ],
-    ['Icon', 'className', '크기(size-icon-*)와 색(text-*) 유틸리티를 추가합니다.', "''", 'string'],
+    ['Icon', 'className', '크기(size-icon-*)와 색(text-*) 유틸리티를 덧붙입니다.', '""', 'string'],
 ] as const
 
 // 어떤 아이콘을 쓰나 — 문서 맨 위 고르기 표.
@@ -889,280 +671,232 @@ const FORM_ROWS = [
     },
 ] as const
 
-const JUMP_LINK_CLASS =
-    'border-border bg-card typo-body-l-bold text-foreground hover:bg-muted focus-visible:ring-ring rounded-md border px-4 py-2 outline-ring focus:outline-none focus-visible:ring-2'
+const LINK_CLASS = 'text-primary-strong underline underline-offset-4'
 
-// 섹션 묶음 제목 — 아래 카드들이 이 묶음에 속한다(lucide · 이미지).
-const GroupHeading = ({id, title, children}: {id: string; title: string; children: ReactNode}) => (
-    <div className="flex scroll-mt-24 flex-col gap-2 pt-4" id={id}>
-        <h2 className="typo-h3-bold text-foreground">{title}</h2>
-        <p className="typo-body-l-regular text-label-foreground">{children}</p>
-    </div>
-)
+const SIZE_NOTES = [
+    <>
+        크기는 <code>size-icon-*</code> 토큰(<code>tokens.json</code> 의 <code>size.icon-*</code>)만 씁니다.
+    </>,
+    <>
+        색은 <code>text-*</code> 시맨틱 유틸로 줍니다. solid 배지 색은 <code>variant</code> 가 정합니다.
+    </>,
+]
+
+const A11Y_ITEMS = [
+    <>
+        아이콘은 장식입니다. <code>Icon</code> 은 늘 <code>aria-hidden</code> 이고,
+        <br />
+        lucide 를 직접 쓰면 <code>aria-hidden=&quot;true&quot;</code> 를 직접 붙입니다.
+    </>,
+    <>
+        아이콘만 있는 버튼 · 링크는 감싸는 요소에 <code>aria-label</code> 또는 <code>sr-only</code> 글자를
+        둡니다[5.1.1].
+    </>,
+    <>
+        이미지 아이콘은 옆 글자와 뜻이 같으면 <code>alt=&quot;&quot;</code>, 그림만으로 뜻을 전하면 <code>alt</code> 에
+        적습니다[5.1.1].
+    </>,
+    <>상태 · 정보는 색만으로 구분하지 않고 글자를 함께 둡니다[5.3.1].</>,
+]
 
 const IconGuidePage = () => (
     <GuidePageShell
-        title="아이콘 (Icon)"
+        title="Icon"
         description="아이콘은 lucide 아이콘(기본)과 lucide 에 없는 그림을 담은 이미지 아이콘(webp) 두 가지입니다."
+        related={['/component-guide/button', '/component-guide/image']}
     >
-        <BaseCard>
-            <section aria-labelledby="icon-choice" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="icon-choice" className="typo-h4-bold">
-                        어떤 아이콘을 쓰나
-                    </h2>
-                </div>
-                <Table caption="아이콘 종류 고르기" columns={CHOICE_COLUMNS} rows={CHOICE_ROWS} size="md" />
-                <nav aria-label="아이콘 종류" className="flex flex-wrap gap-3">
-                    <a href="#icon-lucide-group" className={JUMP_LINK_CLASS}>
-                        1. lucide 아이콘 ({CURATED_ICONS.length}개)
-                    </a>
-                    <a href="#icon-image-group" className={JUMP_LINK_CLASS}>
-                        2. 이미지 아이콘 ({IMAGE_ICON_COUNT}개)
-                    </a>
-                </nav>
-            </section>
-        </BaseCard>
+        <GuideSection
+            name="기본 사용"
+            description={
+                <>
+                    lucide-react v{LUCIDE_VERSION}(ISC)를 씁니다[NA-008].
+                    <br />
+                    글리프는 그대로 쓰고, 배지 · 문자형은 <code>Icon</code>(<code>@/components/custom/icon</code>)으로
+                    씁니다.
+                </>
+            }
+        >
+            <div className="flex flex-wrap items-center gap-4">
+                <Icon icon={Search} className="size-icon-xl text-foreground" />
+                <Icon icon={X} variant="solid" className="size-icon-xl" />
+                <Icon symbol="info" variant="solid" className="size-icon-xl" />
+                <Icon symbol="alert" variant="solid" className="size-icon-xl" />
+            </div>
+            <CodeBlock code={USAGE_CODE} language="tsx" copyLabel="복사" />
+            <div className="typo-body-m-regular text-foreground-subtle flex flex-wrap items-center gap-2">
+                <span>설치</span>
+                <code className="border-border bg-muted text-foreground rounded-sm border px-2 py-1 font-mono text-sm">
+                    yarn add lucide-react
+                </code>
+                <a
+                    href={LUCIDE_REPO_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-primary-strong focus-visible:ring-ring outline-ring inline-flex items-center gap-1.5 rounded underline underline-offset-4 focus:outline-none focus-visible:ring-2"
+                >
+                    <GitBranch aria-hidden="true" className="size-icon-sm shrink-0" />
+                    lucide-icons/lucide
+                    <span className="sr-only"> (새 창에서 열림)</span>
+                </a>
+            </div>
+        </GuideSection>
 
-        <GroupHeading id="icon-lucide-group" title="lucide 아이콘">
-            lucide-react v{LUCIDE_VERSION}(ISC). 글리프는 그대로, 배지 · 문자형은 <code>Icon</code> 래퍼로 씁니다.
-        </GroupHeading>
-
-        <BaseCard>
-            <section aria-labelledby="icon-usage" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h3 id="icon-usage" className="typo-h4-bold">
-                        1-1. 쓰는 법
-                    </h3>
-                </div>
-                <Table caption="lucide 아이콘 형태" columns={FORM_COLUMNS} rows={FORM_ROWS} size="md" />
-                <CodeBlock code={USAGE_CODE} language="tsx" copyLabel="복사" />
-                <div className="typo-body-m-regular text-foreground-subtle flex flex-wrap items-center gap-2">
-                    <span>설치</span>
-                    <code className="border-border bg-muted text-foreground rounded-sm border px-2 py-1 font-mono text-sm">
-                        yarn add lucide-react
-                    </code>
-                    <a
-                        href={LUCIDE_REPO_URL}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-primary-strong focus-visible:ring-ring outline-ring inline-flex items-center gap-1.5 rounded underline underline-offset-4 focus:outline-none focus-visible:ring-2"
-                    >
-                        <GitBranch aria-hidden="true" className="size-icon-sm shrink-0" />
-                        lucide-icons/lucide
-                        <span className="sr-only"> (새 창에서 열림)</span>
-                    </a>
-                </div>
-            </section>
-        </BaseCard>
-
-        <BaseCard>
-            <section aria-labelledby="icon-size" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h3 id="icon-size" className="typo-h4-bold">
-                        1-2. 크기 · 색
-                    </h3>
-                    <ul className="typo-body-l-regular text-label-foreground flex list-disc flex-col gap-1 pl-5">
-                        <li>
-                            크기는 <code>size-icon-*</code> 토큰(<code>tokens.json</code> 의 <code>size.icon-*</code>)만
-                            씁니다.
-                        </li>
-                        <li>
-                            색은 <code>text-*</code> 시맨틱 유틸로 줍니다. solid 배지 색은 <code>variant</code> 가
-                            정합니다.
-                        </li>
+        <GuideSection name="변형">
+            <GuideSubBlockGroup>
+                <GuideSubBlock title="형태 (variant · symbol)">
+                    <Table caption="lucide 아이콘 형태" columns={FORM_COLUMNS} rows={FORM_ROWS} size="md" />
+                </GuideSubBlock>
+                <GuideSubBlock title="크기 · 색">
+                    <GuideBulletList items={SIZE_NOTES} />
+                    <Table
+                        caption="아이콘 크기 토큰과 클래스"
+                        columns={ICON_SIZE_COLUMNS}
+                        rows={ICON_SIZES.map(({key, class: sizeClass}) => ({
+                            key,
+                            cells: [
+                                <div key="preview" className="flex items-center gap-3">
+                                    <Icon icon={X} variant="solid" className={`${sizeClass} shrink-0`} />
+                                    <Icon icon={Info} className={`${sizeClass} text-foreground shrink-0`} />
+                                </div>,
+                                <code key="class" className="text-foreground font-mono">
+                                    {sizeClass}
+                                </code>,
+                                <span key="value" className="font-mono">
+                                    {tokens.size[key]}px
+                                </span>,
+                            ],
+                        }))}
+                    />
+                </GuideSubBlock>
+                <GuideSubBlock
+                    title="lucide 아이콘 목록"
+                    description={
+                        <>
+                            서비스 화면에서 쓰는 lucide 아이콘 {CURATED_ICONS.length}개입니다(알파벳순).
+                            <br />새 아이콘을 쓰면 이 목록에도 추가합니다.
+                        </>
+                    }
+                >
+                    <h4 className="typo-title-m-bold text-foreground">Outline</h4>
+                    <ul className="grid grid-cols-3 gap-3 md:grid-cols-4 xl:grid-cols-6">
+                        {CURATED_ICONS.map(({name, Icon: Glyph}) => (
+                            <li
+                                key={name}
+                                className="border-border flex flex-col items-center gap-3 rounded-md border p-4"
+                            >
+                                <Icon icon={Glyph} className="size-icon-xl text-foreground" />
+                                <code className="text-foreground font-mono text-sm">{name}</code>
+                            </li>
+                        ))}
                     </ul>
-                </div>
-                <Table
-                    caption="아이콘 크기 토큰과 클래스"
-                    columns={ICON_SIZE_COLUMNS}
-                    rows={ICON_SIZES.map(({key, class: sizeClass}) => ({
-                        key,
-                        cells: [
-                            <div key="preview" className="flex items-center gap-3">
-                                <Icon icon={X} variant="solid" className={`${sizeClass} shrink-0`} />
-                                <Icon icon={Info} className={`${sizeClass} text-foreground shrink-0`} />
-                            </div>,
-                            <code key="class" className="text-foreground font-mono">
-                                {sizeClass}
-                            </code>,
-                            <span key="value" className="font-mono">
-                                {tokens.size[key]}px
-                            </span>,
-                        ],
-                    }))}
-                />
-            </section>
-        </BaseCard>
-
-        <BaseCard>
-            <section aria-labelledby="icon-list" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h3 id="icon-list" className="typo-h4-bold">
-                        1-3. 목록
-                    </h3>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        서비스 화면에서 쓰는 lucide 아이콘 {CURATED_ICONS.length}개입니다(알파벳순). 새 아이콘을 쓰면 이
-                        목록에도 추가합니다.
-                    </p>
-                </div>
-                <div className="border-subtle-3 divide-subtle-3 flex flex-col divide-y border-t">
-                    <div className="flex flex-col gap-4 py-8 last:pb-0">
-                        <h4 className="typo-title-m-bold text-foreground">Outline</h4>
-                        <ul className="grid grid-cols-3 gap-3 md:grid-cols-4 xl:grid-cols-6">
-                            {CURATED_ICONS.map(({name, Icon: Glyph}) => (
-                                <li
-                                    key={name}
-                                    className="border-border flex flex-col items-center gap-3 rounded-md border p-4"
-                                >
-                                    <Icon icon={Glyph} className="size-icon-xl text-foreground" />
-                                    <code className="text-foreground font-mono text-sm">{name}</code>
-                                </li>
-                            ))}
-                        </ul>
+                    <h4 className="typo-title-m-bold text-foreground">Solid · Symbol</h4>
+                    <ul className="grid grid-cols-3 gap-3 md:grid-cols-4 xl:grid-cols-6">
+                        {SOLID_ICONS.map((item) => (
+                            <li
+                                key={item.name}
+                                className="border-border flex flex-col items-center gap-3 rounded-md border p-4"
+                            >
+                                {item.icon ? (
+                                    <Icon icon={item.icon} variant="solid" className="size-icon-xl" />
+                                ) : (
+                                    <Icon symbol={item.symbol} variant="solid" className="size-icon-xl" />
+                                )}
+                                <code className="text-foreground font-mono text-sm">{item.name}</code>
+                            </li>
+                        ))}
+                    </ul>
+                </GuideSubBlock>
+                <GuideSubBlock
+                    title="이미지 아이콘 목록"
+                    description={
+                        <>
+                            lucide 에 없는 그림 {IMAGE_ICON_COUNT}개 · 합계 {IMAGE_ICON_TOTAL_SIZE}입니다.
+                            <br />
+                            라이트 · 다크 짝은 한 카드에 함께 보입니다. 바탕은 실제 칸 색, 숫자는 원본 픽셀 ·
+                            용량입니다.
+                        </>
+                    }
+                >
+                    <div className="flex flex-col gap-12">
+                        {IMAGE_ICON_CATEGORIES.map((category) => (
+                            <div key={category} className="border-subtle-3 flex flex-col gap-8 border-t pt-6">
+                                <h4 className="typo-title-l-bold text-foreground">{category}</h4>
+                                {IMAGE_ICON_GROUPS.filter((group) => group.category === category).map((group) => (
+                                    <GuideAssetGroup
+                                        key={group.key}
+                                        headingLevel="h5"
+                                        group={{
+                                            ...group,
+                                            items: group.items.map(({surface, ...item}) => ({
+                                                ...item,
+                                                surfaceClassName: surface
+                                                    ? IMAGE_ICON_SURFACE_CLASS[surface]
+                                                    : undefined,
+                                            })),
+                                        }}
+                                    />
+                                ))}
+                            </div>
+                        ))}
                     </div>
-                    <div className="flex flex-col gap-4 py-8 last:pb-0">
-                        <h4 className="typo-title-m-bold text-foreground">Solid · Symbol</h4>
-                        <ul className="grid grid-cols-3 gap-3 md:grid-cols-4 xl:grid-cols-6">
-                            {SOLID_ICONS.map((item) => (
-                                <li
-                                    key={item.name}
-                                    className="border-border flex flex-col items-center gap-3 rounded-md border p-4"
-                                >
-                                    {item.icon ? (
-                                        <Icon icon={item.icon} variant="solid" className="size-icon-xl" />
-                                    ) : (
-                                        <Icon symbol={item.symbol} variant="solid" className="size-icon-xl" />
-                                    )}
-                                    <code className="text-foreground font-mono text-sm">{item.name}</code>
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
-                </div>
-            </section>
-        </BaseCard>
+                </GuideSubBlock>
+            </GuideSubBlockGroup>
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="icon-accessibility" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h3 id="icon-accessibility" className="typo-h4-bold">
-                        1-4. 접근성
-                    </h3>
-                </div>
-                <ul className="typo-body-l-regular text-label-foreground flex list-disc flex-col gap-2 pl-5">
-                    <li>
-                        아이콘은 장식입니다. <code>Icon</code> 은 늘 <code>aria-hidden</code>, lucide 를 직접 쓰면{' '}
-                        <code>aria-hidden=&quot;true&quot;</code> 를 직접 붙입니다.
-                    </li>
-                    <li>
-                        아이콘만 있는 버튼 · 링크는 감싸는 요소에 <code>aria-label</code> 또는 <code>sr-only</code>{' '}
-                        글자를 둡니다[5.1.1].
-                    </li>
-                    <li>상태 · 정보는 색만으로 구분하지 않고 글자를 함께 둡니다[5.3.1].</li>
-                </ul>
-                <CodeBlock code={ICON_BUTTON_CODE} language="tsx" copyLabel="복사" />
-            </section>
-        </BaseCard>
+        <GuideSection name="조합 예시">
+            <GuideSubBlockGroup>
+                <GuideSubBlock
+                    title="아이콘 버튼"
+                    description="접근 가능한 이름은 아이콘이 아니라 감싸는 버튼 · 링크가 갖습니다."
+                >
+                    <CodeBlock code={ICON_BUTTON_CODE} language="tsx" copyLabel="복사" />
+                </GuideSubBlock>
+                <GuideSubBlock
+                    title="이미지 아이콘 쓰는 법"
+                    description={
+                        <>
+                            <code>next/image</code> + 정적 import(<code>@public/…</code>) 기준, 경우별 방법입니다.
+                        </>
+                    }
+                >
+                    <Table
+                        caption="이미지 아이콘 쓰는 법"
+                        columns={IMAGE_USAGE_COLUMNS}
+                        rows={IMAGE_USAGE_ROWS}
+                        size="md"
+                    />
+                    <CodeBlock code={IMAGE_ICON_CODE} language="tsx" copyLabel="복사" />
+                </GuideSubBlock>
+            </GuideSubBlockGroup>
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="icon-props" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h3 id="icon-props" className="typo-h4-bold">
-                        1-5. Icon Props
-                    </h3>
-                </div>
-                <PropsTable items={PROPS_ITEMS} caption="Icon Props 목록" />
-            </section>
-        </BaseCard>
-
-        <GroupHeading id="icon-image-group" title="이미지 아이콘">
-            lucide 에 없는 그림 {IMAGE_ICON_COUNT}개 · 합계 {IMAGE_ICON_TOTAL_SIZE}입니다.
-        </GroupHeading>
-
-        <BaseCard>
-            <section aria-labelledby="icon-image-usage" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h3 id="icon-image-usage" className="typo-h4-bold">
-                        2-1. 쓰는 법
-                    </h3>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        <code>next/image</code> + 정적 import(<code>@public/…</code>) 기준, 경우별 방법입니다.
-                    </p>
-                </div>
-                <Table
-                    caption="이미지 아이콘 쓰는 법"
-                    columns={IMAGE_USAGE_COLUMNS}
-                    rows={IMAGE_USAGE_ROWS}
-                    size="md"
-                />
-                <CodeBlock code={IMAGE_ICON_CODE} language="tsx" copyLabel="복사" />
-            </section>
-        </BaseCard>
-
-        <BaseCard>
-            <section aria-labelledby="icon-image-rule" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h3 id="icon-image-rule" className="typo-h4-bold">
-                        2-2. 규칙
-                    </h3>
-                </div>
+        <GuideSection
+            name="컴포넌트 선택"
+            description={
+                <>
+                    기본은 lucide 아이콘입니다. lucide 에 없는 그림만 이미지 아이콘으로 둡니다.
+                    <br />
+                    로고 · 일러스트 · 스크린샷 · 배경은{' '}
+                    <Link href="/component-guide/image" className={LINK_CLASS}>
+                        이미지 (Image)
+                    </Link>{' '}
+                    문서에서 봅니다.
+                </>
+            }
+        >
+            <Table caption="아이콘 종류 고르기" columns={CHOICE_COLUMNS} rows={CHOICE_ROWS} size="md" />
+            <GuideSubBlock title="이미지 아이콘 규칙">
                 <Table caption="이미지 아이콘 규칙" columns={IMAGE_RULE_COLUMNS} rows={IMAGE_RULE_ROWS} size="md" />
-            </section>
-        </BaseCard>
+            </GuideSubBlock>
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="icon-image-list" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h3 id="icon-image-list" className="typo-h4-bold">
-                        2-3. 목록
-                    </h3>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        라이트 · 다크 짝은 한 카드에 함께 보입니다. 바탕은 실제 칸 색, 숫자는 원본 픽셀 · 용량입니다.
-                    </p>
-                </div>
-                <div className="flex flex-col gap-12">
-                    {IMAGE_ICON_CATEGORIES.map((category) => (
-                        <div key={category} className="border-subtle-3 flex flex-col gap-8 border-t pt-6">
-                            <h4 className="typo-title-l-bold text-foreground">{category}</h4>
-                            {IMAGE_ICON_GROUPS.filter((group) => group.category === category).map((group) => (
-                                <GuideAssetGroup
-                                    key={group.key}
-                                    headingLevel="h5"
-                                    group={{
-                                        ...group,
-                                        items: group.items.map(({surface, ...item}) => ({
-                                            ...item,
-                                            surfaceClassName: surface ? IMAGE_ICON_SURFACE_CLASS[surface] : undefined,
-                                        })),
-                                    }}
-                                />
-                            ))}
-                        </div>
-                    ))}
-                </div>
-            </section>
-        </BaseCard>
+        <GuideSection name="접근성">
+            <GuideBulletList items={A11Y_ITEMS} />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="icon-image-not" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h3 id="icon-image-not" className="typo-h4-bold">
-                        2-4. 아이콘이 아닌 이미지
-                    </h3>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        로고 · 일러스트 · 스크린샷 · 배경은{' '}
-                        <Link
-                            href="/component-guide/image"
-                            className="text-primary-strong focus-visible:ring-ring outline-ring rounded underline underline-offset-4 focus:outline-none focus-visible:ring-2"
-                        >
-                            이미지 가이드
-                        </Link>
-                        에서 봅니다.
-                    </p>
-                </div>
-            </section>
-        </BaseCard>
+        <GuideSection name="Props API">
+            <PropsTable items={PROPS_ITEMS} caption="Icon Props 목록" />
+        </GuideSection>
     </GuidePageShell>
 )
 

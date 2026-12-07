@@ -9,8 +9,9 @@ import {
 import {BreadcrumbDotSeparator} from '@/components/composite/breadcrumb-dot-separator'
 import {PageTitleBar} from '@/components/composite/page-title-bar'
 import PrivacyPolicyTabs from '@/components/custom/privacy-policy-tabs'
+import {createPageMetadata} from '@/lib/page-metadata'
 
-export const metadata: Metadata = {title: '개인정보 처리방침'}
+export const metadata: Metadata = createPageMetadata({title: '개인정보 처리방침', path: '/corp/privacy-policy'})
 
 // SkipNav의 #main 도착 대상이며 tabIndex={-1}로 키보드 포커스를 받을 수 있다.
 const CorpPrivacyPolicyPage = () => (

@@ -18,13 +18,13 @@ import {Tabs, TabsContent, TabsTrigger} from '@/components/ui/tabs'
 import type {EvaluationGradeUnit, EvaluationModelTab, EvaluationResultItem} from '@/constants/evaluation-result'
 import {useIsMobile} from '@/hooks/use-mobile'
 
-// 평가결과 조회 목록 — Figma "마이페이지_평가결과 조회".
+// 평가결과 조회 목록 — 화면 "마이페이지_평가결과 조회".
 // 모형 탭 · 조회 필터 · 건수 · 결과 카드 · 페이지 이동이 한 덩어리로 움직인다.
 // 탭과 페이지 상태를 들고 있어야 해서 client 로 두고, 화면(page.tsx)은 서버 컴포넌트로 유지한다.
 //
 // 데이터는 받아서 그리기만 한다 — 목업과 조회 API 의 교체 지점은 content/service/evaluation-results.ts 다.
 
-// 결과값 배지 — 시안의 "카운트" 묶음(navy.100 면 · navy.200 테두리 · navy.600 글자).
+// 결과값 배지 — navy.100 면 · navy.200 테두리 · navy.600 글자.
 // 값만 크고 단위(등급·점)는 작게 붙는다.
 //
 // 값과 단위가 한 덩어리("AA 등급")로 읽히도록 읽을 문장을 따로 두고 보이는 두 조각은 감춘다.
@@ -42,7 +42,7 @@ const GradeBadge = ({grade, unit}: {grade: string; unit: EvaluationGradeUnit}) =
     </p>
 )
 
-// 결과 한 건 — 모형명·결과값 / 평가일 / 버튼(시안 "평가결과 조회 case").
+// 결과 한 건 — 모형명·결과값 / 평가일 / 버튼.
 // 응답이 주는 것은 모형 코드뿐이라 화면에 쓸 이름(modelLabel)과 단위(unit)는 탭 표에서 찾아 넘겨받는다.
 //
 // 버튼 수는 모형마다 다르다 — KTRS-FM 은 [자가진단 결과] (왼쪽) · [은행 전송 · 보증신청] (오른쪽) 셋이고
@@ -65,7 +65,7 @@ const EvaluationResultCard = ({
                         <h3 className="typo-title-l-bold text-foreground min-w-0 grow break-keep">{modelLabel}</h3>
                         <GradeBadge grade={item.grade} unit={unit} />
                     </div>
-                    {/* 평가일은 라벨과 값이 한 줄이다(시안) — 좁은 화면에서 값이 길어지면 다음 줄로 넘어간다. */}
+                    {/* 평가일은 라벨과 값이 한 줄이다 — 좁은 화면에서 값이 길어지면 다음 줄로 넘어간다. */}
                     <p className="typo-body-l-regular flex flex-wrap gap-x-1">
                         <span className="text-foreground-subtle">평가일</span>
                         {/* 평가일시 — 날짜 + 시각(HH:mm). 한 묶음이라 사이에서 줄이 바뀌지 않는다. */}
@@ -142,9 +142,9 @@ const EvaluationResultList = ({items, modelTabs, defaultPeriod, pageSize = 10}: 
     }
 
     return (
-        // 세로 간격은 시안 기준이다 — 탭·조회 카드·리스트 사이가 40, 리스트 안은 아래에서 따로 잡는다.
+        // 세로 간격 — 탭·조회 카드·리스트 사이가 40, 리스트 안은 아래에서 따로 잡는다.
         <Tabs value={model} onValueChange={handleModelChange} className="gap-10">
-            {/* 모형은 셀렉트가 아니라 탭으로 고른다(시안) — 네 가지뿐이라 펼치지 않고 바로 보여 준다. */}
+            {/* 모형은 셀렉트가 아니라 탭으로 고른다 — 네 가지뿐이라 펼치지 않고 바로 보여 준다. */}
             {/* 고른 모형으로 아래 목록 하나를 바꾼다 — 패널은 하나라 지금 고른 값의 TabsContent 만 둔다. */}
             <TabsScrollArea variant="underline" aria-label="평가 모형">
                 {modelTabs.map((tab) => (
@@ -157,8 +157,8 @@ const EvaluationResultList = ({items, modelTabs, defaultPeriod, pageSize = 10}: 
             {/* 조회 필터 — 공통 SearchFilterForm 을 쓴다.
                 layout="stack" : 사이드바 옆 폭(792)이라 라벨을 위에 둔다.
                 surface="card" : 아래 결과 카드와 같은 흰 면이다.
-                시안에는 "조회기간" 라벨이 보이지 않아 감추되(labelHidden) 스크린리더에는 남긴다.
-                [초기화]·[조회] 는 날짜 줄 아래 오른쪽에 선다(시안). */}
+                "조회기간" 라벨은 화면에서 감추고(labelHidden) 스크린리더에는 남긴다.
+                [초기화]·[조회] 는 날짜 줄 아래 오른쪽에 선다. */}
             <SearchFilterForm
                 aria-label="평가결과 조회 필터"
                 layout="stack"
@@ -186,12 +186,12 @@ const EvaluationResultList = ({items, modelTabs, defaultPeriod, pageSize = 10}: 
             </SearchFilterForm>
 
             <TabsContent value={model} className="flex flex-col gap-10">
-                {/* 건수와 목록은 한 덩어리로 붙고(16), 페이지 이동만 멀리 떨어진다(40) — 시안. */}
+                {/* 건수와 목록은 한 덩어리로 붙고(16), 페이지 이동만 멀리 떨어진다(40). */}
                 {/* 목록 머리가 상단 바에 가리지 않게 띄우는 거리(바 높이 + 16)
-                    · md 미만 — 헤더(56) 아래에 마이페이지 메뉴 드롭다운 줄(152)까지 붙어 208 → 224(scroll-mt-56)
-                    · md~xl — 드롭다운 줄은 붙지 않고 헤더(100)만 → 112(scroll-mt-28)
-                    · xl 이상 — 헤더(112) → 128(scroll-mt-32) */}
-                <div ref={listRef} className="flex scroll-mt-56 flex-col gap-4 md:scroll-mt-28 xl:scroll-mt-32">
+                    · 헤더 높이는 문서의 scroll-padding 이 비운다(globals.css).
+                    · md 미만 — 헤더 아래에 마이페이지 메뉴 드롭다운 줄(152)까지 붙어 152 + 16 → scroll-mt-42
+                    · md 이상 — 드롭다운 줄은 붙지 않아 여유 16 → scroll-mt-4 */}
+                <div ref={listRef} className="flex scroll-mt-42 flex-col gap-4 md:scroll-mt-4">
                     {/* 건수만 굵고 브랜드 색이다 — 몇 건인지가 이 줄에서 읽을 값이다. */}
                     <p className="typo-body-xl-regular text-foreground">
                         총 <span className="typo-body-xl-bold text-primary-strong">{filteredItems.length}</span>건
@@ -210,7 +210,7 @@ const EvaluationResultList = ({items, modelTabs, defaultPeriod, pageSize = 10}: 
                             ))}
                         </ul>
                     ) : (
-                        // 빈 상태는 결과 카드와 같은 흰 면·모서리로 그 자리를 대신한다(시안 "내역없음" 792×208).
+                        // 빈 상태는 결과 카드와 같은 흰 면·모서리로 그 자리를 대신한다.
                         <EmptyState title="검색내역이 없습니다." className="bg-card min-h-52 rounded-lg" />
                     )}
                 </div>

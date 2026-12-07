@@ -1,0 +1,28 @@
+@reference '../app/globals.css';
+
+/* 원형 화살표 링크 면 · 안쪽 테두리 1px — 카드 속 짙은 남색 반투명(main-feature-tint 를 섞는다).
+   라이트 남색(midnight-blue) 5% → hover · 포커스 · pressed 12%, 다크 흰색 11% → 22%. 면과 테두리가 같은 색이라 밝은 바탕에서도
+   원의 윤곽이 남는다. 투명도가 테마마다 달라 유틸리티(색/숫자)로 표현할 수 없어 이 파일에 둔다.
+   켜짐(짙은 면): 스스로 가리킬 때 · 키보드 초점 · 누를 때, 또는 감싼 링크(group/round-arrow)가 그럴 때(RoundArrowMark).
+   data-preview='on' 은 상태를 고정한 가이드 미리보기 전용이다.
+   사용처: theme/round-arrow-link.variants — composite/round-arrow-link 가 이 파일을 import 한다. */
+@layer components {
+    .round-arrow-surface {
+        --round-arrow-rest: 5%;
+        --round-arrow-on: 12%;
+        --round-arrow-mix: var(--round-arrow-rest);
+        background-color: color-mix(in srgb, var(--color-main-feature-tint) var(--round-arrow-mix), transparent);
+        box-shadow: inset 0 0 0 1px
+            color-mix(in srgb, var(--color-main-feature-tint) var(--round-arrow-mix), transparent);
+
+        &:is(:hover, :focus-visible, :active, [data-preview='on']),
+        :is(.group\/round-arrow:hover, .group\/round-arrow:focus-visible, .group\/round-arrow:active) & {
+            --round-arrow-mix: var(--round-arrow-on);
+        }
+
+        @variant dark {
+            --round-arrow-rest: 11%;
+            --round-arrow-on: 22%;
+        }
+    }
+}

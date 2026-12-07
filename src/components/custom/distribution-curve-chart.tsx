@@ -74,7 +74,7 @@ type DistributionCurveChartProps = Omit<ComponentPropsWithoutRef<'div'>, 'childr
      */
     heightClassName?: string
     /**
-     * 칸 모양. 'cells'(기본)는 바닥·양 끝 실선에 세로 점선, 'plain' 은 세로 점선만 둔다(Tech-Index 심층분석 보고서).
+     * 칸 모양. 두 값 모두 같은 칸 선(바닥 · 양 끝 실선 · 세로 점선)을 그린다. 'plain'(Tech-Index 심층분석 보고서)은 가로 눈금 자리가 낮다.
      * 'plain' 은 markerLabelBelow 기본값이 true 라 점 글자가 늘 점 아래에 붙는다.
      */
     variant?: 'cells' | 'plain'

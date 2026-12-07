@@ -1,5 +1,3 @@
-import {KIBO_SITE_URL} from '@/constants/site'
-
 // Header에서 사용하는 사용자 유형과 메뉴 데이터의 단일 원본.
 //
 // [프론트엔드 연동] 이 파일의 경로는 퍼블리싱 화면 기준이다. 실제 라우트로 바꿀 때:
@@ -9,7 +7,7 @@ import {KIBO_SITE_URL} from '@/constants/site'
 //   자동으로 한다. 스타일 · 판별 코드는 손대지 않는다.
 // - href 아래 화면은 자동 포함된다(/notice/faq → /notice/faq/detail). 그 밖에 필요한 것만 추가한다:
 //   · matchPaths — 시작 화면(href)과 경로가 다른 단계 화면까지 묶을 때(예: tech-index/selection → tech-index/…)
-//   · isExactMatch — href 가 다른 메뉴의 상위 경로일 때(예: /platform 과 /platform/technology-evaluation)
+//   · isExactMatch — href 가 다른 메뉴의 상위 경로일 때(예: /notice 와 /notice/faq)
 // - 경로 맨 앞의 /corp · /org 는 비교에서 뺀다. 실제 라우트에 이 구간이 없어도 현재 메뉴 표시는 그대로 동작한다.
 //   단 로그인 전 토글의 처음 값(getUserTypeFromPath)은 이 구간으로 정하므로, 없으면 기업으로 시작한다.
 // - 경로(pathname)만 비교하므로 쿼리(?model=…)로만 구분되는 화면은 구분하지 못한다.
@@ -19,12 +17,15 @@ export type HeaderNavLink = {
     label: string
     href: string
     external?: boolean
-    // 하위 항목 — GNB 드롭다운과 전체 메뉴(☰)에 함께 나온다.
+    // 하위 항목 — GNB 메가 메뉴와 전체 메뉴(☰)에 함께 나온다.
     items?: readonly HeaderNavLink[]
+    // 하위 항목의 묶음 이름 — 같은 group 끼리 한 열로 모이고 묶음 이름이 그 위에 붙는다(예: 평가모형 · 평가결과).
+    // 없으면 상위 메뉴 이름 하나로 묶여 묶음 이름 없이 항목만 보인다.
+    group?: string
     // href 외에 현재 위치로 볼 경로(앞부분 일치). 단계 화면이 href 아래에 있지 않을 때만 묶음의 상위 경로를 적는다.
     // 예: href '…/tech-index/selection' + matchPaths ['…/tech-index'] → '…/tech-index/general/final-review' 도 현재 위치.
     matchPaths?: readonly string[]
-    // href 와 정확히 같을 때만 현재 위치. href 가 다른 메뉴의 상위 경로일 때 쓴다(예: '/platform' 과 '/platform/…').
+    // href 와 정확히 같을 때만 현재 위치. href 가 다른 메뉴의 상위 경로일 때 쓴다(예: '/notice' 와 '/notice/…').
     isExactMatch?: boolean
 }
 
@@ -37,7 +38,8 @@ type MenuServiceConfig = {
     utilityLinks: readonly Pick<HeaderNavLink, 'label' | 'href' | 'external'>[]
 }
 
-// K-BIGx 보고서 하위 메뉴. 기관은 대량정보조회를 추가로 제공한다(GNB 드롭다운 · 전체메뉴 공통).
+// K-BIGx 보고서 하위 메뉴. 기관은 대량정보조회를 추가로 제공한다(GNB 메가 메뉴 · 전체메뉴 공통).
+// 대량정보조회는 기관 메뉴에만 있다 — 기관 로그인 · 비로그인(기관 토글)에서 보이고, 기업 로그인 · 비로그인(기업 토글)에서는 없다.
 // 보고서 이력 조회는 기업·기관 모두 마이페이지 K-BIGx 보고서 이력 화면으로 간다.
 const CORP_REPORT_ITEMS: readonly HeaderNavLink[] = [
     {label: '기업혁신성장보고서 조회', href: '/corp/k-bigx-report/innovation-growth-report'},
@@ -50,12 +52,12 @@ const ORG_REPORT_ITEMS: readonly HeaderNavLink[] = [
     {label: '보고서 이력 조회', href: '/org/mypage/k-bigx-report-history'},
 ]
 
-// 기업 기술평가·기관 개별평가에서 공통으로 사용하는 하위 메뉴.
+// 기업 기술평가·기관 개별평가에서 공통으로 사용하는 하위 메뉴 — 평가모형 · 평가결과 두 묶음(group).
 const EVALUATION_MODEL_ITEMS: readonly HeaderNavLink[] = [
-    {label: 'KTRS-FM', href: '#'},
-    {label: 'Tech-Index', href: '#'},
-    {label: '투자모형', href: '#'},
-    {label: '평가결과 조회', href: '#'},
+    {label: 'KTRS-FM', href: '#', group: '평가모형'},
+    {label: 'Tech-Index', href: '#', group: '평가모형'},
+    {label: '투자모형', href: '#', group: '평가모형'},
+    {label: '평가결과 조회', href: '#', group: '평가결과'},
 ]
 
 // 평가모형의 시작 화면은 유형마다 다르다 — KTRS-FM 은 기업이 신청 첫 단계인 고객정보활용동의, 기관은
@@ -100,13 +102,12 @@ const createEvaluationModelItems = (userType: UserType): readonly HeaderNavLink[
         return {...item, ...(startPath ? {href: startPath} : {}), ...(matchPaths ? {matchPaths} : {})}
     })
 
-// 플랫폼 소개 하위 메뉴 — 기업 · 기관이 같은 다섯 화면이고 /corp · /org 만 다르다.
-// 첫 항목의 경로가 나머지의 상위 경로라 isExactMatch 를 둔다.
+// 서비스 소개 하위 메뉴 — 기업 · 기관이 같은 네 서비스 소개 화면이고 /corp · /org 만 다르다.
+// GNB 의 '서비스 소개'는 메가 메뉴를 여는 버튼이라 그 자체로 화면에 가지 않는다.
 const createPlatformIntroLink = (userType: UserType): HeaderNavLink => ({
-    label: '플랫폼 소개',
+    label: '서비스 소개',
     href: '#',
     items: [
-        {label: '플랫폼 소개', href: `/${userType}/platform`, isExactMatch: true},
         {label: '기술평가', href: `/${userType}/platform/technology-evaluation`},
         {label: '특허평가', href: `/${userType}/platform/patent-evaluation`},
         {label: 'K-BIGx 보고서', href: `/${userType}/platform/k-bigx-report`},
@@ -118,15 +119,38 @@ const createPatentEvaluationLink = (userType: UserType): HeaderNavLink => ({
     label: '특허평가',
     href: `/${userType}/patent-evaluation/patent-grade-list`,
 })
-// 탄소중립 플랫폼(외부) 홈 주소 — 헤더 메뉴가 쓴다(플랫폼 소개 > 탄소중립의 '진단 시작하기'는 진단 화면 주소를 따로 둔다).
+// 탄소중립 플랫폼(외부) 홈 주소 — 헤더 메뉴가 쓴다(서비스 소개 > 탄소중립의 '진단 시작하기'는 진단 화면 주소를 따로 둔다).
 export const CARBON_NEUTRAL_HOME_URL = 'https://www.kibo.or.kr/carbon/home'
+// 탄소중립 플랫폼(외부)의 탄소감축 진단 안내 화면 — 서비스 소개 > 탄소중립 '진단 시작하기' · 메인 푸터 사이트맵이 쓴다.
+export const CARBON_REDUCTION_GUIDE_URL = 'https://www.kibo.or.kr/carbon/carbon-reduction/guide'
 const CARBON_NEUTRAL_LINK: HeaderNavLink = {
     label: '탄소중립',
     href: CARBON_NEUTRAL_HOME_URL,
     external: true,
 }
 
+const NOTICE_GROUP_SUPPORT = '고객지원'
+const NOTICE_GROUP_INFO = '이용 정보'
+
+// 알림마당 — 기업 · 기관 공통 메뉴이고 경로의 /corp · /org 만 다르다. 메가 메뉴에서 두 열(묶음 이름 포함)로 나뉜다.
+//   · 고객지원: 공지사항 · 자주 묻는 질문 · 문의하기 · 자료실
+//   · 이용 정보: 가격정책 · 이용안내 (기술보증기금 바로가기는 푸터 '관련사이트'에만 둔다)
+const createNoticeLink = (userType: UserType): HeaderNavLink => ({
+    label: '알림마당',
+    href: '#',
+    items: [
+        {label: '공지사항', href: `/${userType}/notice/announcements`, group: NOTICE_GROUP_SUPPORT},
+        {label: '자주 묻는 질문', href: `/${userType}/notice/faq`, group: NOTICE_GROUP_SUPPORT},
+        {label: '문의하기', href: `/${userType}/notice/inquiry-create`, group: NOTICE_GROUP_SUPPORT},
+        {label: '자료실', href: `/${userType}/notice/resources`, group: NOTICE_GROUP_SUPPORT},
+        {label: '가격정책', href: `/${userType}/pricing`, group: NOTICE_GROUP_INFO},
+        {label: '이용안내', href: `/${userType}/guide`, group: NOTICE_GROUP_INFO},
+    ],
+})
+
 // 로그인 전 화면에서 사용하는 기본 메뉴. 로그인 후에는 navigationByUserType로 유형별 메뉴를 주입한다.
+// 기관은 기업의 '기술평가' 자리가 '개별평가 + 일괄평가'로 갈릴 뿐
+// 나머지 상대 순서가 같다 — 유형을 바꿀 때 항목이 멀리 가로지르지 않고 한 칸씩만 밀린다.
 export const DEFAULT_HEADER_NAVIGATION: HeaderNavigationByUserType = {
     corp: [
         createPlatformIntroLink('corp'),
@@ -134,14 +158,21 @@ export const DEFAULT_HEADER_NAVIGATION: HeaderNavigationByUserType = {
         createPatentEvaluationLink('corp'),
         {label: 'K-BIGx 보고서', href: '#', items: CORP_REPORT_ITEMS, matchPaths: ['/corp/k-bigx-report']},
         CARBON_NEUTRAL_LINK,
+        createNoticeLink('corp'),
     ],
     org: [
         createPlatformIntroLink('org'),
         {label: '개별평가', href: '#', items: createEvaluationModelItems('org')},
-        {label: '일괄평가', href: '#', matchPaths: ['/org/batch-evaluation']},
-        {label: 'K-BIGx 보고서', href: '#', items: ORG_REPORT_ITEMS, matchPaths: ['/org/k-bigx-report']},
+        // 하위 메뉴가 없어 메뉴 이름 자체가 링크다 — 첫 단계(Tech-Index 선택)로 가고, 뒤 단계 화면도 현재 위치로 묶는다.
+        {
+            label: '일괄평가',
+            href: '/org/batch-evaluation/tech-index-selection',
+            matchPaths: ['/org/batch-evaluation'],
+        },
         createPatentEvaluationLink('org'),
+        {label: 'K-BIGx 보고서', href: '#', items: ORG_REPORT_ITEMS, matchPaths: ['/org/k-bigx-report']},
         CARBON_NEUTRAL_LINK,
+        createNoticeLink('org'),
     ],
 }
 
@@ -205,6 +236,7 @@ const MY_PAGE_ITEMS: Record<UserType, readonly MenuServiceItem[]> = {
         {label: '내 정보', href: MYPAGE_HOME_HREF.org},
         {label: '평가결과 조회', href: '/org/mypage/evaluation-history'},
         {label: '평가검증 신청 조회', href: '/org/mypage/verification-application'},
+        {label: 'K-BIGx 보고서 이력', href: '/org/mypage/k-bigx-report-history'},
         {label: '하위 계정 현황', href: '/org/mypage/sub-account-progress'},
         {label: '1:1문의', href: '/org/mypage/inquiry-history'},
     ],
@@ -221,36 +253,27 @@ const createNoticeServiceGroup = (userType: UserType): MenuServiceGroup => ({
     ],
 })
 
-// 추후 외부 URL만 교체할 수 있도록 기술보증기금 링크를 공통 원본으로 관리한다.
-const KIBO_EXTERNAL_LINK: Pick<HeaderNavLink, 'label' | 'href' | 'external'> = {
-    label: '기술보증기금',
-    href: KIBO_SITE_URL,
-    external: true,
-}
-
-const createAuthenticatedUtilityLinks = (userType: UserType) =>
-    [
-        {label: '로그아웃', href: '#'},
-        {label: '가격정책', href: `/${userType}/pricing`},
-        {label: '이용안내', href: `/${userType}/guide`},
-        KIBO_EXTERNAL_LINK,
-    ] as const
+// 로그인 후 계정 링크 — 헤더 계정 메뉴(이름 버튼)와 모바일 전체 메뉴 맨 아래 버튼이 쓴다.
+const createAuthenticatedUtilityLinks = () => [{label: '로그아웃', href: '#'}] as const
 
 const createMenuServiceConfig = (userType: UserType): MenuServiceConfig => ({
     groups: [{label: '마이페이지', items: MY_PAGE_ITEMS[userType]}, createNoticeServiceGroup(userType)],
-    utilityLinks: createAuthenticatedUtilityLinks(userType),
+    utilityLinks: createAuthenticatedUtilityLinks(),
 })
 
-// userType별 모바일 서비스 메뉴와 로그인 후 상단 유틸리티 링크.
+// userType별 마이페이지 묶음과 로그인 후 계정 링크.
 export const MENU_SERVICE_GROUPS: Record<UserType, MenuServiceConfig> = {
     corp: createMenuServiceConfig('corp'),
     org: createMenuServiceConfig('org'),
 }
 
-// 로그인 전 상단 유틸리티 링크.
-export const UTILITY_LINKS: readonly Pick<HeaderNavLink, 'label' | 'href' | 'external'>[] = [
-    {label: '로그인/회원가입', href: '#'},
-    {label: '가격정책', href: '#'},
-    {label: '이용안내', href: '#'},
-    KIBO_EXTERNAL_LINK,
+// 로그인 전 계정 링크 — 지금 고른 유형의 경로로 간다. 헤더 오른쪽 '로그인' 버튼과 모바일 전체 메뉴 맨 아래 큰 버튼이 쓴다.
+// 가격정책 · 이용안내 · 기술보증기금은 알림마당 메뉴(이용 정보 묶음)로 옮겼다.
+const createGuestUtilityLinks = (userType: UserType): readonly Pick<HeaderNavLink, 'label' | 'href' | 'external'>[] => [
+    {label: '로그인', href: `/${userType}/auth`},
 ]
+
+export const UTILITY_LINKS: Record<UserType, ReturnType<typeof createGuestUtilityLinks>> = {
+    corp: createGuestUtilityLinks('corp'),
+    org: createGuestUtilityLinks('org'),
+}

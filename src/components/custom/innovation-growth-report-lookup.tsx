@@ -136,8 +136,8 @@ const LIST_PAGE_SIZE = 10
 const COMPANY_LIST_TITLE_ID = 'ig-company-title'
 const PATENT_LIST_TITLE_ID = 'ig-patent-title'
 
-// 스크롤로 옮겨 갈 구역의 위 여백 — 고정 헤더 높이 + 16.
-const SCROLL_TARGET_CLASS_NAME = 'scroll-mt-18 md:scroll-mt-28 xl:scroll-mt-32'
+// 스크롤로 옮겨 갈 구역의 위 여백 — 고정 헤더 높이는 문서의 scroll-padding(globals.css)이 비우고, 여기서는 그 아래 여유 16.
+const SCROLL_TARGET_CLASS_NAME = 'scroll-mt-4'
 
 const toPatentFields = (patent: InnovationGrowthPatent) => [
     {label: PATENT_FIELD_LABELS.name, value: patent.name},

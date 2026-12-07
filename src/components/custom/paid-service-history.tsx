@@ -116,7 +116,7 @@ const USAGE_HISTORY_COMPANIES = [
     {companyName: '㈜디지털팜', patentName: '스마트팜 통합 관제 솔루션'},
 ] as const
 
-// 참고 시안과 같은 규칙으로 재현 가능한 목업을 만든다. API 연동 시에는 이 함수 대신
+// 같은 입력이면 늘 같은 결과가 나오는 목업 이용 내역을 만든다. API 연동 시에는 이 함수 대신
 // 각 이용권의 usageHistory와 usageHistoryTotalPages에 조회 응답을 넣으면 된다.
 const createUsageHistory = ({
     count,
@@ -847,7 +847,7 @@ const PaidServiceHistory = ({
                         ))}
                     </SegmentedControl>
                 </HorizontalScrollArea>
-                <div ref={listRef} className="flex scroll-mt-56 items-center gap-4 md:scroll-mt-28 xl:scroll-mt-32">
+                <div ref={listRef} className="flex scroll-mt-42 items-center gap-4 md:scroll-mt-4">
                     <p className="typo-body-xl-regular text-foreground min-w-0 flex-1">
                         총{' '}
                         <strong className="typo-body-xl-bold text-primary-strong">

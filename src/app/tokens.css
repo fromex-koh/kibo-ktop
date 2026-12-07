@@ -26,7 +26,7 @@
   --raw-navy-600: #14325f;
   --raw-navy-700: #10294f;
   --raw-navy-800: #0c213f;
-  --raw-navy-900: #1d2023;
+  --raw-navy-900: var(--raw-gray-900);
   /* raw green */
   --raw-green-10: #fdfefd;
   --raw-green-50: #f4fcf5;
@@ -91,7 +91,7 @@
   --raw-success-10: #fbfdfb;
   --raw-success-50: #eaf6ec;
   --raw-success-100: #a9dab4;
-  --raw-success-200: #a9dab4;
+  --raw-success-200: var(--raw-success-100);
   --raw-success-300: #7ec88e;
   --raw-success-400: #3fa654;
   --raw-success-500: #228738;
@@ -130,7 +130,7 @@
   --raw-info-200: #a3bfee;
   --raw-info-300: #78a2e6;
   --raw-info-400: #5e90e1;
-  --raw-info-500: #3172e2;
+  --raw-info-500: var(--raw-blue-500);
   --raw-info-600: #316ac6;
   --raw-info-700: #26529b;
   --raw-info-800: #1e4078;
@@ -139,6 +139,8 @@
   /* raw white alpha */
   --raw-white-a5: rgba(255, 255, 255, 0.05);
   --raw-white-a10: rgba(255, 255, 255, 0.1);
+  --raw-white-a11: rgba(255, 255, 255, 0.11);
+  --raw-white-a22: rgba(255, 255, 255, 0.22);
   --raw-white-a25: rgba(255, 255, 255, 0.25);
   --raw-white-a50: rgba(255, 255, 255, 0.5);
   --raw-white-a75: rgba(255, 255, 255, 0.75);
@@ -147,18 +149,17 @@
   /* raw black alpha */
   --raw-black-a5: rgba(0, 0, 0, 0.05);
   --raw-black-a10: rgba(0, 0, 0, 0.1);
+  --raw-black-a12: rgba(0, 0, 0, 0.12);
   --raw-black-a25: rgba(0, 0, 0, 0.25);
   --raw-black-a50: rgba(0, 0, 0, 0.5);
   --raw-black-a75: rgba(0, 0, 0, 0.75);
 
   /* raw common (스케일 밖 불투명색/transparent 앵커) */
   --raw-common-white: #ffffff;
-  --raw-common-black: #1d2023;
   --raw-common-pure-black: #000000;
   --raw-common-transparent: transparent;
 
   /* raw extra (단계 팔레트에 없는 단일 색) */
-  --raw-extra-emerald: #17ca94;
   --raw-extra-azure: #007aff;
   --raw-extra-cyan: #40bdd9;
   --raw-extra-lime: #75ba38;
@@ -208,15 +209,62 @@
   --raw-extra-vermilion: #c62a12;
   --raw-extra-oxblood: #6b0f22;
   --raw-extra-graphite: #5c6170;
-  --raw-extra-fog: #8a8eb0;
-  --raw-extra-ink: #000e43;
+  --raw-extra-fog: #8e949b;
   --raw-extra-ice: #d0def8;
   --raw-extra-glacier: #e0e9f7;
   --raw-extra-marine: #27334a;
   --raw-extra-harbor: #222a38;
   --raw-extra-teal: #00e0b0;
+  --raw-extra-smoke: #646c72;
+  --raw-extra-deep-navy: #0d194a;
+  --raw-extra-midnight-blue: #07194c;
   --raw-extra-sapphire: #2f6bff;
   --raw-extra-violet: #9b5cff;
+  --raw-extra-amethyst: #7b3fe4;
+  --raw-extra-cerulean: #0a8fb0;
+  --raw-extra-ebony: #101828;
+  --raw-extra-ink-blue: #022047;
+  --raw-extra-charcoal: #33383f;
+  --raw-extra-nickel: #7f868f;
+  --raw-extra-jet: #17191b;
+  --raw-extra-spruce: #32554d;
+  --raw-extra-cornflower: #4a7ae3;
+  --raw-extra-ultramarine: #3657af;
+  --raw-extra-dusty-blue: #5d83be;
+  --raw-extra-lapis: #2d55af;
+  --raw-extra-prussian: #1d3986;
+  --raw-extra-steel-blue: #3c5c92;
+  --raw-extra-midnight-navy: #1d2533;
+  --raw-extra-bluebell: #5080df;
+  --raw-extra-delft: #406cca;
+  --raw-extra-cadet: #577bb4;
+  --raw-extra-yale: #44659e;
+  --raw-extra-persian: #3d6bce;
+  --raw-extra-egyptian: #2f57b2;
+  --raw-extra-jordy: #80a2d0;
+  --raw-extra-turquoise: #0fa5b5;
+  --raw-extra-iris: #7b61ff;
+  --raw-extra-glaucous: #6b8ec0;
+  --raw-extra-alice: #eff4fe;
+  --raw-extra-gunmetal: #313a4a;
+  --raw-extra-onyx: #101214;
+  --raw-extra-shark: #22252a;
+  --raw-extra-malibu: #6f9ff0;
+  --raw-extra-zircon: #f2f6ff;
+  --raw-extra-vista: #9aaedb;
+  --raw-extra-polo: #a3b5e3;
+  --raw-extra-danube: #7387c4;
+  --raw-extra-portage: #8a9dd6;
+  --raw-extra-san-marino: #5b6db0;
+  --raw-extra-ship-cove: #7f8cb0;
+  --raw-extra-bali-hai: #8d97ad;
+  --raw-extra-fiord: #3a4253;
+  --raw-extra-east-bay: #414c66;
+  --raw-extra-rhino: #353f56;
+  --raw-extra-tuna: #333d4b;
+  --raw-extra-river-bed: #4e5968;
+  --raw-extra-pale-sky: #6b7581;
+  --raw-extra-green-haze: #02995c;
 
   /* scale (라이트 = raw identity) */
   --ds-blue-10: var(--raw-blue-10);
@@ -386,7 +434,6 @@
   --ds-status-evaluated: var(--raw-extra-azure);
   --ds-primary-subtle: var(--raw-blue-50);
   --ds-action-check-halo: var(--raw-blue-200);
-  --ds-action-fill-hover: var(--raw-common-pure-black);
   --ds-border: var(--raw-gray-700);
   --ds-subtle-1: var(--raw-gray-300);
   --ds-subtle-2: var(--raw-gray-200);
@@ -455,12 +502,6 @@
   --ds-credit-gauge-risk-to: var(--raw-extra-raspberry);
   --ds-credit-gauge-hold-from: var(--raw-extra-steel);
   --ds-credit-gauge-hold-to: var(--raw-gray-200);
-  --ds-platform-banner: var(--raw-extra-ink);
-  --ds-platform-banner-foreground: var(--raw-common-white);
-  --ds-platform-hero-overlay: var(--raw-gray-900);
-  --ds-platform-audience: var(--raw-navy-600);
-  --ds-platform-carousel-nav-border: var(--raw-gray-700);
-  --ds-platform-carousel-marker: var(--raw-gray-500);
   --ds-credit-gauge-track: var(--raw-gray-50);
   --ds-cash-flow-gauge-cf-1-from: var(--raw-blue-500);
   --ds-cash-flow-gauge-cf-1-to: var(--raw-extra-cyan);
@@ -493,47 +534,14 @@
   --ds-icon-solid-subtle: var(--raw-gray-200);
   --ds-accent-subtle: var(--raw-gray-50);
   --ds-surface-subtle: var(--raw-gray-10);
-  --ds-panel-subtle: var(--raw-gray-10);
-  --ds-panel-raised: var(--raw-common-white);
   --ds-panel-inset: var(--raw-gray-50);
-  --ds-model-icon-surface: var(--raw-navy-100);
-  --ds-icon-surface-raised: var(--raw-common-white);
-  --ds-service-accent-green: var(--raw-mint-800);
-  --ds-service-hero-green-band: var(--raw-green-100);
-  --ds-service-hero-green-glow-left: var(--raw-mint-100);
-  --ds-service-hero-green-glow-right: var(--raw-warning-50);
-  --ds-service-hero-navy-band: var(--raw-navy-100);
-  --ds-service-hero-navy-glow-left: var(--raw-blue-200);
-  --ds-service-hero-navy-glow-right: var(--raw-purple-200);
+  --ds-panel-inset-border: var(--raw-gray-200);
+  --ds-panel-inset-hover: var(--raw-gray-100);
   --ds-service-intro-glow: var(--raw-extra-ice);
   --ds-service-intro-glow-soft: var(--raw-extra-glacier);
   --ds-search-glow-start: var(--raw-extra-teal);
   --ds-search-glow-middle: var(--raw-extra-sapphire);
   --ds-search-glow-end: var(--raw-extra-violet);
-  --ds-service-glass-border: var(--raw-white-a90);
-  --ds-service-hero-marker: var(--raw-gray-500);
-  --ds-procedure-step-number: var(--raw-gray-500);
-  --ds-rolling-accordion-surface: var(--raw-gray-10);
-  --ds-rolling-accordion-marker: var(--raw-gray-500);
-  --ds-platform-connector: var(--raw-gray-500);
-  --ds-platform-icon-surface: var(--raw-navy-100);
-  --ds-platform-kbigx-source-icon-surface: var(--raw-common-white);
-  --ds-platform-kbigx-flow-surface: var(--raw-gray-10);
-  --ds-platform-kbigx-flow-board: var(--raw-common-white);
-  --ds-platform-kbigx-flow-source-border: var(--raw-gray-500);
-  --ds-platform-kbigx-flow-applicant: var(--raw-blue-500);
-  --ds-platform-kbigx-flow-applicant-foreground: var(--raw-common-white);
-  --ds-service-target-band: var(--raw-blue-50);
-  --ds-chip-marquee-surface: var(--raw-blue-10);
-  --ds-chip-marquee-border: var(--raw-navy-200);
-  --ds-chip-marquee-foreground: var(--raw-navy-600);
-  --ds-chip-marquee-hover: var(--raw-navy-500);
-  --ds-chip-marquee-hover-border: var(--raw-navy-200);
-  --ds-pill-tab-track: var(--raw-green-50);
-  --ds-pill-tab-active: var(--raw-mint-800);
-  --ds-pill-tab-active-foreground: var(--raw-common-white);
-  --ds-brand-solid: var(--raw-blue-500);
-  --ds-brand-solid-foreground: var(--raw-common-white);
   --ds-field-error-foreground: var(--raw-error-500);
   --ds-icon-solid-subtle-foreground: var(--raw-common-white);
   --ds-icon-solid-error: var(--raw-error-500);
@@ -545,6 +553,14 @@
   --ds-segmented-foreground: var(--raw-gray-700);
   --ds-segmented-active: var(--raw-common-white);
   --ds-segmented-solid-active: var(--raw-navy-500);
+  --ds-segmented-matte-track: var(--raw-black-a5);
+  --ds-segmented-matte-thumb: var(--raw-common-white);
+  --ds-segmented-matte-foreground: var(--raw-gray-500);
+  --ds-segmented-matte-active-foreground: var(--raw-gray-900);
+  --ds-main-feature-success: var(--raw-success-600);
+  --ds-main-feature-tint: var(--raw-extra-midnight-blue);
+  --ds-platform-scroll-highlight: var(--raw-blue-200);
+  --ds-platform-scroll-ghost: var(--raw-extra-fog);
   --ds-segmented-solid-active-foreground: var(--raw-common-white);
   --ds-pagination-active: var(--raw-navy-500);
   --ds-pagination-active-foreground: var(--raw-common-white);
@@ -553,18 +569,24 @@
   --ds-select-selected-foreground: var(--raw-navy-600);
   --ds-calendar-sunday: var(--raw-error-500);
   --ds-calendar-saturday: var(--raw-blue-600);
-  --ds-main-accent: var(--raw-extra-emerald);
-  --ds-main-accent-bright: var(--raw-mint-500);
-  --ds-main-intro-surface: var(--raw-gray-900);
   --ds-main-intro-foreground: var(--raw-common-white);
-  --ds-main-intro-foreground-subtle: var(--raw-common-white);
-  --ds-main-intro-accent: var(--raw-mint-500);
-  --ds-main-intro-border: var(--raw-white-a25);
+  --ds-main-service-name-idle: var(--raw-extra-nickel);
+  --ds-main-intro-shadow: var(--raw-navy-800);
+  --ds-main-intro-line: var(--raw-gray-100);
+  --ds-main-lapbase-top: var(--raw-gray-50);
+  --ds-main-lapbase-upper: var(--raw-gray-100);
+  --ds-main-lapbase-lower: var(--raw-gray-200);
+  --ds-main-lapbase-bottom: var(--raw-gray-300);
+  --ds-main-lapbase-groove: var(--raw-gray-400);
+  --ds-main-lapbase-groove-glow: var(--raw-common-white);
+  --ds-main-lapbase-edge: var(--raw-common-white);
+  --ds-main-lapbase-shade: var(--raw-common-pure-black);
+  --ds-main-lapbase-foot: var(--raw-gray-400);
   --ds-menu-overlay: var(--raw-common-white);
   --ds-menu-overlay-foreground: var(--raw-gray-900);
   --ds-menu-overlay-foreground-subtle: var(--raw-gray-500);
-  --ds-menu-overlay-accent: var(--raw-blue-600);
   --ds-header-nav-indicator: var(--raw-blue-500);
+  --ds-header-border: var(--raw-gray-100);
   --ds-menu-overlay-border: var(--raw-black-a25);
   --ds-cta-surface: var(--raw-white-a75);
   --ds-pastel-info: var(--raw-info-50);
@@ -583,7 +605,11 @@
   --ds-pastel-neutral-foreground: var(--raw-gray-500);
   --ds-pastel-navy: var(--raw-navy-50);
   --ds-pastel-navy-foreground: var(--raw-navy-600);
-  --ds-badge-solid-info: var(--raw-info-500);
+  --ds-avatar: var(--raw-blue-500);
+  --ds-avatar-foreground: var(--raw-common-white);
+  --ds-avatar-org: var(--raw-purple-600);
+  --ds-avatar-org-foreground: var(--raw-common-white);
+  --ds-badge-solid-info: var(--raw-blue-500);
   --ds-badge-solid-success: var(--raw-success-500);
   --ds-badge-solid-warning: var(--raw-warning-500);
   --ds-badge-solid-error: var(--raw-error-500);
@@ -598,6 +624,7 @@
   --ds-file-upload-complete: var(--raw-blue-50);
   --ds-file-upload-complete-border: var(--raw-navy-200);
   --ds-gauge-track: var(--raw-gray-50);
+  --ds-intro-te-chart-idle: var(--raw-extra-silver);
   --ds-rating-marker-weak: var(--raw-gray-700);
   --ds-rating-marker-poor: var(--raw-error-500);
   --ds-rating-marker-normal: var(--raw-orange-500);
@@ -624,6 +651,89 @@
   --ds-toast: var(--raw-black-a75);
   --ds-toast-foreground: var(--raw-common-white);
   --ds-toast-icon: var(--raw-success-500);
+  --ds-intro-visual-dark: var(--raw-gray-900);
+  --ds-intro-visual-dark-glow: var(--raw-navy-800);
+  --ds-intro-visual-dark-foreground: var(--raw-gray-50);
+  --ds-intro-cn-ink: var(--raw-extra-tuna);
+  --ds-intro-cn-ink-2: var(--raw-extra-river-bed);
+  --ds-intro-cn-sub: var(--raw-extra-pale-sky);
+  --ds-intro-cn-point: var(--raw-extra-green-haze);
+  --ds-intro-cn-text: var(--raw-mint-800);
+  --ds-intro-cn-tint: var(--raw-mint-100);
+  --ds-intro-bx-fan-1-from: var(--raw-extra-ghost);
+  --ds-intro-bx-fan-1-to: var(--raw-extra-mist);
+  --ds-intro-bx-fan-2-from: var(--raw-navy-100);
+  --ds-intro-bx-fan-2-to: var(--raw-extra-lavender);
+  --ds-intro-bx-fan-3-from: var(--raw-navy-200);
+  --ds-intro-bx-fan-3-to: var(--raw-extra-vista);
+  --ds-intro-bx-fan-4-from: var(--raw-extra-polo);
+  --ds-intro-bx-fan-4-to: var(--raw-extra-danube);
+  --ds-intro-bx-fan-5-from: var(--raw-extra-portage);
+  --ds-intro-bx-fan-5-to: var(--raw-extra-san-marino);
+  --ds-intro-bx-fan-label: var(--raw-extra-ship-cove);
+  --ds-intro-bx-fan-label-ink: var(--raw-extra-san-marino);
+  --ds-intro-bx-fan-bar: var(--raw-extra-portage);
+  --ds-intro-te-icon-blue: var(--raw-blue-500);
+  --ds-intro-te-icon-navy: var(--raw-navy-500);
+  --ds-intro-te-icon-green: var(--raw-green-700);
+  --ds-intro-te-icon-foreground: var(--raw-common-white);
+  --ds-intro-te-strand-growth: var(--raw-mint-700);
+  --ds-intro-te-strand-value: var(--raw-extra-iris);
+  --ds-intro-panel: var(--raw-navy-50);
+  --ds-intro-panel-raised: var(--raw-common-white);
+  --ds-intro-panel-tile: var(--raw-gray-50);
+  --ds-intro-bx-badge-from: var(--raw-extra-polo);
+  --ds-intro-bx-badge-to: var(--raw-extra-danube);
+  --ds-intro-bx-badge-foreground: var(--raw-common-white);
+  --ds-intro-bx-me: var(--raw-mint-700);
+  --ds-intro-pe-pie-from: var(--raw-navy-50);
+  --ds-intro-pe-pie-to: var(--raw-navy-200);
+  --ds-intro-pe-pie-blue-light: var(--raw-blue-300);
+  --ds-intro-pe-pie-blue: var(--raw-blue-500);
+  --ds-intro-pe-pie-blue-deep: var(--raw-blue-800);
+  --ds-intro-bx-fan-gauge-from: var(--raw-navy-100);
+  --ds-intro-bx-fan-gauge-to: var(--raw-common-white);
+  --ds-intro-bx-doc-gauge-from: var(--raw-blue-400);
+  --ds-intro-bx-doc-gauge-to: var(--raw-purple-400);
+  --ds-platform-scroll-gradient-from: var(--raw-extra-amethyst);
+  --ds-platform-scroll-gradient-via: var(--raw-extra-sapphire);
+  --ds-platform-scroll-gradient-to: var(--raw-extra-cerulean);
+  --ds-platform-hero-title: var(--raw-extra-denim);
+  --ds-main-gallery-tech-from: var(--raw-extra-bluebell);
+  --ds-main-gallery-tech-to: var(--raw-extra-delft);
+  --ds-main-gallery-patent-from: var(--raw-extra-cadet);
+  --ds-main-gallery-patent-to: var(--raw-extra-yale);
+  --ds-main-gallery-bigx-from: var(--raw-extra-persian);
+  --ds-main-gallery-bigx-to: var(--raw-extra-egyptian);
+  --ds-main-gallery-carbon-from: var(--raw-extra-jordy);
+  --ds-main-gallery-carbon-to: var(--raw-extra-glaucous);
+  --ds-main-gallery-tile: var(--raw-extra-alice);
+  --ds-main-select-tech: var(--raw-extra-cornflower);
+  --ds-main-select-bigx: var(--raw-extra-ultramarine);
+  --ds-main-select-carbon: var(--raw-extra-dusty-blue);
+  --ds-main-select-tech-to: var(--raw-extra-lapis);
+  --ds-main-select-bigx-to: var(--raw-extra-prussian);
+  --ds-main-select-carbon-to: var(--raw-extra-steel-blue);
+  --ds-main-select-go-foreground: var(--raw-extra-midnight-navy);
+  --ds-main-select-next-carbon: var(--raw-common-white);
+  --ds-main-select-foreground: var(--raw-common-white);
+  --ds-main-night: var(--raw-extra-jet);
+  --ds-main-footer: var(--raw-extra-jet);
+  --ds-main-gallery-title-accent: var(--raw-extra-malibu);
+  --ds-main-gallery-title-pale: var(--raw-extra-zircon);
+  --ds-main-cta-float: var(--raw-common-white);
+  --ds-main-strong: var(--raw-gray-900);
+  --ds-main-cta-float-shadow: var(--raw-extra-deep-navy);
+  --ds-main-wave-line: var(--raw-blue-500);
+  --ds-main-wave-accent: var(--raw-navy-300);
+  --ds-main-box-tint: var(--raw-navy-100);
+  --ds-main-feature-page: var(--raw-gray-10);
+  --ds-main-feature-surface: var(--raw-common-white);
+  --ds-main-feature-raised: var(--raw-common-white);
+  --ds-main-feature-pane: var(--raw-white-a90);
+  --ds-main-feature-row: var(--raw-white-a75);
+  --ds-main-feature-label: var(--raw-blue-700);
+  --ds-main-feature-line: var(--raw-navy-200);
 
   /* overlay (라이트 = 검정 alpha, primitive 참조) */
   --ds-overlay-sm: var(--raw-black-a10);
@@ -632,7 +742,7 @@
   --ds-overlay-xl: var(--raw-black-a75);
 }
 
-/* 라이트(클래스 스코프 — .dark/.mainpage 처럼 중첩 강제용) */
+/* 라이트(클래스 스코프 — .dark 처럼 중첩 강제용) */
 .light {
   color-scheme: light;
 
@@ -804,7 +914,6 @@
   --ds-status-evaluated: var(--raw-extra-azure);
   --ds-primary-subtle: var(--raw-blue-50);
   --ds-action-check-halo: var(--raw-blue-200);
-  --ds-action-fill-hover: var(--raw-common-pure-black);
   --ds-border: var(--raw-gray-700);
   --ds-subtle-1: var(--raw-gray-300);
   --ds-subtle-2: var(--raw-gray-200);
@@ -873,12 +982,6 @@
   --ds-credit-gauge-risk-to: var(--raw-extra-raspberry);
   --ds-credit-gauge-hold-from: var(--raw-extra-steel);
   --ds-credit-gauge-hold-to: var(--raw-gray-200);
-  --ds-platform-banner: var(--raw-extra-ink);
-  --ds-platform-banner-foreground: var(--raw-common-white);
-  --ds-platform-hero-overlay: var(--raw-gray-900);
-  --ds-platform-audience: var(--raw-navy-600);
-  --ds-platform-carousel-nav-border: var(--raw-gray-700);
-  --ds-platform-carousel-marker: var(--raw-gray-500);
   --ds-credit-gauge-track: var(--raw-gray-50);
   --ds-cash-flow-gauge-cf-1-from: var(--raw-blue-500);
   --ds-cash-flow-gauge-cf-1-to: var(--raw-extra-cyan);
@@ -911,47 +1014,14 @@
   --ds-icon-solid-subtle: var(--raw-gray-200);
   --ds-accent-subtle: var(--raw-gray-50);
   --ds-surface-subtle: var(--raw-gray-10);
-  --ds-panel-subtle: var(--raw-gray-10);
-  --ds-panel-raised: var(--raw-common-white);
   --ds-panel-inset: var(--raw-gray-50);
-  --ds-model-icon-surface: var(--raw-navy-100);
-  --ds-icon-surface-raised: var(--raw-common-white);
-  --ds-service-accent-green: var(--raw-mint-800);
-  --ds-service-hero-green-band: var(--raw-green-100);
-  --ds-service-hero-green-glow-left: var(--raw-mint-100);
-  --ds-service-hero-green-glow-right: var(--raw-warning-50);
-  --ds-service-hero-navy-band: var(--raw-navy-100);
-  --ds-service-hero-navy-glow-left: var(--raw-blue-200);
-  --ds-service-hero-navy-glow-right: var(--raw-purple-200);
+  --ds-panel-inset-border: var(--raw-gray-200);
+  --ds-panel-inset-hover: var(--raw-gray-100);
   --ds-service-intro-glow: var(--raw-extra-ice);
   --ds-service-intro-glow-soft: var(--raw-extra-glacier);
   --ds-search-glow-start: var(--raw-extra-teal);
   --ds-search-glow-middle: var(--raw-extra-sapphire);
   --ds-search-glow-end: var(--raw-extra-violet);
-  --ds-service-glass-border: var(--raw-white-a90);
-  --ds-service-hero-marker: var(--raw-gray-500);
-  --ds-procedure-step-number: var(--raw-gray-500);
-  --ds-rolling-accordion-surface: var(--raw-gray-10);
-  --ds-rolling-accordion-marker: var(--raw-gray-500);
-  --ds-platform-connector: var(--raw-gray-500);
-  --ds-platform-icon-surface: var(--raw-navy-100);
-  --ds-platform-kbigx-source-icon-surface: var(--raw-common-white);
-  --ds-platform-kbigx-flow-surface: var(--raw-gray-10);
-  --ds-platform-kbigx-flow-board: var(--raw-common-white);
-  --ds-platform-kbigx-flow-source-border: var(--raw-gray-500);
-  --ds-platform-kbigx-flow-applicant: var(--raw-blue-500);
-  --ds-platform-kbigx-flow-applicant-foreground: var(--raw-common-white);
-  --ds-service-target-band: var(--raw-blue-50);
-  --ds-chip-marquee-surface: var(--raw-blue-10);
-  --ds-chip-marquee-border: var(--raw-navy-200);
-  --ds-chip-marquee-foreground: var(--raw-navy-600);
-  --ds-chip-marquee-hover: var(--raw-navy-500);
-  --ds-chip-marquee-hover-border: var(--raw-navy-200);
-  --ds-pill-tab-track: var(--raw-green-50);
-  --ds-pill-tab-active: var(--raw-mint-800);
-  --ds-pill-tab-active-foreground: var(--raw-common-white);
-  --ds-brand-solid: var(--raw-blue-500);
-  --ds-brand-solid-foreground: var(--raw-common-white);
   --ds-field-error-foreground: var(--raw-error-500);
   --ds-icon-solid-subtle-foreground: var(--raw-common-white);
   --ds-icon-solid-error: var(--raw-error-500);
@@ -963,6 +1033,14 @@
   --ds-segmented-foreground: var(--raw-gray-700);
   --ds-segmented-active: var(--raw-common-white);
   --ds-segmented-solid-active: var(--raw-navy-500);
+  --ds-segmented-matte-track: var(--raw-black-a5);
+  --ds-segmented-matte-thumb: var(--raw-common-white);
+  --ds-segmented-matte-foreground: var(--raw-gray-500);
+  --ds-segmented-matte-active-foreground: var(--raw-gray-900);
+  --ds-main-feature-success: var(--raw-success-600);
+  --ds-main-feature-tint: var(--raw-extra-midnight-blue);
+  --ds-platform-scroll-highlight: var(--raw-blue-200);
+  --ds-platform-scroll-ghost: var(--raw-extra-fog);
   --ds-segmented-solid-active-foreground: var(--raw-common-white);
   --ds-pagination-active: var(--raw-navy-500);
   --ds-pagination-active-foreground: var(--raw-common-white);
@@ -971,18 +1049,24 @@
   --ds-select-selected-foreground: var(--raw-navy-600);
   --ds-calendar-sunday: var(--raw-error-500);
   --ds-calendar-saturday: var(--raw-blue-600);
-  --ds-main-accent: var(--raw-extra-emerald);
-  --ds-main-accent-bright: var(--raw-mint-500);
-  --ds-main-intro-surface: var(--raw-gray-900);
   --ds-main-intro-foreground: var(--raw-common-white);
-  --ds-main-intro-foreground-subtle: var(--raw-common-white);
-  --ds-main-intro-accent: var(--raw-mint-500);
-  --ds-main-intro-border: var(--raw-white-a25);
+  --ds-main-service-name-idle: var(--raw-extra-nickel);
+  --ds-main-intro-shadow: var(--raw-navy-800);
+  --ds-main-intro-line: var(--raw-gray-100);
+  --ds-main-lapbase-top: var(--raw-gray-50);
+  --ds-main-lapbase-upper: var(--raw-gray-100);
+  --ds-main-lapbase-lower: var(--raw-gray-200);
+  --ds-main-lapbase-bottom: var(--raw-gray-300);
+  --ds-main-lapbase-groove: var(--raw-gray-400);
+  --ds-main-lapbase-groove-glow: var(--raw-common-white);
+  --ds-main-lapbase-edge: var(--raw-common-white);
+  --ds-main-lapbase-shade: var(--raw-common-pure-black);
+  --ds-main-lapbase-foot: var(--raw-gray-400);
   --ds-menu-overlay: var(--raw-common-white);
   --ds-menu-overlay-foreground: var(--raw-gray-900);
   --ds-menu-overlay-foreground-subtle: var(--raw-gray-500);
-  --ds-menu-overlay-accent: var(--raw-blue-600);
   --ds-header-nav-indicator: var(--raw-blue-500);
+  --ds-header-border: var(--raw-gray-100);
   --ds-menu-overlay-border: var(--raw-black-a25);
   --ds-cta-surface: var(--raw-white-a75);
   --ds-pastel-info: var(--raw-info-50);
@@ -1001,7 +1085,11 @@
   --ds-pastel-neutral-foreground: var(--raw-gray-500);
   --ds-pastel-navy: var(--raw-navy-50);
   --ds-pastel-navy-foreground: var(--raw-navy-600);
-  --ds-badge-solid-info: var(--raw-info-500);
+  --ds-avatar: var(--raw-blue-500);
+  --ds-avatar-foreground: var(--raw-common-white);
+  --ds-avatar-org: var(--raw-purple-600);
+  --ds-avatar-org-foreground: var(--raw-common-white);
+  --ds-badge-solid-info: var(--raw-blue-500);
   --ds-badge-solid-success: var(--raw-success-500);
   --ds-badge-solid-warning: var(--raw-warning-500);
   --ds-badge-solid-error: var(--raw-error-500);
@@ -1016,6 +1104,7 @@
   --ds-file-upload-complete: var(--raw-blue-50);
   --ds-file-upload-complete-border: var(--raw-navy-200);
   --ds-gauge-track: var(--raw-gray-50);
+  --ds-intro-te-chart-idle: var(--raw-extra-silver);
   --ds-rating-marker-weak: var(--raw-gray-700);
   --ds-rating-marker-poor: var(--raw-error-500);
   --ds-rating-marker-normal: var(--raw-orange-500);
@@ -1042,6 +1131,89 @@
   --ds-toast: var(--raw-black-a75);
   --ds-toast-foreground: var(--raw-common-white);
   --ds-toast-icon: var(--raw-success-500);
+  --ds-intro-visual-dark: var(--raw-gray-900);
+  --ds-intro-visual-dark-glow: var(--raw-navy-800);
+  --ds-intro-visual-dark-foreground: var(--raw-gray-50);
+  --ds-intro-cn-ink: var(--raw-extra-tuna);
+  --ds-intro-cn-ink-2: var(--raw-extra-river-bed);
+  --ds-intro-cn-sub: var(--raw-extra-pale-sky);
+  --ds-intro-cn-point: var(--raw-extra-green-haze);
+  --ds-intro-cn-text: var(--raw-mint-800);
+  --ds-intro-cn-tint: var(--raw-mint-100);
+  --ds-intro-bx-fan-1-from: var(--raw-extra-ghost);
+  --ds-intro-bx-fan-1-to: var(--raw-extra-mist);
+  --ds-intro-bx-fan-2-from: var(--raw-navy-100);
+  --ds-intro-bx-fan-2-to: var(--raw-extra-lavender);
+  --ds-intro-bx-fan-3-from: var(--raw-navy-200);
+  --ds-intro-bx-fan-3-to: var(--raw-extra-vista);
+  --ds-intro-bx-fan-4-from: var(--raw-extra-polo);
+  --ds-intro-bx-fan-4-to: var(--raw-extra-danube);
+  --ds-intro-bx-fan-5-from: var(--raw-extra-portage);
+  --ds-intro-bx-fan-5-to: var(--raw-extra-san-marino);
+  --ds-intro-bx-fan-label: var(--raw-extra-ship-cove);
+  --ds-intro-bx-fan-label-ink: var(--raw-extra-san-marino);
+  --ds-intro-bx-fan-bar: var(--raw-extra-portage);
+  --ds-intro-te-icon-blue: var(--raw-blue-500);
+  --ds-intro-te-icon-navy: var(--raw-navy-500);
+  --ds-intro-te-icon-green: var(--raw-green-700);
+  --ds-intro-te-icon-foreground: var(--raw-common-white);
+  --ds-intro-te-strand-growth: var(--raw-mint-700);
+  --ds-intro-te-strand-value: var(--raw-extra-iris);
+  --ds-intro-panel: var(--raw-navy-50);
+  --ds-intro-panel-raised: var(--raw-common-white);
+  --ds-intro-panel-tile: var(--raw-gray-50);
+  --ds-intro-bx-badge-from: var(--raw-extra-polo);
+  --ds-intro-bx-badge-to: var(--raw-extra-danube);
+  --ds-intro-bx-badge-foreground: var(--raw-common-white);
+  --ds-intro-bx-me: var(--raw-mint-700);
+  --ds-intro-pe-pie-from: var(--raw-navy-50);
+  --ds-intro-pe-pie-to: var(--raw-navy-200);
+  --ds-intro-pe-pie-blue-light: var(--raw-blue-300);
+  --ds-intro-pe-pie-blue: var(--raw-blue-500);
+  --ds-intro-pe-pie-blue-deep: var(--raw-blue-800);
+  --ds-intro-bx-fan-gauge-from: var(--raw-navy-100);
+  --ds-intro-bx-fan-gauge-to: var(--raw-common-white);
+  --ds-intro-bx-doc-gauge-from: var(--raw-blue-400);
+  --ds-intro-bx-doc-gauge-to: var(--raw-purple-400);
+  --ds-platform-scroll-gradient-from: var(--raw-extra-amethyst);
+  --ds-platform-scroll-gradient-via: var(--raw-extra-sapphire);
+  --ds-platform-scroll-gradient-to: var(--raw-extra-cerulean);
+  --ds-platform-hero-title: var(--raw-extra-denim);
+  --ds-main-gallery-tech-from: var(--raw-extra-bluebell);
+  --ds-main-gallery-tech-to: var(--raw-extra-delft);
+  --ds-main-gallery-patent-from: var(--raw-extra-cadet);
+  --ds-main-gallery-patent-to: var(--raw-extra-yale);
+  --ds-main-gallery-bigx-from: var(--raw-extra-persian);
+  --ds-main-gallery-bigx-to: var(--raw-extra-egyptian);
+  --ds-main-gallery-carbon-from: var(--raw-extra-jordy);
+  --ds-main-gallery-carbon-to: var(--raw-extra-glaucous);
+  --ds-main-gallery-tile: var(--raw-extra-alice);
+  --ds-main-select-tech: var(--raw-extra-cornflower);
+  --ds-main-select-bigx: var(--raw-extra-ultramarine);
+  --ds-main-select-carbon: var(--raw-extra-dusty-blue);
+  --ds-main-select-tech-to: var(--raw-extra-lapis);
+  --ds-main-select-bigx-to: var(--raw-extra-prussian);
+  --ds-main-select-carbon-to: var(--raw-extra-steel-blue);
+  --ds-main-select-go-foreground: var(--raw-extra-midnight-navy);
+  --ds-main-select-next-carbon: var(--raw-common-white);
+  --ds-main-select-foreground: var(--raw-common-white);
+  --ds-main-night: var(--raw-extra-jet);
+  --ds-main-footer: var(--raw-extra-jet);
+  --ds-main-gallery-title-accent: var(--raw-extra-malibu);
+  --ds-main-gallery-title-pale: var(--raw-extra-zircon);
+  --ds-main-cta-float: var(--raw-common-white);
+  --ds-main-strong: var(--raw-gray-900);
+  --ds-main-cta-float-shadow: var(--raw-extra-deep-navy);
+  --ds-main-wave-line: var(--raw-blue-500);
+  --ds-main-wave-accent: var(--raw-navy-300);
+  --ds-main-box-tint: var(--raw-navy-100);
+  --ds-main-feature-page: var(--raw-gray-10);
+  --ds-main-feature-surface: var(--raw-common-white);
+  --ds-main-feature-raised: var(--raw-common-white);
+  --ds-main-feature-pane: var(--raw-white-a90);
+  --ds-main-feature-row: var(--raw-white-a75);
+  --ds-main-feature-label: var(--raw-blue-700);
+  --ds-main-feature-line: var(--raw-navy-200);
 
   /* overlay */
   --ds-overlay-sm: var(--raw-black-a10);
@@ -1215,14 +1387,13 @@
   --ds-accent-foreground: var(--raw-gray-10);
   --ds-destructive: var(--raw-error-300);
   --ds-destructive-foreground: var(--raw-gray-900);
-  --ds-success: var(--raw-success-200);
+  --ds-success: var(--raw-success-100);
   --ds-warning: var(--raw-warning-200);
   --ds-error: var(--raw-error-200);
   --ds-info: var(--raw-info-200);
   --ds-status-evaluated: var(--raw-blue-300);
   --ds-primary-subtle: var(--raw-blue-900);
   --ds-action-check-halo: var(--raw-blue-800);
-  --ds-action-fill-hover: var(--raw-common-pure-black);
   --ds-border: var(--raw-gray-200);
   --ds-subtle-1: var(--raw-gray-300);
   --ds-subtle-2: var(--raw-gray-500);
@@ -1291,12 +1462,6 @@
   --ds-credit-gauge-risk-to: var(--raw-extra-mauve);
   --ds-credit-gauge-hold-from: var(--raw-extra-ash);
   --ds-credit-gauge-hold-to: var(--raw-extra-ash);
-  --ds-platform-banner: var(--raw-extra-ink);
-  --ds-platform-banner-foreground: var(--raw-gray-10);
-  --ds-platform-hero-overlay: var(--raw-gray-900);
-  --ds-platform-audience: var(--raw-navy-300);
-  --ds-platform-carousel-nav-border: var(--raw-gray-200);
-  --ds-platform-carousel-marker: var(--raw-gray-100);
   --ds-credit-gauge-track: var(--raw-gray-500);
   --ds-cash-flow-gauge-cf-1-from: var(--raw-blue-300);
   --ds-cash-flow-gauge-cf-1-to: var(--raw-blue-300);
@@ -1329,47 +1494,14 @@
   --ds-icon-solid-subtle: var(--raw-gray-600);
   --ds-accent-subtle: var(--raw-gray-800);
   --ds-surface-subtle: var(--raw-gray-900);
-  --ds-panel-subtle: var(--raw-gray-800);
-  --ds-panel-raised: var(--raw-gray-900);
   --ds-panel-inset: var(--raw-gray-700);
-  --ds-model-icon-surface: var(--raw-navy-100);
-  --ds-icon-surface-raised: var(--raw-navy-100);
-  --ds-service-accent-green: var(--raw-mint-200);
-  --ds-service-hero-green-band: var(--raw-success-900);
-  --ds-service-hero-green-glow-left: var(--raw-mint-900);
-  --ds-service-hero-green-glow-right: var(--raw-success-800);
-  --ds-service-hero-navy-band: var(--raw-navy-800);
-  --ds-service-hero-navy-glow-left: var(--raw-blue-900);
-  --ds-service-hero-navy-glow-right: var(--raw-purple-900);
+  --ds-panel-inset-border: var(--raw-gray-300);
+  --ds-panel-inset-hover: var(--raw-gray-600);
   --ds-service-intro-glow: var(--raw-extra-marine);
   --ds-service-intro-glow-soft: var(--raw-extra-harbor);
   --ds-search-glow-start: var(--raw-extra-teal);
   --ds-search-glow-middle: var(--raw-extra-sapphire);
   --ds-search-glow-end: var(--raw-extra-violet);
-  --ds-service-glass-border: var(--raw-white-a25);
-  --ds-service-hero-marker: var(--raw-gray-100);
-  --ds-procedure-step-number: var(--raw-gray-200);
-  --ds-rolling-accordion-surface: var(--raw-gray-900);
-  --ds-rolling-accordion-marker: var(--raw-gray-100);
-  --ds-platform-connector: var(--raw-gray-100);
-  --ds-platform-icon-surface: var(--raw-navy-700);
-  --ds-platform-kbigx-source-icon-surface: var(--raw-gray-800);
-  --ds-platform-kbigx-flow-surface: var(--raw-gray-900);
-  --ds-platform-kbigx-flow-board: var(--raw-gray-800);
-  --ds-platform-kbigx-flow-source-border: var(--raw-gray-100);
-  --ds-platform-kbigx-flow-applicant: var(--raw-blue-300);
-  --ds-platform-kbigx-flow-applicant-foreground: var(--raw-gray-900);
-  --ds-service-target-band: var(--raw-blue-900);
-  --ds-chip-marquee-surface: var(--raw-navy-800);
-  --ds-chip-marquee-border: var(--raw-navy-500);
-  --ds-chip-marquee-foreground: var(--raw-navy-300);
-  --ds-chip-marquee-hover: var(--raw-navy-300);
-  --ds-chip-marquee-hover-border: var(--raw-navy-300);
-  --ds-pill-tab-track: var(--raw-green-900);
-  --ds-pill-tab-active: var(--raw-mint-800);
-  --ds-pill-tab-active-foreground: var(--raw-gray-10);
-  --ds-brand-solid: var(--raw-blue-600);
-  --ds-brand-solid-foreground: var(--raw-common-white);
   --ds-field-error-foreground: var(--raw-error-200);
   --ds-icon-solid-subtle-foreground: var(--raw-gray-10);
   --ds-icon-solid-error: var(--raw-error-300);
@@ -1381,6 +1513,14 @@
   --ds-segmented-foreground: var(--raw-gray-100);
   --ds-segmented-active: var(--raw-gray-800);
   --ds-segmented-solid-active: var(--raw-navy-300);
+  --ds-segmented-matte-track: var(--raw-white-a10);
+  --ds-segmented-matte-thumb: var(--raw-gray-500);
+  --ds-segmented-matte-foreground: var(--raw-gray-200);
+  --ds-segmented-matte-active-foreground: var(--raw-common-white);
+  --ds-main-feature-success: var(--raw-success-100);
+  --ds-main-feature-tint: var(--raw-common-white);
+  --ds-platform-scroll-highlight: var(--raw-blue-800);
+  --ds-platform-scroll-ghost: var(--raw-extra-smoke);
   --ds-segmented-solid-active-foreground: var(--raw-navy-800);
   --ds-pagination-active: var(--raw-navy-500);
   --ds-pagination-active-foreground: var(--raw-common-white);
@@ -1389,25 +1529,31 @@
   --ds-select-selected-foreground: var(--raw-navy-300);
   --ds-calendar-sunday: var(--raw-error-200);
   --ds-calendar-saturday: var(--raw-blue-300);
-  --ds-main-accent: var(--raw-extra-emerald);
-  --ds-main-accent-bright: var(--raw-mint-500);
-  --ds-main-intro-surface: var(--raw-gray-900);
   --ds-main-intro-foreground: var(--raw-common-white);
-  --ds-main-intro-foreground-subtle: var(--raw-common-white);
-  --ds-main-intro-accent: var(--raw-mint-500);
-  --ds-main-intro-border: var(--raw-white-a25);
+  --ds-main-service-name-idle: var(--raw-gray-300);
+  --ds-main-intro-shadow: var(--raw-navy-800);
+  --ds-main-intro-line: var(--raw-gray-100);
+  --ds-main-lapbase-top: var(--raw-gray-50);
+  --ds-main-lapbase-upper: var(--raw-gray-100);
+  --ds-main-lapbase-lower: var(--raw-gray-200);
+  --ds-main-lapbase-bottom: var(--raw-gray-300);
+  --ds-main-lapbase-groove: var(--raw-gray-400);
+  --ds-main-lapbase-groove-glow: var(--raw-common-white);
+  --ds-main-lapbase-edge: var(--raw-common-white);
+  --ds-main-lapbase-shade: var(--raw-common-pure-black);
+  --ds-main-lapbase-foot: var(--raw-gray-400);
   --ds-menu-overlay: var(--raw-gray-900);
   --ds-menu-overlay-foreground: var(--raw-common-white);
-  --ds-menu-overlay-foreground-subtle: var(--raw-gray-50);
-  --ds-menu-overlay-accent: var(--raw-blue-300);
+  --ds-menu-overlay-foreground-subtle: var(--raw-gray-200);
   --ds-header-nav-indicator: var(--raw-blue-300);
+  --ds-header-border: var(--raw-white-a10);
   --ds-menu-overlay-border: var(--raw-white-a25);
   --ds-cta-surface: var(--raw-white-a10);
   --ds-pastel-info: var(--raw-info-900);
   --ds-pastel-info-foreground: var(--raw-info-200);
   --ds-pastel-info-foreground-strong: var(--raw-info-100);
   --ds-pastel-success: var(--raw-success-900);
-  --ds-pastel-success-foreground: var(--raw-success-200);
+  --ds-pastel-success-foreground: var(--raw-success-100);
   --ds-pastel-success-foreground-strong: var(--raw-success-100);
   --ds-pastel-warning: var(--raw-warning-900);
   --ds-pastel-warning-foreground: var(--raw-warning-200);
@@ -1419,6 +1565,10 @@
   --ds-pastel-neutral-foreground: var(--raw-gray-200);
   --ds-pastel-navy: var(--raw-blue-800);
   --ds-pastel-navy-foreground: var(--raw-navy-300);
+  --ds-avatar: var(--raw-info-300);
+  --ds-avatar-foreground: var(--raw-gray-900);
+  --ds-avatar-org: var(--raw-purple-200);
+  --ds-avatar-org-foreground: var(--raw-gray-900);
   --ds-badge-solid-info: var(--raw-info-300);
   --ds-badge-solid-success: var(--raw-success-300);
   --ds-badge-solid-warning: var(--raw-warning-300);
@@ -1434,6 +1584,7 @@
   --ds-file-upload-complete: var(--raw-blue-900);
   --ds-file-upload-complete-border: var(--raw-navy-500);
   --ds-gauge-track: var(--raw-gray-700);
+  --ds-intro-te-chart-idle: var(--raw-gray-600);
   --ds-rating-marker-weak: var(--raw-gray-500);
   --ds-rating-marker-poor: var(--raw-error-500);
   --ds-rating-marker-normal: var(--raw-orange-600);
@@ -1460,424 +1611,89 @@
   --ds-toast: var(--raw-black-a75);
   --ds-toast-foreground: var(--raw-common-white);
   --ds-toast-icon: var(--raw-success-500);
-
-  /* overlay override (다크 = 흰색 alpha, primitive 참조) */
-  --ds-overlay-sm: var(--raw-white-a10);
-  --ds-overlay-md: var(--raw-white-a25);
-  --ds-overlay-lg: var(--raw-white-a50);
-  --ds-overlay-xl: var(--raw-white-a75);
-}
-
-/* 메인페이지 스킨 */
-.mainpage {
-  color-scheme: dark;
-
-  /* scale (다크 = 위치 반사: 50↔900·100↔800…400↔500) */
-  --ds-blue-10: var(--raw-blue-900);
-  --ds-blue-50: var(--raw-blue-800);
-  --ds-blue-100: var(--raw-blue-700);
-  --ds-blue-200: var(--raw-blue-600);
-  --ds-blue-300: var(--raw-blue-500);
-  --ds-blue-400: var(--raw-blue-400);
-  --ds-blue-500: var(--raw-blue-300);
-  --ds-blue-600: var(--raw-blue-200);
-  --ds-blue-700: var(--raw-blue-100);
-  --ds-blue-800: var(--raw-blue-50);
-  --ds-blue-900: var(--raw-blue-10);
-  --ds-navy-10: var(--raw-navy-900);
-  --ds-navy-50: var(--raw-navy-800);
-  --ds-navy-100: var(--raw-navy-700);
-  --ds-navy-200: var(--raw-navy-600);
-  --ds-navy-300: var(--raw-navy-500);
-  --ds-navy-400: var(--raw-navy-400);
-  --ds-navy-500: var(--raw-navy-300);
-  --ds-navy-600: var(--raw-navy-200);
-  --ds-navy-700: var(--raw-navy-100);
-  --ds-navy-800: var(--raw-navy-50);
-  --ds-navy-900: var(--raw-navy-10);
-  --ds-green-10: var(--raw-green-900);
-  --ds-green-50: var(--raw-green-800);
-  --ds-green-100: var(--raw-green-700);
-  --ds-green-200: var(--raw-green-600);
-  --ds-green-300: var(--raw-green-500);
-  --ds-green-400: var(--raw-green-400);
-  --ds-green-500: var(--raw-green-300);
-  --ds-green-600: var(--raw-green-200);
-  --ds-green-700: var(--raw-green-100);
-  --ds-green-800: var(--raw-green-50);
-  --ds-green-900: var(--raw-green-10);
-  --ds-orange-10: var(--raw-orange-900);
-  --ds-orange-50: var(--raw-orange-800);
-  --ds-orange-100: var(--raw-orange-700);
-  --ds-orange-200: var(--raw-orange-600);
-  --ds-orange-300: var(--raw-orange-500);
-  --ds-orange-400: var(--raw-orange-400);
-  --ds-orange-500: var(--raw-orange-300);
-  --ds-orange-600: var(--raw-orange-200);
-  --ds-orange-700: var(--raw-orange-100);
-  --ds-orange-800: var(--raw-orange-50);
-  --ds-orange-900: var(--raw-orange-10);
-  --ds-purple-10: var(--raw-purple-900);
-  --ds-purple-50: var(--raw-purple-800);
-  --ds-purple-100: var(--raw-purple-700);
-  --ds-purple-200: var(--raw-purple-600);
-  --ds-purple-300: var(--raw-purple-500);
-  --ds-purple-400: var(--raw-purple-400);
-  --ds-purple-500: var(--raw-purple-300);
-  --ds-purple-600: var(--raw-purple-200);
-  --ds-purple-700: var(--raw-purple-100);
-  --ds-purple-800: var(--raw-purple-50);
-  --ds-purple-900: var(--raw-purple-10);
-  --ds-mint-10: var(--raw-mint-900);
-  --ds-mint-50: var(--raw-mint-800);
-  --ds-mint-100: var(--raw-mint-700);
-  --ds-mint-200: var(--raw-mint-600);
-  --ds-mint-300: var(--raw-mint-500);
-  --ds-mint-400: var(--raw-mint-400);
-  --ds-mint-500: var(--raw-mint-300);
-  --ds-mint-600: var(--raw-mint-200);
-  --ds-mint-700: var(--raw-mint-100);
-  --ds-mint-800: var(--raw-mint-50);
-  --ds-mint-900: var(--raw-mint-10);
-  --ds-gray-10: var(--raw-gray-900);
-  --ds-gray-50: var(--raw-gray-800);
-  --ds-gray-100: var(--raw-gray-700);
-  --ds-gray-200: var(--raw-gray-600);
-  --ds-gray-300: var(--raw-gray-500);
-  --ds-gray-400: var(--raw-gray-400);
-  --ds-gray-500: var(--raw-gray-300);
-  --ds-gray-600: var(--raw-gray-200);
-  --ds-gray-700: var(--raw-gray-100);
-  --ds-gray-800: var(--raw-gray-50);
-  --ds-gray-900: var(--raw-gray-10);
-  --ds-success-10: var(--raw-success-900);
-  --ds-success-50: var(--raw-success-800);
-  --ds-success-100: var(--raw-success-700);
-  --ds-success-200: var(--raw-success-600);
-  --ds-success-300: var(--raw-success-500);
-  --ds-success-400: var(--raw-success-400);
-  --ds-success-500: var(--raw-success-300);
-  --ds-success-600: var(--raw-success-200);
-  --ds-success-700: var(--raw-success-100);
-  --ds-success-800: var(--raw-success-50);
-  --ds-success-900: var(--raw-success-10);
-  --ds-warning-10: var(--raw-warning-900);
-  --ds-warning-50: var(--raw-warning-800);
-  --ds-warning-100: var(--raw-warning-700);
-  --ds-warning-200: var(--raw-warning-600);
-  --ds-warning-300: var(--raw-warning-500);
-  --ds-warning-400: var(--raw-warning-400);
-  --ds-warning-500: var(--raw-warning-300);
-  --ds-warning-600: var(--raw-warning-200);
-  --ds-warning-700: var(--raw-warning-100);
-  --ds-warning-800: var(--raw-warning-50);
-  --ds-warning-900: var(--raw-warning-10);
-  --ds-error-10: var(--raw-error-900);
-  --ds-error-50: var(--raw-error-800);
-  --ds-error-100: var(--raw-error-700);
-  --ds-error-200: var(--raw-error-600);
-  --ds-error-300: var(--raw-error-500);
-  --ds-error-400: var(--raw-error-400);
-  --ds-error-500: var(--raw-error-300);
-  --ds-error-600: var(--raw-error-200);
-  --ds-error-700: var(--raw-error-100);
-  --ds-error-800: var(--raw-error-50);
-  --ds-error-900: var(--raw-error-10);
-  --ds-info-10: var(--raw-info-900);
-  --ds-info-50: var(--raw-info-800);
-  --ds-info-100: var(--raw-info-700);
-  --ds-info-200: var(--raw-info-600);
-  --ds-info-300: var(--raw-info-500);
-  --ds-info-400: var(--raw-info-400);
-  --ds-info-500: var(--raw-info-300);
-  --ds-info-600: var(--raw-info-200);
-  --ds-info-700: var(--raw-info-100);
-  --ds-info-800: var(--raw-info-50);
-  --ds-info-900: var(--raw-info-10);
-
-  /* purpose override (수동 지정) */
-  --ds-background: var(--raw-gray-900);
-  --ds-surface: var(--raw-gray-800);
-  --ds-page: var(--raw-gray-800);
-  --ds-field: var(--raw-gray-800);
-  --ds-foreground: var(--raw-gray-10);
-  --ds-foreground-subtle: var(--raw-gray-200);
-  --ds-label-foreground: var(--raw-gray-100);
-  --ds-disabled: var(--raw-gray-200);
-  --ds-disabled-subtle: var(--raw-gray-200);
-  --ds-placeholder: var(--raw-gray-100);
-  --ds-card: var(--raw-gray-800);
-  --ds-card-foreground: var(--raw-gray-10);
-  --ds-popover: var(--raw-common-black);
-  --ds-popover-foreground: var(--raw-gray-10);
-  --ds-primary: var(--raw-blue-300);
-  --ds-primary-strong: var(--raw-blue-200);
-  --ds-primary-hover: var(--raw-blue-200);
-  --ds-primary-pressed: var(--raw-blue-400);
-  --ds-primary-foreground: var(--raw-gray-900);
-  --ds-secondary: var(--raw-blue-900);
-  --ds-secondary-hover: var(--raw-blue-700);
-  --ds-secondary-pressed: var(--raw-blue-700);
-  --ds-secondary-strong: var(--raw-blue-300);
-  --ds-secondary-foreground: var(--raw-blue-200);
-  --ds-secondary-foreground-hover: var(--raw-navy-200);
-  --ds-secondary-foreground-pressed: var(--raw-navy-200);
-  --ds-tertiary: var(--raw-gray-800);
-  --ds-tertiary-hover: var(--raw-gray-700);
-  --ds-tertiary-pressed: var(--raw-gray-700);
-  --ds-tertiary-strong: var(--raw-gray-500);
-  --ds-tertiary-foreground: var(--raw-gray-100);
-  --ds-muted: var(--raw-gray-700);
-  --ds-muted-foreground: var(--raw-gray-300);
-  --ds-accent: var(--raw-gray-700);
-  --ds-accent-foreground: var(--raw-gray-10);
-  --ds-destructive: var(--raw-error-300);
-  --ds-destructive-foreground: var(--raw-gray-900);
-  --ds-success: var(--raw-success-100);
-  --ds-warning: var(--raw-warning-100);
-  --ds-error: var(--raw-error-100);
-  --ds-info: var(--raw-info-100);
-  --ds-status-evaluated: var(--raw-extra-azure);
-  --ds-primary-subtle: var(--raw-blue-800);
-  --ds-action-check-halo: var(--raw-blue-800);
-  --ds-action-fill-hover: var(--raw-common-pure-black);
-  --ds-border: var(--raw-gray-400);
-  --ds-subtle-1: var(--raw-gray-400);
-  --ds-subtle-2: var(--raw-gray-400);
-  --ds-subtle-3: var(--raw-gray-400);
-  --ds-input: var(--raw-gray-400);
-  --ds-control: var(--raw-gray-400);
-  --ds-separator-dot: var(--raw-gray-600);
-  --ds-ring: var(--raw-blue-300);
-  --ds-chart-1: var(--raw-blue-300);
-  --ds-chart-2: var(--raw-green-300);
-  --ds-chart-3: var(--raw-orange-300);
-  --ds-chart-4: var(--raw-blue-100);
-  --ds-chart-5: var(--raw-gray-300);
-  --ds-report-series-1: var(--raw-navy-400);
-  --ds-report-series-2: var(--raw-blue-400);
-  --ds-report-series-3: var(--raw-purple-400);
-  --ds-report-series-4: var(--raw-mint-400);
-  --ds-report-series-5: var(--raw-orange-400);
-  --ds-report-series-6: var(--raw-error-400);
-  --ds-donut-1: var(--raw-navy-400);
-  --ds-donut-2: var(--raw-blue-400);
-  --ds-donut-3: var(--raw-navy-300);
-  --ds-donut-4: var(--raw-blue-300);
-  --ds-donut-5: var(--raw-navy-200);
-  --ds-donut-6: var(--raw-blue-200);
-  --ds-donut-7: var(--raw-blue-100);
-  --ds-donut-8: var(--raw-blue-50);
-  --ds-cash-flow-cf-1: var(--raw-blue-300);
-  --ds-cash-flow-cf-1-foreground: var(--raw-gray-900);
-  --ds-cash-flow-cf-2: var(--raw-success-300);
-  --ds-cash-flow-cf-2-foreground: var(--raw-gray-900);
-  --ds-cash-flow-cf-3: var(--raw-orange-400);
-  --ds-cash-flow-cf-3-foreground: var(--raw-gray-900);
-  --ds-cash-flow-cf-4: var(--raw-error-300);
-  --ds-cash-flow-cf-4-foreground: var(--raw-gray-900);
-  --ds-cash-flow-cf-5: var(--raw-gray-600);
-  --ds-cash-flow-cf-5-foreground: var(--raw-gray-10);
-  --ds-cash-flow-cf-6: var(--raw-gray-100);
-  --ds-cash-flow-cf-6-foreground: var(--raw-gray-900);
-  --ds-grade-scale-track: var(--raw-gray-500);
-  --ds-gauge-excellent-from: var(--raw-blue-500);
-  --ds-gauge-excellent-to: var(--raw-extra-cyan);
-  --ds-gauge-good-from: var(--raw-mint-700);
-  --ds-gauge-good-to: var(--raw-extra-lime);
-  --ds-gauge-normal-from: var(--raw-orange-500);
-  --ds-gauge-normal-to: var(--raw-extra-amber);
-  --ds-gauge-poor-from: var(--raw-error-500);
-  --ds-gauge-poor-to: var(--raw-extra-coral);
-  --ds-gauge-low-from: var(--raw-extra-steel);
-  --ds-gauge-low-to: var(--raw-gray-200);
-  --ds-gauge-weak-from: var(--raw-gray-700);
-  --ds-gauge-weak-to: var(--raw-extra-slate);
-  --ds-credit-gauge-prime-from: var(--raw-blue-300);
-  --ds-credit-gauge-prime-to: var(--raw-blue-300);
-  --ds-credit-gauge-good-from: var(--raw-success-300);
-  --ds-credit-gauge-good-to: var(--raw-success-300);
-  --ds-credit-gauge-fair-from: var(--raw-extra-honey);
-  --ds-credit-gauge-fair-to: var(--raw-extra-honey);
-  --ds-credit-gauge-subfair-from: var(--raw-orange-400);
-  --ds-credit-gauge-subfair-to: var(--raw-orange-400);
-  --ds-credit-gauge-low-from: var(--raw-error-300);
-  --ds-credit-gauge-low-to: var(--raw-error-300);
-  --ds-credit-gauge-verylow-from: var(--raw-extra-blush);
-  --ds-credit-gauge-verylow-to: var(--raw-extra-blush);
-  --ds-credit-gauge-risk-from: var(--raw-extra-mauve);
-  --ds-credit-gauge-risk-to: var(--raw-extra-mauve);
-  --ds-credit-gauge-hold-from: var(--raw-extra-ash);
-  --ds-credit-gauge-hold-to: var(--raw-extra-ash);
-  --ds-platform-banner: var(--raw-extra-ink);
-  --ds-platform-banner-foreground: var(--raw-gray-10);
-  --ds-platform-hero-overlay: var(--raw-gray-900);
-  --ds-platform-audience: var(--raw-navy-300);
-  --ds-platform-carousel-nav-border: var(--raw-gray-200);
-  --ds-platform-carousel-marker: var(--raw-gray-100);
-  --ds-credit-gauge-track: var(--raw-gray-500);
-  --ds-cash-flow-gauge-cf-1-from: var(--raw-blue-300);
-  --ds-cash-flow-gauge-cf-1-to: var(--raw-blue-300);
-  --ds-cash-flow-gauge-cf-2-from: var(--raw-success-300);
-  --ds-cash-flow-gauge-cf-2-to: var(--raw-success-300);
-  --ds-cash-flow-gauge-cf-3-from: var(--raw-orange-400);
-  --ds-cash-flow-gauge-cf-3-to: var(--raw-orange-400);
-  --ds-cash-flow-gauge-cf-4-from: var(--raw-error-300);
-  --ds-cash-flow-gauge-cf-4-to: var(--raw-error-300);
-  --ds-cash-flow-gauge-cf-5-from: var(--raw-gray-600);
-  --ds-cash-flow-gauge-cf-5-to: var(--raw-gray-600);
-  --ds-cash-flow-gauge-cf-6-from: var(--raw-gray-100);
-  --ds-cash-flow-gauge-cf-6-to: var(--raw-gray-100);
-  --ds-sidebar: var(--raw-common-black);
-  --ds-sidebar-foreground: var(--raw-gray-10);
-  --ds-sidebar-primary: var(--raw-blue-300);
-  --ds-sidebar-primary-foreground: var(--raw-gray-900);
-  --ds-sidebar-accent: var(--raw-gray-700);
-  --ds-sidebar-accent-foreground: var(--raw-gray-10);
-  --ds-sidebar-border: var(--raw-gray-400);
-  --ds-sidebar-ring: var(--raw-blue-300);
-  --ds-scroll-thumb: var(--raw-gray-600);
-  --ds-scroll-track: var(--raw-gray-700);
-  --ds-control-disabled: var(--raw-gray-700);
-  --ds-control-disabled-subtle: var(--raw-gray-800);
-  --ds-field-disabled: var(--raw-gray-700);
-  --ds-field-invalid: var(--raw-error-900);
-  --ds-icon-solid-neutral: var(--raw-gray-100);
-  --ds-icon-solid-neutral-foreground: var(--raw-gray-900);
-  --ds-icon-solid-subtle: var(--raw-gray-600);
-  --ds-accent-subtle: var(--raw-gray-800);
-  --ds-surface-subtle: var(--raw-gray-700);
-  --ds-panel-subtle: var(--raw-gray-700);
-  --ds-panel-raised: var(--raw-gray-800);
-  --ds-panel-inset: var(--raw-gray-600);
-  --ds-model-icon-surface: var(--raw-navy-100);
-  --ds-icon-surface-raised: var(--raw-navy-100);
-  --ds-service-accent-green: var(--raw-mint-200);
-  --ds-service-hero-green-band: var(--raw-success-900);
-  --ds-service-hero-green-glow-left: var(--raw-mint-900);
-  --ds-service-hero-green-glow-right: var(--raw-success-800);
-  --ds-service-hero-navy-band: var(--raw-navy-800);
-  --ds-service-hero-navy-glow-left: var(--raw-blue-900);
-  --ds-service-hero-navy-glow-right: var(--raw-purple-900);
-  --ds-service-intro-glow: var(--raw-extra-marine);
-  --ds-service-intro-glow-soft: var(--raw-extra-harbor);
-  --ds-search-glow-start: var(--raw-extra-teal);
-  --ds-search-glow-middle: var(--raw-extra-sapphire);
-  --ds-search-glow-end: var(--raw-extra-violet);
-  --ds-service-glass-border: var(--raw-white-a25);
-  --ds-service-hero-marker: var(--raw-gray-100);
-  --ds-procedure-step-number: var(--raw-gray-200);
-  --ds-rolling-accordion-surface: var(--raw-gray-700);
-  --ds-rolling-accordion-marker: var(--raw-gray-100);
-  --ds-platform-connector: var(--raw-gray-100);
-  --ds-platform-icon-surface: var(--raw-navy-700);
-  --ds-platform-kbigx-source-icon-surface: var(--raw-gray-800);
-  --ds-platform-kbigx-flow-surface: var(--raw-gray-700);
-  --ds-platform-kbigx-flow-board: var(--raw-gray-800);
-  --ds-platform-kbigx-flow-source-border: var(--raw-gray-100);
-  --ds-platform-kbigx-flow-applicant: var(--raw-blue-300);
-  --ds-platform-kbigx-flow-applicant-foreground: var(--raw-gray-900);
-  --ds-service-target-band: var(--raw-blue-900);
-  --ds-chip-marquee-surface: var(--raw-navy-800);
-  --ds-chip-marquee-border: var(--raw-navy-500);
-  --ds-chip-marquee-foreground: var(--raw-navy-300);
-  --ds-chip-marquee-hover: var(--raw-navy-300);
-  --ds-chip-marquee-hover-border: var(--raw-navy-300);
-  --ds-pill-tab-track: var(--raw-green-900);
-  --ds-pill-tab-active: var(--raw-mint-800);
-  --ds-pill-tab-active-foreground: var(--raw-gray-10);
-  --ds-brand-solid: var(--raw-blue-600);
-  --ds-brand-solid-foreground: var(--raw-common-white);
-  --ds-field-error-foreground: var(--raw-error-300);
-  --ds-icon-solid-subtle-foreground: var(--raw-gray-10);
-  --ds-icon-solid-error: var(--raw-error-300);
-  --ds-icon-interactive-hover: var(--raw-gray-200);
-  --ds-step-progress-inactive: var(--raw-gray-600);
-  --ds-number-badge-new: var(--raw-error-300);
-  --ds-badge-solid-fg: var(--raw-gray-900);
-  --ds-segmented-track: var(--raw-gray-100);
-  --ds-segmented-foreground: var(--raw-gray-700);
-  --ds-segmented-active: var(--raw-common-white);
-  --ds-segmented-solid-active: var(--raw-navy-500);
-  --ds-segmented-solid-active-foreground: var(--raw-common-white);
-  --ds-pagination-active: var(--raw-navy-500);
-  --ds-pagination-active-foreground: var(--raw-common-white);
-  --ds-tab-pill-active: var(--raw-navy-500);
-  --ds-tab-pill-active-foreground: var(--raw-common-white);
-  --ds-select-selected-foreground: var(--raw-navy-200);
-  --ds-calendar-sunday: var(--raw-error-300);
-  --ds-calendar-saturday: var(--raw-blue-200);
-  --ds-main-accent: var(--raw-extra-emerald);
-  --ds-main-accent-bright: var(--raw-mint-500);
-  --ds-main-intro-surface: var(--raw-gray-900);
-  --ds-main-intro-foreground: var(--raw-common-white);
-  --ds-main-intro-foreground-subtle: var(--raw-common-white);
-  --ds-main-intro-accent: var(--raw-mint-500);
-  --ds-main-intro-border: var(--raw-white-a25);
-  --ds-menu-overlay: var(--raw-gray-900);
-  --ds-menu-overlay-foreground: var(--raw-common-white);
-  --ds-menu-overlay-foreground-subtle: var(--raw-gray-50);
-  --ds-menu-overlay-accent: var(--raw-mint-500);
-  --ds-header-nav-indicator: var(--raw-mint-500);
-  --ds-menu-overlay-border: var(--raw-white-a25);
-  --ds-cta-surface: var(--raw-white-a10);
-  --ds-pastel-info: var(--raw-gray-700);
-  --ds-pastel-info-foreground: var(--raw-info-100);
-  --ds-pastel-info-foreground-strong: var(--raw-info-100);
-  --ds-pastel-success: var(--raw-gray-700);
-  --ds-pastel-success-foreground: var(--raw-success-100);
-  --ds-pastel-success-foreground-strong: var(--raw-success-100);
-  --ds-pastel-warning: var(--raw-gray-700);
-  --ds-pastel-warning-foreground: var(--raw-warning-100);
-  --ds-pastel-warning-foreground-strong: var(--raw-warning-100);
-  --ds-pastel-error: var(--raw-gray-700);
-  --ds-pastel-error-foreground: var(--raw-error-100);
-  --ds-pastel-error-foreground-strong: var(--raw-error-100);
-  --ds-pastel-neutral: var(--raw-gray-700);
-  --ds-pastel-neutral-foreground: var(--raw-gray-10);
-  --ds-pastel-navy: var(--raw-blue-800);
-  --ds-pastel-navy-foreground: var(--raw-blue-300);
-  --ds-badge-solid-info: var(--raw-info-100);
-  --ds-badge-solid-success: var(--raw-success-100);
-  --ds-badge-solid-warning: var(--raw-warning-100);
-  --ds-badge-solid-error: var(--raw-error-100);
-  --ds-badge-solid-neutral: var(--raw-gray-10);
-  --ds-badge-solid-navy: var(--raw-blue-300);
-  --ds-badge-outline-neutral: var(--raw-gray-200);
-  --ds-badge-outline-neutral-foreground: var(--raw-gray-200);
-  --ds-alert-info-border: var(--raw-info-400);
-  --ds-alert-success-border: var(--raw-success-400);
-  --ds-alert-warning-border: var(--raw-warning-400);
-  --ds-alert-error-border: var(--raw-error-400);
-  --ds-file-upload-complete: var(--raw-blue-800);
-  --ds-file-upload-complete-border: var(--raw-blue-700);
-  --ds-gauge-track: var(--raw-gray-700);
-  --ds-rating-marker-weak: var(--raw-gray-500);
-  --ds-rating-marker-poor: var(--raw-error-500);
-  --ds-rating-marker-normal: var(--raw-orange-600);
-  --ds-rating-marker-good: var(--raw-mint-700);
-  --ds-rating-marker-excellent: var(--raw-blue-500);
-  --ds-rank-bar-left: var(--raw-navy-500);
-  --ds-rank-bar-right: var(--raw-blue-500);
-  --ds-rank-bar-average: var(--raw-purple-600);
-  --ds-rank-bar-subject: var(--raw-success-500);
-  --ds-rank-bar-highlight: var(--raw-warning-300);
-  --ds-grade-scale-chip-foreground: var(--raw-gray-900);
-  --ds-model-card-blue: var(--raw-blue-900);
-  --ds-model-card-blue-foreground: var(--raw-blue-300);
-  --ds-model-card-blue-border-from: var(--raw-blue-500);
-  --ds-model-card-blue-border-to: var(--raw-blue-300);
-  --ds-model-card-mint: var(--raw-mint-900);
-  --ds-model-card-mint-foreground: var(--raw-mint-200);
-  --ds-model-card-mint-border-from: var(--raw-mint-700);
-  --ds-model-card-mint-border-to: var(--raw-mint-400);
-  --ds-model-card-orange: var(--raw-orange-900);
-  --ds-model-card-orange-foreground: var(--raw-orange-300);
-  --ds-model-card-orange-border-from: var(--raw-orange-600);
-  --ds-model-card-orange-border-to: var(--raw-orange-300);
-  --ds-toast: var(--raw-black-a75);
-  --ds-toast-foreground: var(--raw-common-white);
-  --ds-toast-icon: var(--raw-success-500);
+  --ds-intro-visual-dark: var(--raw-gray-900);
+  --ds-intro-visual-dark-glow: var(--raw-navy-800);
+  --ds-intro-visual-dark-foreground: var(--raw-gray-50);
+  --ds-intro-cn-ink: var(--raw-gray-10);
+  --ds-intro-cn-ink-2: var(--raw-gray-100);
+  --ds-intro-cn-sub: var(--raw-gray-200);
+  --ds-intro-cn-point: var(--raw-mint-700);
+  --ds-intro-cn-text: var(--raw-mint-400);
+  --ds-intro-cn-tint: var(--raw-extra-spruce);
+  --ds-intro-bx-fan-1-from: var(--raw-gray-700);
+  --ds-intro-bx-fan-1-to: var(--raw-gray-800);
+  --ds-intro-bx-fan-2-from: var(--raw-extra-charcoal);
+  --ds-intro-bx-fan-2-to: var(--raw-gray-700);
+  --ds-intro-bx-fan-3-from: var(--raw-extra-fiord);
+  --ds-intro-bx-fan-3-to: var(--raw-extra-gunmetal);
+  --ds-intro-bx-fan-4-from: var(--raw-extra-east-bay);
+  --ds-intro-bx-fan-4-to: var(--raw-extra-rhino);
+  --ds-intro-bx-fan-5-from: var(--raw-extra-pewter);
+  --ds-intro-bx-fan-5-to: var(--raw-extra-denim);
+  --ds-intro-bx-fan-label: var(--raw-extra-bali-hai);
+  --ds-intro-bx-fan-label-ink: var(--raw-extra-lilac);
+  --ds-intro-bx-fan-bar: var(--raw-extra-portage);
+  --ds-intro-te-icon-blue: var(--raw-blue-500);
+  --ds-intro-te-icon-navy: var(--raw-navy-400);
+  --ds-intro-te-icon-green: var(--raw-green-600);
+  --ds-intro-te-icon-foreground: var(--raw-common-white);
+  --ds-intro-te-strand-growth: var(--raw-extra-turquoise);
+  --ds-intro-te-strand-value: var(--raw-extra-iris);
+  --ds-intro-panel: var(--raw-gray-800);
+  --ds-intro-panel-raised: var(--raw-gray-700);
+  --ds-intro-panel-tile: var(--raw-gray-600);
+  --ds-intro-bx-badge-from: var(--raw-extra-polo);
+  --ds-intro-bx-badge-to: var(--raw-extra-danube);
+  --ds-intro-bx-badge-foreground: var(--raw-common-white);
+  --ds-intro-bx-me: var(--raw-mint-600);
+  --ds-intro-pe-pie-from: var(--raw-gray-600);
+  --ds-intro-pe-pie-to: var(--raw-gray-700);
+  --ds-intro-pe-pie-blue-light: var(--raw-blue-300);
+  --ds-intro-pe-pie-blue: var(--raw-blue-500);
+  --ds-intro-pe-pie-blue-deep: var(--raw-blue-800);
+  --ds-intro-bx-fan-gauge-from: var(--raw-navy-100);
+  --ds-intro-bx-fan-gauge-to: var(--raw-common-white);
+  --ds-intro-bx-doc-gauge-from: var(--raw-blue-400);
+  --ds-intro-bx-doc-gauge-to: var(--raw-purple-400);
+  --ds-platform-scroll-gradient-from: var(--raw-extra-violet);
+  --ds-platform-scroll-gradient-via: var(--raw-blue-400);
+  --ds-platform-scroll-gradient-to: var(--raw-extra-cyan);
+  --ds-platform-hero-title: var(--raw-gray-100);
+  --ds-main-gallery-tech-from: var(--raw-extra-bluebell);
+  --ds-main-gallery-tech-to: var(--raw-extra-delft);
+  --ds-main-gallery-patent-from: var(--raw-extra-cadet);
+  --ds-main-gallery-patent-to: var(--raw-extra-yale);
+  --ds-main-gallery-bigx-from: var(--raw-extra-persian);
+  --ds-main-gallery-bigx-to: var(--raw-extra-egyptian);
+  --ds-main-gallery-carbon-from: var(--raw-extra-jordy);
+  --ds-main-gallery-carbon-to: var(--raw-extra-glaucous);
+  --ds-main-gallery-tile: var(--raw-extra-gunmetal);
+  --ds-main-select-tech: var(--raw-extra-cornflower);
+  --ds-main-select-bigx: var(--raw-extra-ultramarine);
+  --ds-main-select-carbon: var(--raw-extra-dusty-blue);
+  --ds-main-select-tech-to: var(--raw-extra-lapis);
+  --ds-main-select-bigx-to: var(--raw-extra-prussian);
+  --ds-main-select-carbon-to: var(--raw-extra-steel-blue);
+  --ds-main-select-go-foreground: var(--raw-extra-midnight-navy);
+  --ds-main-select-next-carbon: var(--raw-extra-jet);
+  --ds-main-select-foreground: var(--raw-common-white);
+  --ds-main-night: var(--raw-extra-onyx);
+  --ds-main-footer: var(--raw-extra-onyx);
+  --ds-main-gallery-title-accent: var(--raw-extra-malibu);
+  --ds-main-gallery-title-pale: var(--raw-extra-zircon);
+  --ds-main-cta-float: var(--raw-extra-shark);
+  --ds-main-strong: var(--raw-gray-50);
+  --ds-main-cta-float-shadow: var(--raw-common-pure-black);
+  --ds-main-wave-line: var(--raw-blue-400);
+  --ds-main-wave-accent: var(--raw-gray-300);
+  --ds-main-box-tint: var(--raw-gray-800);
+  --ds-main-feature-page: var(--raw-extra-jet);
+  --ds-main-feature-surface: var(--raw-gray-800);
+  --ds-main-feature-raised: var(--raw-gray-700);
+  --ds-main-feature-pane: var(--raw-white-a11);
+  --ds-main-feature-row: var(--raw-white-a5);
+  --ds-main-feature-label: var(--raw-blue-300);
+  --ds-main-feature-line: var(--raw-gray-700);
 
   /* overlay override (다크 = 흰색 alpha, primitive 참조) */
   --ds-overlay-sm: var(--raw-white-a10);
@@ -1957,7 +1773,6 @@
   --color-status-evaluated: var(--ds-status-evaluated);
   --color-primary-subtle: var(--ds-primary-subtle);
   --color-action-check-halo: var(--ds-action-check-halo);
-  --color-action-fill-hover: var(--ds-action-fill-hover);
   --color-subtle-1: var(--ds-subtle-1);
   --color-subtle-2: var(--ds-subtle-2);
   --color-subtle-3: var(--ds-subtle-3);
@@ -2018,12 +1833,6 @@
   --color-credit-gauge-risk-to: var(--ds-credit-gauge-risk-to);
   --color-credit-gauge-hold-from: var(--ds-credit-gauge-hold-from);
   --color-credit-gauge-hold-to: var(--ds-credit-gauge-hold-to);
-  --color-platform-banner: var(--ds-platform-banner);
-  --color-platform-banner-foreground: var(--ds-platform-banner-foreground);
-  --color-platform-hero-overlay: var(--ds-platform-hero-overlay);
-  --color-platform-audience: var(--ds-platform-audience);
-  --color-platform-carousel-nav-border: var(--ds-platform-carousel-nav-border);
-  --color-platform-carousel-marker: var(--ds-platform-carousel-marker);
   --color-credit-gauge-track: var(--ds-credit-gauge-track);
   --color-cash-flow-gauge-cf-1-from: var(--ds-cash-flow-gauge-cf-1-from);
   --color-cash-flow-gauge-cf-1-to: var(--ds-cash-flow-gauge-cf-1-to);
@@ -2046,47 +1855,14 @@
   --color-icon-solid-subtle: var(--ds-icon-solid-subtle);
   --color-accent-subtle: var(--ds-accent-subtle);
   --color-surface-subtle: var(--ds-surface-subtle);
-  --color-panel-subtle: var(--ds-panel-subtle);
-  --color-panel-raised: var(--ds-panel-raised);
   --color-panel-inset: var(--ds-panel-inset);
-  --color-model-icon-surface: var(--ds-model-icon-surface);
-  --color-icon-surface-raised: var(--ds-icon-surface-raised);
-  --color-service-accent-green: var(--ds-service-accent-green);
-  --color-service-hero-green-band: var(--ds-service-hero-green-band);
-  --color-service-hero-green-glow-left: var(--ds-service-hero-green-glow-left);
-  --color-service-hero-green-glow-right: var(--ds-service-hero-green-glow-right);
-  --color-service-hero-navy-band: var(--ds-service-hero-navy-band);
-  --color-service-hero-navy-glow-left: var(--ds-service-hero-navy-glow-left);
-  --color-service-hero-navy-glow-right: var(--ds-service-hero-navy-glow-right);
+  --color-panel-inset-border: var(--ds-panel-inset-border);
+  --color-panel-inset-hover: var(--ds-panel-inset-hover);
   --color-service-intro-glow: var(--ds-service-intro-glow);
   --color-service-intro-glow-soft: var(--ds-service-intro-glow-soft);
   --color-search-glow-start: var(--ds-search-glow-start);
   --color-search-glow-middle: var(--ds-search-glow-middle);
   --color-search-glow-end: var(--ds-search-glow-end);
-  --color-service-glass-border: var(--ds-service-glass-border);
-  --color-service-hero-marker: var(--ds-service-hero-marker);
-  --color-procedure-step-number: var(--ds-procedure-step-number);
-  --color-rolling-accordion-surface: var(--ds-rolling-accordion-surface);
-  --color-rolling-accordion-marker: var(--ds-rolling-accordion-marker);
-  --color-platform-connector: var(--ds-platform-connector);
-  --color-platform-icon-surface: var(--ds-platform-icon-surface);
-  --color-platform-kbigx-source-icon-surface: var(--ds-platform-kbigx-source-icon-surface);
-  --color-platform-kbigx-flow-surface: var(--ds-platform-kbigx-flow-surface);
-  --color-platform-kbigx-flow-board: var(--ds-platform-kbigx-flow-board);
-  --color-platform-kbigx-flow-source-border: var(--ds-platform-kbigx-flow-source-border);
-  --color-platform-kbigx-flow-applicant: var(--ds-platform-kbigx-flow-applicant);
-  --color-platform-kbigx-flow-applicant-foreground: var(--ds-platform-kbigx-flow-applicant-foreground);
-  --color-service-target-band: var(--ds-service-target-band);
-  --color-chip-marquee-surface: var(--ds-chip-marquee-surface);
-  --color-chip-marquee-border: var(--ds-chip-marquee-border);
-  --color-chip-marquee-foreground: var(--ds-chip-marquee-foreground);
-  --color-chip-marquee-hover: var(--ds-chip-marquee-hover);
-  --color-chip-marquee-hover-border: var(--ds-chip-marquee-hover-border);
-  --color-pill-tab-track: var(--ds-pill-tab-track);
-  --color-pill-tab-active: var(--ds-pill-tab-active);
-  --color-pill-tab-active-foreground: var(--ds-pill-tab-active-foreground);
-  --color-brand-solid: var(--ds-brand-solid);
-  --color-brand-solid-foreground: var(--ds-brand-solid-foreground);
   --color-field-error-foreground: var(--ds-field-error-foreground);
   --color-icon-solid-subtle-foreground: var(--ds-icon-solid-subtle-foreground);
   --color-icon-solid-error: var(--ds-icon-solid-error);
@@ -2098,6 +1874,14 @@
   --color-segmented-foreground: var(--ds-segmented-foreground);
   --color-segmented-active: var(--ds-segmented-active);
   --color-segmented-solid-active: var(--ds-segmented-solid-active);
+  --color-segmented-matte-track: var(--ds-segmented-matte-track);
+  --color-segmented-matte-thumb: var(--ds-segmented-matte-thumb);
+  --color-segmented-matte-foreground: var(--ds-segmented-matte-foreground);
+  --color-segmented-matte-active-foreground: var(--ds-segmented-matte-active-foreground);
+  --color-main-feature-success: var(--ds-main-feature-success);
+  --color-main-feature-tint: var(--ds-main-feature-tint);
+  --color-platform-scroll-highlight: var(--ds-platform-scroll-highlight);
+  --color-platform-scroll-ghost: var(--ds-platform-scroll-ghost);
   --color-segmented-solid-active-foreground: var(--ds-segmented-solid-active-foreground);
   --color-pagination-active: var(--ds-pagination-active);
   --color-pagination-active-foreground: var(--ds-pagination-active-foreground);
@@ -2106,18 +1890,24 @@
   --color-select-selected-foreground: var(--ds-select-selected-foreground);
   --color-calendar-sunday: var(--ds-calendar-sunday);
   --color-calendar-saturday: var(--ds-calendar-saturday);
-  --color-main-accent: var(--ds-main-accent);
-  --color-main-accent-bright: var(--ds-main-accent-bright);
-  --color-main-intro-surface: var(--ds-main-intro-surface);
   --color-main-intro-foreground: var(--ds-main-intro-foreground);
-  --color-main-intro-foreground-subtle: var(--ds-main-intro-foreground-subtle);
-  --color-main-intro-accent: var(--ds-main-intro-accent);
-  --color-main-intro-border: var(--ds-main-intro-border);
+  --color-main-service-name-idle: var(--ds-main-service-name-idle);
+  --color-main-intro-shadow: var(--ds-main-intro-shadow);
+  --color-main-intro-line: var(--ds-main-intro-line);
+  --color-main-lapbase-top: var(--ds-main-lapbase-top);
+  --color-main-lapbase-upper: var(--ds-main-lapbase-upper);
+  --color-main-lapbase-lower: var(--ds-main-lapbase-lower);
+  --color-main-lapbase-bottom: var(--ds-main-lapbase-bottom);
+  --color-main-lapbase-groove: var(--ds-main-lapbase-groove);
+  --color-main-lapbase-groove-glow: var(--ds-main-lapbase-groove-glow);
+  --color-main-lapbase-edge: var(--ds-main-lapbase-edge);
+  --color-main-lapbase-shade: var(--ds-main-lapbase-shade);
+  --color-main-lapbase-foot: var(--ds-main-lapbase-foot);
   --color-menu-overlay: var(--ds-menu-overlay);
   --color-menu-overlay-foreground: var(--ds-menu-overlay-foreground);
   --color-menu-overlay-foreground-subtle: var(--ds-menu-overlay-foreground-subtle);
-  --color-menu-overlay-accent: var(--ds-menu-overlay-accent);
   --color-header-nav-indicator: var(--ds-header-nav-indicator);
+  --color-header-border: var(--ds-header-border);
   --color-menu-overlay-border: var(--ds-menu-overlay-border);
   --color-cta-surface: var(--ds-cta-surface);
   --color-pastel-info: var(--ds-pastel-info);
@@ -2136,6 +1926,10 @@
   --color-pastel-neutral-foreground: var(--ds-pastel-neutral-foreground);
   --color-pastel-navy: var(--ds-pastel-navy);
   --color-pastel-navy-foreground: var(--ds-pastel-navy-foreground);
+  --color-avatar: var(--ds-avatar);
+  --color-avatar-foreground: var(--ds-avatar-foreground);
+  --color-avatar-org: var(--ds-avatar-org);
+  --color-avatar-org-foreground: var(--ds-avatar-org-foreground);
   --color-badge-solid-info: var(--ds-badge-solid-info);
   --color-badge-solid-success: var(--ds-badge-solid-success);
   --color-badge-solid-warning: var(--ds-badge-solid-warning);
@@ -2151,6 +1945,7 @@
   --color-file-upload-complete: var(--ds-file-upload-complete);
   --color-file-upload-complete-border: var(--ds-file-upload-complete-border);
   --color-gauge-track: var(--ds-gauge-track);
+  --color-intro-te-chart-idle: var(--ds-intro-te-chart-idle);
   --color-rating-marker-weak: var(--ds-rating-marker-weak);
   --color-rating-marker-poor: var(--ds-rating-marker-poor);
   --color-rating-marker-normal: var(--ds-rating-marker-normal);
@@ -2177,6 +1972,89 @@
   --color-toast: var(--ds-toast);
   --color-toast-foreground: var(--ds-toast-foreground);
   --color-toast-icon: var(--ds-toast-icon);
+  --color-intro-visual-dark: var(--ds-intro-visual-dark);
+  --color-intro-visual-dark-glow: var(--ds-intro-visual-dark-glow);
+  --color-intro-visual-dark-foreground: var(--ds-intro-visual-dark-foreground);
+  --color-intro-cn-ink: var(--ds-intro-cn-ink);
+  --color-intro-cn-ink-2: var(--ds-intro-cn-ink-2);
+  --color-intro-cn-sub: var(--ds-intro-cn-sub);
+  --color-intro-cn-point: var(--ds-intro-cn-point);
+  --color-intro-cn-text: var(--ds-intro-cn-text);
+  --color-intro-cn-tint: var(--ds-intro-cn-tint);
+  --color-intro-bx-fan-1-from: var(--ds-intro-bx-fan-1-from);
+  --color-intro-bx-fan-1-to: var(--ds-intro-bx-fan-1-to);
+  --color-intro-bx-fan-2-from: var(--ds-intro-bx-fan-2-from);
+  --color-intro-bx-fan-2-to: var(--ds-intro-bx-fan-2-to);
+  --color-intro-bx-fan-3-from: var(--ds-intro-bx-fan-3-from);
+  --color-intro-bx-fan-3-to: var(--ds-intro-bx-fan-3-to);
+  --color-intro-bx-fan-4-from: var(--ds-intro-bx-fan-4-from);
+  --color-intro-bx-fan-4-to: var(--ds-intro-bx-fan-4-to);
+  --color-intro-bx-fan-5-from: var(--ds-intro-bx-fan-5-from);
+  --color-intro-bx-fan-5-to: var(--ds-intro-bx-fan-5-to);
+  --color-intro-bx-fan-label: var(--ds-intro-bx-fan-label);
+  --color-intro-bx-fan-label-ink: var(--ds-intro-bx-fan-label-ink);
+  --color-intro-bx-fan-bar: var(--ds-intro-bx-fan-bar);
+  --color-intro-te-icon-blue: var(--ds-intro-te-icon-blue);
+  --color-intro-te-icon-navy: var(--ds-intro-te-icon-navy);
+  --color-intro-te-icon-green: var(--ds-intro-te-icon-green);
+  --color-intro-te-icon-foreground: var(--ds-intro-te-icon-foreground);
+  --color-intro-te-strand-growth: var(--ds-intro-te-strand-growth);
+  --color-intro-te-strand-value: var(--ds-intro-te-strand-value);
+  --color-intro-panel: var(--ds-intro-panel);
+  --color-intro-panel-raised: var(--ds-intro-panel-raised);
+  --color-intro-panel-tile: var(--ds-intro-panel-tile);
+  --color-intro-bx-badge-from: var(--ds-intro-bx-badge-from);
+  --color-intro-bx-badge-to: var(--ds-intro-bx-badge-to);
+  --color-intro-bx-badge-foreground: var(--ds-intro-bx-badge-foreground);
+  --color-intro-bx-me: var(--ds-intro-bx-me);
+  --color-intro-pe-pie-from: var(--ds-intro-pe-pie-from);
+  --color-intro-pe-pie-to: var(--ds-intro-pe-pie-to);
+  --color-intro-pe-pie-blue-light: var(--ds-intro-pe-pie-blue-light);
+  --color-intro-pe-pie-blue: var(--ds-intro-pe-pie-blue);
+  --color-intro-pe-pie-blue-deep: var(--ds-intro-pe-pie-blue-deep);
+  --color-intro-bx-fan-gauge-from: var(--ds-intro-bx-fan-gauge-from);
+  --color-intro-bx-fan-gauge-to: var(--ds-intro-bx-fan-gauge-to);
+  --color-intro-bx-doc-gauge-from: var(--ds-intro-bx-doc-gauge-from);
+  --color-intro-bx-doc-gauge-to: var(--ds-intro-bx-doc-gauge-to);
+  --color-platform-scroll-gradient-from: var(--ds-platform-scroll-gradient-from);
+  --color-platform-scroll-gradient-via: var(--ds-platform-scroll-gradient-via);
+  --color-platform-scroll-gradient-to: var(--ds-platform-scroll-gradient-to);
+  --color-platform-hero-title: var(--ds-platform-hero-title);
+  --color-main-gallery-tech-from: var(--ds-main-gallery-tech-from);
+  --color-main-gallery-tech-to: var(--ds-main-gallery-tech-to);
+  --color-main-gallery-patent-from: var(--ds-main-gallery-patent-from);
+  --color-main-gallery-patent-to: var(--ds-main-gallery-patent-to);
+  --color-main-gallery-bigx-from: var(--ds-main-gallery-bigx-from);
+  --color-main-gallery-bigx-to: var(--ds-main-gallery-bigx-to);
+  --color-main-gallery-carbon-from: var(--ds-main-gallery-carbon-from);
+  --color-main-gallery-carbon-to: var(--ds-main-gallery-carbon-to);
+  --color-main-gallery-tile: var(--ds-main-gallery-tile);
+  --color-main-select-tech: var(--ds-main-select-tech);
+  --color-main-select-bigx: var(--ds-main-select-bigx);
+  --color-main-select-carbon: var(--ds-main-select-carbon);
+  --color-main-select-tech-to: var(--ds-main-select-tech-to);
+  --color-main-select-bigx-to: var(--ds-main-select-bigx-to);
+  --color-main-select-carbon-to: var(--ds-main-select-carbon-to);
+  --color-main-select-go-foreground: var(--ds-main-select-go-foreground);
+  --color-main-select-next-carbon: var(--ds-main-select-next-carbon);
+  --color-main-select-foreground: var(--ds-main-select-foreground);
+  --color-main-night: var(--ds-main-night);
+  --color-main-footer: var(--ds-main-footer);
+  --color-main-gallery-title-accent: var(--ds-main-gallery-title-accent);
+  --color-main-gallery-title-pale: var(--ds-main-gallery-title-pale);
+  --color-main-cta-float: var(--ds-main-cta-float);
+  --color-main-strong: var(--ds-main-strong);
+  --color-main-cta-float-shadow: var(--ds-main-cta-float-shadow);
+  --color-main-wave-line: var(--ds-main-wave-line);
+  --color-main-wave-accent: var(--ds-main-wave-accent);
+  --color-main-box-tint: var(--ds-main-box-tint);
+  --color-main-feature-page: var(--ds-main-feature-page);
+  --color-main-feature-surface: var(--ds-main-feature-surface);
+  --color-main-feature-raised: var(--ds-main-feature-raised);
+  --color-main-feature-pane: var(--ds-main-feature-pane);
+  --color-main-feature-row: var(--ds-main-feature-row);
+  --color-main-feature-label: var(--ds-main-feature-label);
+  --color-main-feature-line: var(--ds-main-feature-line);
 
   /* 컬러 팔레트 (raw 스케일) — 시맨틱 슬롯의 원재료. 화면 코드에서 직접 사용 지양, 슬롯을 거칠 것(PB-05) */
   --color-blue-10: var(--ds-blue-10);
@@ -2333,6 +2211,11 @@
   --ds-spacing-list-dash-h: 0.0938rem;
   --ds-spacing-list-dot-sm: 0.1875rem;
   --ds-spacing-modal-max-h: 80dvh;
+  --ds-spacing-segmented-track-inset: 0.1875rem;
+  --ds-spacing-segmented-item-x: 0.875rem;
+  --ds-spacing-glass-item-x: 0.875rem;
+  --ds-spacing-glass-badge-h: 2.375rem;
+  --ds-spacing-glass-badge-h-mobile: 2.125rem;
   /* radius — base ± 오프셋(shadcn 컨벤션: 단일 --radius + calc 파생) */
   --ds-radius-base: 1rem;
   --ds-radius-3xs: calc(var(--ds-radius-base) + -0.875rem);
@@ -2343,22 +2226,25 @@
   --ds-radius-lg: var(--ds-radius-base);
   --ds-radius-xl: calc(var(--ds-radius-base) + 0.25rem);
   --ds-radius-2xl: calc(var(--ds-radius-base) + 0.5rem);
-  --ds-radius-glass: calc(var(--ds-radius-base) + 1rem);
+  --ds-radius-panel: calc(var(--ds-radius-base) + 1rem);
   --ds-radius-3xl: calc(var(--ds-radius-base) + 1.5rem);
+  --ds-radius-4xl: calc(var(--ds-radius-base) + 2rem);
   --ds-radius-full: 999px;
   /* shadow (라이트) — px 입력 → rem, 색은 primitive 참조 */
   --ds-shadow-1: 0 0.25rem 0.5rem 0 var(--raw-black-a5);
   --ds-shadow-sm: 0 0.0625rem 0.1875rem 0 var(--raw-black-a10);
   --ds-shadow-md: 0 0.25rem 0.5rem 0 var(--raw-black-a10);
   --ds-shadow-lg: 0 0.5rem 1rem 0 var(--raw-black-a25);
+  --ds-shadow-device: 0 1rem 2rem 0 var(--raw-black-a12);
+  --ds-shadow-popover: 0 1.125rem 2.5rem -0.75rem var(--raw-black-a25);
+  --ds-shadow-lift: 0 2.5rem 6.25rem 0 var(--raw-black-a5);
   /* blur */
+  --ds-blur-xs: 0.125rem;
   --ds-blur-sm: 0.375rem;
   --ds-blur-md: 0.75rem;
   --ds-blur-lg: 1.25rem;
   /* z-index (레이어 순서) — 정수, rem 변환 안 함 */
   --ds-z-base: 0;
-  --ds-z-stack-inactive: 1;
-  --ds-z-stack-active: 2;
   --ds-z-dropdown: 1000;
   --ds-z-sticky: 1100;
   --ds-z-header: 1200;
@@ -2369,6 +2255,7 @@
   --ds-z-toast: 1700;
   --ds-z-tooltip: 1800;
   --ds-z-skiplink: 1900;
+  --ds-z-grain: 2000;
   /* grid (모바일 기본) — columns/gutter/margin(최소여백)/container(고정폭), 상위 구간은 아래 @media */
   --ds-grid-columns: 4;
   --ds-grid-gutter: 1rem;
@@ -2400,6 +2287,9 @@
   --ds-shadow-sm: 0 0.0625rem 0.1875rem 0 var(--raw-white-a10);
   --ds-shadow-md: 0 0.25rem 0.5rem 0 var(--raw-white-a25);
   --ds-shadow-lg: 0 0.5rem 1rem 0 var(--raw-white-a50);
+  --ds-shadow-device: 0 1rem 2rem 0 var(--raw-black-a50);
+  --ds-shadow-popover: 0 1.125rem 2.5rem -0.75rem var(--raw-black-a75);
+  --ds-shadow-lift: 0 2.5rem 6.25rem 0 var(--raw-black-a25);
 }
 
 /* 인쇄 전용 라이트(.print-light) */
@@ -2571,7 +2461,6 @@
     --ds-status-evaluated: var(--raw-extra-azure);
     --ds-primary-subtle: var(--raw-blue-50);
     --ds-action-check-halo: var(--raw-blue-200);
-    --ds-action-fill-hover: var(--raw-common-pure-black);
     --ds-border: var(--raw-gray-700);
     --ds-subtle-1: var(--raw-gray-300);
     --ds-subtle-2: var(--raw-gray-200);
@@ -2640,12 +2529,6 @@
     --ds-credit-gauge-risk-to: var(--raw-extra-raspberry);
     --ds-credit-gauge-hold-from: var(--raw-extra-steel);
     --ds-credit-gauge-hold-to: var(--raw-gray-200);
-    --ds-platform-banner: var(--raw-extra-ink);
-    --ds-platform-banner-foreground: var(--raw-common-white);
-    --ds-platform-hero-overlay: var(--raw-gray-900);
-    --ds-platform-audience: var(--raw-navy-600);
-    --ds-platform-carousel-nav-border: var(--raw-gray-700);
-    --ds-platform-carousel-marker: var(--raw-gray-500);
     --ds-credit-gauge-track: var(--raw-gray-50);
     --ds-cash-flow-gauge-cf-1-from: var(--raw-blue-500);
     --ds-cash-flow-gauge-cf-1-to: var(--raw-extra-cyan);
@@ -2678,47 +2561,14 @@
     --ds-icon-solid-subtle: var(--raw-gray-200);
     --ds-accent-subtle: var(--raw-gray-50);
     --ds-surface-subtle: var(--raw-gray-10);
-    --ds-panel-subtle: var(--raw-gray-10);
-    --ds-panel-raised: var(--raw-common-white);
     --ds-panel-inset: var(--raw-gray-50);
-    --ds-model-icon-surface: var(--raw-navy-100);
-    --ds-icon-surface-raised: var(--raw-common-white);
-    --ds-service-accent-green: var(--raw-mint-800);
-    --ds-service-hero-green-band: var(--raw-green-100);
-    --ds-service-hero-green-glow-left: var(--raw-mint-100);
-    --ds-service-hero-green-glow-right: var(--raw-warning-50);
-    --ds-service-hero-navy-band: var(--raw-navy-100);
-    --ds-service-hero-navy-glow-left: var(--raw-blue-200);
-    --ds-service-hero-navy-glow-right: var(--raw-purple-200);
+    --ds-panel-inset-border: var(--raw-gray-200);
+    --ds-panel-inset-hover: var(--raw-gray-100);
     --ds-service-intro-glow: var(--raw-extra-ice);
     --ds-service-intro-glow-soft: var(--raw-extra-glacier);
     --ds-search-glow-start: var(--raw-extra-teal);
     --ds-search-glow-middle: var(--raw-extra-sapphire);
     --ds-search-glow-end: var(--raw-extra-violet);
-    --ds-service-glass-border: var(--raw-white-a90);
-    --ds-service-hero-marker: var(--raw-gray-500);
-    --ds-procedure-step-number: var(--raw-gray-500);
-    --ds-rolling-accordion-surface: var(--raw-gray-10);
-    --ds-rolling-accordion-marker: var(--raw-gray-500);
-    --ds-platform-connector: var(--raw-gray-500);
-    --ds-platform-icon-surface: var(--raw-navy-100);
-    --ds-platform-kbigx-source-icon-surface: var(--raw-common-white);
-    --ds-platform-kbigx-flow-surface: var(--raw-gray-10);
-    --ds-platform-kbigx-flow-board: var(--raw-common-white);
-    --ds-platform-kbigx-flow-source-border: var(--raw-gray-500);
-    --ds-platform-kbigx-flow-applicant: var(--raw-blue-500);
-    --ds-platform-kbigx-flow-applicant-foreground: var(--raw-common-white);
-    --ds-service-target-band: var(--raw-blue-50);
-    --ds-chip-marquee-surface: var(--raw-blue-10);
-    --ds-chip-marquee-border: var(--raw-navy-200);
-    --ds-chip-marquee-foreground: var(--raw-navy-600);
-    --ds-chip-marquee-hover: var(--raw-navy-500);
-    --ds-chip-marquee-hover-border: var(--raw-navy-200);
-    --ds-pill-tab-track: var(--raw-green-50);
-    --ds-pill-tab-active: var(--raw-mint-800);
-    --ds-pill-tab-active-foreground: var(--raw-common-white);
-    --ds-brand-solid: var(--raw-blue-500);
-    --ds-brand-solid-foreground: var(--raw-common-white);
     --ds-field-error-foreground: var(--raw-error-500);
     --ds-icon-solid-subtle-foreground: var(--raw-common-white);
     --ds-icon-solid-error: var(--raw-error-500);
@@ -2730,6 +2580,14 @@
     --ds-segmented-foreground: var(--raw-gray-700);
     --ds-segmented-active: var(--raw-common-white);
     --ds-segmented-solid-active: var(--raw-navy-500);
+    --ds-segmented-matte-track: var(--raw-black-a5);
+    --ds-segmented-matte-thumb: var(--raw-common-white);
+    --ds-segmented-matte-foreground: var(--raw-gray-500);
+    --ds-segmented-matte-active-foreground: var(--raw-gray-900);
+    --ds-main-feature-success: var(--raw-success-600);
+    --ds-main-feature-tint: var(--raw-extra-midnight-blue);
+    --ds-platform-scroll-highlight: var(--raw-blue-200);
+    --ds-platform-scroll-ghost: var(--raw-extra-fog);
     --ds-segmented-solid-active-foreground: var(--raw-common-white);
     --ds-pagination-active: var(--raw-navy-500);
     --ds-pagination-active-foreground: var(--raw-common-white);
@@ -2738,18 +2596,24 @@
     --ds-select-selected-foreground: var(--raw-navy-600);
     --ds-calendar-sunday: var(--raw-error-500);
     --ds-calendar-saturday: var(--raw-blue-600);
-    --ds-main-accent: var(--raw-extra-emerald);
-    --ds-main-accent-bright: var(--raw-mint-500);
-    --ds-main-intro-surface: var(--raw-gray-900);
     --ds-main-intro-foreground: var(--raw-common-white);
-    --ds-main-intro-foreground-subtle: var(--raw-common-white);
-    --ds-main-intro-accent: var(--raw-mint-500);
-    --ds-main-intro-border: var(--raw-white-a25);
+    --ds-main-service-name-idle: var(--raw-extra-nickel);
+    --ds-main-intro-shadow: var(--raw-navy-800);
+    --ds-main-intro-line: var(--raw-gray-100);
+    --ds-main-lapbase-top: var(--raw-gray-50);
+    --ds-main-lapbase-upper: var(--raw-gray-100);
+    --ds-main-lapbase-lower: var(--raw-gray-200);
+    --ds-main-lapbase-bottom: var(--raw-gray-300);
+    --ds-main-lapbase-groove: var(--raw-gray-400);
+    --ds-main-lapbase-groove-glow: var(--raw-common-white);
+    --ds-main-lapbase-edge: var(--raw-common-white);
+    --ds-main-lapbase-shade: var(--raw-common-pure-black);
+    --ds-main-lapbase-foot: var(--raw-gray-400);
     --ds-menu-overlay: var(--raw-common-white);
     --ds-menu-overlay-foreground: var(--raw-gray-900);
     --ds-menu-overlay-foreground-subtle: var(--raw-gray-500);
-    --ds-menu-overlay-accent: var(--raw-blue-600);
     --ds-header-nav-indicator: var(--raw-blue-500);
+    --ds-header-border: var(--raw-gray-100);
     --ds-menu-overlay-border: var(--raw-black-a25);
     --ds-cta-surface: var(--raw-white-a75);
     --ds-pastel-info: var(--raw-info-50);
@@ -2768,7 +2632,11 @@
     --ds-pastel-neutral-foreground: var(--raw-gray-500);
     --ds-pastel-navy: var(--raw-navy-50);
     --ds-pastel-navy-foreground: var(--raw-navy-600);
-    --ds-badge-solid-info: var(--raw-info-500);
+    --ds-avatar: var(--raw-blue-500);
+    --ds-avatar-foreground: var(--raw-common-white);
+    --ds-avatar-org: var(--raw-purple-600);
+    --ds-avatar-org-foreground: var(--raw-common-white);
+    --ds-badge-solid-info: var(--raw-blue-500);
     --ds-badge-solid-success: var(--raw-success-500);
     --ds-badge-solid-warning: var(--raw-warning-500);
     --ds-badge-solid-error: var(--raw-error-500);
@@ -2783,6 +2651,7 @@
     --ds-file-upload-complete: var(--raw-blue-50);
     --ds-file-upload-complete-border: var(--raw-navy-200);
     --ds-gauge-track: var(--raw-gray-50);
+    --ds-intro-te-chart-idle: var(--raw-extra-silver);
     --ds-rating-marker-weak: var(--raw-gray-700);
     --ds-rating-marker-poor: var(--raw-error-500);
     --ds-rating-marker-normal: var(--raw-orange-500);
@@ -2809,6 +2678,89 @@
     --ds-toast: var(--raw-black-a75);
     --ds-toast-foreground: var(--raw-common-white);
     --ds-toast-icon: var(--raw-success-500);
+    --ds-intro-visual-dark: var(--raw-gray-900);
+    --ds-intro-visual-dark-glow: var(--raw-navy-800);
+    --ds-intro-visual-dark-foreground: var(--raw-gray-50);
+    --ds-intro-cn-ink: var(--raw-extra-tuna);
+    --ds-intro-cn-ink-2: var(--raw-extra-river-bed);
+    --ds-intro-cn-sub: var(--raw-extra-pale-sky);
+    --ds-intro-cn-point: var(--raw-extra-green-haze);
+    --ds-intro-cn-text: var(--raw-mint-800);
+    --ds-intro-cn-tint: var(--raw-mint-100);
+    --ds-intro-bx-fan-1-from: var(--raw-extra-ghost);
+    --ds-intro-bx-fan-1-to: var(--raw-extra-mist);
+    --ds-intro-bx-fan-2-from: var(--raw-navy-100);
+    --ds-intro-bx-fan-2-to: var(--raw-extra-lavender);
+    --ds-intro-bx-fan-3-from: var(--raw-navy-200);
+    --ds-intro-bx-fan-3-to: var(--raw-extra-vista);
+    --ds-intro-bx-fan-4-from: var(--raw-extra-polo);
+    --ds-intro-bx-fan-4-to: var(--raw-extra-danube);
+    --ds-intro-bx-fan-5-from: var(--raw-extra-portage);
+    --ds-intro-bx-fan-5-to: var(--raw-extra-san-marino);
+    --ds-intro-bx-fan-label: var(--raw-extra-ship-cove);
+    --ds-intro-bx-fan-label-ink: var(--raw-extra-san-marino);
+    --ds-intro-bx-fan-bar: var(--raw-extra-portage);
+    --ds-intro-te-icon-blue: var(--raw-blue-500);
+    --ds-intro-te-icon-navy: var(--raw-navy-500);
+    --ds-intro-te-icon-green: var(--raw-green-700);
+    --ds-intro-te-icon-foreground: var(--raw-common-white);
+    --ds-intro-te-strand-growth: var(--raw-mint-700);
+    --ds-intro-te-strand-value: var(--raw-extra-iris);
+    --ds-intro-panel: var(--raw-navy-50);
+    --ds-intro-panel-raised: var(--raw-common-white);
+    --ds-intro-panel-tile: var(--raw-gray-50);
+    --ds-intro-bx-badge-from: var(--raw-extra-polo);
+    --ds-intro-bx-badge-to: var(--raw-extra-danube);
+    --ds-intro-bx-badge-foreground: var(--raw-common-white);
+    --ds-intro-bx-me: var(--raw-mint-700);
+    --ds-intro-pe-pie-from: var(--raw-navy-50);
+    --ds-intro-pe-pie-to: var(--raw-navy-200);
+    --ds-intro-pe-pie-blue-light: var(--raw-blue-300);
+    --ds-intro-pe-pie-blue: var(--raw-blue-500);
+    --ds-intro-pe-pie-blue-deep: var(--raw-blue-800);
+    --ds-intro-bx-fan-gauge-from: var(--raw-navy-100);
+    --ds-intro-bx-fan-gauge-to: var(--raw-common-white);
+    --ds-intro-bx-doc-gauge-from: var(--raw-blue-400);
+    --ds-intro-bx-doc-gauge-to: var(--raw-purple-400);
+    --ds-platform-scroll-gradient-from: var(--raw-extra-amethyst);
+    --ds-platform-scroll-gradient-via: var(--raw-extra-sapphire);
+    --ds-platform-scroll-gradient-to: var(--raw-extra-cerulean);
+    --ds-platform-hero-title: var(--raw-extra-denim);
+    --ds-main-gallery-tech-from: var(--raw-extra-bluebell);
+    --ds-main-gallery-tech-to: var(--raw-extra-delft);
+    --ds-main-gallery-patent-from: var(--raw-extra-cadet);
+    --ds-main-gallery-patent-to: var(--raw-extra-yale);
+    --ds-main-gallery-bigx-from: var(--raw-extra-persian);
+    --ds-main-gallery-bigx-to: var(--raw-extra-egyptian);
+    --ds-main-gallery-carbon-from: var(--raw-extra-jordy);
+    --ds-main-gallery-carbon-to: var(--raw-extra-glaucous);
+    --ds-main-gallery-tile: var(--raw-extra-alice);
+    --ds-main-select-tech: var(--raw-extra-cornflower);
+    --ds-main-select-bigx: var(--raw-extra-ultramarine);
+    --ds-main-select-carbon: var(--raw-extra-dusty-blue);
+    --ds-main-select-tech-to: var(--raw-extra-lapis);
+    --ds-main-select-bigx-to: var(--raw-extra-prussian);
+    --ds-main-select-carbon-to: var(--raw-extra-steel-blue);
+    --ds-main-select-go-foreground: var(--raw-extra-midnight-navy);
+    --ds-main-select-next-carbon: var(--raw-common-white);
+    --ds-main-select-foreground: var(--raw-common-white);
+    --ds-main-night: var(--raw-extra-jet);
+    --ds-main-footer: var(--raw-extra-jet);
+    --ds-main-gallery-title-accent: var(--raw-extra-malibu);
+    --ds-main-gallery-title-pale: var(--raw-extra-zircon);
+    --ds-main-cta-float: var(--raw-common-white);
+    --ds-main-strong: var(--raw-gray-900);
+    --ds-main-cta-float-shadow: var(--raw-extra-deep-navy);
+    --ds-main-wave-line: var(--raw-blue-500);
+    --ds-main-wave-accent: var(--raw-navy-300);
+    --ds-main-box-tint: var(--raw-navy-100);
+    --ds-main-feature-page: var(--raw-gray-10);
+    --ds-main-feature-surface: var(--raw-common-white);
+    --ds-main-feature-raised: var(--raw-common-white);
+    --ds-main-feature-pane: var(--raw-white-a90);
+    --ds-main-feature-row: var(--raw-white-a75);
+    --ds-main-feature-label: var(--raw-blue-700);
+    --ds-main-feature-line: var(--raw-navy-200);
     --ds-overlay-sm: var(--raw-black-a10);
     --ds-overlay-md: var(--raw-black-a25);
     --ds-overlay-lg: var(--raw-black-a50);
@@ -2817,6 +2769,9 @@
     --ds-shadow-sm: 0 0.0625rem 0.1875rem 0 var(--raw-black-a10);
     --ds-shadow-md: 0 0.25rem 0.5rem 0 var(--raw-black-a10);
     --ds-shadow-lg: 0 0.5rem 1rem 0 var(--raw-black-a25);
+    --ds-shadow-device: 0 1rem 2rem 0 var(--raw-black-a12);
+    --ds-shadow-popover: 0 1.125rem 2.5rem -0.75rem var(--raw-black-a25);
+    --ds-shadow-lift: 0 2.5rem 6.25rem 0 var(--raw-black-a5);
   }
 }
 
@@ -2825,6 +2780,7 @@
 
   /* container(max-width) — Tailwind 기본 스케일 유지 + 프로젝트 키(content) 추가 */
   --container-content: 75rem;
+  --container-header: 100rem;
   --container-modal: 36.75rem;
   --container-report: 49.625rem;
   --container-toast: 40rem;
@@ -2860,6 +2816,11 @@
   --spacing-list-dash-h: var(--ds-spacing-list-dash-h);
   --spacing-list-dot-sm: var(--ds-spacing-list-dot-sm);
   --spacing-modal-max-h: var(--ds-spacing-modal-max-h);
+  --spacing-segmented-track-inset: var(--ds-spacing-segmented-track-inset);
+  --spacing-segmented-item-x: var(--ds-spacing-segmented-item-x);
+  --spacing-glass-item-x: var(--ds-spacing-glass-item-x);
+  --spacing-glass-badge-h: var(--ds-spacing-glass-badge-h);
+  --spacing-glass-badge-h-mobile: var(--ds-spacing-glass-badge-h-mobile);
   --radius-3xs: var(--ds-radius-3xs);
   --radius-2xs: var(--ds-radius-2xs);
   --radius-xs: var(--ds-radius-xs);
@@ -2868,32 +2829,57 @@
   --radius-lg: var(--ds-radius-lg);
   --radius-xl: var(--ds-radius-xl);
   --radius-2xl: var(--ds-radius-2xl);
-  --radius-glass: var(--ds-radius-glass);
+  --radius-panel: var(--ds-radius-panel);
   --radius-3xl: var(--ds-radius-3xl);
+  --radius-4xl: var(--ds-radius-4xl);
   --radius-full: var(--ds-radius-full);
   --shadow-1: var(--ds-shadow-1);
   --shadow-sm: var(--ds-shadow-sm);
   --shadow-md: var(--ds-shadow-md);
   --shadow-lg: var(--ds-shadow-lg);
+  --shadow-device: var(--ds-shadow-device);
+  --shadow-popover: var(--ds-shadow-popover);
+  --shadow-lift: var(--ds-shadow-lift);
+  --blur-xs: var(--ds-blur-xs);
   --blur-sm: var(--ds-blur-sm);
   --blur-md: var(--ds-blur-md);
   --blur-lg: var(--ds-blur-lg);
   --tracking-control-label: -0.035rem;
+  --tracking-main-art: -0.025rem;
 }
 
 :root {
   /* typography primitive — 원시 하위값(굵기·행간·자간). color 처럼 --raw-*, typo 가 이름 참조 */
   --raw-font-weight-regular: 400;
   --raw-font-weight-medium: 500;
+  --raw-font-weight-semibold: 600;
   --raw-font-weight-bold: 700;
   --raw-font-weight-black: 900;
+  --raw-font-weight-extrabold: 800;
   --raw-line-height-normal: 1.5;
   --raw-line-height-tight: 1.4;
+  --raw-line-height-relaxed: 1.6;
+  --raw-line-height-none: 1;
+  --raw-line-height-display: 1.15;
+  --raw-line-height-heading: 1.25;
+  --raw-line-height-title: 1.35;
+  --raw-line-height-snug: 1.3;
+  --raw-line-height-loose: 1.75;
   --raw-letter-spacing-normal: 0;
+  --raw-letter-spacing-heading: -0.0625rem;
+  --raw-letter-spacing-display: -0.125rem;
+  --raw-letter-spacing-subheading: -0.0313rem;
+  --raw-letter-spacing-text: -0.0187rem;
 }
 
 :root {
   /* font-size primitive → 기본(모바일) · -tablet · -pc, 굵기 무관·tier 공유 */
+  --raw-font-size-fluid-m: 1.625rem;
+  --raw-font-size-fluid-m-tablet: clamp(1.625rem, 2.8vw, 2.5rem);
+  --raw-font-size-fluid-m-pc: var(--raw-font-size-fluid-m-tablet);
+  --raw-font-size-slogan: min(9.2vw, 3.5rem);
+  --raw-font-size-slogan-tablet: clamp(3.5rem, 5.2vw, 4.75rem);
+  --raw-font-size-slogan-pc: var(--raw-font-size-slogan-tablet);
   --raw-font-size-display-xl: 3.75rem;
   --raw-font-size-display-xl-tablet: var(--raw-font-size-display-xl);
   --raw-font-size-display-xl-pc: var(--raw-font-size-display-xl-tablet);
@@ -2906,21 +2892,6 @@
   --raw-font-size-display-s: 2.25rem;
   --raw-font-size-display-s-tablet: var(--raw-font-size-display-s);
   --raw-font-size-display-s-pc: var(--raw-font-size-display-s-tablet);
-  --raw-font-size-hero-title: 1.125rem;
-  --raw-font-size-hero-title-tablet: 2.5rem;
-  --raw-font-size-hero-title-pc: var(--raw-font-size-hero-title-tablet);
-  --raw-font-size-hero-description: 0.8125rem;
-  --raw-font-size-hero-description-tablet: 1.125rem;
-  --raw-font-size-hero-description-pc: var(--raw-font-size-hero-description-tablet);
-  --raw-font-size-callout: 1rem;
-  --raw-font-size-callout-tablet: 1.25rem;
-  --raw-font-size-callout-pc: var(--raw-font-size-callout-tablet);
-  --raw-font-size-display-hero: 2rem;
-  --raw-font-size-display-hero-tablet: 3rem;
-  --raw-font-size-display-hero-pc: 3.75rem;
-  --raw-font-size-lead-title: 1.75rem;
-  --raw-font-size-lead-title-tablet: 2rem;
-  --raw-font-size-lead-title-pc: var(--raw-font-size-lead-title-tablet);
   --raw-font-size-h1: 2rem;
   --raw-font-size-h1-tablet: var(--raw-font-size-h1);
   --raw-font-size-h1-pc: var(--raw-font-size-h1-tablet);
@@ -2957,6 +2928,123 @@
   --raw-font-size-micro: 0.6875rem;
   --raw-font-size-micro-tablet: var(--raw-font-size-micro);
   --raw-font-size-micro-pc: var(--raw-font-size-micro-tablet);
+  --raw-font-size-button-l: 1.0625rem;
+  --raw-font-size-button-l-tablet: var(--raw-font-size-button-l);
+  --raw-font-size-button-l-pc: var(--raw-font-size-button-l-tablet);
+  --raw-font-size-button-m: 0.9375rem;
+  --raw-font-size-button-m-tablet: var(--raw-font-size-button-m);
+  --raw-font-size-button-m-pc: var(--raw-font-size-button-m-tablet);
+  --raw-font-size-badge-m: 0.8125rem;
+  --raw-font-size-badge-m-tablet: 0.9375rem;
+  --raw-font-size-badge-m-pc: var(--raw-font-size-badge-m-tablet);
+  --raw-font-size-intro-eyebrow: 1rem;
+  --raw-font-size-intro-eyebrow-tablet: 1.25rem;
+  --raw-font-size-intro-eyebrow-pc: 1.5rem;
+  --raw-font-size-intro-title: 1.875rem;
+  --raw-font-size-intro-title-tablet: clamp(1.875rem, 3.9vw, 3.5rem);
+  --raw-font-size-intro-title-pc: var(--raw-font-size-intro-title-tablet);
+  --raw-font-size-intro-subheading: 1.25rem;
+  --raw-font-size-intro-subheading-tablet: clamp(1.25rem, 1.7vw, 1.5rem);
+  --raw-font-size-intro-subheading-pc: var(--raw-font-size-intro-subheading-tablet);
+  --raw-font-size-intro-lead: 1rem;
+  --raw-font-size-intro-lead-tablet: var(--raw-font-size-intro-lead);
+  --raw-font-size-intro-lead-pc: clamp(1rem, 1.25vw, 1.125rem);
+  --raw-font-size-intro-more-title: 1.375rem;
+  --raw-font-size-intro-more-title-tablet: 1.625rem;
+  --raw-font-size-intro-more-title-pc: 1.875rem;
+  --raw-font-size-intro-bx-figure-number: 3.375rem;
+  --raw-font-size-intro-bx-figure-number-tablet: var(--raw-font-size-intro-bx-figure-number);
+  --raw-font-size-intro-bx-figure-number-pc: var(--raw-font-size-intro-bx-figure-number-tablet);
+  --raw-font-size-intro-title-compact: 1.875rem;
+  --raw-font-size-intro-title-compact-tablet: clamp(1.75rem, 3.55vw, 3.25rem);
+  --raw-font-size-intro-title-compact-pc: var(--raw-font-size-intro-title-compact-tablet);
+  --raw-font-size-intro-guide-title: 1rem;
+  --raw-font-size-intro-guide-title-tablet: var(--raw-font-size-intro-guide-title);
+  --raw-font-size-intro-guide-title-pc: var(--raw-font-size-intro-guide-title-tablet);
+  --raw-font-size-intro-guide-heading: 1rem;
+  --raw-font-size-intro-guide-heading-tablet: var(--raw-font-size-intro-guide-heading);
+  --raw-font-size-intro-guide-heading-pc: var(--raw-font-size-intro-guide-heading-tablet);
+  --raw-font-size-intro-guide-text: 0.9375rem;
+  --raw-font-size-intro-guide-text-tablet: var(--raw-font-size-intro-guide-text);
+  --raw-font-size-intro-guide-text-pc: var(--raw-font-size-intro-guide-text-tablet);
+  --raw-font-size-intro-guide-chip: 0.9375rem;
+  --raw-font-size-intro-guide-chip-tablet: var(--raw-font-size-intro-guide-chip);
+  --raw-font-size-intro-guide-chip-pc: var(--raw-font-size-intro-guide-chip-tablet);
+  --raw-font-size-intro-te-usage-eyebrow: 0.9375rem;
+  --raw-font-size-intro-te-usage-eyebrow-tablet: var(--raw-font-size-intro-te-usage-eyebrow);
+  --raw-font-size-intro-te-usage-eyebrow-pc: 1.125rem;
+  --raw-font-size-intro-te-usage-title: 2rem;
+  --raw-font-size-intro-te-usage-title-tablet: 2.25rem;
+  --raw-font-size-intro-te-usage-title-pc: 3rem;
+  --raw-font-size-intro-te-usage-item-title: 1.0625rem;
+  --raw-font-size-intro-te-usage-item-title-tablet: var(--raw-font-size-intro-te-usage-item-title);
+  --raw-font-size-intro-te-usage-item-title-pc: 1.25rem;
+  --raw-font-size-intro-te-usage-item-text: 0.9375rem;
+  --raw-font-size-intro-te-usage-item-text-tablet: var(--raw-font-size-intro-te-usage-item-text);
+  --raw-font-size-intro-te-usage-item-text-pc: 1.0625rem;
+  --raw-font-size-intro-pe-flow-label: 1rem;
+  --raw-font-size-intro-pe-flow-label-tablet: var(--raw-font-size-intro-pe-flow-label);
+  --raw-font-size-intro-pe-flow-label-pc: var(--raw-font-size-intro-pe-flow-label-tablet);
+  --raw-font-size-intro-pe-flow-number: 1.25rem;
+  --raw-font-size-intro-pe-flow-number-tablet: var(--raw-font-size-intro-pe-flow-number);
+  --raw-font-size-intro-pe-flow-number-pc: 1.5rem;
+  --raw-font-size-intro-pe-grade-label: 0.9375rem;
+  --raw-font-size-intro-pe-grade-label-tablet: 1rem;
+  --raw-font-size-intro-pe-grade-label-pc: var(--raw-font-size-intro-pe-grade-label-tablet);
+  --raw-font-size-intro-pe-grade-value: 1.5rem;
+  --raw-font-size-intro-pe-grade-value-tablet: 1.75rem;
+  --raw-font-size-intro-pe-grade-value-pc: 1.875rem;
+  --raw-font-size-intro-te-panel-title: 1rem;
+  --raw-font-size-intro-te-panel-title-tablet: 1.25rem;
+  --raw-font-size-intro-te-panel-title-pc: 1rem;
+  --raw-font-size-intro-te-check-label: 0.875rem;
+  --raw-font-size-intro-te-check-label-tablet: 1rem;
+  --raw-font-size-intro-te-check-label-pc: 0.875rem;
+  --raw-font-size-intro-te-check-value: 0.8125rem;
+  --raw-font-size-intro-te-check-value-tablet: 0.875rem;
+  --raw-font-size-intro-te-check-value-pc: 0.8125rem;
+  --raw-font-size-intro-te-score-value: 1.625rem;
+  --raw-font-size-intro-te-score-value-tablet: 2.5rem;
+  --raw-font-size-intro-te-score-value-pc: 1.625rem;
+  --raw-font-size-intro-te-score-grade: 0.9375rem;
+  --raw-font-size-intro-te-score-grade-tablet: 1.0625rem;
+  --raw-font-size-intro-te-score-grade-pc: 0.9375rem;
+  --raw-font-size-intro-score-label: 0.875rem;
+  --raw-font-size-intro-score-label-tablet: clamp(0.875rem, 1.15vw, 1.0625rem);
+  --raw-font-size-intro-score-label-pc: var(--raw-font-size-intro-score-label-tablet);
+  --raw-font-size-intro-score-number: 2.75rem;
+  --raw-font-size-intro-score-number-tablet: clamp(2.75rem, 5.38vw, 4.875rem);
+  --raw-font-size-intro-score-number-pc: var(--raw-font-size-intro-score-number-tablet);
+  --raw-font-size-intro-part-term: 0.9375rem;
+  --raw-font-size-intro-part-term-tablet: clamp(0.9375rem, 1.25vw, 1.125rem);
+  --raw-font-size-intro-part-term-pc: var(--raw-font-size-intro-part-term-tablet);
+  --raw-font-size-intro-part-value: 1.125rem;
+  --raw-font-size-intro-part-value-tablet: clamp(1.125rem, 1.6vw, 1.375rem);
+  --raw-font-size-intro-part-value-pc: var(--raw-font-size-intro-part-value-tablet);
+  --raw-font-size-intro-compare-lead: 0.875rem;
+  --raw-font-size-intro-compare-lead-tablet: clamp(0.875rem, 1.15vw, 1rem);
+  --raw-font-size-intro-compare-lead-pc: var(--raw-font-size-intro-compare-lead-tablet);
+  --raw-font-size-intro-compare-statement: 1.1875rem;
+  --raw-font-size-intro-compare-statement-tablet: clamp(1.1875rem, 1.8vw, 1.625rem);
+  --raw-font-size-intro-compare-statement-pc: var(--raw-font-size-intro-compare-statement-tablet);
+  --raw-font-size-intro-compare-name: 0.875rem;
+  --raw-font-size-intro-compare-name-tablet: clamp(0.875rem, 1.19vw, 1.0625rem);
+  --raw-font-size-intro-compare-name-pc: var(--raw-font-size-intro-compare-name-tablet);
+  --raw-font-size-intro-compare-value: 0.9375rem;
+  --raw-font-size-intro-compare-value-tablet: clamp(0.9375rem, 1.29vw, 1.125rem);
+  --raw-font-size-intro-compare-value-pc: var(--raw-font-size-intro-compare-value-tablet);
+  --raw-font-size-main-title: 1.75rem;
+  --raw-font-size-main-title-tablet: 2.25rem;
+  --raw-font-size-main-title-pc: 3rem;
+  --raw-font-size-main-title-compact: 1.625rem;
+  --raw-font-size-main-title-compact-tablet: 2rem;
+  --raw-font-size-main-title-compact-pc: clamp(2.5rem, 2.92vw, 3rem);
+  --raw-font-size-main-subtitle: 1.375rem;
+  --raw-font-size-main-subtitle-tablet: 1.75rem;
+  --raw-font-size-main-subtitle-pc: 2rem;
+  --raw-font-size-main-item-title: 1.125rem;
+  --raw-font-size-main-item-title-tablet: 1.25rem;
+  --raw-font-size-main-item-title-pc: var(--raw-font-size-main-item-title-tablet);
 }
 
 @layer utilities {
@@ -3079,78 +3167,6 @@
     }
     @media (min-width: 1280px) {
       font-size: var(--raw-font-size-display-s-pc);
-    }
-  }
-  .typo-hero-title-bold {
-    font-size: var(--raw-font-size-hero-title);
-    font-weight: var(--raw-font-weight-bold);
-    line-height: var(--raw-line-height-tight);
-    letter-spacing: var(--raw-letter-spacing-normal);
-    @media (min-width: 768px) {
-      font-size: var(--raw-font-size-hero-title-tablet);
-    }
-    @media (min-width: 1280px) {
-      font-size: var(--raw-font-size-hero-title-pc);
-    }
-  }
-  .typo-hero-description-medium {
-    font-size: var(--raw-font-size-hero-description);
-    font-weight: var(--raw-font-weight-medium);
-    line-height: var(--raw-line-height-normal);
-    letter-spacing: var(--raw-letter-spacing-normal);
-    @media (min-width: 768px) {
-      font-size: var(--raw-font-size-hero-description-tablet);
-    }
-    @media (min-width: 1280px) {
-      font-size: var(--raw-font-size-hero-description-pc);
-    }
-  }
-  .typo-callout-bold {
-    font-size: var(--raw-font-size-callout);
-    font-weight: var(--raw-font-weight-bold);
-    line-height: var(--raw-line-height-normal);
-    letter-spacing: var(--raw-letter-spacing-normal);
-    @media (min-width: 768px) {
-      font-size: var(--raw-font-size-callout-tablet);
-    }
-    @media (min-width: 1280px) {
-      font-size: var(--raw-font-size-callout-pc);
-    }
-  }
-  .typo-callout-medium {
-    font-size: var(--raw-font-size-callout);
-    font-weight: var(--raw-font-weight-medium);
-    line-height: var(--raw-line-height-normal);
-    letter-spacing: var(--raw-letter-spacing-normal);
-    @media (min-width: 768px) {
-      font-size: var(--raw-font-size-callout-tablet);
-    }
-    @media (min-width: 1280px) {
-      font-size: var(--raw-font-size-callout-pc);
-    }
-  }
-  .typo-display-hero-black {
-    font-size: var(--raw-font-size-display-hero);
-    font-weight: var(--raw-font-weight-black);
-    line-height: var(--raw-line-height-tight);
-    letter-spacing: var(--raw-letter-spacing-normal);
-    @media (min-width: 768px) {
-      font-size: var(--raw-font-size-display-hero-tablet);
-    }
-    @media (min-width: 1280px) {
-      font-size: var(--raw-font-size-display-hero-pc);
-    }
-  }
-  .typo-lead-title-bold {
-    font-size: var(--raw-font-size-lead-title);
-    font-weight: var(--raw-font-weight-bold);
-    line-height: var(--raw-line-height-tight);
-    letter-spacing: var(--raw-letter-spacing-normal);
-    @media (min-width: 768px) {
-      font-size: var(--raw-font-size-lead-title-tablet);
-    }
-    @media (min-width: 1280px) {
-      font-size: var(--raw-font-size-lead-title-pc);
     }
   }
   .typo-h1-bold {
@@ -3585,6 +3601,522 @@
       font-size: var(--raw-font-size-micro-pc);
     }
   }
+  .typo-button-l-semibold {
+    font-size: var(--raw-font-size-button-l);
+    font-weight: var(--raw-font-weight-semibold);
+    line-height: var(--raw-line-height-relaxed);
+    letter-spacing: var(--raw-letter-spacing-normal);
+    @media (min-width: 768px) {
+      font-size: var(--raw-font-size-button-l-tablet);
+    }
+    @media (min-width: 1280px) {
+      font-size: var(--raw-font-size-button-l-pc);
+    }
+  }
+  .typo-button-m-semibold {
+    font-size: var(--raw-font-size-button-m);
+    font-weight: var(--raw-font-weight-semibold);
+    line-height: var(--raw-line-height-normal);
+    letter-spacing: var(--raw-letter-spacing-normal);
+    @media (min-width: 768px) {
+      font-size: var(--raw-font-size-button-m-tablet);
+    }
+    @media (min-width: 1280px) {
+      font-size: var(--raw-font-size-button-m-pc);
+    }
+  }
+  .typo-badge-m-medium {
+    font-size: var(--raw-font-size-badge-m);
+    font-weight: var(--raw-font-weight-medium);
+    line-height: var(--raw-line-height-normal);
+    letter-spacing: var(--raw-letter-spacing-normal);
+    @media (min-width: 768px) {
+      font-size: var(--raw-font-size-badge-m-tablet);
+    }
+    @media (min-width: 1280px) {
+      font-size: var(--raw-font-size-badge-m-pc);
+    }
+  }
+  .typo-intro-eyebrow-bold {
+    font-size: var(--raw-font-size-intro-eyebrow);
+    font-weight: var(--raw-font-weight-bold);
+    line-height: var(--raw-line-height-normal);
+    letter-spacing: var(--raw-letter-spacing-normal);
+    @media (min-width: 768px) {
+      font-size: var(--raw-font-size-intro-eyebrow-tablet);
+    }
+    @media (min-width: 1280px) {
+      font-size: var(--raw-font-size-intro-eyebrow-pc);
+    }
+  }
+  .typo-intro-title-bold {
+    font-size: var(--raw-font-size-intro-title);
+    font-weight: var(--raw-font-weight-bold);
+    line-height: var(--raw-line-height-heading);
+    letter-spacing: var(--raw-letter-spacing-normal);
+    @media (min-width: 768px) {
+      font-size: var(--raw-font-size-intro-title-tablet);
+    }
+    @media (min-width: 1280px) {
+      font-size: var(--raw-font-size-intro-title-pc);
+    }
+  }
+  .typo-intro-heading-bold {
+    font-size: var(--raw-font-size-fluid-m);
+    font-weight: var(--raw-font-weight-bold);
+    line-height: var(--raw-line-height-tight);
+    letter-spacing: var(--raw-letter-spacing-normal);
+    @media (min-width: 768px) {
+      font-size: var(--raw-font-size-fluid-m-tablet);
+    }
+    @media (min-width: 1280px) {
+      font-size: var(--raw-font-size-fluid-m-pc);
+    }
+  }
+  .typo-intro-subheading-bold {
+    font-size: var(--raw-font-size-intro-subheading);
+    font-weight: var(--raw-font-weight-bold);
+    line-height: var(--raw-line-height-tight);
+    letter-spacing: var(--raw-letter-spacing-normal);
+    @media (min-width: 768px) {
+      font-size: var(--raw-font-size-intro-subheading-tablet);
+    }
+    @media (min-width: 1280px) {
+      font-size: var(--raw-font-size-intro-subheading-pc);
+    }
+  }
+  .typo-intro-lead-regular {
+    font-size: var(--raw-font-size-intro-lead);
+    font-weight: var(--raw-font-weight-regular);
+    line-height: var(--raw-line-height-relaxed);
+    letter-spacing: var(--raw-letter-spacing-text);
+    @media (min-width: 768px) {
+      font-size: var(--raw-font-size-intro-lead-tablet);
+    }
+    @media (min-width: 1280px) {
+      font-size: var(--raw-font-size-intro-lead-pc);
+    }
+  }
+  .typo-intro-more-title-bold {
+    font-size: var(--raw-font-size-intro-more-title);
+    font-weight: var(--raw-font-weight-bold);
+    line-height: var(--raw-line-height-tight);
+    letter-spacing: var(--raw-letter-spacing-normal);
+    @media (min-width: 768px) {
+      font-size: var(--raw-font-size-intro-more-title-tablet);
+    }
+    @media (min-width: 1280px) {
+      font-size: var(--raw-font-size-intro-more-title-pc);
+    }
+  }
+  .typo-intro-bx-figure-number-bold {
+    font-size: var(--raw-font-size-intro-bx-figure-number);
+    font-weight: var(--raw-font-weight-bold);
+    line-height: var(--raw-line-height-none);
+    letter-spacing: var(--raw-letter-spacing-normal);
+    @media (min-width: 768px) {
+      font-size: var(--raw-font-size-intro-bx-figure-number-tablet);
+    }
+    @media (min-width: 1280px) {
+      font-size: var(--raw-font-size-intro-bx-figure-number-pc);
+    }
+  }
+  .typo-intro-title-compact-bold {
+    font-size: var(--raw-font-size-intro-title-compact);
+    font-weight: var(--raw-font-weight-bold);
+    line-height: var(--raw-line-height-heading);
+    letter-spacing: var(--raw-letter-spacing-normal);
+    @media (min-width: 768px) {
+      font-size: var(--raw-font-size-intro-title-compact-tablet);
+    }
+    @media (min-width: 1280px) {
+      font-size: var(--raw-font-size-intro-title-compact-pc);
+    }
+  }
+  .typo-intro-guide-title-semibold {
+    font-size: var(--raw-font-size-intro-guide-title);
+    font-weight: var(--raw-font-weight-semibold);
+    line-height: var(--raw-line-height-relaxed);
+    letter-spacing: var(--raw-letter-spacing-normal);
+    @media (min-width: 768px) {
+      font-size: var(--raw-font-size-intro-guide-title-tablet);
+    }
+    @media (min-width: 1280px) {
+      font-size: var(--raw-font-size-intro-guide-title-pc);
+    }
+  }
+  .typo-intro-guide-heading-bold {
+    font-size: var(--raw-font-size-intro-guide-heading);
+    font-weight: var(--raw-font-weight-bold);
+    line-height: var(--raw-line-height-relaxed);
+    letter-spacing: var(--raw-letter-spacing-normal);
+    @media (min-width: 768px) {
+      font-size: var(--raw-font-size-intro-guide-heading-tablet);
+    }
+    @media (min-width: 1280px) {
+      font-size: var(--raw-font-size-intro-guide-heading-pc);
+    }
+  }
+  .typo-intro-guide-text-regular {
+    font-size: var(--raw-font-size-intro-guide-text);
+    font-weight: var(--raw-font-weight-regular);
+    line-height: var(--raw-line-height-loose);
+    letter-spacing: var(--raw-letter-spacing-normal);
+    @media (min-width: 768px) {
+      font-size: var(--raw-font-size-intro-guide-text-tablet);
+    }
+    @media (min-width: 1280px) {
+      font-size: var(--raw-font-size-intro-guide-text-pc);
+    }
+  }
+  .typo-intro-guide-chip-medium {
+    font-size: var(--raw-font-size-intro-guide-chip);
+    font-weight: var(--raw-font-weight-medium);
+    line-height: var(--raw-line-height-normal);
+    letter-spacing: var(--raw-letter-spacing-normal);
+    @media (min-width: 768px) {
+      font-size: var(--raw-font-size-intro-guide-chip-tablet);
+    }
+    @media (min-width: 1280px) {
+      font-size: var(--raw-font-size-intro-guide-chip-pc);
+    }
+  }
+  .typo-intro-te-usage-eyebrow-semibold {
+    font-size: var(--raw-font-size-intro-te-usage-eyebrow);
+    font-weight: var(--raw-font-weight-semibold);
+    line-height: var(--raw-line-height-normal);
+    letter-spacing: var(--raw-letter-spacing-normal);
+    @media (min-width: 768px) {
+      font-size: var(--raw-font-size-intro-te-usage-eyebrow-tablet);
+    }
+    @media (min-width: 1280px) {
+      font-size: var(--raw-font-size-intro-te-usage-eyebrow-pc);
+    }
+  }
+  .typo-intro-te-usage-title-bold {
+    font-size: var(--raw-font-size-intro-te-usage-title);
+    font-weight: var(--raw-font-weight-bold);
+    line-height: var(--raw-line-height-heading);
+    letter-spacing: var(--raw-letter-spacing-normal);
+    @media (min-width: 768px) {
+      font-size: var(--raw-font-size-intro-te-usage-title-tablet);
+    }
+    @media (min-width: 1280px) {
+      font-size: var(--raw-font-size-intro-te-usage-title-pc);
+    }
+  }
+  .typo-intro-te-usage-item-title-bold {
+    font-size: var(--raw-font-size-intro-te-usage-item-title);
+    font-weight: var(--raw-font-weight-bold);
+    line-height: var(--raw-line-height-normal);
+    letter-spacing: var(--raw-letter-spacing-normal);
+    @media (min-width: 768px) {
+      font-size: var(--raw-font-size-intro-te-usage-item-title-tablet);
+    }
+    @media (min-width: 1280px) {
+      font-size: var(--raw-font-size-intro-te-usage-item-title-pc);
+    }
+  }
+  .typo-intro-te-usage-item-text-regular {
+    font-size: var(--raw-font-size-intro-te-usage-item-text);
+    font-weight: var(--raw-font-weight-regular);
+    line-height: var(--raw-line-height-relaxed);
+    letter-spacing: var(--raw-letter-spacing-normal);
+    @media (min-width: 768px) {
+      font-size: var(--raw-font-size-intro-te-usage-item-text-tablet);
+    }
+    @media (min-width: 1280px) {
+      font-size: var(--raw-font-size-intro-te-usage-item-text-pc);
+    }
+  }
+  .typo-intro-pe-flow-label-semibold {
+    font-size: var(--raw-font-size-intro-pe-flow-label);
+    font-weight: var(--raw-font-weight-semibold);
+    line-height: var(--raw-line-height-normal);
+    letter-spacing: var(--raw-letter-spacing-normal);
+    @media (min-width: 768px) {
+      font-size: var(--raw-font-size-intro-pe-flow-label-tablet);
+    }
+    @media (min-width: 1280px) {
+      font-size: var(--raw-font-size-intro-pe-flow-label-pc);
+    }
+  }
+  .typo-intro-pe-flow-number-bold {
+    font-size: var(--raw-font-size-intro-pe-flow-number);
+    font-weight: var(--raw-font-weight-bold);
+    line-height: var(--raw-line-height-relaxed);
+    letter-spacing: var(--raw-letter-spacing-normal);
+    @media (min-width: 768px) {
+      font-size: var(--raw-font-size-intro-pe-flow-number-tablet);
+    }
+    @media (min-width: 1280px) {
+      font-size: var(--raw-font-size-intro-pe-flow-number-pc);
+    }
+  }
+  .typo-intro-pe-grade-label-semibold {
+    font-size: var(--raw-font-size-intro-pe-grade-label);
+    font-weight: var(--raw-font-weight-semibold);
+    line-height: var(--raw-line-height-tight);
+    letter-spacing: var(--raw-letter-spacing-normal);
+    @media (min-width: 768px) {
+      font-size: var(--raw-font-size-intro-pe-grade-label-tablet);
+    }
+    @media (min-width: 1280px) {
+      font-size: var(--raw-font-size-intro-pe-grade-label-pc);
+    }
+  }
+  .typo-intro-pe-grade-value-extrabold {
+    font-size: var(--raw-font-size-intro-pe-grade-value);
+    font-weight: var(--raw-font-weight-extrabold);
+    line-height: var(--raw-line-height-none);
+    letter-spacing: var(--raw-letter-spacing-normal);
+    @media (min-width: 768px) {
+      font-size: var(--raw-font-size-intro-pe-grade-value-tablet);
+    }
+    @media (min-width: 1280px) {
+      font-size: var(--raw-font-size-intro-pe-grade-value-pc);
+    }
+  }
+  .typo-intro-te-panel-title-bold {
+    font-size: var(--raw-font-size-intro-te-panel-title);
+    font-weight: var(--raw-font-weight-bold);
+    line-height: var(--raw-line-height-normal);
+    letter-spacing: var(--raw-letter-spacing-normal);
+    @media (min-width: 768px) {
+      font-size: var(--raw-font-size-intro-te-panel-title-tablet);
+    }
+    @media (min-width: 1280px) {
+      font-size: var(--raw-font-size-intro-te-panel-title-pc);
+    }
+  }
+  .typo-intro-te-check-label-bold {
+    font-size: var(--raw-font-size-intro-te-check-label);
+    font-weight: var(--raw-font-weight-bold);
+    line-height: var(--raw-line-height-normal);
+    letter-spacing: var(--raw-letter-spacing-normal);
+    @media (min-width: 768px) {
+      font-size: var(--raw-font-size-intro-te-check-label-tablet);
+    }
+    @media (min-width: 1280px) {
+      font-size: var(--raw-font-size-intro-te-check-label-pc);
+    }
+  }
+  .typo-intro-te-check-value-bold {
+    font-size: var(--raw-font-size-intro-te-check-value);
+    font-weight: var(--raw-font-weight-bold);
+    line-height: var(--raw-line-height-normal);
+    letter-spacing: var(--raw-letter-spacing-normal);
+    @media (min-width: 768px) {
+      font-size: var(--raw-font-size-intro-te-check-value-tablet);
+    }
+    @media (min-width: 1280px) {
+      font-size: var(--raw-font-size-intro-te-check-value-pc);
+    }
+  }
+  .typo-intro-te-score-value-bold {
+    font-size: var(--raw-font-size-intro-te-score-value);
+    font-weight: var(--raw-font-weight-bold);
+    line-height: var(--raw-line-height-tight);
+    letter-spacing: var(--raw-letter-spacing-normal);
+    @media (min-width: 768px) {
+      font-size: var(--raw-font-size-intro-te-score-value-tablet);
+    }
+    @media (min-width: 1280px) {
+      font-size: var(--raw-font-size-intro-te-score-value-pc);
+    }
+  }
+  .typo-intro-te-score-grade-semibold {
+    font-size: var(--raw-font-size-intro-te-score-grade);
+    font-weight: var(--raw-font-weight-semibold);
+    line-height: var(--raw-line-height-normal);
+    letter-spacing: var(--raw-letter-spacing-normal);
+    @media (min-width: 768px) {
+      font-size: var(--raw-font-size-intro-te-score-grade-tablet);
+    }
+    @media (min-width: 1280px) {
+      font-size: var(--raw-font-size-intro-te-score-grade-pc);
+    }
+  }
+  .typo-intro-score-label-semibold {
+    font-size: var(--raw-font-size-intro-score-label);
+    font-weight: var(--raw-font-weight-semibold);
+    line-height: var(--raw-line-height-relaxed);
+    letter-spacing: var(--raw-letter-spacing-normal);
+    @media (min-width: 768px) {
+      font-size: var(--raw-font-size-intro-score-label-tablet);
+    }
+    @media (min-width: 1280px) {
+      font-size: var(--raw-font-size-intro-score-label-pc);
+    }
+  }
+  .typo-intro-score-number-extrabold {
+    font-size: var(--raw-font-size-intro-score-number);
+    font-weight: var(--raw-font-weight-extrabold);
+    line-height: var(--raw-line-height-display);
+    letter-spacing: var(--raw-letter-spacing-display);
+    @media (min-width: 768px) {
+      font-size: var(--raw-font-size-intro-score-number-tablet);
+    }
+    @media (min-width: 1280px) {
+      font-size: var(--raw-font-size-intro-score-number-pc);
+    }
+  }
+  .typo-intro-part-term-semibold {
+    font-size: var(--raw-font-size-intro-part-term);
+    font-weight: var(--raw-font-weight-semibold);
+    line-height: var(--raw-line-height-relaxed);
+    letter-spacing: var(--raw-letter-spacing-normal);
+    @media (min-width: 768px) {
+      font-size: var(--raw-font-size-intro-part-term-tablet);
+    }
+    @media (min-width: 1280px) {
+      font-size: var(--raw-font-size-intro-part-term-pc);
+    }
+  }
+  .typo-intro-part-value-bold {
+    font-size: var(--raw-font-size-intro-part-value);
+    font-weight: var(--raw-font-weight-bold);
+    line-height: var(--raw-line-height-relaxed);
+    letter-spacing: var(--raw-letter-spacing-normal);
+    @media (min-width: 768px) {
+      font-size: var(--raw-font-size-intro-part-value-tablet);
+    }
+    @media (min-width: 1280px) {
+      font-size: var(--raw-font-size-intro-part-value-pc);
+    }
+  }
+  .typo-intro-compare-lead-regular {
+    font-size: var(--raw-font-size-intro-compare-lead);
+    font-weight: var(--raw-font-weight-regular);
+    line-height: var(--raw-line-height-normal);
+    letter-spacing: var(--raw-letter-spacing-normal);
+    @media (min-width: 768px) {
+      font-size: var(--raw-font-size-intro-compare-lead-tablet);
+    }
+    @media (min-width: 1280px) {
+      font-size: var(--raw-font-size-intro-compare-lead-pc);
+    }
+  }
+  .typo-intro-compare-statement-bold {
+    font-size: var(--raw-font-size-intro-compare-statement);
+    font-weight: var(--raw-font-weight-bold);
+    line-height: var(--raw-line-height-normal);
+    letter-spacing: var(--raw-letter-spacing-normal);
+    @media (min-width: 768px) {
+      font-size: var(--raw-font-size-intro-compare-statement-tablet);
+    }
+    @media (min-width: 1280px) {
+      font-size: var(--raw-font-size-intro-compare-statement-pc);
+    }
+  }
+  .typo-intro-compare-name-semibold {
+    font-size: var(--raw-font-size-intro-compare-name);
+    font-weight: var(--raw-font-weight-semibold);
+    line-height: var(--raw-line-height-relaxed);
+    letter-spacing: var(--raw-letter-spacing-normal);
+    @media (min-width: 768px) {
+      font-size: var(--raw-font-size-intro-compare-name-tablet);
+    }
+    @media (min-width: 1280px) {
+      font-size: var(--raw-font-size-intro-compare-name-pc);
+    }
+  }
+  .typo-intro-compare-value-bold {
+    font-size: var(--raw-font-size-intro-compare-value);
+    font-weight: var(--raw-font-weight-bold);
+    line-height: var(--raw-line-height-relaxed);
+    letter-spacing: var(--raw-letter-spacing-normal);
+    @media (min-width: 768px) {
+      font-size: var(--raw-font-size-intro-compare-value-tablet);
+    }
+    @media (min-width: 1280px) {
+      font-size: var(--raw-font-size-intro-compare-value-pc);
+    }
+  }
+  .typo-main-slogan-bold {
+    font-size: var(--raw-font-size-slogan);
+    font-weight: var(--raw-font-weight-bold);
+    line-height: var(--raw-line-height-snug);
+    letter-spacing: var(--raw-letter-spacing-display);
+    @media (min-width: 768px) {
+      font-size: var(--raw-font-size-slogan-tablet);
+    }
+    @media (min-width: 1280px) {
+      font-size: var(--raw-font-size-slogan-pc);
+    }
+  }
+  .typo-main-title-bold {
+    font-size: var(--raw-font-size-main-title);
+    font-weight: var(--raw-font-weight-bold);
+    line-height: var(--raw-line-height-tight);
+    letter-spacing: var(--raw-letter-spacing-heading);
+    @media (min-width: 768px) {
+      font-size: var(--raw-font-size-main-title-tablet);
+    }
+    @media (min-width: 1280px) {
+      font-size: var(--raw-font-size-main-title-pc);
+    }
+  }
+  .typo-main-title-compact-bold {
+    font-size: var(--raw-font-size-main-title-compact);
+    font-weight: var(--raw-font-weight-bold);
+    line-height: var(--raw-line-height-heading);
+    letter-spacing: var(--raw-letter-spacing-heading);
+    @media (min-width: 768px) {
+      font-size: var(--raw-font-size-main-title-compact-tablet);
+    }
+    @media (min-width: 1280px) {
+      font-size: var(--raw-font-size-main-title-compact-pc);
+    }
+  }
+  .typo-main-subtitle-bold {
+    font-size: var(--raw-font-size-main-subtitle);
+    font-weight: var(--raw-font-weight-bold);
+    line-height: var(--raw-line-height-tight);
+    letter-spacing: var(--raw-letter-spacing-heading);
+    @media (min-width: 768px) {
+      font-size: var(--raw-font-size-main-subtitle-tablet);
+    }
+    @media (min-width: 1280px) {
+      font-size: var(--raw-font-size-main-subtitle-pc);
+    }
+  }
+  .typo-main-item-title-bold {
+    font-size: var(--raw-font-size-main-item-title);
+    font-weight: var(--raw-font-weight-bold);
+    line-height: var(--raw-line-height-normal);
+    letter-spacing: var(--raw-letter-spacing-text);
+    @media (min-width: 768px) {
+      font-size: var(--raw-font-size-main-item-title-tablet);
+    }
+    @media (min-width: 1280px) {
+      font-size: var(--raw-font-size-main-item-title-pc);
+    }
+  }
+  .typo-main-body-regular {
+    font-size: var(--raw-font-size-body-xl);
+    font-weight: var(--raw-font-weight-regular);
+    line-height: var(--raw-line-height-relaxed);
+    letter-spacing: var(--raw-letter-spacing-text);
+    @media (min-width: 768px) {
+      font-size: var(--raw-font-size-body-xl-tablet);
+    }
+    @media (min-width: 1280px) {
+      font-size: var(--raw-font-size-body-xl-pc);
+    }
+  }
+  .typo-main-body-medium {
+    font-size: var(--raw-font-size-body-xl);
+    font-weight: var(--raw-font-weight-medium);
+    line-height: var(--raw-line-height-normal);
+    letter-spacing: var(--raw-letter-spacing-text);
+    @media (min-width: 768px) {
+      font-size: var(--raw-font-size-body-xl-tablet);
+    }
+    @media (min-width: 1280px) {
+      font-size: var(--raw-font-size-body-xl-pc);
+    }
+  }
 }
 
 @layer utilities {
@@ -3611,12 +4143,6 @@
 /* z-index → z-* 유틸 (@utility 라 focus: 등 variant 지원) */
 @utility z-base {
   z-index: var(--ds-z-base);
-}
-@utility z-stack-inactive {
-  z-index: var(--ds-z-stack-inactive);
-}
-@utility z-stack-active {
-  z-index: var(--ds-z-stack-active);
 }
 @utility z-dropdown {
   z-index: var(--ds-z-dropdown);
@@ -3648,6 +4174,9 @@
 @utility z-skiplink {
   z-index: var(--ds-z-skiplink);
 }
+@utility z-grain {
+  z-index: var(--ds-z-grain);
+}
 
 /* overlay → bg-overlay-* 유틸 (배경 전용 — text-*, border-* 등은 의도적으로 안 만듦) */
 @utility bg-overlay-sm {
@@ -3663,34 +4192,10 @@
   background-color: var(--ds-overlay-xl);
 }
 
-/* 높이 기준 변형 (JSX 프리픽스) — 임계값은 tokens.json 의 breakpoint.md · breakpointHeight */
-/* 스택 페이저가 켜져 고정 레이어로 전환되는 화면 */
-@custom-variant pager-on {
-  @media (min-width: 48rem) and (min-height: 40rem) {
-    @slot;
-  }
-}
-/* 페이저가 꺼져 자연 스크롤 + 스크롤 스냅으로 넘어가는 화면 */
-@custom-variant pager-off {
-  @media (width < 48rem), (height < 40rem) {
-    @slot;
-  }
-}
+/* 높이 기준 변형 (JSX 프리픽스) — 임계값은 tokens.json 의 breakpointHeight */
 /* 세로 640px 미만 — 밀도 한 단계 축소 */
 @custom-variant short {
   @media (height < 40rem) {
-    @slot;
-  }
-}
-/* 세로 480px 미만(모바일 가로) — 밀도 두 단계 축소 */
-@custom-variant landscape {
-  @media (height < 30rem) {
-    @slot;
-  }
-}
-/* 페이저는 꺼졌지만 모바일도 아닌 띠 — 섹션이 최소 설계 높이를 유지해야 하는 구간 */
-@custom-variant stack-fallback {
-  @media (min-width: 48rem) and (30rem <= height < 40rem) {
     @slot;
   }
 }
@@ -4269,4 +4774,24 @@
   .kbx-border-l-heavy {
     border-left-width: var(--kbx-border-heavy);
   }
+}
+
+/* 유리 배지 재질 — 라이트(tokens.json glass) */
+:root, .light {
+  --ds-glass-fill: color-mix(in srgb, var(--raw-extra-ebony) 4.5%, transparent);
+  --ds-glass-foreground: var(--raw-extra-charcoal);
+  --ds-glass-shadow-default: inset 0 0.0625rem 0 0 color-mix(in srgb, var(--raw-common-white) 80%, transparent), inset 0 0 0 0.0625rem color-mix(in srgb, var(--raw-extra-ebony) 10%, transparent), 0 0.5rem 1.375rem -0.75rem color-mix(in srgb, var(--raw-extra-ink-blue) 35%, transparent);
+}
+
+/* 유리 배지 재질 — 다크 */
+.dark {
+  --ds-glass-fill: color-mix(in srgb, var(--raw-common-white) 6%, transparent);
+  --ds-glass-foreground: color-mix(in srgb, var(--raw-common-white) 92%, transparent);
+  --ds-glass-shadow-default: inset 0 0.0625rem 0 0 color-mix(in srgb, var(--raw-common-white) 28%, transparent), inset 0 0 0 0.0625rem color-mix(in srgb, var(--raw-common-white) 10%, transparent), 0 0.625rem 1.625rem -0.75rem color-mix(in srgb, var(--raw-common-pure-black) 70%, transparent);
+}
+
+@theme inline {
+  --color-glass-fill: var(--ds-glass-fill);
+  --color-glass-foreground: var(--ds-glass-foreground);
+  --shadow-glass: var(--ds-glass-shadow-default);
 }

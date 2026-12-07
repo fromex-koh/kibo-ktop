@@ -1,17 +1,18 @@
 // [퍼블리싱 가이드 전용] 이 파일은 /component-guide 문서 화면이다. 서비스 화면과 무관하며 이식하지 않아도 된다.
 
 import type {Metadata} from 'next'
-import Link from 'next/link'
-import {BaseCard} from '@/components/composite/base-card'
 import {ViewportFitLayout} from '@/components/composite/viewport-fit-layout'
 import CodeBlock from '@/components/custom/code-block'
+import {GuideBulletList} from '@/components/custom/guide-lists'
 import GuidePageShell from '@/components/custom/guide-page-shell'
+import GuideSection from '@/components/custom/guide-section'
+import GuideSubBlock, {GuideSubBlockGroup} from '@/components/custom/guide-sub-block'
 import PropsTable from '@/components/custom/props-table'
 import {Table} from '@/components/custom/table'
 import {Button} from '@/components/ui/button'
 import LayoutChoiceTable from '../sub-page-layout/layout-choice-table'
 
-export const metadata: Metadata = {title: '뷰포트 맞춤 레이아웃 (ViewportFitLayout)'}
+export const metadata: Metadata = {title: 'ViewportFitLayout'}
 
 const USAGE_CODE = `import Header from '@/components/composite/header'
 import SkipNav from '@/components/composite/skip-nav'
@@ -41,8 +42,20 @@ import {ViewportFitLayout} from '@/components/composite/viewport-fit-layout'
 </ViewportFitLayout>`
 
 const PROPS_ITEMS = [
-    ['ViewportFitLayout', 'header', '본문 위에 둘 Header 입니다. SkipNav 도 여기에 함께 넣습니다.', '-', 'ReactNode'],
-    ['ViewportFitLayout', 'footer', '본문 아래에 둘 StepNavigation 같은 하단 액션 영역입니다.', '-', 'ReactNode'],
+    [
+        'ViewportFitLayout',
+        'header',
+        '본문 위에 둘 Header 입니다. SkipNav 도 여기에 함께 넣습니다.',
+        'undefined',
+        'ReactNode',
+    ],
+    [
+        'ViewportFitLayout',
+        'footer',
+        '본문 아래에 둘 하단 액션 영역(StepNavigation 등)입니다.',
+        'undefined',
+        'ReactNode',
+    ],
     [
         'ViewportFitLayout',
         'contentAs',
@@ -53,16 +66,16 @@ const PROPS_ITEMS = [
     [
         'ViewportFitLayout',
         'mainProps',
-        '본문 요소에 넘길 id · tabIndex · aria-* · className 입니다.',
-        '-',
+        '본문 요소에 넘길 id · tabIndex · aria-* · className 입니다. className 은 기본 간격 클래스 뒤에 합칩니다.',
+        'undefined',
         "ComponentPropsWithoutRef<'main'>",
     ],
-    ['ViewportFitLayout', 'children', '본문에 세로로 쌓을 제목 · 상태 · 안내 · 액션입니다.', '-', 'ReactNode'],
+    ['ViewportFitLayout', 'children', '본문에 세로로 쌓을 제목 · 상태 · 안내 · 액션입니다.', 'undefined', 'ReactNode'],
     [
         'ViewportFitLayout',
         'className · div 속성',
         '최상위 div 에 그대로 전달합니다.',
-        '-',
+        'undefined',
         "ComponentPropsWithoutRef<'div'>",
     ],
 ] as const
@@ -104,42 +117,54 @@ const DENSITY_ROWS = [
     },
 ] as const
 
+const A11Y_ITEMS = [
+    <>
+        SubPageLayout 과 달리 SkipNav 를 그리지 않습니다.
+        <br />
+        <code>header</code> 슬롯 앞쪽에 SkipNav 를 두고, <code>mainProps</code> 로 <code>id=&quot;main&quot;</code> ·{' '}
+        <code>tabIndex=&#123;-1&#125;</code> 을 줍니다[6.4.1].
+    </>,
+    <>
+        <code>h1</code> 은 <code>PageTitleBar</code> 로 하나만 두고 <code>metadata.title</code> 을 지정합니다[6.4.2].
+    </>,
+    <>콘텐츠가 넘치면 잘리지 않고 문서 스크롤로 바뀌므로, 낮은 화면에서도 모든 내용에 닿을 수 있습니다.</>,
+]
+
 const ViewportFitLayoutGuidePage = () => (
     <GuidePageShell
-        title="뷰포트 맞춤 레이아웃 (ViewportFitLayout)"
-        description="완료 · 결과 · 안내처럼 한 화면에서 끝나야 하는 페이지의 Header · 본문 · 하단 액션을 배치하는 레이아웃입니다."
+        title="ViewportFitLayout"
+        description="완료 · 결과 · 안내처럼 한 화면에서 끝나는 페이지의 Header · 본문 · 하단 액션을 화면 높이에 맞춰 배치합니다."
+        related={[
+            '/component-guide/sub-page-layout',
+            '/component-guide/action-check',
+            '/component-guide/step-navigation',
+            '/component-guide/page-title-bar',
+            '/component-guide/skip-nav',
+        ]}
     >
-        <BaseCard>
-            <section aria-labelledby="viewport-fit-basic" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="viewport-fit-basic" className="typo-h4-bold">
-                        기본 사용
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        <code className="text-foreground font-mono">header</code>와{' '}
-                        <code className="text-foreground font-mono">footer</code>에 상 · 하단 영역을 넘기고, 본문은
-                        children 으로 넣습니다. 본문 요소는 기본이{' '}
-                        <code className="text-foreground font-mono">main</code>이며{' '}
-                        <code className="text-foreground font-mono">mainProps</code>로{' '}
-                        <code className="text-foreground font-mono">id</code> ·{' '}
-                        <code className="text-foreground font-mono">tabIndex</code>를 줍니다.
-                    </p>
-                </div>
-                <CodeBlock code={USAGE_CODE} language="tsx" copyLabel="ViewportFitLayout 사용 코드 복사" />
-                <div className="border-subtle-3 flex flex-col gap-4 border-t pt-8">
-                    <h3 className="typo-title-m-bold text-foreground">미리보기</h3>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        가이드 화면 안에 넣기 위해 높이를 고정하고{' '}
-                        <code className="text-foreground font-mono">contentAs=&quot;div&quot;</code>를 썼습니다. 실제
-                        화면은{' '}
-                        <Link
-                            href="/component-guide/self-diagnosis/complete"
-                            className="text-primary-strong underline underline-offset-4"
-                        >
-                            자가진단 제출 완료
-                        </Link>
-                        에서 확인합니다.
-                    </p>
+        <GuideSection
+            name="기본 사용"
+            description={
+                <>
+                    <code>header</code> · <code>footer</code> 에 위 · 아래 영역을 넘기고 본문은 children 으로 넣습니다.
+                    <br />
+                    본문 요소는 기본 <code>main</code> 이며 <code>mainProps</code> 로 <code>id</code> ·{' '}
+                    <code>tabIndex</code> 를 줍니다.
+                </>
+            }
+        >
+            <GuideSubBlockGroup>
+                <GuideSubBlock
+                    title="미리보기"
+                    description={
+                        <>
+                            가이드 화면 안에 넣으려고 높이를 고정하고 <code>contentAs=&quot;div&quot;</code> 를
+                            썼습니다.
+                            <br />
+                            실제 화면은 높이 고정 없이 화면 높이를 채웁니다.
+                        </>
+                    }
+                >
                     <ViewportFitLayout
                         className="border-border h-96 min-h-0 overflow-auto rounded-md border"
                         contentAs="div"
@@ -162,12 +187,12 @@ const ViewportFitLayoutGuidePage = () => (
                             <p className="typo-title-l-bold">Page title</p>
                             <p className="typo-body-l-regular text-foreground-subtle">완료 화면의 제목 영역</p>
                         </div>
-                        <div className="flex flex-col items-center text-center">
+                        <div className="flex flex-col items-center gap-3 text-center">
                             <span
                                 aria-hidden="true"
                                 className="bg-primary outline-primary-subtle size-12 rounded-full outline-8"
                             />
-                            <p className="typo-title-l-bold mt-3">작업이 완료되었습니다.</p>
+                            <p className="typo-title-l-bold">작업이 완료되었습니다.</p>
                         </div>
                         <div className="bg-card border-border rounded-md border px-4 py-3">
                             <p className="typo-body-l-regular text-foreground-subtle">
@@ -175,100 +200,75 @@ const ViewportFitLayoutGuidePage = () => (
                             </p>
                         </div>
                     </ViewportFitLayout>
-                </div>
-            </section>
-        </BaseCard>
-
-        <BaseCard>
-            <section aria-labelledby="viewport-fit-behavior" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="viewport-fit-behavior" className="typo-h4-bold">
-                        높이에 따른 동작
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        최소 높이가 화면 높이(<code className="text-foreground font-mono">100dvh</code>)이며, 콘텐츠가
-                        그보다 길면 스크롤됩니다.
-                    </p>
-                </div>
-                <Table
-                    caption="ViewportFitLayout 높이 조건별 동작"
-                    columns={BEHAVIOR_COLUMNS}
-                    rows={BEHAVIORS.map((row) => ({key: row.condition, cells: [row.condition, row.result]}))}
-                    size="md"
-                />
-                <div className="border-subtle-3 flex flex-col gap-4 border-t pt-8">
-                    <h3 className="typo-title-m-bold text-foreground">간격과 장식 크기</h3>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        화면 높이에 비례해 최소와 최대 사이에서 정해집니다. 레이아웃 안의{' '}
-                        <code className="text-foreground font-mono">ActionCheck</code>는{' '}
-                        <code className="text-foreground font-mono">--viewport-fit-decorative-size</code>를 따라 크기가
-                        정해집니다.
-                    </p>
+                    <CodeBlock code={USAGE_CODE} language="tsx" copyLabel="ViewportFitLayout 사용 코드 복사" />
+                </GuideSubBlock>
+                <GuideSubBlock
+                    title="높이에 따른 동작"
+                    description={
+                        <>
+                            최소 높이가 화면 높이(<code>min-h-dvh</code>)입니다. 콘텐츠가 그보다 길면 스크롤됩니다.
+                        </>
+                    }
+                >
+                    <Table
+                        caption="ViewportFitLayout 높이 조건별 동작"
+                        columns={BEHAVIOR_COLUMNS}
+                        rows={BEHAVIORS.map((row) => ({key: row.condition, cells: [row.condition, row.result]}))}
+                        size="md"
+                    />
+                </GuideSubBlock>
+                <GuideSubBlock
+                    title="간격과 장식 크기"
+                    description={
+                        <>
+                            화면 높이에 비례해 최소 ~ 최대 사이에서 정해집니다.
+                            <br />
+                            레이아웃 안의 <code>ActionCheck</code> 는 <code>--viewport-fit-decorative-size</code> 를
+                            따라 크기가 정해집니다.
+                        </>
+                    }
+                >
                     <Table
                         caption="ViewportFitLayout 간격과 장식 크기 범위"
                         columns={DENSITY_COLUMNS}
                         rows={DENSITY_ROWS}
                         size="md"
                     />
-                </div>
-            </section>
-        </BaseCard>
+                </GuideSubBlock>
+            </GuideSubBlockGroup>
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="viewport-fit-choice" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="viewport-fit-choice" className="typo-h4-bold">
-                        컴포넌트 선택
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        정보량이 정해져 있고 한 화면에서 끝나야 하는 화면에만 씁니다. 긴 폼 · 목록 · 검색 결과처럼 본문
-                        길이가 달라지는 화면은 SubPageLayout 을 씁니다.
-                    </p>
-                </div>
-                <LayoutChoiceTable />
-                <p className="typo-body-l-regular text-label-foreground">
-                    <code>overflow-hidden</code>이나 <code>scale()</code>로 콘텐츠를 한 화면에 억지로 맞추지 않습니다.
-                    본문 요소가 <code>main</code>이므로 children 안에 <code>main</code>을 다시 넣지 않습니다.
-                </p>
-            </section>
-        </BaseCard>
+        <GuideSection
+            name="컴포넌트 선택"
+            description={
+                <>
+                    정보량이 정해져 있고 한 화면에서 끝나는 화면에만 씁니다.
+                    <br />긴 폼 · 목록 · 검색 결과처럼 본문 길이가 달라지는 화면은 SubPageLayout 을 씁니다.
+                </>
+            }
+        >
+            <LayoutChoiceTable />
+            <GuideBulletList
+                items={[
+                    <>
+                        <code>overflow-hidden</code> 이나 <code>scale()</code> 로 콘텐츠를 한 화면에 억지로 맞추지
+                        않습니다.
+                    </>,
+                    <>
+                        본문 요소가 <code>main</code> 이므로 children 안에 <code>main</code> 을 다시 넣지 않습니다. 이미{' '}
+                        <code>main</code> 안이면 <code>contentAs=&quot;div&quot;</code> 를 씁니다.
+                    </>,
+                ]}
+            />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="viewport-fit-a11y" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                    <h2 id="viewport-fit-a11y" className="typo-h4-bold">
-                        접근성
-                    </h2>
-                    <p className="typo-body-l-regular text-label-foreground">
-                        SubPageLayout 과 달리 SkipNav 를 그리지 않으므로 사용처가 챙깁니다.
-                    </p>
-                </div>
-                <ul className="typo-body-l-regular text-label-foreground flex list-disc flex-col gap-2 pl-5">
-                    <li>
-                        본문 요소는 <code>main</code>이며 <code>mainProps</code>로 <code>id=&quot;main&quot;</code> ·{' '}
-                        <code>tabIndex=&#123;-1&#125;</code>을 주고, <code>header</code> 슬롯 앞쪽에 SkipNav 를 둡니다
-                        [6.4.1].
-                    </li>
-                    <li>
-                        <code>h1</code>은 <code>PageTitleBar</code>로 하나만 두고 <code>metadata.title</code>을
-                        지정합니다[6.4.2].
-                    </li>
-                    <li>
-                        콘텐츠가 넘치면 잘리지 않고 문서 스크롤로 바뀌므로 낮은 화면에서도 모든 내용에 접근할 수
-                        있습니다.
-                    </li>
-                </ul>
-            </section>
-        </BaseCard>
+        <GuideSection name="접근성">
+            <GuideBulletList items={A11Y_ITEMS} />
+        </GuideSection>
 
-        <BaseCard>
-            <section aria-labelledby="viewport-fit-props" className="flex flex-col gap-6">
-                <h2 id="viewport-fit-props" className="typo-h4-bold">
-                    Props API
-                </h2>
-                <PropsTable items={PROPS_ITEMS} caption="ViewportFitLayout Props 목록" />
-            </section>
-        </BaseCard>
+        <GuideSection name="Props API">
+            <PropsTable items={PROPS_ITEMS} caption="ViewportFitLayout Props 목록" />
+        </GuideSection>
     </GuidePageShell>
 )
 
