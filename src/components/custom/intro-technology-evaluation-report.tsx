@@ -10,6 +10,7 @@ import {
     introTeTabsClassName,
 } from '@/components/theme/intro-technology-evaluation.variants'
 import {INTRO_TE_REPORT} from '@/content/service/intro-technology-evaluation'
+import {circlePathD} from '@/lib/svg-circle-path'
 import {cn} from '@/lib/utils'
 
 // 서비스 소개 > 기술평가 '평가가 끝나면 보고서로 바로 확인합니다' — 모형 탭 + 노트북 · 휴대폰 화면 예시.
@@ -195,10 +196,8 @@ const ReportDevices = () => {
                                                 r={DONUT.radius}
                                                 className="intro-te-track"
                                             />
-                                            <circle
-                                                cx={DONUT.size / 2}
-                                                cy={DONUT.size / 2}
-                                                r={DONUT.radius}
+                                            <path
+                                                d={circlePathD(DONUT.size / 2, DONUT.size / 2, DONUT.radius)}
                                                 pathLength={FULL_PATH}
                                                 transform={`rotate(-90 ${DONUT.size / 2} ${DONUT.size / 2})`}
                                                 style={fillStyle(ti.score)}

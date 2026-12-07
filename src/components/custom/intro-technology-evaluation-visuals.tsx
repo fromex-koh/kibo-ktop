@@ -99,6 +99,7 @@ import {
     type IntroTeInvestmentRowIcon,
 } from '@/content/service/intro-technology-evaluation'
 import {clampUnit, useMotionAllowed} from '@/hooks/use-scroll-scene'
+import {circlePathD} from '@/lib/svg-circle-path'
 import {cn} from '@/lib/utils'
 
 // 서비스 소개 > 기술평가의 움직이는 그림 — 서버 화면(custom/intro-technology-evaluation)이
@@ -533,9 +534,7 @@ const PartsFigure = () => {
                     const radius = RINGS.radii[index] ?? RINGS.radii[0]
                     const length = phase === 'armed' ? 0 : item.score * RINGS.arc
                     const common = {
-                        cx: center,
-                        cy: center,
-                        r: radius,
+                        d: circlePathD(center, center, radius),
                         strokeWidth: RINGS.stroke,
                         strokeLinecap: 'round' as const,
                         pathLength: FULL_PATH,
@@ -543,12 +542,12 @@ const PartsFigure = () => {
                     }
                     return (
                         <g key={item.name}>
-                            <circle
+                            <path
                                 {...common}
                                 strokeDasharray={`${FULL_PATH * RINGS.arc} ${FULL_PATH}`}
                                 className={introTeRingTrackClassName}
                             />
-                            <circle
+                            <path
                                 {...common}
                                 data-on={index === onIndex || undefined}
                                 style={{

@@ -97,6 +97,7 @@ import {
     introSubheadingTextClassName,
 } from '@/components/theme/intro-layout.variants'
 import {INTRO_BX_FAN, INTRO_BX_FLOW, INTRO_BX_INFO, type IntroBxArt} from '@/content/service/intro-k-bigx-report'
+import {circlePathD} from '@/lib/svg-circle-path'
 import {cn} from '@/lib/utils'
 
 // 서비스 소개 > K-BIGx 보고서의 움직이는 그림 — 서버 화면(custom/intro-k-bigx-report)이 끼워 쓴다.
@@ -832,10 +833,8 @@ const SearchScene = ({elapsed}: {elapsed: number | null}) => {
                                 className={cn(introBxRingSvgClassName, step === 'done' && introBxRingSvgDoneClassName)}
                             >
                                 <circle cx="60" cy="60" r={RING_RADIUS} strokeWidth="10" className="stroke-muted" />
-                                <circle
-                                    cx="60"
-                                    cy="60"
-                                    r={RING_RADIUS}
+                                <path
+                                    d={circlePathD(60, 60, RING_RADIUS)}
                                     pathLength={1}
                                     strokeWidth="10"
                                     strokeLinecap="round"
@@ -935,10 +934,8 @@ const PdfScene = ({elapsed, gradientId}: {elapsed: number | null; gradientId: st
                         data-on={phase === 'download' || undefined}
                         className={introBxBarSpinClassName}
                     >
-                        <circle
-                            cx="50"
-                            cy="50"
-                            r="46"
+                        <path
+                            d={circlePathD(50, 50, 46)}
                             pathLength={1}
                             strokeWidth="5"
                             strokeLinecap="round"
