@@ -1,6 +1,66 @@
 {
     "releases": [
         {
+            "version": "v3.5.9",
+            "releasedAt": "2026-12-07",
+            "changes": [
+                "카드는 작업할 순서대로 나열했습니다.",
+                {"type": "group", "title": "헤더 로고 교체"},
+                "작업 성격: 이미지 교체 / 검토: 가볍게 — 로고 파일 2개 · 크기 값 1개, 헤더 높이 · 배치 변화 없음",
+                {
+                    "type": "handoff",
+                    "mode": "overwrite",
+                    "title": "[이미지] 헤더 로고 — K-TechON 글자를 Pretendard Bold 로",
+                    "details": [
+                        {
+                            "label": "대상",
+                            "value": "public/images/logo-k-techon.svg\npublic/images/logo-k-techon-white.svg\nsrc/constants/site-logo.ts\nsrc/components/theme/header.variants.ts"
+                        },
+                        {"label": "적용", "value": "지정한 파일만 교체"},
+                        {
+                            "label": "내용",
+                            "value": "로고 글자: K-TechOn(Michroma · Unbounded) → K-TechON(Pretendard Bold, N 대문자)\n원본 크기: 286×34 → 269×34(SITE_LOGO_WIDTH 269)\nKIBO 심볼 · 워드마크와 라이트 · 다크 색은 그대로\nheader.variants 는 주석의 로고 이름만 변경"
+                        },
+                        {
+                            "label": "결과",
+                            "value": "헤더 로고 폭이 조금 좁아짐(높이 24 기준 약 202 → 190) · 헤더 높이와 배치는 그대로"
+                        },
+                        {
+                            "label": "영향 화면",
+                            "value": "헤더가 있는 모든 서비스 화면(예: [메인 홈 (기업)](/corp/home) · [기술평가 소개 (기업)](/corp/platform/technology-evaluation))"
+                        },
+                        {
+                            "label": "커밋",
+                            "value": "[변경사항 보기](https://github.com/fromex-koh/kibo-ktop/commit/2840582cb32b312a7333ddb70200efdbac82bb9a)"
+                        }
+                    ]
+                },
+                {"type": "group", "title": "컴포넌트 가이드 문서 갱신"},
+                "작업 성격: 문서 / 검토: 가볍게 — 서비스 화면 영향 없음",
+                {
+                    "type": "handoff",
+                    "mode": "overwrite",
+                    "title": "[문서] Header · Image — 새 로고 반영",
+                    "details": [
+                        {
+                            "label": "대상",
+                            "value": "src/app/component-guide/(guide)/header/page.tsx\nsrc/app/component-guide/(guide)/image/page.tsx"
+                        },
+                        {"label": "적용", "value": "지정한 파일만 교체"},
+                        {"label": "내용", "value": "Header: 로고 원본 크기 269×34\nImage: 로고 이름 K-TechON"},
+                        {
+                            "label": "확인 화면",
+                            "value": "[Header](/component-guide/header) · [Image](/component-guide/image)"
+                        },
+                        {
+                            "label": "커밋",
+                            "value": "[변경사항 보기](https://github.com/fromex-koh/kibo-ktop/commit/6881d92c2add6e73e7759ebc5267eb3de5efb4dd)"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
             "version": "v3.5.8",
             "releasedAt": "2026-12-07",
             "changes": [

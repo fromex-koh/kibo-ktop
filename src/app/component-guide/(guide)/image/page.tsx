@@ -126,7 +126,7 @@ const IMAGE_SECTIONS: readonly ImageSection[] = [
         groups: [
             {
                 key: 'logo-k-techon',
-                title: 'K-TechOn 로고 (헤더)',
+                title: 'K-TechON 로고 (헤더)',
                 description:
                     '메인페이지 · 서비스 헤더 모두 테마에 맞는 한 장만 보입니다. 두 장 모두 미리 받아(preload) 테마가 바뀌어도 깜빡이지 않습니다.',
                 folder: 'public/images/',
@@ -136,7 +136,7 @@ const IMAGE_SECTIONS: readonly ImageSection[] = [
                 items: [
                     {
                         file: 'logo-k-techon.svg',
-                        label: 'KIBO K-TechOn',
+                        label: 'KIBO K-TechON',
                         src: logoKtechon,
                         className: 'h-8 w-auto',
                         dark: {file: 'logo-k-techon-white.svg', src: logoKtechonWhite},

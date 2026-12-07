@@ -1,9 +1,9 @@
 {
-    "version": "v3.5.8",
+    "version": "v3.5.9",
     "assets": [
         {
             "name": "src/app",
-            "version": "v3.5.8",
+            "version": "v3.5.9",
             "isCurrent": true
         },
         {
@@ -13,7 +13,7 @@
         },
         {
             "name": "src/components/theme",
-            "version": "v3.5.8",
+            "version": "v3.5.9",
             "isCurrent": true
         },
         {
@@ -24,7 +24,7 @@
         {
             "name": "src/components/custom",
             "version": "v3.5.8",
-            "isCurrent": true
+            "isCurrent": false
         },
         {
             "name": "src/components/theme-provider.tsx",
@@ -33,18 +33,18 @@
         },
         {
             "name": "src/constants",
-            "version": "v3.5.7",
-            "isCurrent": false
+            "version": "v3.5.9",
+            "isCurrent": true
         },
         {
             "name": "src/content",
             "version": "v3.5.8",
-            "isCurrent": true
+            "isCurrent": false
         },
         {
             "name": "src/lib",
             "version": "v3.5.8",
-            "isCurrent": true
+            "isCurrent": false
         },
         {
             "name": "src/hooks",
@@ -59,7 +59,7 @@
         {
             "name": "tokens.json",
             "version": "v3.5.8",
-            "isCurrent": true
+            "isCurrent": false
         },
         {
             "name": "src/app/tokens.css",
@@ -123,8 +123,8 @@
         },
         {
             "name": "public",
-            "version": "v3.5.7",
-            "isCurrent": false
+            "version": "v3.5.9",
+            "isCurrent": true
         },
         {
             "name": "vendor/shadcn-baseline",

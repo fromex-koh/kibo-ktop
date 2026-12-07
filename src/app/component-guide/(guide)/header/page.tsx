@@ -551,7 +551,7 @@ const HEIGHT_ITEMS = [
         로고는 높이 20 · md 24 이고 폭은 비율대로입니다.
         <br />
         파일은 <code>public/images/logo-k-techon.svg</code>(라이트) · <code>logo-k-techon-white.svg</code>(다크), 원본
-        크기(286×34)는 <code>constants/site-logo.ts</code> 에 있습니다.
+        크기(269×34)는 <code>constants/site-logo.ts</code> 에 있습니다.
     </>,
     <>
         헤더 바로 아래 sticky 요소는 <code>top-14</code> 같은 숫자 대신 <code>top-site-header</code> 를 씁니다.
