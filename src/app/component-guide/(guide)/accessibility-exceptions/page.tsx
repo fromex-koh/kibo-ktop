@@ -992,6 +992,101 @@ const WAVE_REDUNDANT_LINK_ISSUES = [
     },
 ] as const
 
+// WAVE — 스크롤 등장 연출 전 상태에서 잰 명도 대비 오류. 메인 홈 기능 소개 키워드 줄과 서비스 소개 4종의 리드 문단 · 그림 주석 ·
+// 시작하기 버튼은 화면에 들어올 때 opacity 0 → 1 로 나타난다. WAVE 는 첫 화면을 그린 직후를 검사하고 opacity 를 대비 계산에
+// 넣으므로, 아직 나타나지 않은(opacity 0) 글자를 '대비가 매우 낮음'으로 보고한다. 나타난 뒤의 글자색 · 바탕 대비는
+// 기준(4.5:1)을 넘는다. 기업 · 기관이 같은 화면을 써 양쪽 모두 같은 건수가 나온다(라이트 · 다크도 같다).
+const WAVE_REVEAL_CONTRAST_SCREEN_ROUTES = [
+    '/corp/home',
+    '/org/home',
+    '/corp/platform/technology-evaluation',
+    '/org/platform/technology-evaluation',
+    '/corp/platform/patent-evaluation',
+    '/org/platform/patent-evaluation',
+    '/corp/platform/k-bigx-report',
+    '/org/platform/k-bigx-report',
+    '/corp/platform/carbon-neutrality',
+    '/org/platform/carbon-neutrality',
+] as const
+// 생성 주체는 '연출을 만든 곳' 한 줄 + 걸린 요소를 한 줄씩(- 요소: 문구 앞부분) 적는다. 표 칸이 줄바꿈을 그대로 보여 준다.
+const REVEAL_CONTRAST = '등장 연출'
+const revealOwner = (source: string, items: readonly string[]) =>
+    [`${REVEAL_CONTRAST} · ${source}`, ...items.map((item) => `- ${item}`)].join('\n')
+const WAVE_REVEAL_CONTRAST_BASE = {
+    level: 'error',
+    screens: 1,
+    verdict: '나타난 뒤 대비 기준(4.5:1) 충족\n연출 · 색은 바꾸지 않음',
+} as const
+const WAVE_REVEAL_HOME_ISSUES = [
+    {
+        ...WAVE_REVEAL_CONTRAST_BASE,
+        message: 'Very low contrast (1)',
+        count: 1,
+        owner: revealOwner('메인 홈 기능 소개 키워드 줄', [
+            '키워드 문구: 기술력을 등급, 보고서, 지수 세 가지로 확인합니다',
+        ]),
+    },
+] as const
+const WAVE_REVEAL_TECHNOLOGY_ISSUES = [
+    {
+        ...WAVE_REVEAL_CONTRAST_BASE,
+        message: 'Very low contrast (2)',
+        count: 2,
+        owner: revealOwner('ScrollReveal(기술평가 소개)', [
+            '리드 문단: KTRS-FM은 기술사업 평가 · 성장 · 위험등급과 …',
+            '그림 주석: *그림의 점수와 분포는 이해를 돕기 위한 예시 값입니다.',
+        ]),
+    },
+] as const
+const WAVE_REVEAL_PATENT_ISSUES = [
+    {
+        ...WAVE_REVEAL_CONTRAST_BASE,
+        message: 'Very low contrast (4)',
+        count: 4,
+        owner: revealOwner('ScrollReveal(특허평가 소개)', [
+            '리드 문단: KPAS는 신속하고 편리하게 특허의 기술다양성, …',
+            '리드 문단: 같은 기술이라도 특허가 어떻게 쓰였는지, …',
+            '리드 문단: 조회 결과에서 해당 특허의 등급과 함께 …',
+            '그림 주석: *그림은 평가 개념을 설명하기 위한 것으로, 실제 산출식을 나타내지 않습니다.',
+        ]),
+    },
+] as const
+const WAVE_REVEAL_K_BIGX_ISSUES = [
+    {
+        ...WAVE_REVEAL_CONTRAST_BASE,
+        message: 'Very low contrast (2)',
+        count: 2,
+        owner: revealOwner('ScrollReveal(K-BIGx 보고서 소개)', [
+            '리드 문단: K-BIGx는 기업의 재무 · 비재무정보와 함께 …',
+            '리드 문단: 신용 · 재무정보에 기술혁신정보를 더해, …',
+        ]),
+    },
+] as const
+const WAVE_REVEAL_CARBON_ISSUES = [
+    {
+        ...WAVE_REVEAL_CONTRAST_BASE,
+        message: 'Very low contrast (5)',
+        count: 5,
+        owner: revealOwner('ScrollReveal(탄소중립 소개)', [
+            '리드 문단: K-TechON 탄소중립 플랫폼은 기업의 탄소배출 현황을 …',
+            '리드 문단: 중소기업의 탄소중립 실현에 필요한 분석 기능을 …',
+            '리드 문단: 택소노미 적합성 판단을 위한 모든 과정을 …',
+            '버튼: [탄소중립 진단 시작하기]',
+            '버튼: [K-택소노미 진단 시작하기]',
+        ]),
+    },
+] as const
+// 섹션 표는 화면 종류마다 한 줄 — 기업 · 기관 두 화면을 합친 건수다.
+const WAVE_REVEAL_CONTRAST_ISSUES = [
+    WAVE_REVEAL_HOME_ISSUES,
+    WAVE_REVEAL_TECHNOLOGY_ISSUES,
+    WAVE_REVEAL_PATENT_ISSUES,
+    WAVE_REVEAL_K_BIGX_ISSUES,
+    WAVE_REVEAL_CARBON_ISSUES,
+].map(([issue]) => ({...issue, message: 'Very low contrast', count: issue.count * 2, screens: 2}))
+const waveRevealKind = (count: number) =>
+    ({label: `Very low contrast ${count}건`, level: 'error', target: 'wave-reveal-contrast'}) as const
+
 const WAVE_SCREEN_RESULTS = [
     {
         name: '보증추천',
@@ -1660,19 +1755,68 @@ const WAVE_SCREEN_RESULTS = [
         kinds: [{label: 'Justified text 2건', level: 'warning', target: 'wave-justified'}],
     },
     {
-        name: '메인 홈 · 히어로',
+        name: '메인 홈 · 히어로 · 소개 부제',
         path: WAVE_DECORATIVE_VIDEO_SCREEN_ROUTES[0],
-        issues: WAVE_DECORATIVE_VIDEO_ISSUES,
-        kinds: [{label: 'HTML5 video or audio 1건', level: 'warning', target: 'wave-video'}],
+        issues: [...WAVE_REVEAL_HOME_ISSUES, ...WAVE_DECORATIVE_VIDEO_ISSUES],
+        kinds: [waveRevealKind(1), {label: 'HTML5 video or audio 1건', level: 'warning', target: 'wave-video'}],
     },
     {
-        name: '기관 메인 홈 · 히어로 · 시작하기',
+        name: '기관 메인 홈 · 히어로 · 소개 부제 · 시작하기',
         path: WAVE_DECORATIVE_VIDEO_SCREEN_ROUTES[1],
-        issues: [...WAVE_DECORATIVE_VIDEO_ISSUES, ...WAVE_REDUNDANT_LINK_ISSUES],
+        issues: [...WAVE_REVEAL_HOME_ISSUES, ...WAVE_DECORATIVE_VIDEO_ISSUES, ...WAVE_REDUNDANT_LINK_ISSUES],
         kinds: [
+            waveRevealKind(1),
             {label: 'HTML5 video or audio 1건', level: 'warning', target: 'wave-video'},
             {label: 'Redundant link 1건', level: 'warning', target: 'wave-redundant-link'},
         ],
+    },
+    {
+        name: '기술평가 소개',
+        path: WAVE_REVEAL_CONTRAST_SCREEN_ROUTES[2],
+        issues: WAVE_REVEAL_TECHNOLOGY_ISSUES,
+        kinds: [waveRevealKind(2)],
+    },
+    {
+        name: '기관 기술평가 소개',
+        path: WAVE_REVEAL_CONTRAST_SCREEN_ROUTES[3],
+        issues: WAVE_REVEAL_TECHNOLOGY_ISSUES,
+        kinds: [waveRevealKind(2)],
+    },
+    {
+        name: '특허평가 소개',
+        path: WAVE_REVEAL_CONTRAST_SCREEN_ROUTES[4],
+        issues: WAVE_REVEAL_PATENT_ISSUES,
+        kinds: [waveRevealKind(4)],
+    },
+    {
+        name: '기관 특허평가 소개',
+        path: WAVE_REVEAL_CONTRAST_SCREEN_ROUTES[5],
+        issues: WAVE_REVEAL_PATENT_ISSUES,
+        kinds: [waveRevealKind(4)],
+    },
+    {
+        name: 'K-BIGx 보고서 소개',
+        path: WAVE_REVEAL_CONTRAST_SCREEN_ROUTES[6],
+        issues: WAVE_REVEAL_K_BIGX_ISSUES,
+        kinds: [waveRevealKind(2)],
+    },
+    {
+        name: '기관 K-BIGx 보고서 소개',
+        path: WAVE_REVEAL_CONTRAST_SCREEN_ROUTES[7],
+        issues: WAVE_REVEAL_K_BIGX_ISSUES,
+        kinds: [waveRevealKind(2)],
+    },
+    {
+        name: '탄소중립 소개',
+        path: WAVE_REVEAL_CONTRAST_SCREEN_ROUTES[8],
+        issues: WAVE_REVEAL_CARBON_ISSUES,
+        kinds: [waveRevealKind(5)],
+    },
+    {
+        name: '기관 탄소중립 소개',
+        path: WAVE_REVEAL_CONTRAST_SCREEN_ROUTES[9],
+        issues: WAVE_REVEAL_CARBON_ISSUES,
+        kinds: [waveRevealKind(5)],
     },
 ] as const
 
@@ -1683,7 +1827,8 @@ const waveIssueControl = (owner: string) => {
     if (owner.startsWith('Radix RadioGroup')) return 'RadioGroup'
     if (owner.startsWith('Radix Checkbox')) return 'Checkbox'
     if (owner.startsWith('Radix Select')) return 'Select'
-    return owner
+    // 여러 줄 생성 주체(등장 연출)는 첫 줄(연출을 만든 곳)만 제목으로 쓴다.
+    return owner.split('\n')[0] ?? owner
 }
 
 // 종류 배지에는 이름만 쓴다 — 기록의 라벨 끝 'N건' 은 오류·경고 상세에 건수가 따로 나오므로 뗀다.
@@ -1719,7 +1864,6 @@ const WAVE_SELECT_WARNING_SCREEN_ROUTES = WAVE_SCREEN_RECORDS.filter((screen) =>
 const CLIENT_REQUEST_JUSTIFIED = '고객사 요청 · 기술혁신정보'
 const CLIENT_REQUEST_VIDEO = '고객사 요청 · 메인 홈 히어로 꾸밈 영상'
 const CLIENT_REQUEST_REDUNDANT_LINK = '고객사 요청 · 기관 메인 홈 Tech-Index 카드'
-
 const WAVE_SUMMARY_GROUPS = [
     {key: 'corp', label: '기업', screens: WAVE_SCREEN_RECORDS.filter((screen) => screen.path.startsWith('/corp/'))},
     {key: 'org', label: '기관', screens: WAVE_SCREEN_RECORDS.filter((screen) => screen.path.startsWith('/org/'))},
@@ -1819,6 +1963,20 @@ const WAVE_SUMMARY_GROUPS = [
         ),
         screens: group.screens.filter((screen) =>
             screen.issues.some((issue) => issue.owner.startsWith(CLIENT_REQUEST_REDUNDANT_LINK)),
+        ).length,
+    },
+    revealContrast: {
+        count: group.screens.reduce(
+            (sum, screen) =>
+                sum +
+                screen.issues.reduce(
+                    (issueSum, issue) => issueSum + (issue.owner.startsWith(REVEAL_CONTRAST) ? issue.count : 0),
+                    0,
+                ),
+            0,
+        ),
+        screens: group.screens.filter((screen) =>
+            screen.issues.some((issue) => issue.owner.startsWith(REVEAL_CONTRAST)),
         ).length,
     },
     selectWarning: {
@@ -2091,6 +2249,7 @@ const IssueTable = ({
     issues,
     countHeader = '건수',
     showScreens = true,
+    isOwnerWide = false,
 }: {
     caption: string
     issues: readonly IssueTableRow[]
@@ -2098,6 +2257,8 @@ const IssueTable = ({
     countHeader?: string
     /** 화면 수를 셀 수 없는 표에서는 그 열을 뺀다. */
     showScreens?: boolean
+    /** 검사기 메시지는 짧고 생성 주체가 여러 줄인 표 — 생성 주체 열을 넓히고 비고를 줄인다. */
+    isOwnerWide?: boolean
 }) => (
     <Table className="border-t-foreground-subtle border-b-subtle-3 min-w-240 table-fixed border-t border-b">
         {/* 비고(판정 근거)까지 가로 스크롤 없이 보이도록 고정 폭은 좁은 열에만 주고 나머지는 비율로 나눈다. */}
@@ -2106,8 +2267,8 @@ const IssueTable = ({
             <col />
             <col className="w-20" />
             {showScreens ? <col className="w-16" /> : null}
-            <col className="w-1/5" />
-            <col className="w-1/4" />
+            <col className={isOwnerWide ? 'w-2/5' : 'w-1/5'} />
+            <col className={isOwnerWide ? 'w-1/5' : 'w-1/4'} />
         </colgroup>
         <TableCaption className="sr-only">{caption}</TableCaption>
         <TableHeader>
@@ -2128,7 +2289,7 @@ const IssueTable = ({
         </TableHeader>
         <TableBody>
             {issues.map((issue) => (
-                <TableRow key={issue.message} className="border-subtle-3">
+                <TableRow key={`${issue.message}-${issue.owner}`} className="border-subtle-3">
                     <TableCell className="align-top">
                         <IssueBadge level={issue.level} />
                     </TableCell>
@@ -2137,8 +2298,9 @@ const IssueTable = ({
                     </TableCell>
                     <TableCell className="text-center align-top font-bold">{issue.count}</TableCell>
                     {showScreens ? <TableCell className="text-center align-top">{issue.screens}</TableCell> : null}
-                    <TableCell className="align-top break-words whitespace-normal">{issue.owner}</TableCell>
-                    <TableCell className="align-top break-words whitespace-normal">{issue.verdict}</TableCell>
+                    {/* 줄바꿈(\n)이 든 생성 주체 · 비고는 줄 단위로 보여 준다. 줄바꿈이 없는 기록은 그대로다. */}
+                    <TableCell className="align-top break-words whitespace-pre-line">{issue.owner}</TableCell>
+                    <TableCell className="align-top break-words whitespace-pre-line">{issue.verdict}</TableCell>
                 </TableRow>
             ))}
         </TableBody>
@@ -2282,6 +2444,10 @@ const WAVE_NAV_GROUPS: readonly SectionNavGroup[] = [
             {href: '#wave-video', label: '[꾸밈 영상] HTML5 video or audio'},
             {href: '#wave-redundant-link', label: '[중복 링크] Redundant link'},
         ],
+    },
+    {
+        label: '검사 시점',
+        links: [{href: '#wave-reveal-contrast', label: '[등장 연출] Very low contrast'}],
     },
 ]
 
@@ -4168,7 +4334,8 @@ const AccessibilityExceptionsPage = () => (
                                                     group.totals.warnings -
                                                     group.justified.count -
                                                     group.video.count -
-                                                    group.redundantLink.count,
+                                                    group.redundantLink.count -
+                                                    group.revealContrast.count,
                                                 reasons: [
                                                     {
                                                         name: 'Radix RadioGroup',
@@ -4229,6 +4396,21 @@ const AccessibilityExceptionsPage = () => (
                                                         screens: group.redundantLink.screens,
                                                         note: '기관 메인 홈 Tech-Index 카드 · [기술평가 시작하기]',
                                                         href: '#wave-redundant-link',
+                                                    },
+                                                ],
+                                            },
+                                            {
+                                                label: '검사 시점',
+                                                badge: '예외 검토',
+                                                color: 'success',
+                                                total: group.revealContrast.count,
+                                                reasons: [
+                                                    {
+                                                        name: '등장 연출 · Very low contrast',
+                                                        count: group.revealContrast.count,
+                                                        screens: group.revealContrast.screens,
+                                                        note: '나타나기 전 리드 문단 · 주석 · 버튼',
+                                                        href: '#wave-reveal-contrast',
                                                     },
                                                 ],
                                             },
@@ -5118,6 +5300,183 @@ const AccessibilityExceptionsPage = () => (
                                 />
                             </section>
                         </div>
+                    </BaseCard>
+                </div>
+                <div id="wave-inspection-timing" className="scroll-mt-24">
+                    <BaseCard
+                        title={cardHeading('검사 시점')}
+                        subtitle={
+                            <span className="typo-body-xl-regular">
+                                화면이 다 나타나기 전에 검사돼 생기는 사례입니다. 실제로 보이는 상태와 함께 기록합니다.
+                            </span>
+                        }
+                        action={<Badge color="success">예외 검토</Badge>}
+                    >
+                        <section aria-labelledby="wave-reveal-contrast" className="flex flex-col gap-3">
+                            <SectionHeader>
+                                <SectionHeaderTitle
+                                    className="typo-title-l-bold scroll-mt-24"
+                                    id="wave-reveal-contrast"
+                                >
+                                    {sectionHeading('등장 연출', 'Very low contrast')}
+                                </SectionHeaderTitle>
+                                <SectionHeaderDescription>
+                                    메인 홈과 서비스 소개 4종에서 기업 · 기관 각 14건 나옵니다
+                                </SectionHeaderDescription>
+                            </SectionHeader>
+                            <IssueTable
+                                caption="WAVE 가 보고한 Very low contrast 오류와 건수(기업 · 기관 합계)"
+                                issues={WAVE_REVEAL_CONTRAST_ISSUES}
+                                isOwnerWide
+                            />
+                            <LibraryDetailAccordion
+                                rows={[
+                                    {
+                                        term: '한눈에 보기',
+                                        body: (
+                                            <Alert variant="outline" color="info">
+                                                <Info aria-hidden="true" />
+                                                <AlertDescription>
+                                                    스크롤로 나타나는 글자를 나타나기 전에 잰 결과입니다.{' '}
+                                                    <strong>
+                                                        나타난 뒤에는 대비 기준(4.5:1)을 넘어 KWCAG 2.1 [5.3.3]을
+                                                        충족합니다.
+                                                    </strong>
+                                                </AlertDescription>
+                                            </Alert>
+                                        ),
+                                    },
+                                    {
+                                        term: '오류의 뜻',
+                                        body: (
+                                            <ul className="flex flex-col gap-2">
+                                                <li className="flex min-w-0 items-start">
+                                                    <ListMarker type="unordered-small" />
+                                                    <span className="min-w-0">
+                                                        글자색 · 바탕색 대비가 매우 낮아 읽기 어렵다는 오류
+                                                    </span>
+                                                </li>
+                                                <li className="flex min-w-0 items-start">
+                                                    <ListMarker type="unordered-small" />
+                                                    <span className="min-w-0">
+                                                        WAVE 는 투명도(opacity)까지 대비 계산에 넣음
+                                                    </span>
+                                                </li>
+                                            </ul>
+                                        ),
+                                    },
+                                    {
+                                        term: '발생 원인',
+                                        body: (
+                                            <ul className="flex flex-col gap-2">
+                                                <li className="flex min-w-0 items-start">
+                                                    <ListMarker type="unordered-small" />
+                                                    <span className="min-w-0">
+                                                        대상: 리드 문단 · 그림 주석(그림 아래 * 안내 문구) · 탄소중립
+                                                        시작하기 버튼 2개
+                                                    </span>
+                                                </li>
+                                                <li className="flex min-w-0 items-start">
+                                                    <ListMarker type="unordered-small" />
+                                                    <span className="min-w-0">
+                                                        화면에 들어올 때 투명(opacity 0)에서 서서히 나타남
+                                                    </span>
+                                                </li>
+                                                <li className="flex min-w-0 items-start">
+                                                    <ListMarker type="unordered-small" />
+                                                    <span className="min-w-0">
+                                                        WAVE 는 첫 화면을 그린 직후에 검사함
+                                                    </span>
+                                                </li>
+                                                <li className="flex min-w-0 items-start">
+                                                    <ListMarker type="unordered-small" />
+                                                    <span className="min-w-0">
+                                                        <strong>
+                                                            아직 나타나지 않은 글자를 투명한 글자로 보고 대비 오류를 냄
+                                                        </strong>
+                                                    </span>
+                                                </li>
+                                                <li className="flex min-w-0 items-start">
+                                                    <ListMarker type="unordered-small" />
+                                                    <span className="min-w-0">
+                                                        버튼은 리드 문단과 함께 나타나는 자리라 버튼 전체가 투명한
+                                                        상태로 검사됨
+                                                    </span>
+                                                </li>
+                                            </ul>
+                                        ),
+                                    },
+                                    {
+                                        term: '실제 상태',
+                                        body: (
+                                            <ul className="flex flex-col gap-2">
+                                                <li className="flex min-w-0 items-start">
+                                                    <ListMarker type="unordered-small" />
+                                                    <span className="min-w-0">
+                                                        <strong>
+                                                            글자색 · 바탕색은 그대로라 나타난 뒤에는 대비 기준(4.5:1)을
+                                                            넘음
+                                                        </strong>
+                                                        (라이트 · 다크 모두)
+                                                    </span>
+                                                </li>
+                                                <li className="flex min-w-0 items-start">
+                                                    <ListMarker type="unordered-small" />
+                                                    <span className="min-w-0">
+                                                        움직임 줄이기(prefers-reduced-motion)를 켜면 처음부터 보임
+                                                    </span>
+                                                </li>
+                                                <li className="flex min-w-0 items-start">
+                                                    <ListMarker type="unordered-small" />
+                                                    <span className="min-w-0">
+                                                        <strong>
+                                                            오류를 없애려고 연출을 빼거나 색을 바꾸지 않고 예외 검토
+                                                            항목으로 관리
+                                                        </strong>
+                                                    </span>
+                                                </li>
+                                            </ul>
+                                        ),
+                                    },
+                                    {
+                                        term: '검사 참고',
+                                        body: (
+                                            <ul className="flex flex-col gap-2">
+                                                <li className="flex min-w-0 items-start">
+                                                    <ListMarker type="unordered-small" />
+                                                    <span className="min-w-0">
+                                                        검사 시점에 따라 건수가 달라질 수 있음
+                                                    </span>
+                                                </li>
+                                                <li className="flex min-w-0 items-start">
+                                                    <ListMarker type="unordered-small" />
+                                                    <span className="min-w-0">
+                                                        페이지가 덜 그려진 상태에서 검사되면 더 많이 나옴 → 화면이 다
+                                                        열린 뒤 다시 검사
+                                                    </span>
+                                                </li>
+                                            </ul>
+                                        ),
+                                    },
+                                    {
+                                        term: '발생 화면',
+                                        body: (
+                                            <OccurrenceScreensAccordion routes={WAVE_REVEAL_CONTRAST_SCREEN_ROUTES} />
+                                        ),
+                                    },
+                                    {
+                                        term: '근거',
+                                        body: (
+                                            <div className="flex flex-col items-start gap-1">
+                                                <ReferenceLink href="https://wave.webaim.org/api/docs?format=html#contrast">
+                                                    WAVE Very low contrast 설명
+                                                </ReferenceLink>
+                                            </div>
+                                        ),
+                                    },
+                                ]}
+                            />
+                        </section>
                     </BaseCard>
                 </div>
             </TabsContent>
