@@ -33,3 +33,23 @@ frontend-handoff에 실제 전달되는 파일의 변경만 작성하세요.
 컴포넌트 가이드 페이지는 `[페이지 제목](/component-guide/경로)` 형식으로 작성하면 새 창 링크로 표시됩니다.
 릴리스 성공 후 내용은 자동으로 비워집니다.
 -->
+
+- 카드는 작업할 순서대로 나열했습니다.
+
+# 작업: 컴포넌트 가이드 문서 갱신
+
+- 작업 성격: 문서 / 검토: 가볍게 — 서비스 화면 영향 없음
+
+## [덮어쓰기]
+
+### [문서] 접근성 검사 예외사항 — WAVE 등장 연출 대비 오류 추가
+
+- 대상:
+    - src/app/component-guide/(guide)/accessibility-exceptions/page.tsx
+    - src/app/component-guide/(guide)/accessibility-exceptions/screen-message-list.tsx
+- 적용: 지정한 파일만 교체
+- 내용:
+    - WAVE 탭: '검사 시점' 분류 · [등장 연출] Very low contrast 섹션 추가(기업 · 기관 각 14건)
+    - 화면별 검사 기록: 메인 홈 · 서비스 소개 4종 반영
+- 확인 화면: [접근성 검사 예외사항](/component-guide/accessibility-exceptions)
+- 커밋: [변경사항 보기](https://github.com/fromex-koh/kibo-ktop/commit/b5be8988d4d3fa43adb7901f71a15b240fe2d1f6)
