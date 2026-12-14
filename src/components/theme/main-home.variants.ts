@@ -94,14 +94,16 @@ export const mainHeroFrameClassName =
     'main-stage-frame main-stage-frame-veil main-grain bg-muted pointer-events-none absolute top-0 left-0 hidden opacity-0 will-change-transform group-data-motion/stage:block group-data-ready/stage:opacity-100'
 // 화면 자르기 층 — 틀과 같은 모서리로 화면 · '서비스 선택' 층을 잘라 낸다(틀은 바닥색 막 때문에 자르지 않는다).
 export const mainHeroFrameClipClassName = 'main-stage-frame-clip'
-// 서비스별 화면 — 지금 서비스(data-active)만 보인다. 바뀔 때 흐림(blur-sm)이 걷히며 0.6초 교차한다.
-// 흐린 동안은 10% 키운다 — 흐린 그림은 가장자리가 투명하게 빠져 화면 안에 네모난 띠가 보이므로, 그 가장자리를 화면 밖(overflow-hidden)으로 보낸다.
+// 서비스별 화면 — 지금 서비스(data-active)만 보인다. 바뀔 때 10% 큰 상태에서 제자리로 줄며 0.6초 교차한다.
+// 흐림은 쓰지 않는다 — 원본 · 흐린 결과를 따로 그려 그래픽 메모리를 두 배로 써 구형 아이폰 강제 종료의 원인이 된다.
 export const mainHeroPanelClassName =
-    'group/panel absolute inset-0 scale-110 opacity-0 blur-sm transition-[opacity,filter,scale] duration-600 data-active:scale-100 data-active:opacity-100 data-active:blur-none motion-reduce:transition-none'
+    'group/panel absolute inset-0 scale-110 opacity-0 transition-[opacity,scale] duration-600 data-active:scale-100 data-active:opacity-100 motion-reduce:transition-none'
 // 화면 그림 — 창보다 긴 그림(data-scroll)은 카드가 펼쳐진 뒤 스크롤한 만큼(--shot 0 → 1, 스크립트) 아래로 내려간다
 // (top 0 → 100% + 자기 높이만큼 위로 = 아래 끝 맞춤). 스크롤을 그대로 따르므로 시간 전환은 없다.
+// will-change 는 마우스 기기(pointer-fine)에서만 건다.
+// 터치 기기에서 걸면 위에 겹친 '서비스 선택' 캔버스까지 따로 합성되어 큰 층(약 44MB)을 매 프레임 다시 그린다 — iOS 탭 메모리 초과 원인.
 export const mainHeroPanelImageClassName =
-    'absolute top-[calc(var(--shot,0)*100%)] left-0 h-auto w-full -translate-y-[calc(var(--shot,0)*100%)] group-data-scroll/panel:will-change-transform'
+    'absolute top-[calc(var(--shot,0)*100%)] left-0 h-auto w-full -translate-y-[calc(var(--shot,0)*100%)] pointer-fine:group-data-scroll/panel:will-change-transform'
 // 두 번째 화면(기술평가 평가완료) — 재생 절반을 넘기면(data-next) 0.5초 동안 나타나며 12 올라온다. 되돌리면 첫 화면으로.
 export const mainHeroPanelNextClassName =
     'absolute inset-x-0 top-0 h-auto w-full translate-y-3 opacity-0 transition-[opacity,translate] duration-500 ease-roll group-data-next/panel:translate-y-0 group-data-next/panel:opacity-100 motion-reduce:transition-none'
