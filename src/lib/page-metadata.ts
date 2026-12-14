@@ -41,6 +41,8 @@ export const createSiteMetadata = (): Metadata => ({
     openGraph: {...SITE_OPEN_GRAPH, url: SITE_URL, title: SITE_NAME, description: SITE_DESCRIPTION},
     // X(트위터) 큰 이미지 카드. 제목 · 설명 · 이미지는 openGraph 값을 쓴다.
     twitter: {card: 'summary_large_image'},
+    // iOS Safari 자동 링크(전화번호 · 주소) 끔 — 바뀐 DOM 이 하이드레이션 오류를 낸다. 전화 걸기는 tel: 링크로 직접 만든다.
+    formatDetection: {telephone: false, email: false, address: false},
     verification: {
         ...(SITE_GOOGLE_VERIFICATION ? {google: SITE_GOOGLE_VERIFICATION} : {}),
         ...(SITE_NAVER_VERIFICATION ? {other: {'naver-site-verification': SITE_NAVER_VERIFICATION}} : {}),
