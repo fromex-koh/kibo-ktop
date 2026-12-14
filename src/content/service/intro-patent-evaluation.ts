@@ -106,7 +106,8 @@ const INTRO_PE_PRINCIPLE = {
 const INTRO_PE_RESULT = {
     id: 'result',
     titleId: 'intro-pe-result-title',
-    titleLines: ['등급과 보고서를', '한 번에 받습니다'],
+    // \u00A0: 좁은 화면에서 줄이 나뉠 때 앞뒤 단어가 떨어지지 않게 붙이는 공백(모션 가이드의 ScrubText 줄바꿈 규칙).
+    titleLines: ['등급과 보고서를', '한\u00A0번에 받습니다'],
     texts: [
         '조회 결과에서 해당 특허의 등급과 함께 등급별 분포도 확인할 수 있습니다.',
         '조회된 결과보고서는 화면에서 바로 인쇄 · 출력할 수 있습니다.',

@@ -13,7 +13,7 @@ const INTRO_TE_HERO = {
 // ── 01 목적에 맞는 세 가지 평가모형 ──
 const INTRO_TE_MODELS = {
     titleId: 'intro-te-models-title',
-    titleLines: ['목적에 맞는 세 가지 평가모형'],
+    titleLines: ['목적에 맞는 세\u00A0가지 평가모형'],
     rows: {
         ktrsFm: {
             title: '체크리스트로 끝나는 KTRS-FM',
@@ -376,7 +376,7 @@ const INTRO_TE_GUIDE = {
 type IntroTeUsagePhoto = 'company' | 'institution'
 const INTRO_TE_USAGE = {
     titleId: 'intro-te-usage-title',
-    titleLines: ['기업과 기관이', 'K-TechON에서 할 수 있는 일'],
+    titleLines: ['기업과 기관이', 'K-TechON에서 할 수\u00A0있는\u00A0일'],
     tabsLabel: '대상',
     panels: [
         {
