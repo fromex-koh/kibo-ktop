@@ -33,12 +33,7 @@ const FRAME_FIRST_MS = 16
 // 펼침(me)은 재생 앞 80%, 바탕(mb)은 5% 부터 45% 동안.
 const GROW = {end: 0.8, surfaceStart: 0.05, surfaceRange: 0.45}
 // 다음 화면 조각이 나타나는 구간(재생 진행 기준) — 제목 0.26 · 카드 0.32 부터 0.059(50ms) 간격 · 안내 0.52 · 나머지 전체 0.7.
-// 흐린 바탕(blur)은 바탕색이 바뀌는 0.05 ~ 0.5 에 같이 나타나 밝기 · 색 배치를 먼저 맞추고, 조각이 나타나는 0.26 ~ 0.8 에
-// 조각과 함께 초점이 맞춰진다(흐림이 한 번에 걷혀, 선명한 조각만 흐린 바탕 위에 떠 보이지 않게).
 const REVEAL = {
-    blur: 0.05,
-    blurEnd: 0.5,
-    sharpEnd: 0.8,
     title: 0.26,
     card: 0.32,
     cardGap: 0.059,
@@ -150,7 +145,7 @@ export const createServiceSelectDriver = (root: HTMLElement) => {
         const fadeIn = isFadeIn ? clampUnit(progress / PICK.in) : 1
         const visible = state.auto >= 1 ? 0 : fadeIn
         // 두 번째 서비스부터는 앞 서비스 화면 위로 나타난다 — 층 전체를 반투명하게 겹치면 두 화면이 포개져 잔상이 남으므로,
-        // 앞 절반에 빈 바탕이 먼저 덮고(층 투명도) 뒤 절반에 카드가 흐림에서 초점을 맞추며 나타난다(--cin).
+        // 앞 절반에 빈 바탕이 먼저 덮고(층 투명도) 뒤 절반에 카드가 서서히 나타난다(--cin).
         const cover = state.auto >= 1 ? 0 : clampUnit(fadeIn / FADE_SPLIT)
         root.style.opacity = cover < 1 ? cover.toFixed(3) : ''
         root.style.visibility = cover <= 0 ? 'hidden' : ''
@@ -198,13 +193,10 @@ export const createServiceSelectDriver = (root: HTMLElement) => {
         state.parts.forEach((part) => {
             const t = easeRoll(clampUnit((state.auto - part.start) / (part.end - part.start)))
             part.element.style.opacity = t.toFixed(3)
-            part.element.style.setProperty('--rt', t.toFixed(3))
             // 2D translate — translate3d 는 터치 기기에서 조각을 다시 따로 합성시켜 메모리를 늘린다(main-home-service-select.css).
             part.element.style.transform =
                 part.isRising && t < 1 ? `translate(0, ${((1 - t) * REVEAL.rise).toFixed(2)}px)` : ''
         })
-        const sharp = easeRoll(clampUnit((state.auto - REVEAL.title) / (REVEAL.sharpEnd - REVEAL.title)))
-        root.style.setProperty('--sharp', sharp.toFixed(3))
         state.previous = progress
     }
 
@@ -389,18 +381,6 @@ const MainHomeServiceSelect = ({
                 const cardRoles = screen.reveal.filter(([role]) => role === 'card')
                 const regions = [
                     {
-                        key: 'blur',
-                        x: 0,
-                        y: 0,
-                        w: SCREEN.w,
-                        h: SCREEN.h,
-                        start: REVEAL.blur,
-                        end: REVEAL.blurEnd,
-                        isRising: false,
-                        isBlur: true,
-                        isSlice: false,
-                    },
-                    {
                         key: 'base',
                         x: 0,
                         y: 0,
@@ -409,7 +389,6 @@ const MainHomeServiceSelect = ({
                         start: REVEAL.base,
                         end: Math.min(1, REVEAL.base + REVEAL.baseRange),
                         isRising: false,
-                        isBlur: false,
                         isSlice: false,
                     },
                     ...screen.reveal.map(([role, x, y, w, h], n) => ({
@@ -423,7 +402,6 @@ const MainHomeServiceSelect = ({
                             cardRoles.findIndex((region) => region === screen.reveal[n]),
                         ),
                         isRising: role !== 'title',
-                        isBlur: false,
                         isSlice: true,
                     })),
                 ]
@@ -440,7 +418,6 @@ const MainHomeServiceSelect = ({
                                     data-reveal-start={region.start}
                                     data-reveal-end={region.end}
                                     data-reveal-rise={region.isRising || undefined}
-                                    data-blur={region.isBlur || undefined}
                                     data-slice={region.isSlice || undefined}
                                     style={regionStyle(region.x, region.y, region.w, region.h)}
                                     className="main-select-region"
