@@ -687,6 +687,12 @@
         pointer-events: none;
         backdrop-filter: blur(var(--blur-xs));
         mask-image: linear-gradient(90deg, transparent, black 70%);
+
+        /* 휴대폰(md 미만)은 흐림을 끈다(PC · 태블릿은 그대로) — 흐림이 있으면 줄이기 전 무대(2400px) 크기로 그래픽 층이 생겨
+           구형 아이폰에서 메모리가 크게 는다. 다음 단계 글자 자체의 흐림(filter)은 그대로라 보기엔 거의 같다. */
+        @variant max-md {
+            backdrop-filter: none;
+        }
     }
 
     /* ── 04 녹색경제활동 기여 여부(1024 × 678) — 카드 data-state: ask(아무것도 안 고름) · press([예] 누르는 중) · yes([예] 고름) ── */
