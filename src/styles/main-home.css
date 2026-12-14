@@ -1098,13 +1098,6 @@
             }
         }
     }
-    /* 메인 홈 머리글 — 어두운 구간(플랫폼 후반 ~ 푸터) 위에 있는 동안 밤색 유리 바탕(밤색 90% · 흐림 16px)을 깐다. 투명하면 흰 글자가
-   아래 장면에 따라 흔들리고, 대비 검사도 페이지의 밝은 바탕으로 재 오류가 난다. 아래 면의 위 끝이 같은 밤색이라 이어져 보인다.
-   사용처: theme/main-home-screen.variants(mainHeaderNightClassName — custom/main-home-dark-header 가 dark 범위와 함께 붙인다) */
-    .main-header-night {
-        background-color: color-mix(in srgb, var(--color-main-night) 90%, transparent);
-        backdrop-filter: blur(--spacing(4)); /* 16px */
-    }
     /* 플랫폼 구획 무대 바탕 — 머리글과 같은 면(menu-overlay — 라이트 흰색 · 다크 gray.900)에서, 어두운 덮개가 덮이는 만큼(--gal-dark 0 → 1, 스크립트) 밤 색(main-night)으로
    함께 바뀐다. 덮개 가장자리의 소수점 픽셀에서 밝은 바탕이 머리카락 선으로 비치지 않게. 사용처: theme/main-home-gallery.variants(mainGalleryStickyClassName) */
     .bg-main-gallery-stage {
@@ -1264,6 +1257,19 @@
 /* 조건(@variant)이 붙은 클래스 — 옮기기 전 사용처 접두사(data-motion: · xl: 등)가 붙은 유틸리티는 기본 유틸리티보다 뒤에 놓였다.
    같은 결과가 되도록 이 묶음만 utilities 층에 둔다(같은 요소의 relative · rounded-none 등보다 이 값이 이긴다). */
 @layer utilities {
+    /* 메인 홈 머리글 — 어두운 구간(플랫폼 후반 ~ 푸터) 위에 있는 동안 밤색 유리 바탕(밤색 90% · 흐림 16px)을 깐다. 투명하면 흰 글자가
+   아래 장면에 따라 흔들리고, 대비 검사도 페이지의 밝은 바탕 기준으로 오류를 낸다. 아래 면의 위 끝이 같은 밤색이라 이어져 보인다.
+   바탕은 header 맨 앞의 면 층(headerSurfaceClassName)에 깐다 — 면 층이 iOS 상태 표시줄 · 주소창 뒤까지 늘어나 그 자리도 밤색이 된다.
+   메가 메뉴 · 전체 메뉴(☰)가 열린 동안은 적용하지 않는다(메뉴 면 그대로).
+   선택자는 composite/header.tsx 에서 면 층(aria-hidden div)이 header 의 첫 자식인 구조에 기댄다 — 순서를 바꾸면 함께 고친다.
+   사용처: theme/main-home-screen.variants(mainHeaderNightClassName — custom/main-home-dark-header 가 dark 범위와 함께 붙인다) */
+    .main-header-night:not(:has([data-slot='navigation-menu-content'][data-state='open'])):not(
+            :has([data-header-menu-trigger][aria-expanded='true'])
+        )
+        > [aria-hidden='true']:first-child {
+        background-color: color-mix(in srgb, var(--color-main-night) 90%, transparent);
+        backdrop-filter: blur(--spacing(4)); /* 16px */
+    }
     /* 무대 높이 — 화면 높이 + 스크롤 거리(--main-stage-len, 스크립트가 영상 칸 · 노트북 · 확대 · 자리 잡기 · 서비스 4종 길이를 더해 넣음) */
     .h-main-stage {
         @variant data-motion {
