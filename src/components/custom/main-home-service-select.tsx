@@ -1,8 +1,7 @@
-import Image from 'next/image'
 import {Fragment, type CSSProperties, type Ref} from 'react'
 import {ArrowRight} from 'lucide-react'
 import {MAIN_HOME_HERO} from '@/content/main/main-home'
-import {SERVICE_SCREENS, type ScreenTheme} from '@/components/custom/main-home-service-parts'
+import {MainHomeScreenImage, SERVICE_SCREENS, type ScreenTheme} from '@/components/custom/main-home-service-parts'
 import {clampUnit} from '@/hooks/use-scroll-scene'
 
 // 메인 홈 ① 히어로 — 노트북 속 첫 화면 '서비스 선택'(카드 3장) · 가상 커서 · 카드 펼침. 모양은 src/styles/main-home-service-select.css.
@@ -200,8 +199,9 @@ export const createServiceSelectDriver = (root: HTMLElement) => {
             const t = easeRoll(clampUnit((state.auto - part.start) / (part.end - part.start)))
             part.element.style.opacity = t.toFixed(3)
             part.element.style.setProperty('--rt', t.toFixed(3))
+            // 2D translate — translate3d 는 터치 기기에서 조각을 다시 따로 합성시켜 메모리를 늘린다(main-home-service-select.css).
             part.element.style.transform =
-                part.isRising && t < 1 ? `translate3d(0, ${((1 - t) * REVEAL.rise).toFixed(2)}px, 0)` : ''
+                part.isRising && t < 1 ? `translate(0, ${((1 - t) * REVEAL.rise).toFixed(2)}px)` : ''
         })
         const sharp = easeRoll(clampUnit((state.auto - REVEAL.title) / (REVEAL.sharpEnd - REVEAL.title)))
         root.style.setProperty('--sharp', sharp.toFixed(3))
@@ -445,17 +445,10 @@ const MainHomeServiceSelect = ({
                                     style={regionStyle(region.x, region.y, region.w, region.h)}
                                     className="main-select-region"
                                 >
-                                    {/* 대표 화면과 같은 그림 주소(최적화 없이 원본) — 이미 받은 그림을 그대로 다시 쓴다.
+                                    {/* 대표 화면과 같은 그림(MainHomeScreenImage) — 같은 주소라 이미 받은 그림을 그대로 다시 쓴다.
                                     테마를 알기 전에는 그리지 않는다(대표 화면과 같은 이유 — main-home-hero 의 screenTheme). */}
                                     {screenTheme ? (
-                                        <Image
-                                            key={screenTheme}
-                                            src={screen[screenTheme]}
-                                            alt=""
-                                            unoptimized
-                                            loading="eager"
-                                            fetchPriority="low"
-                                        />
+                                        <MainHomeScreenImage key={screenTheme} image={screen} theme={screenTheme} />
                                     ) : null}
                                 </div>
                             ))}
