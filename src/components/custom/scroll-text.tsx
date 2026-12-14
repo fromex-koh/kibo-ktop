@@ -5,6 +5,7 @@ import {useInViewOnce} from '@/hooks/use-in-view-once'
 import {clampUnit, useMotionAllowed, useScrollFrame} from '@/hooks/use-scroll-scene'
 import {cn} from '@/lib/utils'
 import {
+    scrollTextLinesClassName,
     scrubTextCharClassName,
     scrubTextCharFlashClassName,
     scrubTextCharSoftClassName,
@@ -133,7 +134,7 @@ const SplitLines = ({lines, charClassName, charStyle, highlight}: SplitLinesProp
     }
 
     return (
-        <span aria-hidden="true">
+        <span aria-hidden="true" className={scrollTextLinesClassName}>
             {lines.map((line, lineIndex) => (
                 <span key={`${lineIndex}-${line}`} className="block">
                     {highlight && lineIndex === highlightLine

@@ -37,7 +37,8 @@ const INTRO_SERVICES: readonly {
         key: 'carbon-neutrality',
         href: '/corp/platform/carbon-neutrality',
         eyebrow: '탄소중립',
-        titleLines: ['탄소감축에서부터 K-택소노미까지,', '한 번으로 끝내는 탄소중립 플랫폼'],
+        // \u00A0: 좁은 화면에서 줄이 나뉠 때 앞뒤 단어가 떨어지지 않게 붙이는 공백(모션 가이드의 ScrubText 줄바꿈 규칙).
+        titleLines: ['탄소감축에서부터 K-택소노미까지,', '한\u00A0번으로 끝내는 탄소중립 플랫폼'],
         chips: ['탄소중립 선도중소기업확인', '개방형 K-택소노미'],
     },
 ]

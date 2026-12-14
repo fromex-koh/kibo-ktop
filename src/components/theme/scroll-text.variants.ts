@@ -5,6 +5,12 @@
 // SplitText 뿌리.
 export const splitTextClassName = 'group/split'
 
+// 글자 조각 묶음(aria-hidden) — Safari · Chrome 줄바꿈을 같게 맞춘다(브라우저 차이 우회).
+//   · block: 줄(block) 을 inline 안에 두면 Safari 의 text-balance 가 짧은 줄도 갈라 놓는다(예: '한 / 곳에서').
+//   · 커닝 끔: Chrome 은 조각 span 사이에도 커닝을 넣고 Safari 는 넣지 않아, Safari 에서 1 ~ 2px 넓어져 줄바꿈 자리가 달라진다.
+//   글자를 조각으로 나누지 않는 날 지운다.
+export const scrollTextLinesClassName = 'block [font-kerning:none]'
+
 // SplitText 글자 — 아래(split-rise)에서 떠오르며 흐림 → 또렷 · 투명 → 불투명(0.9초, 지연은 글자마다 인라인).
 export const splitTextCharClassName =
     'inline-block motion-safe:translate-y-split-rise motion-safe:opacity-0 motion-safe:blur-sm motion-safe:transition motion-safe:duration-900 motion-safe:ease-roll motion-safe:group-data-shown/split:translate-y-0 motion-safe:group-data-shown/split:opacity-100 motion-safe:group-data-shown/split:blur-none'

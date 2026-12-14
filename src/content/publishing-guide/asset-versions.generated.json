@@ -1,9 +1,9 @@
 {
-    "version": "v3.6.0",
+    "version": "v3.6.1",
     "assets": [
         {
             "name": "src/app",
-            "version": "v3.6.0",
+            "version": "v3.6.1",
             "isCurrent": true
         },
         {
@@ -13,43 +13,43 @@
         },
         {
             "name": "src/components/theme",
-            "version": "v3.5.9",
-            "isCurrent": false
+            "version": "v3.6.1",
+            "isCurrent": true
         },
         {
             "name": "src/components/composite",
-            "version": "v3.5.7",
-            "isCurrent": false
+            "version": "v3.6.1",
+            "isCurrent": true
         },
         {
             "name": "src/components/custom",
-            "version": "v3.5.8",
-            "isCurrent": false
+            "version": "v3.6.1",
+            "isCurrent": true
         },
         {
             "name": "src/components/theme-provider.tsx",
-            "version": "v3.5.7",
-            "isCurrent": false
+            "version": "v3.6.1",
+            "isCurrent": true
         },
         {
             "name": "src/constants",
-            "version": "v3.5.9",
-            "isCurrent": false
+            "version": "v3.6.1",
+            "isCurrent": true
         },
         {
             "name": "src/content",
-            "version": "v3.5.9",
-            "isCurrent": false
+            "version": "v3.6.1",
+            "isCurrent": true
         },
         {
             "name": "src/lib",
-            "version": "v3.5.8",
-            "isCurrent": false
+            "version": "v3.6.1",
+            "isCurrent": true
         },
         {
             "name": "src/hooks",
-            "version": "v3.5.7",
-            "isCurrent": false
+            "version": "v3.6.1",
+            "isCurrent": true
         },
         {
             "name": "src/types",
@@ -83,8 +83,8 @@
         },
         {
             "name": "src/app/layout.tsx",
-            "version": "v3.5.7",
-            "isCurrent": false
+            "version": "v3.6.1",
+            "isCurrent": true
         },
         {
             "name": "components.json",
@@ -123,8 +123,8 @@
         },
         {
             "name": "public",
-            "version": "v3.5.9",
-            "isCurrent": false
+            "version": "v3.6.1",
+            "isCurrent": true
         },
         {
             "name": "vendor/shadcn-baseline",

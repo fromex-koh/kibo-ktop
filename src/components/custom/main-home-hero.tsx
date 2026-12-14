@@ -9,6 +9,7 @@ import {MAIN_HOME_HERO} from '@/content/main/main-home'
 import {
     MainHomeServiceCta,
     MainHomeServiceDescription,
+    MainHomeScreenImage,
     SERVICE_SCREENS,
     type ScreenTheme,
 } from '@/components/custom/main-home-service-parts'
@@ -932,29 +933,20 @@ const MainHomeHero = ({userType}: {userType: UserType}) => {
                                     {/* 지금 테마의 그림 한 장만 — 두 장을 두고 하나를 display:none 으로 감추면 감춘 쪽이 크기 0 인
                                     지연 로딩 그림으로 잡혀 브라우저 경고(Lazy-loaded images should have explicit dimensions)가 뜬다.
                                     테마를 알기 전(서버 렌더)에는 그리지 않는다 — 화면 자리는 치수를 잰 뒤 스크롤해야 보여 비어 있는 순간이 보이지 않는다.
-                                    원본 그대로(unoptimized) — '서비스 선택' 카드가 펼쳐질 때 같은 그림을 잘라 겹치므로 주소를 맞춘다. */}
+                                    받는 방식(원본 그대로 · 바로 받기 · 모바일 1440 판)은 MainHomeScreenImage 에 있다. */}
                                     {screenTheme ? (
-                                        <Image
+                                        <MainHomeScreenImage
                                             key={screenTheme}
-                                            src={screen[screenTheme]}
-                                            alt=""
-                                            unoptimized
-                                            // 지연 로딩을 쓰지 않는다 — 고정 무대라 첫 화면부터 화면 안에 있어 어차피 바로 받는데, 닫힌 노트북
-                                            // 뚜껑(90도 회전) 안이라 보이는 높이가 0 이어서 브라우저가 '치수 없는 지연 로딩 그림' 경고를 띄운다.
-                                            // 영상 · 첫 화면 그림보다 늦게 받도록 우선순위만 낮춘다.
-                                            loading="eager"
-                                            fetchPriority="low"
+                                            image={screen}
+                                            theme={screenTheme}
                                             className={mainHeroPanelImageClassName}
                                         />
                                     ) : null}
                                     {screenTheme && screen.next ? (
-                                        <Image
+                                        <MainHomeScreenImage
                                             key={`next-${screenTheme}`}
-                                            src={screen.next[screenTheme]}
-                                            alt=""
-                                            unoptimized
-                                            loading="eager"
-                                            fetchPriority="low"
+                                            image={screen.next}
+                                            theme={screenTheme}
                                             className={mainHeroPanelNextClassName}
                                         />
                                     ) : null}

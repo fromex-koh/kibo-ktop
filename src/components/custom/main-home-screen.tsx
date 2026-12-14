@@ -34,9 +34,15 @@ const SKIP_LINKS: readonly SkipLinkItem[] = [
 
 // 바닥 — 머리글과 같은 면(menu-overlay: 라이트 흰색 · 다크 gray.900). 메인 홈에만 적용한다(서비스 화면은 bg-background).
 // 화면 전체 노이즈(page-grain) — 고운 잡음을 화면에 고정으로 얇게 덮는다(꾸밈 · 클릭 통과).
+//   휴대폰(md 미만)은 화면 전체 · 카드 노이즈(main-grain)를 끈다(PC · 태블릿은 그대로) — 혼합 모드(mix-blend)라 구형 아이폰에서 메모리 · 끊김이 는다.
 // 넓은 그리드(wideGridClassName) — 데스크톱에서 본문 · 푸터의 grid-layout 이 머리글(layout="fluid")과 같은 폭이 된다.
 const MainHomeScreen = ({logoHref, userType}: {logoHref: string; userType: UserType}) => (
-    <div className={cn('bg-menu-overlay page-grain min-h-dvh', wideGridClassName)}>
+    <div
+        className={cn(
+            'bg-menu-overlay page-grain min-h-dvh max-md:after:hidden max-md:[&_.main-grain]:after:hidden',
+            wideGridClassName,
+        )}
+    >
         <MainPageLayout skipLinks={SKIP_LINKS} logoHref={logoHref} navigationByUserType={DEFAULT_HEADER_NAVIGATION}>
             <main id="main" tabIndex={-1}>
                 <MainHomeHero userType={userType} />

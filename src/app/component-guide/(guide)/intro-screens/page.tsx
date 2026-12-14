@@ -231,7 +231,10 @@ const VALUE_ROWS = [
     },
     {
         key: 'grain',
-        cells: ['page-grain', '화면 전체 고정 노이즈 — IntroMain(introMainClassName)이 단다. 메인 홈과 같은 유틸이다.'],
+        cells: [
+            'page-grain',
+            '화면 전체 고정 노이즈 — IntroMain(introMainClassName)이 단다. 메인 홈과 같은 유틸이다. 휴대폰(md 미만)은 이 노이즈와 intro-noise · 특허 원그래프 노이즈를 끈다 — 구형 아이폰 메모리 · 끊김 대응, PC · 태블릿은 그대로.',
+        ],
     },
     {
         key: 'glow',

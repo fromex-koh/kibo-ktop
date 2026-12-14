@@ -21,7 +21,8 @@ export const INTRO_BX_HERO = {
 export const INTRO_BX_FEATURES = {
     id: 'intro',
     titleId: 'intro-bx-features-title',
-    titleLines: ['기업 정보를 보고서 한 권으로'],
+    // \u00A0: 좁은 화면에서 줄이 나뉠 때 앞뒤 단어가 떨어지지 않게 붙이는 공백(모션 가이드의 ScrubText 줄바꿈 규칙).
+    titleLines: ['기업 정보를 보고서 한\u00A0권으로'],
     // 두 문장 — xl 이상에서 두 번째 문장 앞에서 줄을 바꾼다.
     texts: [
         'K-BIGx는 기업의 재무 · 비재무정보와 함께 기술정보를 체계적으로 수집 · 분석하여',
@@ -55,7 +56,7 @@ export type IntroBxArt = 'compose' | 'peer' | 'patent' | 'growth'
 export const INTRO_BX_INFO = {
     id: 'functions',
     titleId: 'intro-bx-info-title',
-    titleLines: ['확인할 수 있는 정보'],
+    titleLines: ['확인할 수\u00A0있는 정보'],
     lead: '신용 · 재무정보에 기술혁신정보를 더해, 기업을 한 번에 폭넓게 파악할 수 있습니다.',
     cards: [
         {

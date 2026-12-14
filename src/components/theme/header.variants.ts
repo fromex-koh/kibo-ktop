@@ -133,7 +133,7 @@ export const headerNavListClassName = 'group/gnb relative h-full gap-6'
 // 굵기 · 현재 위치 점은 글자 span(headerNavLabelClassName)이 맡는다.
 export const headerNavItemClassName =
     'transition-opacity duration-200 motion-reduce:transition-none group-has-[:is(a:hover,button:hover,a:focus-visible,button:focus-visible,[data-state=open])]/gnb:not-hover:not-focus-visible:not-data-[state=open]:opacity-50'
-// 로고(KIBO 심볼 · 워드마크 + K-TechOn 한 장) — 높이를 고정하고 폭은 비율대로 따라간다: 모바일 20 · 태블릿 이상 24(가로로 긴 글자 로고라 높이를 낮춰
+// 로고(KIBO 심볼 · 워드마크 + K-TechON 한 장) — 높이를 고정하고 폭은 비율대로 따라간다: 모바일 20 · 태블릿 이상 24(가로로 긴 글자 로고라 높이를 낮춰
 // 메뉴 · 버튼과 무게를 맞춘다). 높이 기준이라 헤더 높이(--spacing-site-header)는 그대로다 — 헤더 아래 sticky 등을 고칠 필요가 없다.
 // 폭이 너무 넓으면 최대 폭(180 · 220)에서 멈추고 그 안에서 비율대로 줄어든다(왼쪽 정렬).
 // 로고 링크 — 그림 크기에 딱 맞는 상자(격자 칸 폭으로 늘어나지 않게 w-fit) + 프로젝트 공통 포커스[6.1.2].
@@ -181,11 +181,14 @@ export const HEADER_NAV_LIST_LAYOUT_CLASS_NAME = {
 //   · 메가 메뉴가 열린 동안은 반투명을 풀어 아래 패널과 한 면으로 잇는다.
 //   · 메인 홈(페이지에 [data-main-home-hero] — custom/main-home-hero)에서만 면 색을 메인 홈 바탕(main-feature-page)으로 바꿔
 //     첫 화면 영상 카드 둘레와 한 면으로 잇는다. 메가 메뉴가 열린 동안은 패널과 같은 메뉴 면으로 돌아간다. 다른 화면은 그대로다.
-//   · 전체 메뉴(☰)가 열리면 숨긴다 — 메뉴 면이 헤더 뒤까지 깔려 있어 헤더가 따로 띠처럼 보이지 않게 한다.
-//     흐려지며 사라지지 않고 시점에 맞춰 바로 바뀐다 — 열 때는 메뉴 면이 다 나타난 뒤(0.2초) 숨고, 닫을 때는 메뉴 면이 사라지기
-//     시작할 때 바로 돌아온다. 페이드로 겹치면 두 면이 함께 반투명한 순간 헤더 줄에 뒤 본문 글자가 비친다.
+//   · 높이: 헤더 아래 끝에서 위로 h-screen 만큼 깐다.
+//     iOS Safari 는 상태 표시줄 · 주소창 뒤(화면 위 바깥)에도 페이지를 그려, 면이 헤더 높이뿐이면 그 자리에 본문이 비친다.
+//     가이드 미리보기 헤더(data-site-header 없음)는 헤더 높이 그대로다.
+//   · 전체 메뉴(☰)가 열리면: 헤더 줄에서 비켜 그 위(bottom-full)만 메뉴 면(menu-overlay 90% · blur-lg)으로 덮는다.
+//     헤더 줄은 메뉴 면이 덮으므로 띠가 생기지 않는다. 메인 홈 바탕색 · 밤 구간 면 · 아래 선은 이때 쓰지 않는다.
+//     페이드 없이 바로 바뀐다(열 때 0.2초 뒤 · 닫을 때 즉시). 두 면이 함께 반투명하면 헤더 줄에 본문 글자가 비친다.
 export const headerSurfaceClassName =
-    'bg-menu-overlay [:root:has([data-main-home-hero])_:not(:has([data-slot=navigation-menu-content][data-state=open]))>&]:[--ds-menu-overlay:var(--ds-main-feature-page)] pointer-events-none absolute inset-0 border-b border-transparent in-[[data-stuck]:not([data-hero-attached]):not(:has([data-slot=navigation-menu-content][data-state=open]))]:border-header-border transition-colors duration-300 ease-out motion-reduce:transition-none in-data-stuck:bg-menu-overlay/75 in-data-stuck:backdrop-blur-lg in-[:has([data-slot=navigation-menu-content][data-state=open])]:bg-menu-overlay in-[:has([data-slot=navigation-menu-content][data-state=open])]:backdrop-blur-none in-[:has([data-header-menu-trigger][aria-expanded=true])]:opacity-0 in-[:has([data-header-menu-trigger][aria-expanded=true])]:transition-opacity in-[:has([data-header-menu-trigger][aria-expanded=true])]:duration-0 in-[:has([data-header-menu-trigger][aria-expanded=true])]:delay-200'
+    'bg-menu-overlay [:root:has([data-main-home-hero])_:not(:has([data-slot=navigation-menu-content][data-state=open])):not(:has([data-header-menu-trigger][aria-expanded=true]))>&]:[--ds-menu-overlay:var(--ds-main-feature-page)] pointer-events-none absolute inset-0 in-data-site-header:top-auto in-data-site-header:h-screen border-b border-transparent in-[[data-stuck]:not([data-hero-attached]):not(:has([data-slot=navigation-menu-content][data-state=open])):not(:has([data-header-menu-trigger][aria-expanded=true]))]:border-header-border transition-colors duration-300 ease-out motion-reduce:transition-none in-data-stuck:bg-menu-overlay/75 in-data-stuck:backdrop-blur-lg in-[:has([data-slot=navigation-menu-content][data-state=open])]:bg-menu-overlay in-[:has([data-slot=navigation-menu-content][data-state=open])]:backdrop-blur-none in-[:has([data-header-menu-trigger][aria-expanded=true])]:bottom-full in-[:has([data-header-menu-trigger][aria-expanded=true])]:bg-menu-overlay/90 in-[:has([data-header-menu-trigger][aria-expanded=true])]:backdrop-blur-lg in-[:has([data-header-menu-trigger][aria-expanded=true])]:transition-[bottom] in-[:has([data-header-menu-trigger][aria-expanded=true])]:duration-0 in-[:has([data-header-menu-trigger][aria-expanded=true])]:delay-200'
 
 // PROJECT-STYLE: GNB 하위 메뉴 = 헤더 아래 화면 폭 전체의 메가 메뉴 패널(toss.im 방식). 바닐라의 작은 팝오버
 // (rounded · shadow · ring · zoom-in-95)를 셸과 같은 접두사(group-data-[viewport=false])로 덮는다.

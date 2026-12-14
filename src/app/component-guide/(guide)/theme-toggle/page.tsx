@@ -31,7 +31,18 @@ const BEHAVIOR_ITEMS = [
         하이드레이션 불일치와 레이아웃 시프트를 막습니다.
     </>,
     <>
-        전환 · 저장 · 탭 간 동기화는 <code>next-themes</code> 가 맡습니다.
+        전환 · 저장 · 탭 간 동기화는 <code>next-themes</code> 가 맡습니다. 기본 테마는 다크(
+        <code>constants/theme.ts</code> 의 <code>DEFAULT_THEME</code>)입니다.
+    </>,
+    <>
+        브라우저 상단 바 색(<code>meta theme-color</code>)도 테마를 따릅니다(<code>ThemeColorSync</code>).
+        <br />색 값은 <code>THEME_BROWSER_COLOR</code> 에 있습니다. <code>menu-overlay</code> 토큰을 바꾸면 함께
+        고칩니다.
+    </>,
+    <>
+        iOS Safari 26 이상은 <code>meta theme-color</code> 대신 화면 위에 붙은 머리글 색을 상단 색으로 씁니다.
+        <br />이 색은 스크롤할 때만 다시 읽어, 테마를 바꾸면 <code>ThemeColorSync</code> 가 스크롤을 1px 옮겼다
+        되돌립니다.
     </>,
 ]
 

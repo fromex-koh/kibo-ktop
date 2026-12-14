@@ -20,7 +20,7 @@ const INTRO_CN_HERO = {
     titleId: 'intro-cn-title',
     eyebrow: '탄소중립',
     // 줄이 좁아 나뉠 때 끝 두 단어가 떨어지지 않게 붙이는 공백(\u00A0) — '탄소중립 플랫폼' 은 한 덩어리로 넘어간다.
-    titleLines: ['탄소감축에서부터 K-택소노미까지,', '한 번으로 끝내는 탄소중립\u00A0플랫폼'],
+    titleLines: ['탄소감축에서부터 K-택소노미까지,', '한\u00A0번으로 끝내는 탄소중립\u00A0플랫폼'],
     // 설명 = 앞 문장 + 굵은 끝 문장.
     description: '기업의 탄소중립 경영혁신과 녹색경제활동을 지원하며 ',
     descriptionStrong: '지속가능한 성장을 뒷받침합니다.',
@@ -33,7 +33,7 @@ const INTRO_CN_HERO = {
 const INTRO_CN_INTRO = {
     id: 'intro',
     titleId: 'intro-cn-intro-title',
-    titleLines: ['탄소감축부터 K-택소노미까지,', '한 곳에서'],
+    titleLines: ['탄소감축부터 K-택소노미까지,', '한\u00A0곳에서'],
     text: 'K-TechON 탄소중립 플랫폼은 기업의 탄소배출 현황을 진단하여 감축계획 수립에 도움을 주고, 한국형 녹색분류체계 적합성 판단을 지원합니다. 정부의 탄소중립 정책에 대응하고 녹색경영 역량을 강화하세요.',
     leader: {
         title: '탄소중립 선도중소기업확인',
@@ -118,7 +118,7 @@ const INTRO_CN_DIFF = {
 const INTRO_CN_LEADING = {
     id: 'leading-sme',
     titleId: 'intro-cn-leading-title',
-    titleLines: ['배출량 진단부터 감축계획까지 한 번에'],
+    titleLines: ['배출량 진단부터 감축계획까지 한\u00A0번에'],
     texts: [
         '중소기업의 탄소중립 실현에 필요한 분석 기능을 제공합니다.',
         '사업장 온실가스 배출 관리를 통해 탄소중립 계획수립이 필요한 중소기업에서 활용 가능합니다.',

@@ -42,6 +42,12 @@ import screenBigxListLight from '@public/images/main/screen-bigx-list-light.webp
 import screenBigxListDark from '@public/images/main/screen-bigx-list-dark.webp'
 import screenCarbonIntroLight from '@public/images/main/screen-carbon-intro-light.webp'
 import screenCarbonIntroDark from '@public/images/main/screen-carbon-intro-dark.webp'
+import screenTechModelsLightMobile from '@public/images/main/screen-tech-models-light-m.webp'
+import screenTechModelsDarkMobile from '@public/images/main/screen-tech-models-dark-m.webp'
+import screenBigxListLightMobile from '@public/images/main/screen-bigx-list-light-m.webp'
+import screenBigxListDarkMobile from '@public/images/main/screen-bigx-list-dark-m.webp'
+import screenCarbonIntroLightMobile from '@public/images/main/screen-carbon-intro-light-m.webp'
+import screenCarbonIntroDarkMobile from '@public/images/main/screen-carbon-intro-dark-m.webp'
 import introTeHero from '@public/images/service-intro/technology-evaluation/hero.webp'
 import introTeHeroMobile from '@public/images/service-intro/technology-evaluation/hero-mobile.webp'
 import introPeHero from '@public/images/service-intro/patent-evaluation/hero.webp'
@@ -127,8 +133,7 @@ const IMAGE_SECTIONS: readonly ImageSection[] = [
             {
                 key: 'logo-k-techon',
                 title: 'K-TechON 로고 (헤더)',
-                description:
-                    '메인페이지 · 서비스 헤더 모두 테마에 맞는 한 장만 보입니다. 두 장 모두 미리 받아(preload) 테마가 바뀌어도 깜빡이지 않습니다.',
+                description: '테마에 맞는 한 장만 보입니다. 두 장 모두 preload 해 테마를 바꿔도 깜빡이지 않습니다.',
                 folder: 'public/images/',
                 usedIn: 'composite/header.tsx · constants/site-logo.ts(경로 · 비율)',
                 size: 'h-5 w-auto md:h-6 (높이 20 · md 24, 폭은 비율대로 · 최대 180 · md 220)',
@@ -173,14 +178,12 @@ const IMAGE_SECTIONS: readonly ImageSection[] = [
     {
         id: 'image-illustration',
         title: '일러스트',
-        description:
-            '제목 · 설명이 뜻을 전하므로 alt="" 입니다. K-BIGx 보고서 표지 일러스트만 alt 에 그림 내용을 적습니다.',
+        description: '장식이라 alt="" 입니다. K-BIGx 표지 일러스트만 alt 에 내용을 적습니다.',
         groups: [
             {
                 key: 'kbigx-print',
                 title: 'K-BIGx 보고서 PDF 템플릿',
-                description:
-                    'PDF 템플릿의 표지 · 목차 그림입니다. 표지 일러스트는 alt 에 내용, 목차 그림 · 별은 alt="" 입니다.',
+                description: '표지 일러스트만 alt 에 내용, 목차 그림 · 별은 alt="" 입니다.',
                 folder: 'public/images/report/',
                 usedIn: 'custom/kbigx-print-cover.tsx',
                 size: '표지 1028×771 · 목차 493×349 · 별 28 · 22 (용지 1360 기준)',
@@ -215,7 +218,7 @@ const IMAGE_SECTIONS: readonly ImageSection[] = [
             {
                 key: 'option-card',
                 title: '선택 카드',
-                description: '평가모형 선택 등 선택 카드 그림입니다. 경로 · 크기는 화면별 목록 데이터에 있습니다.',
+                description: '경로 · 크기는 화면별 목록 데이터에 있습니다.',
                 folder: 'public/images/option-card/',
                 usedIn: 'content/service/evaluation-model-selection.ts(평가모형 선택) · tech-index-model-form.tsx · evaluation-method-form.tsx · batch-evaluation-form.tsx',
                 size: '평가모형 선택: 높이 144 자리(예: 225×150) · 그 밖: 148×100 자리(예: 95×92)',
@@ -262,8 +265,7 @@ const IMAGE_SECTIONS: readonly ImageSection[] = [
             {
                 key: 'service-intro',
                 title: '서비스 소개 띠',
-                description:
-                    '서비스 소개 띠(ServiceIntroBanner) 그림입니다. 1024 미만에서는 숨기고 그림 뒤 원만 남깁니다.',
+                description: 'ServiceIntroBanner 그림입니다. 1024 미만에서는 숨깁니다.',
                 folder: 'public/images/service-intro/',
                 usedIn: 'custom/patent-grade-sections.tsx · custom/k-bigx-report-sections.tsx',
                 size: 'h-auto w-full (최대 440)',
@@ -286,7 +288,7 @@ const IMAGE_SECTIONS: readonly ImageSection[] = [
             {
                 key: 'service-status',
                 title: '서비스 상태 · 인증 흐름',
-                description: '서비스 상태 · 인증 흐름 화면이 함께 쓰는 그림입니다.',
+                description: '두 화면이 같은 그림을 씁니다.',
                 folder: 'public/images/service-status/',
                 usedIn: 'custom/full-page-service-status.tsx · custom/auth-flow-page.tsx',
                 size: 'h-auto w-full max-w-80',
@@ -310,7 +312,7 @@ const IMAGE_SECTIONS: readonly ImageSection[] = [
             {
                 key: 'zoom-menu',
                 title: '브라우저 확대 메뉴',
-                description: '이용 안내의 브라우저 확대 메뉴 캡처입니다.',
+                description: '이용 안내 화면의 캡처입니다.',
                 folder: 'public/images/browser/',
                 usedIn: 'custom/service-guide.tsx',
                 size: '폭 전체 · 7:8 비율 · object-cover · sizes(xl 588px · md 50vw · 그 밖 100vw)',
@@ -333,7 +335,7 @@ const IMAGE_SECTIONS: readonly ImageSection[] = [
             {
                 key: 'citation-manual',
                 title: '피인용 확인 방법',
-                description: '피인용 확인 방법(CitationManualDialog) 단계별 캡처입니다.',
+                description: 'CitationManualDialog 단계별 캡처입니다.',
                 folder: 'public/images/citation-manual/',
                 usedIn: 'composite/citation-manual-dialog.tsx',
                 size: 'h-auto w-full (모달 폭 · sizes 508px)',
@@ -364,14 +366,12 @@ const IMAGE_SECTIONS: readonly ImageSection[] = [
     {
         id: 'image-main-intro',
         title: '메인 홈 · 서비스 소개',
-        description:
-            '메인 홈 첫 화면과 서비스 소개 4화면(기술평가 · 특허평가 · K-BIGx 보고서 · 탄소중립)의 사진 · 화면 그림입니다. 기업 · 기관이 같은 파일을 씁니다.',
+        description: '기업 · 기관이 같은 파일을 씁니다.',
         groups: [
             {
                 key: 'main-hero-poster',
                 title: '메인 홈 첫 화면 대체 그림',
-                description:
-                    '영상의 첫 장면입니다. 영상이 오기 전 · 못 불러올 때 · 동작 줄이기 설정일 때 보입니다(영상은 영상 가이드).',
+                description: '영상 첫 장면입니다. 영상 로딩 전 · 실패 · 동작 줄이기 설정일 때 보입니다.',
                 folder: 'public/images/main/',
                 usedIn: 'custom/main-home-hero.tsx',
                 size: 'fill · 화면 전체(sizes 100vw) · 바로 받기(eager)',
@@ -388,11 +388,10 @@ const IMAGE_SECTIONS: readonly ImageSection[] = [
             {
                 key: 'main-screens',
                 title: '메인 홈 서비스 화면',
-                description:
-                    '노트북 목업 안 서비스 화면 · 서비스 선택 카드가 펼쳐질 때 잘라 쓰는 그림입니다. 두 곳이 주소를 맞추려고 원본 그대로(unoptimized) 보내고, 테마를 안 뒤에 지금 테마의 한 벌만 그립니다.',
+                description: '노트북 목업 · 서비스 선택 카드 화면입니다. 쓰는 법은 위 ⑦ 을 봅니다.',
                 folder: 'public/images/main/',
                 usedIn: 'custom/main-home-service-parts.tsx(SERVICE_SCREENS) · main-home-hero.tsx · main-home-service-select.tsx',
-                size: 'w-full (가장 크게 보일 때 1440 → 원본 2배 2880)',
+                size: 'PC 2880 · 모바일(1023 이하) 1440 -m · unoptimized',
                 grid: 'wide',
                 items: [
                     {
@@ -401,6 +400,13 @@ const IMAGE_SECTIONS: readonly ImageSection[] = [
                         src: screenTechModelsLight,
                         className: 'h-20 w-auto',
                         dark: {file: 'screen-tech-models-dark.webp', src: screenTechModelsDark},
+                    },
+                    {
+                        file: 'screen-tech-models-light-m.webp',
+                        label: '기술평가 · 평가모형 · 모바일',
+                        src: screenTechModelsLightMobile,
+                        className: 'h-20 w-auto',
+                        dark: {file: 'screen-tech-models-dark-m.webp', src: screenTechModelsDarkMobile},
                     },
                     {
                         file: 'screen-tech-complete-light.webp',
@@ -417,22 +423,35 @@ const IMAGE_SECTIONS: readonly ImageSection[] = [
                         dark: {file: 'screen-bigx-list-dark.webp', src: screenBigxListDark},
                     },
                     {
+                        file: 'screen-bigx-list-light-m.webp',
+                        label: 'K-BIGx 보고서 목록(세로로 흐름) · 모바일',
+                        src: screenBigxListLightMobile,
+                        className: 'h-24 w-auto',
+                        dark: {file: 'screen-bigx-list-dark-m.webp', src: screenBigxListDarkMobile},
+                    },
+                    {
                         file: 'screen-carbon-intro-light.webp',
                         label: '탄소중립 소개(세로로 흐름)',
                         src: screenCarbonIntroLight,
                         className: 'h-24 w-auto',
                         dark: {file: 'screen-carbon-intro-dark.webp', src: screenCarbonIntroDark},
                     },
+                    {
+                        file: 'screen-carbon-intro-light-m.webp',
+                        label: '탄소중립 소개(세로로 흐름) · 모바일',
+                        src: screenCarbonIntroLightMobile,
+                        className: 'h-24 w-auto',
+                        dark: {file: 'screen-carbon-intro-dark-m.webp', src: screenCarbonIntroDarkMobile},
+                    },
                 ],
             },
             {
                 key: 'intro-hero',
                 title: '서비스 소개 맨 위 사진',
-                description:
-                    'PC · 모바일 사진이 따로입니다. <picture> 로 묶어 화면 폭에 맞는 한 장만 받습니다(767 이하 모바일). 원본이 이미 압축된 webp 라 다시 압축하지 않고 원본 그대로(unoptimized) 보냅니다. alt 에 사진 내용을 적습니다.',
+                description: 'PC · 모바일 사진이 따로입니다(쓰는 법 ⑥). alt 에 사진 내용을 적습니다.',
                 folder: 'public/images/service-intro/',
                 usedIn: 'custom/intro-layout.tsx(IntroHero) · custom/intro-<화면>.tsx',
-                size: 'PC 최대 1200 · 모바일 화면 폭 · 원본 그대로(unoptimized) · 바로 받기(eager)',
+                size: 'PC 최대 1200 · 모바일(767 이하) 화면 폭 · unoptimized · eager',
                 grid: 'narrow',
                 items: [
                     {
@@ -488,7 +507,7 @@ const IMAGE_SECTIONS: readonly ImageSection[] = [
             {
                 key: 'intro-more',
                 title: '다른 서비스 소개 보기',
-                description: '소개 화면 맨 아래 카드 그림입니다. 카드 제목이 뜻을 전하므로 alt="" 입니다.',
+                description: '소개 화면 맨 아래 카드 그림입니다. alt="" 입니다.',
                 folder: 'public/images/service-intro/more/',
                 usedIn: 'custom/intro-layout.tsx(IntroMore)',
                 size: 'h-auto w-full (sizes xl 33vw · md 40vw · 그 밖 100vw)',
@@ -523,8 +542,7 @@ const IMAGE_SECTIONS: readonly ImageSection[] = [
             {
                 key: 'intro-te-screens',
                 title: '기술평가 소개 · 진행 화면',
-                description:
-                    '평가 진행 단계를 넘겨 보는 화면 캡처입니다. 지금 단계 그림만 alt 에 내용을 적습니다. 라이트 · 다크를 dark:hidden 으로 갈라, 지연 로딩이라 숨은 쪽은 받지 않습니다.',
+                description: '지금 단계 그림만 alt 에 내용을 적습니다. 라이트 · 다크는 dark:hidden 으로 가릅니다.',
                 folder: 'public/images/service-intro/technology-evaluation/',
                 usedIn: 'custom/intro-technology-evaluation-process.tsx',
                 size: 'xl 720 · 그 밖 화면 폭의 80%',
@@ -563,7 +581,7 @@ const IMAGE_SECTIONS: readonly ImageSection[] = [
             {
                 key: 'intro-te-usage',
                 title: '기술평가 소개 · 활용 사진',
-                description: '기업 · 기관 탭의 사진입니다. 고른 탭의 사진만 받고, alt 에 사진 내용을 적습니다.',
+                description: '고른 탭의 사진만 받습니다. alt 에 사진 내용을 적습니다.',
                 folder: 'public/images/service-intro/technology-evaluation/',
                 usedIn: 'custom/intro-technology-evaluation-usage.tsx',
                 size: 'lg 화면 폭의 64% · 그 밖 화면 폭',
@@ -607,7 +625,7 @@ const KIND_ROWS = [
         cells: [
             '로고',
             '헤더 · 푸터 · 보고서 로고',
-            '헤더 · 푸터는 sr-only 글자가 이름을 전해 alt="" · 특허 보고서 alt="기술보증기금" · K-BIGx 보고서 alt="KIBO 기술보증기금"',
+            '헤더 · 푸터 alt="" (sr-only 글자가 대신) · 보고서는 alt 에 기관 이름',
         ],
     },
     {
@@ -624,7 +642,7 @@ const KIND_ROWS = [
         cells: [
             '메인 홈 · 서비스 소개',
             '메인 홈 화면 그림 · 소개 화면 사진 · 진행 화면 캡처',
-            '소개 맨 위 사진 · 진행 화면 · 활용 사진은 alt 에 내용, 그 밖은 alt=""',
+            '사진 · 진행 화면은 alt 에 내용, 그 밖은 alt=""',
         ],
     },
     {
@@ -652,6 +670,7 @@ const KIND_ROWS = [
 // 쓰는 법 — 경우별 코드(실제 서비스와 같은 파일 · 크기).
 const USAGE_CODE = `import Image from 'next/image'
 import {ThemeImage} from '@/components/custom/theme-image'
+import {MainHomeScreenImage, SERVICE_SCREENS} from '@/components/custom/main-home-service-parts'
 import {SITE_LOGO_DARK_SRC, SITE_LOGO_HEIGHT, SITE_LOGO_SRC, SITE_LOGO_WIDTH} from '@/constants/site-logo'
 import serviceStatusIllustration from '@public/images/service-status/service-status-illustration.webp'
 import citationStep1 from '@public/images/citation-manual/step-1-kipris-search-menu.webp'
@@ -678,6 +697,9 @@ import heroMobile from '@public/images/service-intro/carbon-neutrality/hero-mobi
     <source media="(max-width: 767px)" srcSet={heroMobile.src} />
     <Image src={hero} alt="농경지 위에 서 있는 네 대의 풍력 터빈" unoptimized loading="eager" className="size-full object-cover" />
 </picture>
+
+{/* ⑦ 테마 · 화면 폭에 따라 다른 큰 그림 — 테마를 안 뒤에만 그린다(custom/main-home-service-parts.tsx) */}
+<MainHomeScreenImage image={SERVICE_SCREENS.tech} theme={screenTheme} />
 
 {/* 그림이 내용을 전하면 alt 에 그 내용[5.1.1] */}
 <Image src={citationStep1} alt="KIPRIS 첫 화면의 지식재산정보 검색 영역. 특허·실용신안 메뉴가 첫 번째에 있다." sizes="508px" className="h-auto w-full" />`
@@ -734,11 +756,11 @@ const USAGE_ROWS = [
         cells: [
             '⑤ 라이트 · 다크 파일이 따로인 꾸밈 그림',
             <span key="how">
-                <code>ThemeImage</code>(custom/theme-image.tsx)에 <code>light</code> · <code>dark</code> ·{' '}
-                <code>className</code> 을 넘깁니다. 둘 다 정적 import 이고, <code>alt=&quot;&quot;</code> 로 고정이라
-                내용을 전하는 그림에는 쓰지 않습니다.
+                <code>ThemeImage</code> 에 <code>light</code> · <code>dark</code> 를 넘깁니다.
+                <br />
+                <code>alt=&quot;&quot;</code> 고정이라 장식 그림에만 씁니다.
             </span>,
-            '서비스 화면은 같은 dark:hidden 짝을 직접 씀 — FAQ 질문 · 답변 마크(QaMark) · 기술평가 소개 진행 화면',
+            'FAQ 질문 · 답변 마크 · 기술평가 소개 진행 화면',
         ],
     },
     {
@@ -746,9 +768,9 @@ const USAGE_ROWS = [
         cells: [
             '⑥ PC · 모바일 사진이 따로',
             <span key="how">
-                <code>&lt;picture&gt;</code> 안에 모바일용 <code>&lt;source media srcSet&gt;</code> + PC용{' '}
-                <code>Image</code>. 둘 다 원본 그대로(<code>unoptimized</code>) 보냅니다. CSS 로 둘 중 하나를 숨기면
-                바로 받기(eager)라 숨은 쪽도 내려받습니다.
+                <code>&lt;picture&gt;</code> 에 모바일 <code>&lt;source&gt;</code> + PC <code>Image</code>.
+                <br />
+                CSS 로 숨기는 방식은 쓰지 않습니다(숨은 쪽도 받음).
             </span>,
             '서비스 소개 맨 위 사진',
         ],
@@ -756,10 +778,14 @@ const USAGE_ROWS = [
     {
         key: 'theme-gated',
         cells: [
-            '⑦ 원본 그대로 · 테마에 따라 다른 큰 그림',
+            '⑦ 테마 · 화면 폭에 따라 다른 큰 그림',
             <span key="how">
-                <code>unoptimized</code> 는 원본을 그대로 보내므로 원본을 가장 크게 보이는 폭의 2배에 맞춥니다. 테마를
-                알기 전(서버 렌더)에는 그리지 않아 다른 테마 그림을 받지 않게 합니다.
+                <code>MainHomeScreenImage</code> 에 <code>image</code> · <code>theme</code> 를 넘깁니다.
+                <br />
+                테마를 안 뒤에 지금 테마 한 장만 그립니다.
+                <br />
+                모바일은 1440 <code>-m</code> 판을 받습니다(2880 은 아이폰 Safari 메모리 초과 위험).
+                <br />새 그림도 <code>-m</code> 판을 함께 만듭니다(원본이 1440 이면 생략).
             </span>,
             '메인 홈 서비스 화면',
         ],
@@ -803,7 +829,7 @@ const UNUSED_ROWS = [
         key: 'home-notice',
         cells: [
             'home-notice/mock-notice-image-*.webp',
-            '홈 공지 팝업 목업입니다. 3x4 · 4x3 은 content/service/home-notices.ts, tall-9x16 · wide-16x9 는 가이드 데모만 씁니다. 실제 그림은 연동 데이터로 받습니다.',
+            '홈 공지 팝업 목업(실제 그림은 연동 데이터). 3x4 · 4x3 은 home-notices.ts, 나머지는 가이드 데모만',
         ],
     },
 ] as const
@@ -824,77 +850,61 @@ const DISPLAY_DIFF_ROWS = [
 ] as const
 
 const MONITOR_ITEMS = [
-    <>표시 크기의 3배로 만들어 고해상도 모니터에서도 선명합니다.</>,
-    <>모니터에 맞는 크기를 자동으로 골라 보냅니다.</>,
+    <>표시 크기의 3배로 만들고, 모니터에 맞는 크기를 골라 보냅니다.</>,
     <>화면 비교는 같은 모니터에서 합니다.</>,
 ] as const
 
 const RESPONSIVE_ITEMS = [
+    <>Next 기본 너비 목록(640 ~ 3840, 작은 그림 32 ~ 384)으로만 만듭니다.</>,
     <>
-        정해진 너비 목록(640 · 750 · 828 · 1080 · 1200 · 1920 · 2048 · 3840, 작은 그림은 32 ~ 384)으로만 만듭니다.
+        브라우저는 <code>sizes</code> × 화면 배율에 맞는 너비를 고릅니다.
         <br />
-        <code>next.config</code> 에 <code>images</code> 설정이 없어 Next 기본값을 씁니다.
+        <code>sizes</code> 가 없으면 화면 전체 폭으로 여겨 크게 받습니다.
     </>,
+    <>최대 3840 입니다. 원본보다 크게 키우지는 않습니다.</>,
     <>
-        브라우저는 <code>sizes</code>(화면에서 보이는 폭) × 화면 배율(레티나 2배)에 맞는 너비를 고릅니다.
-        <br />
-        <code>sizes</code> 가 없으면 화면 전체 폭으로 여겨 필요보다 크게 받습니다.
-    </>,
-    <>가장 큰 너비는 3840 입니다. 원본이 그보다 커도 이득이 없고, 원본보다 작은 그림을 키우지도 않습니다.</>,
-    <>
-        <code>unoptimized</code> 는 이 과정을 건너뛰고 원본을 그대로 보냅니다.
-        <br />
-        원본을 가장 크게 보이는 폭의 2배에 맞춰 둡니다.
+        <code>unoptimized</code> 는 원본을 그대로 보냅니다. 원본을 가장 크게 보이는 폭의 2배로 맞춥니다.
     </>,
 ] as const
 
 const QUALITY_ITEMS = [
+    <>크기별 주소로 받는 그림은 품질 75(기본값)로 다시 압축합니다.</>,
     <>
-        크기별 주소로 받는 그림은 품질 75(Next 16 기본값)로 다시 압축합니다.
-        <br />
-        크기가 같아도 원본보다 용량이 작고 조금 흐려집니다.
+        이미 많이 압축된 webp 는 뭉개질 수 있어 <code>unoptimized</code> 로 보냅니다(예: 서비스 소개 맨 위 사진).
     </>,
     <>
-        이미 많이 압축된 사진(수십 KB 의 webp 등)은 두 번 압축돼 뭉개져 보일 수 있습니다.
-        <br />
-        이런 사진은 <code>unoptimized</code> 로 원본을 그대로 보냅니다(예: 서비스 소개 맨 위 사진).
-    </>,
-    <>
-        품질 값을 바꾸려면 <code>next.config</code> 의 <code>images.qualities</code> 에 그 값을 먼저 등록해야
-        합니다(Next 16 부터 필수).
+        품질을 바꾸려면 <code>next.config</code> 의 <code>images.qualities</code> 에 먼저 등록합니다.
     </>,
 ] as const
 
 const CHANGE_ITEMS = [
     <>
-        <strong className="text-foreground">추가</strong> — <code>public/images/&lt;묶음&gt;/</code> 에 넣고{' '}
-        <code>@public/…</code> 정적 import 로 씁니다. 이 문서의 <code>IMAGE_SECTIONS</code> 에도 항목을 더합니다.
+        <strong className="text-foreground">추가</strong> — <code>public/images/&lt;묶음&gt;/</code> 에 넣고 정적 import
+        합니다. 이 문서 <code>IMAGE_SECTIONS</code> 에도 더합니다.
     </>,
     <>
-        <strong className="text-foreground">교체</strong> — 같은 이름으로 덮어씁니다. 경로 문자열로 쓰는 그림(선택 카드
-        · 서비스 소개 띠)은 <code>width</code> · <code>height</code> 를 새 비율로 고칩니다.
+        <strong className="text-foreground">교체</strong> — 같은 이름으로 덮어씁니다. 경로 문자열 그림은{' '}
+        <code>width</code> · <code>height</code> 도 고칩니다.
     </>,
     <>
-        <strong className="text-foreground">헤더 로고</strong> — <code>constants/site-logo.ts</code> 의 경로 ·{' '}
-        <code>SITE_LOGO_WIDTH</code> · <code>SITE_LOGO_HEIGHT</code>(새 SVG 의 viewBox, 정수)를 고칩니다.
-        <br />
-        파일 이름을 바꾸면 이 문서의 로고 import 도 함께 고칩니다.
+        <strong className="text-foreground">헤더 로고</strong> — <code>constants/site-logo.ts</code> 의 경로 · 폭 ·
+        높이(viewBox 정수)를 고칩니다.
     </>,
     <>
-        <strong className="text-foreground">삭제</strong> — 쓰는 곳이 없는지 경로로 검색한 뒤 지우고,{' '}
-        <code>IMAGE_SECTIONS</code> · <code>UNUSED_ROWS</code> 에서도 뺍니다.
+        <strong className="text-foreground">삭제</strong> — 경로로 검색해 쓰는 곳이 없으면 지우고, 이 문서 목록에서도
+        뺍니다.
     </>,
 ] as const
 
 const CHECK_ITEMS = [
-    <>라이트 · 다크를 바꿔 테마에 맞는 한 장만 보이는지 봅니다(로고 · 다크용 그림).</>,
+    <>테마를 바꿔 맞는 한 장만 보이는지 봅니다.</>,
     <>
-        개발자 도구 네트워크 탭에서 숨은 쪽 그림을 받지 않는지, 받는 너비가 <code>sizes</code> 에 맞는지 봅니다.
+        네트워크 탭에서 숨은 쪽을 받지 않는지, 너비가 <code>sizes</code> 에 맞는지 봅니다.
     </>,
     <>
-        <code>alt</code> 가 규칙(장식은 빈 값, 내용을 전하면 그 내용)에 맞는지 봅니다[5.1.1].
+        <code>alt</code> 가 규칙에 맞는지 봅니다[5.1.1].
     </>,
-    <>이 문서 목록의 미리보기 · 원본 크기 · 용량이 새 파일로 바뀌었는지 봅니다.</>,
+    <>이 문서의 미리보기 · 크기 · 용량이 바뀌었는지 봅니다.</>,
 ] as const
 
 const ImageGroupList = ({group}: {group: ImageGroup}) => (
@@ -917,7 +927,7 @@ const ImageGroupList = ({group}: {group: ImageGroup}) => (
 const ImageGuidePage = () => (
     <GuidePageShell
         title="이미지 (Image)"
-        description="서비스 화면의 로고 · 일러스트 · 스크린샷 · 배경 이미지입니다. 작은 상징 그림은 아이콘 문서에서 봅니다."
+        description="로고 · 일러스트 · 스크린샷 · 배경 이미지입니다. 작은 상징 그림은 아이콘 문서에 있습니다."
         related={['/component-guide/icon', '/component-guide/video', '/component-guide/open-graph']}
     >
         <GuideSection
@@ -962,10 +972,7 @@ const ImageGuidePage = () => (
                         </div>
                     </GuideSubBlock>
                 ))}
-                <GuideSubBlock
-                    title="서비스 화면에서 쓰지 않는 이미지"
-                    description="public/images 에 있지만 서비스 화면에는 나오지 않습니다. 이식할 때 빼도 됩니다."
-                >
+                <GuideSubBlock title="서비스 화면에서 쓰지 않는 이미지" description="이식할 때 빼도 됩니다.">
                     <Table
                         caption="서비스 화면에서 쓰지 않는 이미지"
                         columns={UNUSED_COLUMNS}

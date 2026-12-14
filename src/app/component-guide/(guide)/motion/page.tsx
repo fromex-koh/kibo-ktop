@@ -362,6 +362,13 @@ const COMPONENT_ROWS = [
                     이 붙지 않아 옅은 색에 머무르기 때문입니다.
                 </li>
                 <li>동작 줄이기 설정이면 처음부터 본문 색입니다. 화면 낭독기는 sr-only 로 문장 전체를 읽습니다.</li>
+                <li>
+                    ScrubText · SplitText 공통 — <code>lines</code> 한 칸이 한 줄입니다. 함께 넘어가야 할 말(&apos;한
+                    곳에서&apos;)은 줄바꿈 없는 공백(<code>\u00A0</code>)으로 잇습니다.
+                    <br />
+                    조각 묶음은 block · 커닝 끔(<code>scrollTextLinesClassName</code>)이라 Safari · Chrome 줄바꿈이
+                    같습니다.
+                </li>
             </ul>,
             <Link
                 key="w"

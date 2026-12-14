@@ -8,6 +8,11 @@
 //   글자는 무대 기준 크기에 가장 가까운 고정 typo-*(반응형 아닌 것)를 쓴다.
 // 임의값([…]) · 원시 색은 쓰지 않는다 — 계산값 · 비율 · 격자 · 면은 globals.css 의 이름 있는 토큰 · 유틸리티(§ 2 · § 4)와 styles/intro-k-bigx-report.css 의 화면 클래스를 쓴다.
 // scale-intro-bx-stage · rotate-intro-bx-fan 은 스크립트 · 순번 변수를 읽는다.
+// 휴대폰(md 미만)은 무대 속 흐림 · 마스크를 끈다(PC · 태블릿은 그대로) — 구형 아이폰 메모리 · 버벅임 대응.
+//   · 흐림(backdrop-blur): 줄이기 전 무대 크기 × 화면 배율로 그래픽 층이 생겨(무대 1장 30MB↑) Safari 그래픽 처리가 한도(300MB)를 넘어 강제 종료.
+//     면이 85 ~ 90% 불투명이라 흐림 없어도 거의 같다.
+//   · 01 부채꼴: 카드 묶음 마스크가 그래픽 메모리 30MB.
+//     마스크 대신 아래 흐림 띠에 바탕색 그러데이션을 깔아 같은 모양으로 흐려지게 한다.
 // 띄운 면 그림자는 shadow-device — 다크에서도 검정이다(shadow-md · lg 는 다크에서 흰 빛).
 // 떠 있는 흰 면(칩 · 큰 표 · 보고서 판)은 intro-panel-raised(다크 gray.700), 판 · 카드 · 큰 표에는 노이즈(intro-noise).
 
@@ -27,7 +32,7 @@ export const introBxIntroMediaClassName = 'mt-5 w-full md:mt-8 xl:mt-11'
 // 그림 칸 — 무대(1024 × 678) 비율, xl 에서 콘텐츠 폭의 2/3.
 export const introBxFanBoxClassName = 'mx-auto aspect-intro-bx-fan w-full xl:w-2/3'
 // 카드 5장 묶음 — 아래쪽 64% 부터 흐려진다.
-export const introBxFanDeckClassName = 'absolute inset-0 mask-b-from-64% mask-b-to-97%'
+export const introBxFanDeckClassName = 'absolute inset-0 mask-b-from-64% mask-b-to-97% max-md:mask-none'
 // 카드 한 장(300 × 470, 무대 470 · 92) — 카드 아래 바깥(50% 120%)을 축으로 --intro-bx-fan-rotate 만큼 기운다.
 export const introBxFanCardClassName =
     'intro-noise shadow-device absolute top-23 left-117.5 h-117.5 w-75 origin-intro-bx-fan overflow-hidden rounded-panel bg-linear-160'
@@ -66,9 +71,9 @@ export const introBxFanIndexClassName = 'absolute top-88 left-8.5'
 export const introBxFanIndexLabelClassName = 'typo-body-xl-bold text-white/50'
 export const introBxFanIndexValueClassName = 'typo-display-m-bold block text-white'
 export const introBxFanIndexUnitClassName = 'typo-title-l-medium text-white/60'
-// 카드 묶음 아래 흐림 띠(높이 230).
+// 카드 묶음 아래 흐림 띠(높이 230) — 휴대폰은 흐림 · 마스크 대신 바탕색 그러데이션.
 export const introBxFanBlurClassName =
-    'pointer-events-none absolute inset-x-0 bottom-0 h-57.5 backdrop-blur-md mask-t-from-25% mask-t-to-100%'
+    'pointer-events-none absolute inset-x-0 bottom-0 h-57.5 backdrop-blur-md mask-t-from-25% mask-t-to-100% max-md:mask-none max-md:bg-linear-to-t max-md:from-page max-md:from-10% max-md:to-transparent max-md:backdrop-blur-none'
 // 보고서 구성 칩 4개 — 자리(무대 좌표)는 INTRO_BX_FAN_CHIP_POSITION_CLASS(150 · 372 / 736 · 330 / 690 · 450 / 110 · 470).
 export const introBxFanChipSlotClassName = 'absolute'
 export const INTRO_BX_FAN_CHIP_POSITION_CLASS = [
@@ -78,14 +83,14 @@ export const INTRO_BX_FAN_CHIP_POSITION_CLASS = [
     'top-117.5 left-27.5',
 ] as const
 export const introBxChipClassName =
-    'typo-h4-medium text-foreground-subtle bg-intro-panel-raised/90 shadow-device flex items-center gap-3 rounded-full py-3 pr-6.5 pl-3 backdrop-blur-md'
+    'typo-h4-medium text-foreground-subtle bg-intro-panel-raised/90 shadow-device flex items-center gap-3 rounded-full py-3 pr-6.5 pl-3 backdrop-blur-md max-md:backdrop-blur-none'
 // 아이콘 원 — 칩이 반투명(90%)이라 뒤 배경(흰 판 · 파란 부채꼴)에 따라 칩 색이 바뀐다. 불투명 tile 색이면 파란 위에서 원이 사라지므로
 // 칩 색 위에 글자색 5% 를 덧대 어디서나 같은 정도로 보이게 한다.
 export const introBxChipIconClassName =
     'bg-foreground/5 text-secondary-foreground grid size-11 place-items-center rounded-full [&_svg]:size-icon-lg'
 // 'K-BIGx 보고서 · 분석 완료' 큰 표(420 × 120, 무대 106 · 207).
 export const introBxSummaryClassName =
-    'intro-noise bg-intro-panel-raised/85 shadow-device absolute top-52 left-26.5 flex h-30 w-105 items-center gap-5 rounded-full pr-10 pl-7.5 backdrop-blur-md'
+    'intro-noise bg-intro-panel-raised/85 shadow-device absolute top-52 left-26.5 flex h-30 w-105 items-center gap-5 rounded-full pr-10 pl-7.5 backdrop-blur-md max-md:backdrop-blur-none'
 export const introBxSummaryIconClassName =
     'from-intro-bx-badge-from to-intro-bx-badge-to text-intro-bx-badge-foreground grid size-14 flex-none place-items-center rounded-full bg-linear-160 [&_svg]:size-7'
 export const introBxSummaryTitleClassName = 'typo-display-s-bold text-foreground block'
@@ -148,7 +153,7 @@ export const introBxDocGaugeSvgClassName = 'h-auto w-80'
 export const introBxDocScoreClassName = 'typo-intro-bx-figure-number-bold -mt-18.5 text-white'
 export const introBxDocCaptionClassName = 'typo-title-xl-medium mt-4 text-white/50'
 export const introBxBarClassName =
-    'bg-intro-panel-raised/90 shadow-device absolute top-37.5 left-25 h-42.5 w-164.25 rounded-3xl backdrop-blur-md'
+    'bg-intro-panel-raised/90 shadow-device absolute top-37.5 left-25 h-42.5 w-164.25 rounded-3xl backdrop-blur-md max-md:backdrop-blur-none'
 export const introBxBarBadgeClassName =
     'typo-h3-bold bg-primary-subtle text-primary-strong absolute top-9.25 left-9 grid size-24 place-items-center rounded-2xl'
 export const introBxBarTextClassName = 'typo-display-m-bold text-label-foreground absolute top-13.5 left-40'

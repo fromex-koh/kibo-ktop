@@ -146,6 +146,20 @@ const BEHAVIOR_ROWS = [
     },
     {key: 'line', cells: ['MainHomeFutureLine', '플랫폼 마지막 문구 → 시작하기 제목 사이 흰 세로선(aria-hidden).']},
     {key: 'top', cells: ['ScrollToTopButton', '맨 위로 버튼 — 서비스 화면과 같은 공용 버튼.']},
+    {
+        key: 'screen-image',
+        cells: [
+            'MainHomeScreenImage',
+            '노트북 · 서비스 선택 화면 그림. 1023 이하는 1440 폭 -m 판을 받는다(iOS 탭 메모리 한도 대응 — 이미지 가이드 참고).',
+        ],
+    },
+    {
+        key: 'touch',
+        cells: [
+            '터치 기기 메모리 절약',
+            '노트북 속 화면은 흐림을 쓰지 않는다 — 서비스 선택(main-home-service-select.css) · 서비스 화면 전환(mainHeroPanelClassName) 모두 투명도 · 크기로만 바뀐다. 터치 기기(pointer: coarse)는 조각 will-change 도 끈다.',
+        ],
+    },
 ]
 
 // 판정 훅 — 메인 홈과 서비스 소개가 함께 쓴다.
@@ -211,7 +225,7 @@ const VALUE_ROWS = [
         key: 'grain',
         cells: [
             'page-grain',
-            '화면 전체 고정 노이즈(180px 칸 · 라이트 5% · 다크 7%, 인쇄 제외). 서비스 소개 IntroMain 도 쓴다.',
+            '화면 전체 고정 노이즈(180px 칸 · 라이트 5% · 다크 7%, 인쇄 제외). 서비스 소개 IntroMain 도 쓴다. 휴대폰(md 미만)은 이 노이즈와 카드 노이즈(main-grain)를 끈다 — 구형 아이폰 메모리 · 끊김 대응, PC · 태블릿은 그대로.',
         ],
     },
     {key: 'header', cells: ['spacing-site-header', '머리글 높이(모바일 56 · xl 64) — 고정 무대가 멈추는 자리.']},
