@@ -18,7 +18,10 @@ export const introNoteTextClassName = 'typo-body-l-regular text-foreground-subtl
 
 // <main> · 콘텐츠 폭 · 구획 간격(96 · 128 · 192). 마지막 구획 아래는 '다른 서비스' 구획이 여백을 둔다.
 // 화면 전체 고운 노이즈(page-grain — 메인 홈과 같은 결)를 고정으로 얇게 덮는다.
-export const introMainClassName = 'page-grain bg-page text-foreground flex-1 overflow-x-clip'
+// 휴대폰(md 미만)은 노이즈를 모두 끈다(PC · 태블릿은 그대로) — 화면 전체 · 박스 노이즈(intro-noise) · 특허 원그래프 윗면 노이즈.
+//   노이즈는 혼합 모드(mix-blend)라 화면 크기 그래픽 층이 늘고 움직이는 그림 위에서 매 장면 다시 계산돼 구형 아이폰에서 끊긴다.
+export const introMainClassName =
+    'page-grain bg-page text-foreground flex-1 overflow-x-clip max-md:after:hidden max-md:[&_.intro-noise]:after:hidden max-md:[&_.intro-pe-pie-noise]:hidden'
 export const introWrapClassName = 'grid-layout *:col-span-full'
 export const introSectionClassName = 'pt-24 md:pt-32 xl:pt-48'
 
