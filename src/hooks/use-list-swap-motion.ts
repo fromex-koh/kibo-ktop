@@ -69,6 +69,8 @@ const playExit = (container: HTMLElement, origin: LayoutOrigin, {element, left, 
         pointerEvents: 'none',
     })
     container.append(element)
+    // 다시 붙인 요소는 등장 CSS 애니메이션이 처음부터 재생돼, 들어오는 항목과 겹쳐 글자가 두 겹으로 보인다. 취소한다.
+    element.getAnimations().forEach((animation) => animation.cancel())
     const exit = element.animate(
         [
             {opacity: 1, translate: '0 0', filter: 'blur(0)'},
