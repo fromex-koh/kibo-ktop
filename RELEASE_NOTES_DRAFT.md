@@ -162,20 +162,21 @@ frontend-handoff에 실제 전달되는 파일의 변경만 작성하세요.
 - 참고: iOS Safari 26 이상은 meta 대신 화면 위에 붙은 머리글 색을 상단 색으로 쓰고, 그 색을 스크롤할 때만 다시 읽음 → 테마를 바꾸면 스크롤을 1px 옮겼다 되돌려 다시 읽게 함(iOS 27.2 아이폰 12 확인)
 - 커밋: [변경사항 보기](https://github.com/fromex-koh/kibo-ktop/commit/325be86d58d70d824f0806cf6d7370151f7f705f)
 
-# 작업: 아이폰 상단(상태 표시줄 · 주소창) 자리 비침 수정
+# 작업: 아이폰 상단 safe area(상태 표시줄 · 주소창 뒤) 비침 수정
 
 - 작업 성격: 스타일 수정 / 검토: 보통 — 헤더 면 높이 · 전체 메뉴 열림 상태, 본문 바로가기 숨김 방식
+- 수정 영역: 아이폰 Safari 화면 맨 위 safe area(상태 표시줄 · 주소창 뒤) — Safari 가 이 자리에도 페이지를 그려 본문 · 링크가 비쳤음. 안드로이드(삼성 인터넷 · Chrome)는 이 자리에 페이지를 그리지 않아 영향 없음
 
 ## [덮어쓰기]
 
-### [스타일] 헤더 면 — 상태 표시줄 · 주소창 자리 덮기
+### [스타일] 헤더 면 — 상단 safe area(상태 표시줄 · 주소창 뒤) 덮기
 
 - 대상: src/components/theme/header.variants.ts
 - 적용: 지정한 파일만 교체
 - 내용:
-    - headerSurfaceClassName: 면을 위로 h-screen 만큼 늘려 상단 자리를 덮음
-    - 전체 메뉴(☰) 열림: 숨기지 않고 헤더 위쪽만 메뉴 면(90% · 흐림)으로 덮음
-- 확인 화면: 모바일 헤더 · 전체 메뉴 열기(라이트 · 다크)
+    - headerSurfaceClassName: 면을 헤더 아래 끝에서 위로 h-screen 만큼 늘려 상단 safe area 를 덮음(헤더 줄 높이 · 위치는 그대로)
+    - 전체 메뉴(☰) 열림: 숨기지 않고 헤더 위쪽(상단 safe area)만 메뉴 면(90% · 흐림)으로 덮음
+- 확인 화면: 아이폰 Safari 모바일 헤더 · 전체 메뉴 열기(라이트 · 다크)
 - 커밋: [변경사항 보기](https://github.com/fromex-koh/kibo-ktop/commit/5dca531f21ab937341b01e415f013a8b5bc53161)
 
 ## [Diff 확인]
@@ -184,14 +185,14 @@ frontend-handoff에 실제 전달되는 파일의 변경만 작성하세요.
 
 - 대상: src/styles/main-home.css
 - 변경: .main-header-night 바탕을 header 대신 헤더 면 층에 깔고, 메가 메뉴 · 전체 메뉴가 열린 동안은 제외
-- 결과: 메인 홈 어두운 구간(플랫폼 후반 ~ 푸터, 라이트 · 다크 공통)에서도 상단 자리가 머리글과 같은 어두운 바탕
+- 결과: 메인 홈 어두운 구간(플랫폼 후반 ~ 푸터, 라이트 · 다크 공통)에서도 상단 safe area 가 머리글과 같은 어두운 바탕
 - 커밋: [변경사항 보기](https://github.com/fromex-koh/kibo-ktop/commit/258f11844f5d7636d358215198c745cc55a0a107)
 
-### 본문 바로가기 — 상단에 비치지 않게 숨기기
+### 본문 바로가기 — 상단 safe area 에 비치지 않게 숨기기
 
 - 대상: src/components/composite/skip-nav.tsx
 - 변경: 평소 not-focus:sr-only 로 숨김
-- 결과: 아이폰 상단에 링크가 비치지 않음, Tab 초점 시 그대로 나타남
+- 결과: 아이폰 상단 safe area 에 링크가 비치지 않음, Tab 초점 시 그대로 나타남
 - 커밋: [변경사항 보기](https://github.com/fromex-koh/kibo-ktop/commit/4737aa6bd28176650a2c8af3b749a30621b08a22)
 
 # 작업: 아이폰 Safari 하이드레이션 오류 · 메뉴 전환 겹침 수정
