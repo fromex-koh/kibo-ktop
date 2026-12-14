@@ -72,6 +72,14 @@ const TAG_ROLE_ROWS = [
     {key: 'og', cells: ['og:*', '공유 카드의 제목 · 설명 · 이미지 · 주소']},
     {key: 'twitter', cells: ['twitter:card', 'X(트위터)에서 큰 이미지 카드로 보이게 함']},
     {key: 'robots', cells: ['robots', '검색 비노출 화면에 noindex — 검색 수집 거부']},
+    {
+        key: 'format-detection',
+        cells: [
+            'format-detection',
+            'iOS Safari 전화번호 · 주소 자동 링크 끔(하이드레이션 오류 방지) — 전화는 tel: 링크로',
+        ],
+    },
+    {key: 'theme-color', cells: ['theme-color', '브라우저 상단 바 색 — 사이트 테마를 따름(app/layout.tsx 스크립트)']},
 ] as const
 
 // 검색 비노출 화면 — 모두 수집 거부. 제목은 화면별, 설명은 사이트 기본 설명.

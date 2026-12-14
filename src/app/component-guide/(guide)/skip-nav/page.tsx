@@ -42,7 +42,7 @@ const PROPS_ITEMS = [
 
 const BEHAVIOR_ITEMS = [
     <>
-        링크는 평소 화면 밖에 있다가 키보드 포커스를 받으면 왼쪽 위에 나타납니다.
+        링크는 평소 sr-only 로 잘라 숨겨 두었다가 키보드 포커스를 받으면 왼쪽 위에 나타납니다.
         <br />
         모양은 <code>Button</code> default · md 에 색을 반전(<code>bg-foreground</code> · <code>text-background</code>
         )한 것입니다.
