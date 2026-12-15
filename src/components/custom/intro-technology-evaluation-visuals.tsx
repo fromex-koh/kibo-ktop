@@ -1,7 +1,8 @@
 'use client'
 
-import {useEffect, useRef, useState} from 'react'
+import {Fragment, useEffect, useRef, useState} from 'react'
 import {
+    ArrowRight,
     Award,
     ChartNoAxesColumnIncreasing,
     Check,
@@ -26,23 +27,13 @@ import {
     introTeCheckPendingClassName,
     introTeCheckPopClassName,
     introTeCheckValueClassName,
-    introTeCompareAverageClassName,
-    introTeCompareBaseClassName,
-    introTeCompareClassName,
-    introTeCompareDiffClassName,
-    introTeCompareDotClassName,
-    introTeCompareKeyAverageClassName,
-    introTeCompareKeyClassName,
-    introTeCompareKeyMeClassName,
-    introTeCompareLeadClassName,
-    introTeCompareMoveOffClassName,
-    introTeCompareNameClassName,
-    introTeCompareRowClassName,
-    introTeCompareRowsClassName,
-    introTeCompareSegmentClassName,
-    introTeCompareStatementClassName,
-    introTeCompareTrackClassName,
-    introTeCompareValueClassName,
+    introTeCountBarClassName,
+    introTeCountBarRowClassName,
+    introTeCountNameClassName,
+    introTeCountRowClassName,
+    introTeCountRowsClassName,
+    introTeCountTargetClassName,
+    introTeCountValueClassName,
     introTeDistributionClassName,
     introTeDotClassName,
     introTeInvRowClassName,
@@ -85,13 +76,24 @@ import {
     introTeStrandTitleClassName,
     introTeStrandValueUpClassName,
     introTeStrandsClassName,
+    introTeTimeArrowClassName,
+    introTeTimeDialClassName,
+    introTeTimeDialsClassName,
+    introTeTimeFaceClassName,
+    introTeTimeFillClassName,
+    introTeTimeLabelClassName,
+    introTeTimePopClassName,
+    introTeTimeTrackClassName,
+    introTeTimeValueClassName,
+    introTeTimeValueOnClassName,
 } from '@/components/theme/intro-technology-evaluation.variants'
 import {
     INTRO_TE_CHECKLIST,
-    INTRO_TE_COMPARE,
     INTRO_TE_DISTRIBUTION,
     INTRO_TE_INVESTMENT,
     INTRO_TE_INVESTMENT_ROWS,
+    INTRO_TE_KTRS_FM_COUNT,
+    INTRO_TE_KTRS_FM_TIME,
     INTRO_TE_PARTS,
     INTRO_TE_SCORE_CARD,
     type IntroTeCheckIcon,
@@ -106,7 +108,7 @@ import {cn} from '@/lib/utils'
 // VisualCard · 구획 안에 끼워 쓴다. 문구 · 값은 content/service/intro-technology-evaluation, 스타일은 theme/intro-technology-evaluation.variants.
 //
 // 예시 그림 움직임(useFigurePhase) — 그림이 화면에 35% 이상 들어오면 재생(play), 화면을 완전히 벗어나면 처음 모습(armed)으로 되돌린다.
-// 동작 줄이기면 처음부터 최종 모습(final)이고 아무것도 움직이지 않는다[6.3.1]. 반복되는 그림(체크리스트 · 두 갈래 선 · 평균 비교)은
+// 동작 줄이기면 처음부터 최종 모습(final)이고 아무것도 움직이지 않는다[6.3.1]. 반복되는 그림(체크리스트 · 두 갈래 선)은
 // 마우스를 올리면 멈춘다[6.2.2]. 보고서 기기 · 신청 절차 · 기업 · 기관 카드는 따로 -report · -process · -usage 파일이다.
 
 type FigurePhase = 'final' | 'armed' | 'play'
@@ -350,7 +352,7 @@ const InvestmentRows = () => (
     </ul>
 )
 
-// ── 02 점 분포 — 점이 칸 순서 + 높이 순서로 22ms 씩 늦게 내려앉고, 1.05초에 '우리 기업' 점이 나타난다 ──
+// ── 03 점 분포 — 점이 칸 순서 + 높이 순서로 22ms 씩 늦게 내려앉고, 1.05초에 '우리 기업' 점이 나타난다 ──
 // 그림 좌표(viewBox) — 칸 25개를 12 간격으로, 점은 바닥 118 에서 위로 12 씩. 축은 132, 구간 이름은 156.
 const DIST = {
     viewBox: '-4 -16 308 182',
@@ -473,7 +475,7 @@ const DistributionFigure = () => {
     )
 }
 
-// ── 02 4대 부문 — 원(3/4 호)이 바깥부터 0.12초씩 늦게 차오른다. 원 길이 = 점수 × 0.75 ──
+// ── 03 4대 부문 — 원(3/4 호)이 바깥부터 0.12초씩 늦게 차오른다. 원 길이 = 점수 × 0.75 ──
 // 강조 부문(파랑)은 재생 중 2.4초마다 인프라 → 투입 → 활동 → 성과로 옮겨 가고, 화면을 벗어나면 처음 강조(투입)로 돌아간다.
 // 마우스를 올리면 멈춘다[6.2.2].
 const RINGS = {size: 220, radii: [92, 73, 54, 35], stroke: 13, arc: 0.75, staggerMs: 120, countMs: 1100} as const
@@ -564,129 +566,123 @@ const PartsFigure = () => {
     )
 }
 
-// ── 02 중소기업 평균과 비교 — 점이 평균 자리 → 우리 기업 자리로 움직인 뒤, 1.5초부터 2.8초마다 부문을 차례로 강조한다 ──
-// 마우스를 올리면 멈춘다[6.2.2]. 그림 전체는 화면 낭독용 문장(sr-only)으로 대신한다.
-const COMPARE = {firstMs: 1500, intervalMs: 2800, rowStaggerMs: 100, countMs: 1100, diffCountMs: 650} as const
-// 선 눈금 범위 — 예시 점수(42 ~ 72)가 0 ~ 100 전체에 깔리면 좁은 화면에서 평균과의 차이가 점보다 짧아진다.
-// 30 ~ 80 만 선 길이에 펴서 차이를 두 배로 보이게 한다(값이 바뀌어 범위를 벗어나면 이 두 수를 고친다).
-const COMPARE_SCALE = {min: 30, max: 80} as const
-const comparePercent = (value: number) => ((value - COMPARE_SCALE.min) / (COMPARE_SCALE.max - COMPARE_SCALE.min)) * 100
+// ── 02 신속표준모형 평가 항목수 — 막대가 왼쪽부터 자란다(줄마다 0.15초씩 늦게). 강조 줄(KTRS-FM)은 파랑 ──
+const KTRS_FM_COUNT_MAX = Math.max(...INTRO_TE_KTRS_FM_COUNT.items.map((item) => item.count))
+const KTRS_FM_COUNT_STAGGER_MS = 150
 
-const CompareFigure = () => {
+const KtrsFmCountFigure = () => {
     const {ref, phase} = useFigurePhase<HTMLDivElement>()
-    const {isPaused, pauseHandlers} = usePause()
-    const items = INTRO_TE_PARTS.items
-    const [index, setIndex] = useState<number>(INTRO_TE_COMPARE.defaultIndex)
-    const [pickCount, setPickCount] = useState(0)
-    const [prevPhase, setPrevPhase] = useState(phase)
+    return (
+        <div ref={ref} aria-hidden="true" data-phase={phase} className="group/te w-full">
+            <p className={introTePanelTitleClassName}>{INTRO_TE_KTRS_FM_COUNT.title}</p>
+            <ul className={introTeCountRowsClassName}>
+                {INTRO_TE_KTRS_FM_COUNT.items.map((item, index) => (
+                    <li
+                        key={item.name}
+                        data-on={('isOn' in item && item.isOn) || undefined}
+                        className={introTeCountRowClassName}
+                    >
+                        <span>
+                            <strong className={introTeCountNameClassName}>{item.name}</strong>
+                            <span className={introTeCountTargetClassName}>{item.target}</span>
+                        </span>
+                        <span className={introTeCountBarRowClassName}>
+                            <span
+                                style={{
+                                    width: `${(item.count / KTRS_FM_COUNT_MAX) * 100}%`,
+                                    transitionDelay: `${index * KTRS_FM_COUNT_STAGGER_MS}ms`,
+                                }}
+                                className={introTeCountBarClassName}
+                            />
+                            <b className={introTeCountValueClassName}>
+                                {item.count}
+                                {INTRO_TE_KTRS_FM_COUNT.unit}
+                            </b>
+                        </span>
+                    </li>
+                ))}
+            </ul>
+        </div>
+    )
+}
 
-    // 화면을 벗어나면(armed) 처음 강조(투입)로 되돌린다 — 렌더 중 이전 값과 비교해 맞춘다.
-    if (phase !== prevPhase) {
-        setPrevPhase(phase)
-        if (phase === 'armed') {
-            setIndex(INTRO_TE_COMPARE.defaultIndex)
-            setPickCount(0)
-        }
-    }
+// ── 02 신속표준모형 예상 평가 시간 — 화면에 들어올 때마다 두 원이 0.35초 뒤 함께 채워지기 시작하고 숫자도 0 → 분으로 오른다 ──
+// 30분 원은 2.8초, 5분 원은 0.9초에 끝나 '단축'이 보인다. 5분 원은 끝나면 한 번 톡 커진다. 동작 줄이기면 처음부터 다 찬 모습[6.3.1].
+const KTRS_FM_TIME = {delayMs: 350, viewBox: 100, radius: 43, stroke: 12} as const
+const easeOutQuad = (t: number) => 1 - (1 - t) ** 2
 
-    const isAutoRunning = phase === 'play' && !isPaused
+const KtrsFmTimeFigure = () => {
+    const {ref, phase} = useFigurePhase<HTMLDivElement>()
+    const [elapsedMs, setElapsedMs] = useState(0)
+    const isPlaying = phase === 'play'
+    const center = KTRS_FM_TIME.viewBox / 2
 
     useEffect(() => {
-        if (!isAutoRunning) return undefined
-        let intervalId = 0
-        const advance = (next: (prev: number) => number) => {
-            setIndex(next)
-            setPickCount((count) => count + 1)
+        if (!isPlaying) return undefined
+        const longestMs = Math.max(...INTRO_TE_KTRS_FM_TIME.dials.map((dial) => dial.fillMs))
+        let frameId = 0
+        let startedAt = 0
+        const step = (now: number) => {
+            if (!startedAt) startedAt = now
+            const next = now - startedAt - KTRS_FM_TIME.delayMs
+            setElapsedMs(next)
+            if (next < longestMs) frameId = window.requestAnimationFrame(step)
         }
-        const firstId = window.setTimeout(() => {
-            advance(() => 0)
-            intervalId = window.setInterval(() => advance((prev) => (prev + 1) % items.length), COMPARE.intervalMs)
-        }, COMPARE.firstMs)
+        frameId = window.requestAnimationFrame(step)
         return () => {
-            window.clearTimeout(firstId)
-            window.clearInterval(intervalId)
+            window.cancelAnimationFrame(frameId)
+            setElapsedMs(0)
         }
-    }, [isAutoRunning, items.length])
-
-    const current = items[index] ?? items[0]
-    const diff = current.score - current.average
-    const isMoved = phase !== 'armed'
+    }, [isPlaying])
 
     return (
-        <div ref={ref} data-phase={phase} className={cn('group/te', introTeCompareClassName)} {...pauseHandlers}>
-            <p className="sr-only">{INTRO_TE_COMPARE.srOnly}</p>
-            <div aria-hidden="true">
-                <div className={introTeCompareLeadClassName}>
-                    {INTRO_TE_COMPARE.leadPrefix}
-                    <strong className={introTeCompareStatementClassName}>
-                        {current.name} {INTRO_TE_COMPARE.scoreSuffix}{' '}
-                        <em className={cn(introTeCompareDiffClassName, 'not-italic')}>
-                            <CountUp
-                                key={pickCount}
-                                value={Number(Math.abs(diff).toFixed(1))}
-                                isPlaying={pickCount > 0}
-                                durationMs={COMPARE.diffCountMs}
-                            />
-                            점
-                        </em>{' '}
-                        {diff >= 0 ? INTRO_TE_COMPARE.higher : INTRO_TE_COMPARE.lower}
-                    </strong>
-                </div>
-                <ul className={introTeCompareRowsClassName}>
-                    {items.map((item, rowIndex) => {
-                        const average = comparePercent(item.average)
-                        const score = comparePercent(item.score)
-                        const start = isMoved ? Math.min(average, score) : average
-                        const width = isMoved ? Math.abs(score - average) : 0
-                        const dot = isMoved ? score : average
-                        const moveStyle = {transitionDelay: `${rowIndex * COMPARE.rowStaggerMs}ms`}
-                        const moveOff = phase === 'armed' && introTeCompareMoveOffClassName
-                        return (
-                            <li
-                                key={item.name}
-                                data-on={rowIndex === index || undefined}
-                                className={introTeCompareRowClassName}
-                            >
-                                <span className={introTeCompareNameClassName}>{item.name}</span>
-                                <span className={introTeCompareTrackClassName}>
-                                    <span className={introTeCompareBaseClassName} />
-                                    <span style={{left: `${average}%`}} className={introTeCompareAverageClassName} />
-                                    <span
-                                        style={{...moveStyle, left: `${start}%`, width: `${width}%`}}
-                                        className={cn(introTeCompareSegmentClassName, moveOff)}
-                                    />
-                                    <span
-                                        style={{...moveStyle, left: `${dot}%`}}
-                                        className={cn(introTeCompareDotClassName, moveOff)}
-                                    />
+        <div ref={ref} aria-hidden="true" data-phase={phase} className="w-full">
+            <p className={introTePanelTitleClassName}>{INTRO_TE_KTRS_FM_TIME.title}</p>
+            <div className={introTeTimeDialsClassName}>
+                {INTRO_TE_KTRS_FM_TIME.dials.map((dial, index) => {
+                    const isOn = 'isOn' in dial && dial.isOn
+                    const progress =
+                        phase === 'armed' ? 0 : isPlaying ? easeOutQuad(clampUnit(elapsedMs / dial.fillMs)) : 1
+                    const isDone = isPlaying && progress >= 1
+                    return (
+                        <Fragment key={dial.label}>
+                            {index > 0 ? <ArrowRight className={introTeTimeArrowClassName} /> : null}
+                            <span data-on={isOn || undefined} className={introTeTimeDialClassName}>
+                                <span
+                                    className={cn(introTeTimeFaceClassName, isDone && isOn && introTeTimePopClassName)}
+                                >
+                                    <svg viewBox={`0 0 ${KTRS_FM_TIME.viewBox} ${KTRS_FM_TIME.viewBox}`}>
+                                        <path
+                                            d={circlePathD(center, center, KTRS_FM_TIME.radius)}
+                                            strokeWidth={KTRS_FM_TIME.stroke}
+                                            className={introTeTimeTrackClassName}
+                                        />
+                                        <path
+                                            d={circlePathD(center, center, KTRS_FM_TIME.radius)}
+                                            strokeWidth={KTRS_FM_TIME.stroke}
+                                            strokeLinecap="round"
+                                            pathLength={FULL_PATH}
+                                            strokeDasharray={`${dial.fill * progress * FULL_PATH} ${FULL_PATH}`}
+                                            transform={`rotate(-90 ${center} ${center})`}
+                                            className={introTeTimeFillClassName}
+                                        />
+                                    </svg>
+                                    <b className={isOn ? introTeTimeValueOnClassName : introTeTimeValueClassName}>
+                                        <span className="tabular-nums">{Math.round(dial.minutes * progress)}</span>
+                                        {INTRO_TE_KTRS_FM_TIME.unit}
+                                    </b>
                                 </span>
-                                <span className={introTeCompareValueClassName}>
-                                    <CountUp
-                                        value={item.score}
-                                        isPlaying={phase === 'play'}
-                                        durationMs={COMPARE.countMs}
-                                    />
-                                </span>
-                            </li>
-                        )
-                    })}
-                </ul>
-                <div className={introTeCompareKeyClassName}>
-                    <span>
-                        <span className={introTeCompareKeyAverageClassName} />
-                        {INTRO_TE_COMPARE.averageKey}
-                    </span>
-                    <span>
-                        <span className={introTeCompareKeyMeClassName} />
-                        {INTRO_TE_COMPARE.meKey}
-                    </span>
-                </div>
+                                <span className={introTeTimeLabelClassName}>{dial.label}</span>
+                            </span>
+                        </Fragment>
+                    )
+                })}
             </div>
         </div>
     )
 }
 
-// ── 03 투자용 평가등급 — 두 갈래 선(각 5가닥)이 모였다 퍼지며 흔들리고, 끝점에서 하나가 된다(9초 한 바퀴 반복) ──
+// ── 04 투자용 평가등급 — 두 갈래 선(각 5가닥)이 모였다 퍼지며 흔들리고, 끝점에서 하나가 된다(9초 한 바퀴 반복) ──
 // 그림 좌표(viewBox 0 60 850 860) — 선은 위 176 에서 시작해 아래 720 의 끝점(425)으로 모인다. 위 65% 구간에서 모이고 나머지는 거의 곧다.
 const STRAND = {
     viewBox: '0 60 850 860',
@@ -895,11 +891,12 @@ const InvestmentFeatureIcon = ({icon}: {icon: IntroTeInvestmentIcon}) => {
 
 export {
     ChecklistFigure,
-    CompareFigure,
     CountUp,
     DistributionFigure,
     InvestmentFeatureIcon,
     InvestmentRows,
+    KtrsFmCountFigure,
+    KtrsFmTimeFigure,
     PartsFigure,
     ScoreCardFigure,
     StrandsFigure,
