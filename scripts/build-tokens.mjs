@@ -286,21 +286,21 @@ for (const [name, t] of Object.entries(typography)) {
 // breakpointHeight: stack(페이저 최소 높이) > landscape(모바일 가로) 관계가 깨지면 변형 구간이 뒤집힌다.
 if (typeof breakpointHeight.short !== 'number') errors.push('breakpointHeight.short 누락 또는 숫자 아님')
 
-// FormTabs 도 같은 이유로 JS 조건이 브레이크포인트와 한 세트다 —
-// xl 부터 가로 탭, md~xl 은 펼침 목록, md 미만은 고정 한 줄 + 항목 모달.
-const FORM_TABS_SOURCE = 'src/components/composite/form-tabs.tsx'
-try {
-    const src = readFileSync(resolve(ROOT, FORM_TABS_SOURCE), 'utf8')
-    const expectedQueries = [
-        ['FORM_TABS_QUERY', `(min-width: ${breakpoint.xl}px)`, 'breakpoint.xl'],
-        ['FORM_TABS_MOBILE_QUERY', `(max-width: ${breakpoint.md - 1}px)`, 'breakpoint.md'],
-    ]
-    for (const [name, expected, token] of expectedQueries) {
+// JS 미디어쿼리도 같은 이유로 브레이크포인트와 한 세트다.
+// FormTabs: xl 부터 가로 탭, md~xl 은 펼침 목록, md 미만은 고정 한 줄 + 항목 모달.
+// 모바일(md 미만) 조건은 공용 상수 MOBILE_MEDIA_QUERY 하나에서 관리한다(FormTabs · 메인 홈 · 서비스 소개가 함께 씀).
+const MEDIA_QUERY_SOURCES = [
+    ['src/components/composite/form-tabs.tsx', 'FORM_TABS_QUERY', `(min-width: ${breakpoint.xl}px)`, 'breakpoint.xl'],
+    ['src/constants/media-query.ts', 'MOBILE_MEDIA_QUERY', `(max-width: ${breakpoint.md - 1}px)`, 'breakpoint.md'],
+]
+for (const [source, name, expected, token] of MEDIA_QUERY_SOURCES) {
+    try {
+        const src = readFileSync(resolve(ROOT, source), 'utf8')
         if (!src.includes(`${name} = '${expected}'`))
-            errors.push(`${FORM_TABS_SOURCE} 의 ${name} 가 토큰과 다름 — 기대값 "${expected}" (${token} 과 한 세트)`)
+            errors.push(`${source} 의 ${name} 가 토큰과 다름 — 기대값 "${expected}" (${token} 과 한 세트)`)
+    } catch {
+        errors.push(`${source} 를 읽을 수 없음 — ${name} 미디어쿼리 동기화 검증 불가`)
     }
-} catch {
-    errors.push(`${FORM_TABS_SOURCE} 를 읽을 수 없음 — FormTabs 미디어쿼리 동기화 검증 불가`)
 }
 
 if (errors.length) {
