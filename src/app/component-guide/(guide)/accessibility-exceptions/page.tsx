@@ -978,7 +978,7 @@ const WAVE_DECORATIVE_VIDEO_ISSUES = [
 // (Tech-Index)와 바로 다음 ⑤ 시작하기의 [기술평가 시작하기]가 같은 주소(Tech-Index 선택)다. 기관은 기술평가 시작 주소를
 // Tech-Index 선택으로 바꿔 쓰므로(lib/user-type-href) 두 링크가 잇달아 붙는다. 퍼블리싱의 기업 홈은 두 주소가 달라 나오지 않지만,
 // 실서버는 기업 · 기관이 같은 주소를 써 기업 홈에서도 나올 수 있다.
-// 알림을 없애려고 링크를 끼워 넣거나 버튼을 빼지 않는다.
+// WAVE 경고(Redundant link)를 없애려고 링크를 끼워 넣거나 버튼을 빼지 않는다.
 const WAVE_REDUNDANT_LINK_SCREEN_ROUTES = ['/org/home'] as const
 const WAVE_REDUNDANT_LINK_ISSUES = [
     {
@@ -989,6 +989,22 @@ const WAVE_REDUNDANT_LINK_ISSUES = [
         owner: '고객사 요청 · 기관 메인 홈 Tech-Index 카드 · [기술평가 시작하기](같은 주소)',
         verdict:
             '고객사 요청 UI 의 카드 · 버튼 배치 그대로 유지한다. 두 링크 모두 문구로 목적을 알 수 있어 KWCAG 2.1 [6.4.3] 적절한 링크 텍스트를 충족한다',
+    },
+] as const
+
+// WAVE — 고객사 요청 디자인의 작은 글자(Very small text) 경고. 메인 홈 아래 가운데 스크롤 안내의 'SCROLL' 글자가 10px 이다
+// (마우스 모양 아래 작은 표식). 같은 뜻을 버튼 이름(aria-label)으로 따로 알려 화면 낭독기는 글자 크기와 관계없다.
+// 기업 · 기관 홈 모두 같은 경고가 나온다. 경고를 없애려고 글자를 키우지 않는다.
+const WAVE_SMALL_TEXT_SCREEN_ROUTES = ['/corp/home', '/org/home'] as const
+const WAVE_SMALL_TEXT_ISSUES = [
+    {
+        level: 'warning',
+        message: 'Very small text (1)',
+        count: 1,
+        screens: 1,
+        owner: '고객사 요청 · 메인 홈 스크롤 안내 SCROLL 글자(10px)',
+        verdict:
+            '고객사 요청 디자인 그대로 유지한다. 글자 크기는 KWCAG 2.1 검사항목이 아니고, 버튼 이름(aria-label)이 같은 뜻을 전한다',
     },
 ] as const
 
@@ -1757,17 +1773,27 @@ const WAVE_SCREEN_RESULTS = [
     {
         name: '메인 홈 · 히어로 · 소개 부제',
         path: WAVE_DECORATIVE_VIDEO_SCREEN_ROUTES[0],
-        issues: [...WAVE_REVEAL_HOME_ISSUES, ...WAVE_DECORATIVE_VIDEO_ISSUES],
-        kinds: [waveRevealKind(1), {label: 'HTML5 video or audio 1건', level: 'warning', target: 'wave-video'}],
+        issues: [...WAVE_REVEAL_HOME_ISSUES, ...WAVE_DECORATIVE_VIDEO_ISSUES, ...WAVE_SMALL_TEXT_ISSUES],
+        kinds: [
+            waveRevealKind(1),
+            {label: 'HTML5 video or audio 1건', level: 'warning', target: 'wave-video'},
+            {label: 'Very small text 1건', level: 'warning', target: 'wave-small-text'},
+        ],
     },
     {
         name: '기관 메인 홈 · 히어로 · 소개 부제 · 시작하기',
         path: WAVE_DECORATIVE_VIDEO_SCREEN_ROUTES[1],
-        issues: [...WAVE_REVEAL_HOME_ISSUES, ...WAVE_DECORATIVE_VIDEO_ISSUES, ...WAVE_REDUNDANT_LINK_ISSUES],
+        issues: [
+            ...WAVE_REVEAL_HOME_ISSUES,
+            ...WAVE_DECORATIVE_VIDEO_ISSUES,
+            ...WAVE_REDUNDANT_LINK_ISSUES,
+            ...WAVE_SMALL_TEXT_ISSUES,
+        ],
         kinds: [
             waveRevealKind(1),
             {label: 'HTML5 video or audio 1건', level: 'warning', target: 'wave-video'},
             {label: 'Redundant link 1건', level: 'warning', target: 'wave-redundant-link'},
+            {label: 'Very small text 1건', level: 'warning', target: 'wave-small-text'},
         ],
     },
     {
@@ -1860,10 +1886,11 @@ const WAVE_SELECT_WARNING_SCREEN_ROUTES = WAVE_SCREEN_RECORDS.filter((screen) =>
     screen.issues.some((issue) => issue.owner.startsWith('Radix Select') && issue.level === 'warning'),
 ).map((screen) => screen.path)
 
-// 고객사 요청 사례를 나누는 기준(owner 앞머리) — 양쪽 정렬 · 메인 홈 꾸밈 영상.
+// 고객사 요청 사례를 나누는 기준(owner 앞머리) — 양쪽 정렬 · 메인 홈 꾸밈 영상 · 중복 링크 · 작은 글자.
 const CLIENT_REQUEST_JUSTIFIED = '고객사 요청 · 기술혁신정보'
 const CLIENT_REQUEST_VIDEO = '고객사 요청 · 메인 홈 히어로 꾸밈 영상'
 const CLIENT_REQUEST_REDUNDANT_LINK = '고객사 요청 · 기관 메인 홈 Tech-Index 카드'
+const CLIENT_REQUEST_SMALL_TEXT = '고객사 요청 · 메인 홈 스크롤 안내'
 const WAVE_SUMMARY_GROUPS = [
     {key: 'corp', label: '기업', screens: WAVE_SCREEN_RECORDS.filter((screen) => screen.path.startsWith('/corp/'))},
     {key: 'org', label: '기관', screens: WAVE_SCREEN_RECORDS.filter((screen) => screen.path.startsWith('/org/'))},
@@ -1963,6 +1990,21 @@ const WAVE_SUMMARY_GROUPS = [
         ),
         screens: group.screens.filter((screen) =>
             screen.issues.some((issue) => issue.owner.startsWith(CLIENT_REQUEST_REDUNDANT_LINK)),
+        ).length,
+    },
+    smallText: {
+        count: group.screens.reduce(
+            (sum, screen) =>
+                sum +
+                screen.issues.reduce(
+                    (issueSum, issue) =>
+                        issueSum + (issue.owner.startsWith(CLIENT_REQUEST_SMALL_TEXT) ? issue.count : 0),
+                    0,
+                ),
+            0,
+        ),
+        screens: group.screens.filter((screen) =>
+            screen.issues.some((issue) => issue.owner.startsWith(CLIENT_REQUEST_SMALL_TEXT)),
         ).length,
     },
     revealContrast: {
@@ -2443,6 +2485,7 @@ const WAVE_NAV_GROUPS: readonly SectionNavGroup[] = [
             {href: '#wave-justified', label: '[양쪽 정렬] Justified text'},
             {href: '#wave-video', label: '[꾸밈 영상] HTML5 video or audio'},
             {href: '#wave-redundant-link', label: '[중복 링크] Redundant link'},
+            {href: '#wave-small-text', label: '[작은 글자] Very small text'},
         ],
     },
     {
@@ -4335,6 +4378,7 @@ const AccessibilityExceptionsPage = () => (
                                                     group.justified.count -
                                                     group.video.count -
                                                     group.redundantLink.count -
+                                                    group.smallText.count -
                                                     group.revealContrast.count,
                                                 reasons: [
                                                     {
@@ -4374,7 +4418,8 @@ const AccessibilityExceptionsPage = () => (
                                                 total:
                                                     group.justified.count +
                                                     group.video.count +
-                                                    group.redundantLink.count,
+                                                    group.redundantLink.count +
+                                                    group.smallText.count,
                                                 reasons: [
                                                     {
                                                         name: '양쪽 정렬 · Justified text',
@@ -4396,6 +4441,13 @@ const AccessibilityExceptionsPage = () => (
                                                         screens: group.redundantLink.screens,
                                                         note: '기관 메인 홈 Tech-Index 카드 · [기술평가 시작하기]',
                                                         href: '#wave-redundant-link',
+                                                    },
+                                                    {
+                                                        name: '작은 글자 · Very small text',
+                                                        count: group.smallText.count,
+                                                        screens: group.smallText.screens,
+                                                        note: '메인 홈 스크롤 안내 SCROLL',
+                                                        href: '#wave-small-text',
                                                     },
                                                 ],
                                             },
@@ -5272,8 +5324,9 @@ const AccessibilityExceptionsPage = () => (
                                                     고객사 요청 UI 를 반영하면서 생긴 배치입니다. 카드와 버튼은 각각
                                                     문구로 목적을 알 수 있어 [6.4.3] 적절한 링크 텍스트를 충족합니다.{' '}
                                                     <strong>
-                                                        알림을 없애려고 링크를 끼워 넣거나 버튼을 빼지 않고, 고객사
-                                                        요청이 유지되는 동안 예외 검토 항목으로 관리합니다.
+                                                        WAVE 검사 경고(Redundant link)가 뜬다고 링크를 더 넣거나 버튼을
+                                                        빼지 않습니다. 고객사 요청이 유지되는 동안 예외 검토 항목으로
+                                                        관리합니다.
                                                     </strong>
                                                 </p>
                                             ),
@@ -5292,6 +5345,85 @@ const AccessibilityExceptionsPage = () => (
                                                 <div className="flex flex-col items-start gap-1">
                                                     <ReferenceLink href="https://wave.webaim.org/api/docs?format=html#link_redundant">
                                                         WAVE Redundant link 설명
+                                                    </ReferenceLink>
+                                                </div>
+                                            ),
+                                        },
+                                    ]}
+                                />
+                            </section>
+                            <section
+                                aria-labelledby="wave-small-text"
+                                className="flex flex-col gap-3 py-10 first:pt-0 last:pb-0"
+                            >
+                                <SectionHeader>
+                                    <SectionHeaderTitle className="typo-title-l-bold scroll-mt-24" id="wave-small-text">
+                                        {sectionHeading('작은 글자', 'Very small text')}
+                                    </SectionHeaderTitle>
+                                    <SectionHeaderDescription>
+                                        메인 홈 아래 가운데 스크롤 안내의 SCROLL 글자에서 1건 나옵니다
+                                    </SectionHeaderDescription>
+                                </SectionHeader>
+                                <IssueTable
+                                    caption="WAVE 가 보고한 Very small text 경고와 건수"
+                                    issues={WAVE_SMALL_TEXT_ISSUES}
+                                />
+                                <LibraryDetailAccordion
+                                    rows={[
+                                        {
+                                            term: '한눈에 보기',
+                                            body: (
+                                                <Alert variant="outline" color="info">
+                                                    <Info aria-hidden="true" />
+                                                    <AlertDescription>
+                                                        글자가 매우 작을 때 WAVE 검사에 뜨는 경고입니다.{' '}
+                                                        <strong>
+                                                            오류가 아니며, 글자 크기는 KWCAG 2.1 검사항목이 아닙니다.
+                                                        </strong>
+                                                    </AlertDescription>
+                                                </Alert>
+                                            ),
+                                        },
+                                        {
+                                            term: '경고의 뜻',
+                                            body: <p>글자가 너무 작아 읽기 어려울 수 있으니 확인하라는 뜻입니다.</p>,
+                                        },
+                                        {
+                                            term: '발생 원인',
+                                            body: (
+                                                <p>
+                                                    스크롤 안내(마우스 모양) 아래 SCROLL 글자가 10px 입니다
+                                                    (typo-main-scroll-cue-bold).
+                                                    <br />
+                                                    같은 뜻은 버튼 이름(aria-label &apos;아래로 스크롤해 …
+                                                    보기&apos;)으로 따로 전하므로 화면 낭독기 사용자는 글자 크기와
+                                                    관계없습니다.
+                                                </p>
+                                            ),
+                                        },
+                                        {
+                                            term: '고객사 요청',
+                                            body: (
+                                                <p>
+                                                    고객사가 요청한 디자인입니다. 화면 확대(200%)로 함께 커집니다.{' '}
+                                                    <strong>
+                                                        WAVE 검사 경고(Very small text)가 뜬다고 SCROLL 글자를 키우지
+                                                        않습니다. 고객사 요청이 유지되는 동안 예외 검토 항목으로
+                                                        관리합니다.
+                                                    </strong>
+                                                </p>
+                                            ),
+                                        },
+                                        {
+                                            term: '발생 화면',
+                                            body: <OccurrenceScreensAccordion routes={WAVE_SMALL_TEXT_SCREEN_ROUTES} />,
+                                        },
+                                        {
+                                            term: '근거',
+                                            body: (
+                                                <div className="flex flex-col items-start gap-1">
+                                                    <ReferenceLink href="https://wave.webaim.org/api/docs?format=html#text_small">
+                                                        WAVE Very small text 설명
                                                     </ReferenceLink>
                                                 </div>
                                             ),

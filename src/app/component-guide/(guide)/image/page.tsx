@@ -136,12 +136,12 @@ const IMAGE_SECTIONS: readonly ImageSection[] = [
                 description: '테마에 맞는 한 장만 보입니다. 두 장 모두 preload 해 테마를 바꿔도 깜빡이지 않습니다.',
                 folder: 'public/images/',
                 usedIn: 'composite/header.tsx · constants/site-logo.ts(경로 · 비율)',
-                size: 'h-5 w-auto md:h-6 (높이 20 · md 24, 폭은 비율대로 · 최대 180 · md 220)',
+                size: 'h-5 w-auto (높이 20, 폭은 비율대로 · 최대 180)',
                 grid: 'wide',
                 items: [
                     {
                         file: 'logo-k-techon.svg',
-                        label: 'KIBO K-TechON',
+                        label: 'K-TechON',
                         src: logoKtechon,
                         className: 'h-8 w-auto',
                         dark: {file: 'logo-k-techon-white.svg', src: logoKtechonWhite},

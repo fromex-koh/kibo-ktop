@@ -25,6 +25,7 @@ import {
     mainGalleryFutureTitleClassName,
     mainGalleryGridClassName,
     mainGalleryFutureLineBreakClassName,
+    mainGalleryFutureLineClassName,
     mainGalleryLineBreakClassName,
     mainGalleryOverlayClassName,
     mainGalleryStatBigClassName,
@@ -41,6 +42,7 @@ import {
     mainGalleryTileClassName,
     mainGalleryToneClassNames,
 } from '@/components/theme/main-home-gallery.variants'
+import {MOBILE_MEDIA_QUERY} from '@/constants/media-query'
 
 // 메인 홈 ④ 플랫폼(카드 격자). 문구는 content, 모양은 theme.
 // 스크롤 진행 p(0 ~ 1, 600vh 구획)에 맞춰
@@ -76,11 +78,13 @@ const TALL = {baseSide: 286, startHeight: 460 * 0.85, offsets: [225, 125, 25, -7
 const COPY_FADE_PX = 500
 // 타일 — 한 장 길이 · 사이 간격(진행 단위 내 비율). 카메라 — 최대 배율 · 흐림(px). 가운데 문구 — 처음 배율 · 흐림(px).
 const TILE = {duration: 0.5, gap: 0.06}
+// 모바일 타일 층 — 타일 구간보다 조금 앞에서 미리 올린다(진행 비율).
+const TILE_LAYER_LEAD = 0.02
 const CAM = {scale: 2.1, blur: 10}
 const FUTURE = {scale: 0.82, blur: 14}
 // 등장 — 영역 위쪽이 화면 60% 지점.
 const ENTER_LINE = 0.6
-// 폰 맞춤 — 767 이하에서 큰 카드 4장 줄이 좌우 16 여백 안에 들어오게 격자를 줄인다(--gfit).
+// 모바일 맞춤 — 767 이하에서 큰 카드 4장 줄이 좌우 16 여백 안에 들어오게 격자를 줄인다(--gfit).
 const FIT = {query: '(max-width: 47.9375rem)', edge: 32, cards: 4}
 const TALL_STAGGER = 0.08
 // 도형 그리기가 다 끝나는 시간(ms) — 가장 늦은 탄소중립 끝점(0.55 + 0.3 + 0.96 + 0.25초)보다 조금 뒤.
@@ -282,7 +286,7 @@ const MainHomeGallery = () => {
             const tall = section?.querySelector<HTMLElement>('[data-tall]')
             sideRef.current = tall?.offsetWidth ?? TALL.baseSide
             lastPRef.current = -1
-            // 폰 맞춤 배율(--gfit) — 큰 카드 4장 + 간격 3개가 화면 폭 - 32 안에 들어오게.
+            // 모바일 맞춤 배율(--gfit) — 큰 카드 4장 + 간격 3개가 화면 폭 - 32 안에 들어오게.
             const grid = tall?.closest<HTMLElement>('[data-gallery-grid]')
             if (!section || !grid) return
             const gap = parseFloat(getComputedStyle(grid).columnGap) || 0
@@ -334,6 +338,11 @@ const MainHomeGallery = () => {
                 1 - outCubic(segment(p, STAGE.copyOut, STAGE.copyOut + Math.max(r0, 0.0001)))
             ).toFixed(3)
         // 타일
+        // 모바일(767 이하)만 — 타일이 커지며 나타나는 동안 타일을 따로 층으로 올려(data-tiling → will-change) 매 프레임 글자 · 면을
+        // 다시 그리지 않게 한다(아이모바일 사파리 끊김). 늘 올려 두면 앞 구간(세로 카드가 줄 때)이 오히려 무거워져 이 구간에서만 켠다.
+        // 그리는 모양은 같다. 태블릿 · PC 는 원래대로.
+        const isPhone = window.matchMedia(MOBILE_MEDIA_QUERY).matches
+        section.toggleAttribute('data-tiling', isPhone && p >= STAGE.tiles[0] - TILE_LAYER_LEAD && p <= STAGE.tiles[1])
         const tileTime = segment(p, STAGE.tiles[0], STAGE.tiles[1]) * TILE_TOTAL
         section.querySelectorAll<HTMLElement>('[data-order]').forEach((tile) => {
             const order = Number(tile.dataset.order ?? 0)
@@ -348,8 +357,14 @@ const MainHomeGallery = () => {
         const cam = camRef.current
         if (cam) {
             cam.style.transform = zoom > 0 ? `scale(${lerp(1, CAM.scale, zoomE).toFixed(4)})` : 'none'
-            cam.style.filter = zoom > 0 ? `blur(${(CAM.blur * zoomE).toFixed(2)}px)` : 'none'
-            cam.style.opacity = (1 - outCubic(clampUnit((zoom - STAGE.zoomFade) / (1 - STAGE.zoomFade)))).toFixed(3)
+            // 모바일(767 이하)만 — 흐림을 넣지 않고, 다 사라진 확대 층은 숨긴다. 태블릿 · PC 는 원래대로.
+            // 흐림을 넣지 않는 이유 — 확대된 크기로 흐림용 그림을 한 장 더 만들어 아이모바일 사파리 탭 메모리를 넘긴다.
+            // 확대 · 사라짐이 함께 진행되는 짧은 순간이라 흐림 유무는 눈에 띄지 않는다.
+            cam.style.filter = zoom > 0 && !isPhone ? `blur(${(CAM.blur * zoomE).toFixed(2)}px)` : 'none'
+            const camOpacity = 1 - outCubic(clampUnit((zoom - STAGE.zoomFade) / (1 - STAGE.zoomFade)))
+            cam.style.opacity = camOpacity.toFixed(3)
+            // 다 사라진 확대 층 숨김 — 크게 다시 그려진 층은 투명(0)만으로는 메모리를 놓지 않는다(아이모바일 사파리).
+            cam.style.visibility = isPhone && camOpacity <= 0 ? 'hidden' : ''
         }
         const dark = bezier(segment(p, STAGE.dark[0], STAGE.dark[1])).toFixed(3)
         if (overlayRef.current) overlayRef.current.style.opacity = dark
@@ -413,6 +428,7 @@ const MainHomeGallery = () => {
     // 처음 문구 · 마지막 문구(투명 · 축소 · 흐림) · 카메라 · 어두운 막까지. 남아 있으면 마지막 문구가 보이지 않는다.
     useEffect(() => {
         if (isMotion) return
+        sectionRef.current?.removeAttribute('data-tiling')
         sectionRef.current?.querySelectorAll<HTMLElement>('[style]').forEach((element) => {
             if (element.dataset.tall !== undefined || element.dataset.order !== undefined)
                 element.removeAttribute('style')
@@ -502,8 +518,9 @@ const MainHomeGallery = () => {
                         {future.title}
                     </h2>
                     <p className={mainGalleryFutureTextClassName}>
-                        {future.description[0]} <br className={mainGalleryFutureLineBreakClassName} />
-                        {future.description[1]}
+                        <span className={mainGalleryFutureLineClassName}>{future.description[0]}</span>{' '}
+                        <br className={mainGalleryFutureLineBreakClassName} />
+                        <span className={mainGalleryFutureLineClassName}>{future.description[1]}</span>
                     </p>
                 </div>
             </div>

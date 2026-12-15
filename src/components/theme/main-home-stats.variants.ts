@@ -53,8 +53,12 @@ export const mainStatsTextClassName =
 export const mainStatsTextCharWrapClassName = 'inline-block pb-main-stat-char overflow-hidden whitespace-pre'
 export const mainStatsTextCharClassName = 'main-stat-char motion-reduce:translate-y-0 motion-reduce:opacity-100'
 // 유리 이름표 — 큰 값이 나타난 0.9초 뒤부터 0.08초 간격으로 올라온다. 모양은 Badge glass.
-// 유리 이름표 줄 — 꾸밈(화면 읽기에서 뺀다)이라 모바일은 빼서 구획 전체가 한 화면에 들어오게 한다.
-export const mainStatsTagsClassName = 'mt-2 flex flex-wrap justify-center gap-2 px-6 max-md:hidden'
+// 유리 이름표 줄 — 꾸밈이라 화면 읽기에서 뺀다(aria-hidden).
+export const mainStatsTagsClassName = 'mt-2 flex flex-wrap justify-center gap-2 px-6'
+// 이름표 — 모바일(767 이하)은 유리 재질(뒤 흐림 · 채도 · 그림자)을 빼고 Badge outline neutral 모양(카드 면 + 회색 테두리)으로 그린다
+//   (뒤 화면을 한 번 더 그리는 비용을 아낀다). 크기 · 글자는 Badge glass-md 그대로.
+export const mainStatsTagBadgeClassName =
+    'max-md:bg-card max-md:text-badge-outline-neutral-foreground max-md:border max-md:border-badge-outline-neutral max-md:shadow-none max-md:backdrop-filter-none'
 // 이름표 유리 굴절 필터를 담는 빈 svg — 화면에 자리를 차지하지 않는다(custom/glass-refraction 이 채운다).
 export const mainStatsGlassDefsClassName = 'pointer-events-none absolute size-0 overflow-hidden'
 export const mainStatsTagClassName =

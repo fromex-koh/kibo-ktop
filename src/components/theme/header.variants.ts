@@ -133,13 +133,37 @@ export const headerNavListClassName = 'group/gnb relative h-full gap-6'
 // 굵기 · 현재 위치 점은 글자 span(headerNavLabelClassName)이 맡는다.
 export const headerNavItemClassName =
     'transition-opacity duration-200 motion-reduce:transition-none group-has-[:is(a:hover,button:hover,a:focus-visible,button:focus-visible,[data-state=open])]/gnb:not-hover:not-focus-visible:not-data-[state=open]:opacity-50'
-// 로고(KIBO 심볼 · 워드마크 + K-TechON 한 장) — 높이를 고정하고 폭은 비율대로 따라간다: 모바일 20 · 태블릿 이상 24(가로로 긴 글자 로고라 높이를 낮춰
-// 메뉴 · 버튼과 무게를 맞춘다). 높이 기준이라 헤더 높이(--spacing-site-header)는 그대로다 — 헤더 아래 sticky 등을 고칠 필요가 없다.
-// 폭이 너무 넓으면 최대 폭(180 · 220)에서 멈추고 그 안에서 비율대로 줄어든다(왼쪽 정렬).
-// 로고 링크 — 그림 크기에 딱 맞는 상자(격자 칸 폭으로 늘어나지 않게 w-fit) + 프로젝트 공통 포커스[6.1.2].
+// 로고(K 심볼 + K-TechON 글자 한 장) — 높이를 고정하고 폭은 비율대로 따라간다: 모든 화면 20(폭 약 123).
+// 글자가 그림 높이를 거의 다 채우는 로고라 24 로 키우면 GNB 글자(16)보다 무거워 보여 20 으로 맞춘다.
+// 아래 안내 띠를 더해도 묶음이 헤더 줄 안에 들어가 헤더 높이(--spacing-site-header)는 그대로다.
+// 폭이 너무 넓으면 최대 폭(180)에서 멈추고 그 안에서 비율대로 줄어든다(왼쪽 정렬).
+// 로고 + 아래 안내 문구 묶음 — 헤더 격자 칸(왼쪽 정렬). 마우스를 올리거나 안에 포커스가 있으면 안내 띠가 멈춘다(group/logo).
+export const headerLogoBlockClassName = 'group/logo flex w-fit shrink-0 justify-self-start'
+// 로고 링크 — 로고 그림과 아래 안내 띠를 한 링크로 묶는다(누르는 자리 · 포커스 테두리가 둘을 함께 감싼다).
+//   폭은 로고가 정하고(w-fit), 안내 띠는 그 폭 안에서만 흐른다. 프로젝트 공통 포커스[6.1.2].
 export const headerLogoLinkClassName =
-    'outline-ring rounded-2xs flex w-fit shrink-0 items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid'
-export const headerLogoImageClassName = 'h-5 w-auto max-w-45 shrink-0 object-contain object-left md:h-6 md:max-w-55'
+    'outline-ring rounded-2xs flex w-fit shrink-0 flex-col gap-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid'
+// 링크가 없을 때(logoHref 없음) — 같은 배치, 포커스 없음.
+export const headerLogoStaticClassName = 'flex w-fit shrink-0 flex-col gap-0.5'
+export const headerLogoImageClassName = 'h-5 w-auto max-w-45 shrink-0 object-contain object-left'
+// 로고 아래 안내 띠('K-TOP의 새로운 이름') — 로고보다 한 단계 작은 글자(micro 11)가 왼쪽으로 끊김 없이 흐른다.
+//   w-0 min-w-full: 띠 글자 길이가 묶음 폭을 늘리지 않고 로고 폭에 맞춰 잘린다.
+//   양 끝 8% 는 흐려지며 사라진다(마스크). 움직임 줄이기면 멈춘 문구의 첫 글자가 흐려지지 않게 마스크를 뺀다.
+//   태블릿 · 모바일(xl 미만)은 띠 칸을 글자 높이(14)로 줄여 가운데 맞춘다 — 줄 높이(16.5)만큼 떠 있던 로고 아래 틈이 줄어
+//   로고와 문구가 한 덩어리로 보이고, 묶음(20 + 2 + 14 = 36)이 헤더(모바일 56 · 태블릿 64) 위아래 여백 안에 고르게 앉는다. PC 는 그대로.
+export const headerLogoNoticeClassName =
+    'text-foreground-subtle w-0 min-w-full overflow-hidden mask-x-from-92% mask-x-to-100% motion-reduce:mask-none max-xl:flex max-xl:h-3.5 max-xl:items-center'
+// 흐르는 줄 — 같은 문구 묶음을 두 벌 이어 붙여 -50% 이동(animate-marquee-notice).
+//   로고 묶음에 마우스를 올리거나 포커스가 가면 멈춘다(group/logo — 로고 위에 올려도 멈춘다)[6.2.2].
+//   움직임 줄이기면 흐르지 않고 첫 문구 한 번만 보인다(headerLogoNoticeRepeatClassName 이 숨는다).
+export const headerLogoNoticeTrackClassName =
+    'motion-safe:animate-marquee-notice flex w-max group-hover/logo:[animation-play-state:paused] group-focus-within/logo:[animation-play-state:paused]'
+export const headerLogoNoticeTextClassName = 'typo-micro-medium flex shrink-0 items-center whitespace-nowrap'
+// 문구 사이 점(·) — 흐르는 동안 앞뒤 문장이 붙어 읽히지 않게 나눈다.
+// 글자와 같은 색(foreground-subtle)을 쓴다 — 투명도를 낮추면 점도 글자로 검사돼 명도 대비(4.5:1)에 걸린다[5.3.3].
+export const headerLogoNoticeDividerClassName = 'px-2'
+// 첫 문구 외 반복분 · 점 — 움직임 줄이기면 숨어 문구 한 번만 보인다.
+export const headerLogoNoticeRepeatClassName = 'motion-reduce:hidden'
 
 // 헤더 안쪽 폭(헤더 줄 · 전체 메뉴 본문이 같은 값을 써서 정렬선이 맞는다).
 //   · grid(기본 · 서비스 화면): 본문과 같은 grid-layout — 모바일 100% · md 792 · xl 1200.
@@ -243,8 +267,8 @@ export const headerNavDropdownRevealClassName =
 //   · 굵어져도 옆 메뉴가 밀리지 않게 ::after 에 같은 글자를 Bold · 높이 0 · 숨김으로 한 번 더 깔아 상자 폭을 Bold 폭으로 잡아 둔다.
 //     [SC-01] 예외: content-[attr(data-t)] 는 글자를 복제하는 CSS 함수라 토큰으로 바꿀 수 없다.
 // 현재 위치(감싼 트리거 · 링크의 data-active)는 글자 왼쪽에 지름 4px 점이 붙는다 — Bold 와 점 모양으로 구분된다[5.3.1].
-// hover · 키보드 포커스 · 하위 메뉴가 열린 동안도 같은 점이 붙는다(전체 메뉴와 같은 모양) — 점은 늘 그 자리에 두고
-//   투명 · 크기 0 에서 0.2초에 커지며 나타나고, 굵기도 가변 글꼴이라 0.2초에 이어서 굵어진다. 동작 줄이기 설정이면 바로 바뀐다[6.3.1].
+// 점은 현재 위치에만 붙는다 — hover · 키보드 포커스 · 하위 메뉴가 열린 동안은 Bold 만 되고 점은 붙지 않는다(고객사 요청).
+//   점은 늘 그 자리에 두고 투명 · 크기 0 에서 0.2초에 커지며 나타나고, 굵기도 가변 글꼴이라 0.2초에 이어서 굵어진다. 동작 줄이기 설정이면 바로 바뀐다[6.3.1].
 //   점 자리(점 4 + 글자와 간격 6 = ps-2.5)는 모든 메뉴가 미리 비워 둔다 — 점이 메뉴 사이 간격(24)을 파고들지 않아
 //   현재 메뉴가 있어도 메뉴 상자 사이 간격이 모두 24 로 같다(점이 없는 메뉴끼리 글자 사이는 34). 메가 메뉴도 같은 자리를 비워 점 · 글자 선이 GNB 와 맞는다.
 //   점 색 header-nav-indicator(라이트 blue.500 · 다크 blue.300 — 바꾸려면 tokens.json 값만).
@@ -253,7 +277,7 @@ export const headerNavDropdownRevealClassName =
 //   메가 메뉴가 열려도 패널에 가려 잘리지 않는다. 색 · 두께 · 간격은 프로젝트 공통 포커스(outline-ring · 2 · 2)와 같다[6.1.2].
 //   outline-ring 은 평상시에도 지정한다(전환 중 글자색에서 번지지 않게 — ACCESSIBILITY [6.1.2]).
 export const headerNavLabelClassName =
-    'outline-ring rounded-2xs relative ms-2.5 inline-flex flex-col items-center in-focus-visible:outline-2 in-focus-visible:outline-offset-2 in-focus-visible:outline-solid after:invisible after:pointer-events-none after:h-0 after:overflow-hidden after:font-bold after:content-[attr(data-t)] before:bg-header-nav-indicator before:pointer-events-none before:absolute before:top-1/2 before:-left-2.5 before:size-1 before:-translate-y-1/2 before:rounded-full transition-[font-weight] duration-200 ease-out motion-reduce:transition-none before:opacity-0 before:scale-0 before:transition before:duration-200 before:ease-out motion-reduce:before:transition-none in-[a:hover,button:hover]:font-bold in-focus-visible:font-bold in-data-open:font-bold in-data-active:font-bold in-[a:hover,button:hover]:before:opacity-100 in-[a:hover,button:hover]:before:scale-100 in-focus-visible:before:opacity-100 in-focus-visible:before:scale-100 in-data-open:before:opacity-100 in-data-open:before:scale-100 in-data-active:before:opacity-100 in-data-active:before:scale-100'
+    'outline-ring rounded-2xs relative ms-2.5 inline-flex flex-col items-center in-focus-visible:outline-2 in-focus-visible:outline-offset-2 in-focus-visible:outline-solid after:invisible after:pointer-events-none after:h-0 after:overflow-hidden after:font-bold after:content-[attr(data-t)] before:bg-header-nav-indicator before:pointer-events-none before:absolute before:top-1/2 before:-left-2.5 before:size-1 before:-translate-y-1/2 before:rounded-full transition-[font-weight] duration-200 ease-out motion-reduce:transition-none before:opacity-0 before:scale-0 before:transition before:duration-200 before:ease-out motion-reduce:before:transition-none in-[a:hover,button:hover]:font-bold in-focus-visible:font-bold in-data-open:font-bold in-data-active:font-bold in-data-active:before:opacity-100 in-data-active:before:scale-100'
 
 // GNB 외부 링크(탄소중립 등)의 ↗ 아이콘 — 평소에는 숨기고 hover · 키보드 포커스 때 제자리에서 나타난다(투명도만 0.15초).
 // 글자 상자 오른쪽 메뉴 간격(24) 안에 겹쳐 두어(absolute) 나타나도 옆 메뉴가 밀리지 않는다[ST-005 — 특정 요소 배치].
@@ -300,17 +324,17 @@ export const headerDrawerItemClassName =
     '[&[data-current]_[data-slot=accordion-trigger]]:font-bold rounded-none bg-transparent p-0 **:data-[slot=accordion-content]:duration-300 **:data-[slot=accordion-content]:ease-roll'
 // 전체 메뉴 현재 위치 점 — 글자 왼쪽 6px 띄운 지름 4px 점(색 header-nav-indicator, GNB 와 같은 모양 · 간격).
 // 점은 줄이 비워 둔 왼쪽 자리(ps-5.5) 안, 줄 안쪽 12 에 놓인다. 메뉴 줄은 사용처에서 글자를 span 으로 감싸 이 클래스를 건다.
-// 현재 위치뿐 아니라 hover · 키보드 포커스 때도 같은 점이 붙는다 — 점은 늘 그 자리에 두고 투명 · 크기 0 에서
+// 점은 현재 위치에만 붙는다 — hover · 키보드 포커스 때는 글자만 Bold 가 된다(GNB 와 같은 규칙). 점은 늘 그 자리에 두고 투명 · 크기 0 에서
 // 0.2초에 커지며 나타나므로(transition opacity · scale) 깜빡이지 않고, 글자 자리도 움직이지 않는다.
 export const headerDrawerTriggerLabelClassName =
-    'before:bg-header-nav-indicator relative before:absolute before:top-1/2 before:-left-2.5 before:size-1 before:-translate-y-1/2 before:rounded-full before:opacity-0 before:scale-0 before:transition before:duration-200 before:ease-out motion-reduce:before:transition-none in-data-current:before:opacity-100 in-data-current:before:scale-100 group-hover/accordion-trigger:before:opacity-100 group-hover/accordion-trigger:before:scale-100 group-focus-visible/accordion-trigger:before:opacity-100 group-focus-visible/accordion-trigger:before:scale-100'
+    'before:bg-header-nav-indicator relative before:absolute before:top-1/2 before:-left-2.5 before:size-1 before:-translate-y-1/2 before:rounded-full before:opacity-0 before:scale-0 before:transition before:duration-200 before:ease-out motion-reduce:before:transition-none in-data-current:before:opacity-100 in-data-current:before:scale-100'
 // 글자는 아코디언 셸의 typo-title-m-medium 을 그대로 쓰고 굵기만 목록(headerDrawerListClassName)에서 SemiBold 로 덮는다 — typo-* 끼리는
 // twMerge 가 겹침으로 보지 않아 다른 typo 를 덧붙이면 두 클래스가 함께 남고 CSS 순서로 승부가 갈린다.
 // 화살표 — 셸은 펼침 여부에 따라 아래 · 위 아이콘을 바꿔 끼우지만, 여기서는 한 아이콘이 0.3초(ease-roll) 뒤집힌다. 펼쳐져도 아래 아이콘(첫 svg)을 남기고 위 아이콘(둘째 svg)을 감춘 뒤 180° 돌린다.
 // 셸 규칙(group-aria-expanded:hidden · :inline)보다 특정도가 높은 자식 선택자로 덮는다.
 // 화살표는 20(size-icon-md) · 보조색 — 메뉴 글자(18)보다 작고 옅게 두어 글자가 먼저 읽힌다.
 // 키보드 포커스 — 셸의 안쪽 윤곽(2px)을 둥근 12 로 그린다[6.1.2]. hover · 포커스 배경 면은 두지 않는다.
-// hover · 포커스는 현재 위치와 같은 모양 — 글자가 Bold 로, 왼쪽에 점(headerDrawerTriggerLabelClassName).
+// hover · 포커스는 글자만 Bold 로 굵어진다 — 왼쪽 점(headerDrawerTriggerLabelClassName)은 현재 위치에만 붙는다.
 //   굵기는 가변 글꼴(Pretendard Variable)이라 0.2초에 이어서 굵어진다. 목록의 SemiBold(**:data-[slot=…]) 보다
 //   특정도가 높은 interactive:hover · interactive:focus-visible 로 준다.
 export const headerDrawerTriggerClassName =
@@ -338,10 +362,10 @@ export const headerDrawerSubLinkClassName =
     'typo-body-xl-regular text-menu-overlay-foreground relative flex w-auto items-center justify-between gap-2 rounded-md py-2 ps-9.5 pe-3 transition-colors duration-200 ease-out motion-reduce:transition-none before:bg-header-nav-indicator before:absolute before:top-1/2 before:size-1 before:-translate-y-1/2 before:rounded-full before:opacity-0 before:scale-0 before:transition before:duration-200 before:ease-out motion-reduce:before:transition-none aria-[current=page]:before:opacity-100 aria-[current=page]:before:scale-100 before:left-7 aria-[current=page]:font-bold interactive:hover:text-primary-strong interactive:focus-visible:text-primary-strong'
 // 하위가 없는 메뉴(특허평가 · 탄소중립 등) — 아코디언 줄과 같은 높이 · 글자(typo-title-m-medium)의 링크 한 줄.
 // 현재 위치는 Bold(목록 headerDrawerListClassName 의 [&>a[aria-current=page]] 가 준다) + 글자 왼쪽 6px 띄운 4px 점(점 위치 12 = 글자(ps-5.5 = 22) - 6 - 4).
-// 줄 전체 폭 · 포커스 윤곽은 메뉴 줄과 같은 둥근 12. hover · 키보드 포커스도 같은 모양(Bold + 점) — 메뉴 줄과 같은 0.2초 전환.
+// 줄 전체 폭 · 포커스 윤곽은 메뉴 줄과 같은 둥근 12. hover · 키보드 포커스는 Bold 만(점은 현재 위치에만) — 메뉴 줄과 같은 0.2초 전환.
 // 외부 링크(탄소중립)의 화살표는 justify-between 으로 줄 끝에 둔다 — 위아래 메뉴의 아코디언 화살표와 같은 자리(pe-3) · 크기 · 색.
 export const headerDrawerLinkClassName =
-    'typo-title-m-medium text-menu-overlay-foreground before:bg-header-nav-indicator relative flex h-12 w-auto items-center justify-between gap-2 rounded-md ps-5.5 pe-3 before:absolute before:top-1/2 before:left-3 before:size-1 before:-translate-y-1/2 before:rounded-full md:h-13 transition-[font-weight] duration-200 ease-out motion-reduce:transition-none before:opacity-0 before:scale-0 before:transition before:duration-200 before:ease-out motion-reduce:before:transition-none aria-[current=page]:before:opacity-100 aria-[current=page]:before:scale-100 interactive:hover:font-bold interactive:hover:before:opacity-100 interactive:hover:before:scale-100 interactive:focus-visible:font-bold interactive:focus-visible:before:opacity-100 interactive:focus-visible:before:scale-100'
+    'typo-title-m-medium text-menu-overlay-foreground before:bg-header-nav-indicator relative flex h-12 w-auto items-center justify-between gap-2 rounded-md ps-5.5 pe-3 before:absolute before:top-1/2 before:left-3 before:size-1 before:-translate-y-1/2 before:rounded-full md:h-13 transition-[font-weight] duration-200 ease-out motion-reduce:transition-none before:opacity-0 before:scale-0 before:transition before:duration-200 before:ease-out motion-reduce:before:transition-none aria-[current=page]:before:opacity-100 aria-[current=page]:before:scale-100 interactive:hover:font-bold interactive:focus-visible:font-bold'
 
 // 전체 메뉴의 외부 링크 화살표 — 아코디언 화살표와 같은 20(size-icon-md) · 보조색.
 export const headerDrawerExternalIconClassName = 'size-icon-md text-menu-overlay-foreground-subtle shrink-0'

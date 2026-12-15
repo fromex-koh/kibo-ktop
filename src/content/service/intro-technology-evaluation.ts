@@ -246,22 +246,60 @@ const INTRO_TE_REPORT = {
     },
 } as const
 
-// ── 02 혁신성장역량을 점수로 확인해요 ──
+// ── 02 신속표준모형으로 빠르게 평가합니다(KTRS-FM) — 고정 제목 2단, 오른쪽 항목 2개 ──
+const INTRO_TE_KTRS_FM = {
+    titleId: 'intro-te-ktrs-fm-title',
+    titleLines: ['신속표준모형으로', '빠르게 평가합니다'],
+    text: '신속보증 지원평가와 창업초기기업(3년 이내)에 최적화된 AI 기반 평가모형입니다.',
+    note: '*그림의 등급은 이해를 돕기 위한 예시 값입니다.',
+    count: {
+        title: '꼭 필요한 10개 핵심 평가항목',
+        description: '기보 17년간의 평가 데이터를 활용해 최소의 평가항목으로 최적의 평가 시스템을 만들었습니다.',
+    },
+    time: {
+        title: '30분 걸리던 평가를 5분으로',
+        description:
+            '기업이 기업정보와 체크리스트를 직접 입력하면 AI가 실시간으로 등급을 산출합니다. 등급과 보증 가능 여부를 간편하게 확인할 수 있어 평가 · 보증 절차가 간소화됩니다.',
+    },
+} as const
+
+// 평가 항목수 막대 — 막대 길이 = count ÷ 가장 큰 count. isOn = 강조(KTRS-FM).
+const INTRO_TE_KTRS_FM_COUNT = {
+    title: '평가 항목수',
+    unit: '개',
+    ariaLabel:
+        '평가 항목수 비교: KTRS 31개(모든 기업), KTRS-SM 21개(창업기업 7년 이내), KTRS-FM 10개(창업초기기업 3년 이내 · 신속지원 필요기업)',
+    items: [
+        {name: 'KTRS', target: '모든 기업', count: 31},
+        {name: 'KTRS-SM', target: '창업기업(7년)', count: 21},
+        {name: 'KTRS-FM', target: '창업초기기업(3년) · 신속지원 필요기업', count: 10, isOn: true},
+    ],
+} as const
+
+// 예상 평가 시간 원 — 두 원이 0 에서 함께 채워지기 시작해 fillMs 에 끝난다(5분 원이 먼저 끝나 '단축'이 보인다).
+// fill = 원이 찬 비율(1시간 = 한 바퀴 기준으로 30분 0.5 · 5분 약 0.084).
+const INTRO_TE_KTRS_FM_TIME = {
+    title: '예상 평가 시간',
+    unit: '분',
+    ariaLabel: '예상 평가 시간 약 30분에서 약 5분으로 단축',
+    dials: [
+        {label: '기존 평가', minutes: 30, fill: 0.5, fillMs: 2800},
+        {label: 'KTRS-FM', minutes: 5, fill: 0.084, fillMs: 900, isOn: true},
+    ],
+} as const
+
+// ── 03 혁신성장역량을 점수로 확인합니다 ──
 const INTRO_TE_TECH_INDEX = {
     titleId: 'intro-te-tech-index-title',
     titleLines: ['혁신성장역량을', '점수로 확인합니다'],
     note: '*그림의 점수와 분포는 이해를 돕기 위한 예시 값입니다.',
     score: {
-        title: '0~100점 혁신성장역량지수',
-        description: '객관적 빅데이터에 기반한 모형방식으로 지수를 산출해 통계지수로서 믿을 수 있습니다.',
+        title: '혁신성장역량지수(0~100점)',
+        description: '객관적 빅데이터에 기반한 방식으로 기술혁신역량과 미래성장 가능성을 지수로 산출합니다.',
     },
     parts: {
         title: '4대 부문별 점수',
-        description: '인프라 · 투입 · 활동 · 성과 네 부문의 점수로 어디가 강하고 약한지 알 수 있습니다.',
-    },
-    compare: {
-        title: '중소기업 평균과 비교',
-        description: '14개 세부지표의 중소기업 평균 대비 수준과 기업집단 비교정보를 함께 제공합니다.',
+        description: '인프라 · 투입 · 활동 · 성과 네 부문의 점수를 확인하여 강점과 취약점을 알 수 있습니다.',
     },
 } as const
 
@@ -297,33 +335,19 @@ const INTRO_TE_PARTS = {
     ],
 } as const
 
-// 중소기업 평균과 비교 — 부문별 우리 기업 점수 vs 평균. 처음 강조 = 투입.
-const INTRO_TE_COMPARE = {
-    srOnly: '중소기업 평균과 비교 예시: 인프라 58.1점(평균 49점), 투입 71.9점(평균 62점), 활동 49.5점(평균 54점), 성과 42.3점(평균 47점).',
-    leadPrefix: '중소기업 평균보다',
-    scoreSuffix: '점수가',
-    higher: '높습니다',
-    lower: '낮습니다',
-    averageKey: '중소기업 평균',
-    meKey: '우리 기업',
-    chipsLabel: '비교할 부문 선택',
-    defaultIndex: 1,
-} as const
-
-// ── 03 전문가와 AI가 함께 보는 투자용 평가등급 ──
+// ── 04 전문가와 AI가 함께 분석한 투자용 평가등급 ──
 type IntroTeInvestmentIcon = 'pencil' | 'sparkles' | 'award'
 
 const INTRO_TE_INVESTMENT = {
     titleId: 'intro-te-investment-title',
-    titleLines: ['전문가와 AI가 함께 보는', '투자용 평가등급'],
+    titleLines: ['전문가와 AI가 함께 분석한', '투자용 평가등급을 제공합니다'],
     figure: {
-        ariaLabel:
-            '성장투자평점과 밸류업투자평점이 하나로 모여 투자용 평가등급이 됩니다. 세 가지 등급을 함께 받습니다.',
+        ariaLabel: '성장투자평점과 밸류업투자평점이 하나로 모여 투자용 평가등급이 됩니다. 세 가지 등급으로 확인합니다.',
         growthLabel: '성장투자평점',
         valueUpLabel: '밸류업투자평점',
         title: '투자용 평가등급',
         subStrong: '세 가지',
-        sub: '등급을 함께 받습니다',
+        sub: '등급으로 확인합니다',
     },
     // descriptionLines — PC(xl)에서만 줄을 나눈다.
     features: [
@@ -343,7 +367,7 @@ const INTRO_TE_INVESTMENT = {
         {
             icon: 'award',
             title: '세 가지 등급',
-            descriptionLines: ['최종등급과 기술사업성장 · 밸류업등급을 함께 받습니다.'],
+            descriptionLines: ['최종등급과 기술사업성장 · 밸류업등급을 확인할 수 있습니다.'],
         },
     ],
 } as const satisfies {
@@ -365,7 +389,7 @@ const INTRO_TE_GUIDE = {
             title: 'Tech-Index 결과',
             text: '4대 혁신역량 부문 점수와 14개 세부지표의 중소기업 평균 대비 수준, 기업집단 비교정보를 제공합니다. 일반 · 창업 2종이 있습니다.',
         },
-        {title: '투자모형 결과', text: '최종등급과 기술사업성장 · 밸류업등급을 함께 받습니다.'},
+        {title: '투자모형 결과', text: '최종등급과 기술사업성장 · 밸류업등급을 확인할 수 있습니다.'},
     ],
     usageTitle: '기술평가 결과를 활용하는 곳',
     usage: ['은행', '벤처캐피탈(VC)', '공공기관', '중소벤처기업부', 'R&D 지원기관', '창업초기기업', '영세·소기업'],
@@ -438,12 +462,14 @@ const INTRO_TE_USAGE = {
 
 export {
     INTRO_TE_CHECKLIST,
-    INTRO_TE_COMPARE,
     INTRO_TE_DISTRIBUTION,
     INTRO_TE_GUIDE,
     INTRO_TE_HERO,
     INTRO_TE_INVESTMENT,
     INTRO_TE_INVESTMENT_ROWS,
+    INTRO_TE_KTRS_FM,
+    INTRO_TE_KTRS_FM_COUNT,
+    INTRO_TE_KTRS_FM_TIME,
     INTRO_TE_MODELS,
     INTRO_TE_PARTS,
     INTRO_TE_PROCESS,

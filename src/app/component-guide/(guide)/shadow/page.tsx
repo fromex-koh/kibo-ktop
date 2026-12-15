@@ -38,7 +38,7 @@ const SHADOW_USAGE: Record<keyof typeof tokens.effect.shadow, string> = {
     '1': '새 화면의 기본. 카드 · 떠 있는 버튼 · 고정 액션 바',
     sm: 'shadcn 컴포넌트가 쓰는 단계',
     md: 'shadcn 컴포넌트가 쓰는 단계',
-    lg: 'shadcn 컴포넌트가 쓰는 단계. 다크에서는 흰 빛이 됩니다',
+    lg: 'shadcn 컴포넌트가 쓰는 단계',
     device: '노트북 · 휴대폰 같은 기기 그림. 다크에서도 검정입니다',
     popover: '헤더 메가 메뉴 · 메인 홈 카드 속 떠 있는 판. 다크에서도 검정입니다',
     lift: '서비스 소개 무대 그림(검색칸 · 칩 · 보고서 종이)의 넓고 옅은 그림자. 다크에서도 검정입니다',
@@ -61,8 +61,8 @@ const RULE_ITEMS = [
         <code>shadow-[0_4px_8px_...]</code> 같은 임의 값과 색 리터럴은 쓰지 않습니다.
     </>,
     <>
-        다크 화면에서도 검정 그림자가 필요하면 <code>shadow-lg</code> 대신 <code>shadow-device</code> ·{' '}
-        <code>shadow-popover</code> 를 씁니다.
+        모든 그림자는 다크 화면에서도 검정입니다(흰 그림자 없음). 다크에서는 바탕이 어두워 같은 단계라도 라이트보다
+        진하게 둡니다 (<code>shadow-popover</code> 기준 약 3배).
     </>,
     <>
         그림자만으로 영역을 구분하지 않습니다. 경계는 <code>border-border</code> 로 함께 표시합니다. [KWCAG 5.3.5]

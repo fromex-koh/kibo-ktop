@@ -31,7 +31,8 @@ export const CONTACT = {
     number: '1544-1120',
     hours: '평일 09시 ~ 18시 (토요일 및 공휴일 휴무)',
     address: '48400 부산광역시 남구 문현금융로 33 기술보증기금',
-    copyright: 'ⓒ The Government of the Republic of Korea. All rights reserved.',
+    // 기술보증기금 누리집(kibo.or.kr) 푸터 표기를 따른다. 그 사이트의 연도(2020) · 내부 코드((c21))는 이 서비스와 무관해 뺐다.
+    copyright: 'Copyright © Kibo.or.kr All rights reserved.',
 }
 
 // ── 메인 홈 푸터 사이트맵 — 머리글 메뉴(DEFAULT_HEADER_NAVIGATION)를 그대로 열로 펼치고, 끝에 관련 사이트 열을 붙인다. ──

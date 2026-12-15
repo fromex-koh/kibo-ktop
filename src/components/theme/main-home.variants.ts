@@ -10,8 +10,11 @@
 // 무대 바탕은 메인 홈 바탕(bg-main-feature-page — 라이트 gray.10 · 다크 extra.jet)이고, 메인 홈의 머리글 면도 같은 색이다(theme/header.variants
 // headerSurfaceClassName 의 data-main-home-hero 규칙) — 영상 카드 모서리가 열릴 때 머리글과 한 면으로 이어진다.
 export const mainHeroClassName = 'group/stage relative bg-main-feature-page h-main-stage'
+// 무대 높이 — 툴바가 접힌 큰 화면 높이(lvh). 모바일 사파리에서 스크롤해 아래 툴바가 접혀도 영상이 화면 끝까지 채운다(svh 면 접힌 만큼 아래가 빈다).
+// 툴바가 펴져 있는 동안 가려지는 아래 띠(--main-bar-gap, styles/main-home.css main-stage-sticky)만큼 바닥 기준 요소(슬로건 · 서비스 목록 · 첫 영상 카드)를 올린다.
+// PC 는 두 높이가 같아 그대로다.
 export const mainHeroStickyClassName =
-    'relative group-data-motion/stage:sticky group-data-motion/stage:top-0 group-data-motion/stage:h-svh group-data-motion/stage:overflow-hidden'
+    'main-stage-sticky relative group-data-motion/stage:sticky group-data-motion/stage:top-0 group-data-motion/stage:h-lvh group-data-motion/stage:overflow-hidden'
 
 // 영상 카드 — 고정 연출이면 화면 전체 층을 둥근 카드 모양으로 잘라 보인다(clip-main-stage-card). 일반 흐름이면 머리글 아래 16:9 둥근 카드.
 export const mainHeroSceneClassName =
@@ -31,11 +34,15 @@ export const mainHeroShadeClassName = 'pointer-events-none absolute inset-0 z-1 
 // 슬로건 — 한 줄(앞 구절 · 선 · 뒤 구절) 가운데. 태블릿 · 모바일은 두 줄(선 숨김). 첫 화면부터 보이며, 처음 열릴 때
 // 앞 구절 솟아오름 → 선이 왼쪽부터 그어짐 → 뒤 구절 솟아오름. 글자는 typo-main-slogan-bold(모바일 min(9.2vw, 56) · 768~ clamp(56, 5.2vw, 76)),
 // 벌어짐 · 사라짐 · 색은 main-hero-slogan 이 변수로 그린다.
+// PC(lg 이상): 두 구절이 같은 폭(flex-1 basis-0)을 나눠 앞 구절은 오른쪽 · 뒤 구절은 왼쪽 정렬 — 구절 길이가 달라도 가운데 선이
+// 화면 가운데에 온다(고객사 요청).
 export const mainHeroCopyClassName =
     'main-stage-copy will-change-transform group-data-motion/stage:block max-lg:[&_h1]:flex-col'
 export const mainHeroSloganClassName = 'flex items-center justify-center'
-export const mainHeroSloganBeforeClassName = 'typo-main-slogan-bold main-hero-slogan inline-block'
-export const mainHeroSloganAfterClassName = 'typo-main-slogan-bold main-hero-slogan main-slogan-after inline-block'
+export const mainHeroSloganBeforeClassName =
+    'typo-main-slogan-bold main-hero-slogan inline-block lg:min-w-0 lg:flex-1 lg:basis-0 lg:text-right'
+export const mainHeroSloganAfterClassName =
+    'typo-main-slogan-bold main-hero-slogan main-slogan-after inline-block lg:min-w-0 lg:flex-1 lg:basis-0 lg:text-left'
 export const mainHeroSloganLineClassName = 'main-hero-slogan-line inline-block flex-none max-lg:hidden'
 
 // 노트북 받침 — 슬로건 선 자리에서 커져 화면 아래로(스크립트가 transform · opacity). 일반 흐름에서는 그리지 않는다.
@@ -48,7 +55,7 @@ export const mainHeroLapbaseClassName =
 // 바탕은 다음 구획(평가 · 보고서)과 같은 면(main-feature-page — 라이트 gray.10 · 다크 jet) — 테 없는 화면 카드 속
 // 화면 그림(라이트 흰색 · 다크 gray.900)보다 한 단계 짙어 카드가 바닥과 구분된다. 목록과 함께 서서히 깔린다(화면 패널은 DOM 뒤라 이 바탕 위에 그려진다).
 export const mainHeroServicesClassName =
-    'main-stage-services bg-main-feature-page relative group-data-motion/stage:absolute group-data-motion/stage:inset-0 group-data-motion/stage:opacity-0'
+    'main-stage-services bg-main-feature-page relative group-data-motion/stage:absolute group-data-motion/stage:inset-0 group-data-motion/stage:bottom-(--main-bar-gap) group-data-motion/stage:opacity-0'
 // 글 칸 — 화면 카드가 자리를 다 잡으면 제목 줄 · 목록 항목이 차례로 떠오른다(reveal-* — 신호 data-revealed 는 스크립트).
 // 한 칸 배치(main-stack)에서는 최소 높이를 글 자리(--svc-text, 가장 긴 설명이 펼쳐진 높이 · 스크립트)로 고정해
 // 펼친 항목이 바뀌어도 가운데 맞춘 묶음이 흔들리지 않게 한다. [SC-01] 예외: 스크립트가 재서 넣는 CSS 변수.
@@ -125,3 +132,15 @@ export const mainScrollNavBarClassName =
     'main-snav-bar pointer-events-none absolute top-1.25 left-0 h-0.5 w-10 origin-left overflow-hidden transition-[background-color] duration-300 group-aria-[current]/toc:bg-current motion-reduce:transition-none'
 export const mainScrollNavLabelClassName =
     'main-snav-tooltip bg-main-strong text-main-feature-page group-data-on-dark/snav:bg-black/72 group-data-on-dark/snav:text-main-intro-foreground group-data-on-dark/snav:backdrop-blur-sm pointer-events-none absolute left-11.5 -translate-y-1/2 rounded-main-control px-2.5 py-0.75 whitespace-nowrap opacity-0 transition-[opacity,top,color] duration-150 ease-roll data-on:opacity-100 motion-reduce:transition-none'
+
+// 스크롤 안내(custom/main-home-scroll-cue) — 화면 아래 가운데 마우스 모양(PC 20×32 · 모바일 18×28) + 'SCROLL' 글자.
+// 색은 글자색(currentColor) 하나 — 어두운 바탕 위(data-on-dark) 흰색, 그 밖은 진한 글자색. 숨김(data-off)은 투명 + 초점 제외(invisible).
+// 그림자 · 움직임(data-nudge 동안 3번)은 styles/main-home.css main-scroll-cue. 본문 · 푸터 뒤에 두어 z-index 없이 위에 그린다.
+// 태블릿 · 모바일(lg 미만)은 영상 카드 아래 여백(16) 위로 20 띄워 36 + 아래 홈 표시줄(safe area) — 슬로건과의 간격은 styles/main-home.css main-stage-copy.
+export const mainScrollCueClassName =
+    'main-scroll-cue group/cue text-main-strong data-on-dark:text-main-intro-foreground focus-visible:outline-ring fixed bottom-8 left-1/2 flex -translate-x-1/2 cursor-pointer flex-col items-center gap-1.25 rounded-md px-1.5 py-0.5 transition-[color,opacity,visibility] duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 data-off:invisible data-off:opacity-0 max-lg:bottom-[calc(--spacing(9)+env(safe-area-inset-bottom))] max-md:gap-1'
+export const mainScrollCueMouseClassName =
+    'main-scroll-cue-mouse flex h-8 w-5 justify-center rounded-full border-2 border-current opacity-90 transition-[opacity,box-shadow,transform] duration-200 group-hover/cue:opacity-100 max-md:h-7 max-md:w-4.5'
+export const mainScrollCueWheelClassName =
+    'main-scroll-cue-wheel mt-1.25 h-1.75 w-0.75 rounded-full bg-current max-md:h-1.5'
+export const mainScrollCueTextClassName = 'typo-main-scroll-cue-bold main-scroll-cue-text ps-px whitespace-nowrap'

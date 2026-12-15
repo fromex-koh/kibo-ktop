@@ -45,14 +45,13 @@ const LOGIN_TITLE = '로그인'
 const LOGIN_DESCRIPTION = '회원 유형을 선택하고 로그인해 주세요.'
 
 // 기업회원 — 외부 통합 인증 안내.
-const CORP_SUBTITLE = '기보 ONE 플랫폼 통합 로그인 (중소벤처기업부 통합 인증 서비스)'
+const CORP_SUBTITLE = '기보 ONE 플랫폼 통합 로그인'
 const CORP_NOTICE_ITEMS = [
     '기업회원은 기보 ONE 플랫폼 통합 계정으로 K-TechON에 로그인합니다.',
     '아래 버튼을 클릭하면 기보 ONE 플랫폼 로그인 페이지로 이동합니다.',
+    `기보 ONE 플랫폼(${KIBO_ONE_PLATFORM_URL}) 로그인 후, K-TechON으로 이동하셔야 로그인이 완료됩니다.`,
 ] as const
 const CORP_CTA_LABEL = '기보 ONE 로그인'
-const CORP_CTA_NOTE = `기보 ONE 플랫폼(${KIBO_ONE_PLATFORM_URL}) 로그인 후,`
-const CORP_CTA_NOTE_SECOND = 'K-TechON으로 이동하셔야 로그인이 완료됩니다.'
 const CORP_SIGN_UP_QUESTION = '계정이 없으신가요?'
 const CORP_SIGN_UP_LABEL = '기보 ONE 플랫폼 회원가입'
 
@@ -134,13 +133,14 @@ const CorpLoginPanel = () => (
             {CORP_NOTICE_ITEMS.map((item) => (
                 <li key={item} className="flex">
                     <ListMarker type="unordered-small" />
-                    <span className="min-w-0 break-keep">{item}</span>
+                    {/* 주소가 든 줄은 좁은 화면에서 넘치지 않도록 주소 안에서도 줄을 바꿀 수 있게 한다. */}
+                    <span className="min-w-0 wrap-break-word break-keep">{item}</span>
                 </li>
             ))}
         </ul>
         {/* 버튼 위만 48 을 둔다(안내 상자와 떨어뜨린다) — 카드 안 기본 사이 간격은 24 다. */}
         {/* 안내 상자와 버튼 사이 — 좁은 화면 48, md 부터 32(PC 한 화면에 버튼까지 보이도록). */}
-        <div className="flex flex-col gap-2 pt-6 md:pt-2">
+        <div className="pt-6 md:pt-2">
             {/* 외부 사이트로 나가는 링크라 next/link 가 아니라 <a> 를 쓴다[NA-006 예외]. 새 창이 아니라
                 같은 창에서 이동했다가 로그인 뒤 돌아오는 흐름이다. */}
             <Button asChild size="xl" className="w-full">
@@ -149,11 +149,6 @@ const CorpLoginPanel = () => (
                     <ArrowUpRight aria-hidden="true" />
                 </a>
             </Button>
-            <p className="typo-body-m-regular text-foreground-subtle text-center break-keep">
-                {CORP_CTA_NOTE}
-                <br />
-                {CORP_CTA_NOTE_SECOND}
-            </p>
         </div>
     </div>
 )

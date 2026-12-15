@@ -74,6 +74,7 @@ import {
 import {cn} from '@/lib/utils'
 import {toUserTypeHref} from '@/lib/user-type-href'
 import type {UserType} from '@/constants/header-navigation'
+import {MOBILE_MEDIA_QUERY} from '@/constants/media-query'
 import {INTRO_MORE_TITLE, INTRO_SERVICES, type IntroServiceKey} from '@/content/service/intro-more'
 import moreCarbonNeutrality from '@public/images/service-intro/more/carbon-neutrality.webp'
 import moreKBigxReport from '@public/images/service-intro/more/k-bigx-report.webp'
@@ -98,9 +99,6 @@ const IntroMain = ({children, ariaLabelledby}: {children: ReactNode; ariaLabelle
 )
 
 // ── 히어로 ──
-// 모바일 그림을 쓰는 폭 — md(768) 미만.
-const HERO_MOBILE_QUERY = '(max-width: 767px)'
-
 type IntroHeroProps = {
     titleId: string
     eyebrow: string
@@ -159,7 +157,7 @@ const IntroHero = ({
                 원본 그대로(unoptimized) — 원본이 이미 압축된 webp 라 Next 이미지 최적화가 품질 75로 한 번 더 압축하면 뭉개져 보인다.
                 원본이 작아(PC 1672 · 2400px, 모바일 860px · 수십~수백 KB) 화면 폭별로 줄여 받던 이득보다 화질 손실이 크다. */}
                 <picture className="contents">
-                    {mobileImage ? <source media={HERO_MOBILE_QUERY} srcSet={mobileImage.src} /> : null}
+                    {mobileImage ? <source media={MOBILE_MEDIA_QUERY} srcSet={mobileImage.src} /> : null}
                     <Image
                         src={image}
                         alt={imageAlt}

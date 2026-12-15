@@ -1696,10 +1696,10 @@
   --ds-main-feature-line: var(--raw-gray-700);
 
   /* overlay override (다크 = 흰색 alpha, primitive 참조) */
-  --ds-overlay-sm: var(--raw-white-a10);
-  --ds-overlay-md: var(--raw-white-a25);
-  --ds-overlay-lg: var(--raw-white-a50);
-  --ds-overlay-xl: var(--raw-white-a75);
+  --ds-overlay-sm: var(--raw-black-a10);
+  --ds-overlay-md: var(--raw-black-a25);
+  --ds-overlay-lg: var(--raw-black-a50);
+  --ds-overlay-xl: var(--raw-black-a75);
 }
 
 @theme inline {
@@ -2284,9 +2284,9 @@
 .dark {
   /* shadow (다크 = tokens.json color.dark) */
   --ds-shadow-1: 0 0.25rem 0.5rem 0 var(--raw-black-a5);
-  --ds-shadow-sm: 0 0.0625rem 0.1875rem 0 var(--raw-white-a10);
-  --ds-shadow-md: 0 0.25rem 0.5rem 0 var(--raw-white-a25);
-  --ds-shadow-lg: 0 0.5rem 1rem 0 var(--raw-white-a50);
+  --ds-shadow-sm: 0 0.0625rem 0.1875rem 0 var(--raw-black-a25);
+  --ds-shadow-md: 0 0.25rem 0.5rem 0 var(--raw-black-a50);
+  --ds-shadow-lg: 0 0.5rem 1rem 0 var(--raw-black-a75);
   --ds-shadow-device: 0 1rem 2rem 0 var(--raw-black-a50);
   --ds-shadow-popover: 0 1.125rem 2.5rem -0.75rem var(--raw-black-a75);
   --ds-shadow-lift: 0 2.5rem 6.25rem 0 var(--raw-black-a25);
@@ -2870,6 +2870,7 @@
   --raw-letter-spacing-display: -0.125rem;
   --raw-letter-spacing-subheading: -0.0313rem;
   --raw-letter-spacing-text: -0.0187rem;
+  --raw-letter-spacing-caps: 0.0875rem;
 }
 
 :root {
@@ -3021,18 +3022,18 @@
   --raw-font-size-intro-part-value: 1.125rem;
   --raw-font-size-intro-part-value-tablet: clamp(1.125rem, 1.6vw, 1.375rem);
   --raw-font-size-intro-part-value-pc: var(--raw-font-size-intro-part-value-tablet);
-  --raw-font-size-intro-compare-lead: 0.875rem;
-  --raw-font-size-intro-compare-lead-tablet: clamp(0.875rem, 1.15vw, 1rem);
-  --raw-font-size-intro-compare-lead-pc: var(--raw-font-size-intro-compare-lead-tablet);
-  --raw-font-size-intro-compare-statement: 1.1875rem;
-  --raw-font-size-intro-compare-statement-tablet: clamp(1.1875rem, 1.8vw, 1.625rem);
-  --raw-font-size-intro-compare-statement-pc: var(--raw-font-size-intro-compare-statement-tablet);
-  --raw-font-size-intro-compare-name: 0.875rem;
-  --raw-font-size-intro-compare-name-tablet: clamp(0.875rem, 1.19vw, 1.0625rem);
-  --raw-font-size-intro-compare-name-pc: var(--raw-font-size-intro-compare-name-tablet);
-  --raw-font-size-intro-compare-value: 0.9375rem;
-  --raw-font-size-intro-compare-value-tablet: clamp(0.9375rem, 1.29vw, 1.125rem);
-  --raw-font-size-intro-compare-value-pc: var(--raw-font-size-intro-compare-value-tablet);
+  --raw-font-size-intro-te-count-name: 0.9375rem;
+  --raw-font-size-intro-te-count-name-tablet: clamp(0.9375rem, 1.29vw, 1.125rem);
+  --raw-font-size-intro-te-count-name-pc: var(--raw-font-size-intro-te-count-name-tablet);
+  --raw-font-size-intro-te-time-label: 0.8125rem;
+  --raw-font-size-intro-te-time-label-tablet: clamp(0.8125rem, 1.1vw, 0.9375rem);
+  --raw-font-size-intro-te-time-label-pc: var(--raw-font-size-intro-te-time-label-tablet);
+  --raw-font-size-intro-te-time-value: 1.125rem;
+  --raw-font-size-intro-te-time-value-tablet: clamp(1.125rem, 1.7vw, 1.5rem);
+  --raw-font-size-intro-te-time-value-pc: var(--raw-font-size-intro-te-time-value-tablet);
+  --raw-font-size-intro-te-time-value-on: 1.5rem;
+  --raw-font-size-intro-te-time-value-on-tablet: clamp(1.5rem, 2.4vw, 2.125rem);
+  --raw-font-size-intro-te-time-value-on-pc: var(--raw-font-size-intro-te-time-value-on-tablet);
   --raw-font-size-main-title: 1.75rem;
   --raw-font-size-main-title-tablet: 2.25rem;
   --raw-font-size-main-title-pc: 3rem;
@@ -3045,6 +3046,9 @@
   --raw-font-size-main-item-title: 1.125rem;
   --raw-font-size-main-item-title-tablet: 1.25rem;
   --raw-font-size-main-item-title-pc: var(--raw-font-size-main-item-title-tablet);
+  --raw-font-size-main-scroll-cue: 0.625rem;
+  --raw-font-size-main-scroll-cue-tablet: var(--raw-font-size-main-scroll-cue);
+  --raw-font-size-main-scroll-cue-pc: var(--raw-font-size-main-scroll-cue-tablet);
 }
 
 @layer utilities {
@@ -3985,52 +3989,52 @@
       font-size: var(--raw-font-size-intro-part-value-pc);
     }
   }
-  .typo-intro-compare-lead-regular {
-    font-size: var(--raw-font-size-intro-compare-lead);
-    font-weight: var(--raw-font-weight-regular);
-    line-height: var(--raw-line-height-normal);
-    letter-spacing: var(--raw-letter-spacing-normal);
-    @media (min-width: 768px) {
-      font-size: var(--raw-font-size-intro-compare-lead-tablet);
-    }
-    @media (min-width: 1280px) {
-      font-size: var(--raw-font-size-intro-compare-lead-pc);
-    }
-  }
-  .typo-intro-compare-statement-bold {
-    font-size: var(--raw-font-size-intro-compare-statement);
+  .typo-intro-te-count-name-bold {
+    font-size: var(--raw-font-size-intro-te-count-name);
     font-weight: var(--raw-font-weight-bold);
-    line-height: var(--raw-line-height-normal);
+    line-height: var(--raw-line-height-relaxed);
     letter-spacing: var(--raw-letter-spacing-normal);
     @media (min-width: 768px) {
-      font-size: var(--raw-font-size-intro-compare-statement-tablet);
+      font-size: var(--raw-font-size-intro-te-count-name-tablet);
     }
     @media (min-width: 1280px) {
-      font-size: var(--raw-font-size-intro-compare-statement-pc);
+      font-size: var(--raw-font-size-intro-te-count-name-pc);
     }
   }
-  .typo-intro-compare-name-semibold {
-    font-size: var(--raw-font-size-intro-compare-name);
+  .typo-intro-te-time-label-semibold {
+    font-size: var(--raw-font-size-intro-te-time-label);
     font-weight: var(--raw-font-weight-semibold);
-    line-height: var(--raw-line-height-relaxed);
+    line-height: var(--raw-line-height-normal);
     letter-spacing: var(--raw-letter-spacing-normal);
     @media (min-width: 768px) {
-      font-size: var(--raw-font-size-intro-compare-name-tablet);
+      font-size: var(--raw-font-size-intro-te-time-label-tablet);
     }
     @media (min-width: 1280px) {
-      font-size: var(--raw-font-size-intro-compare-name-pc);
+      font-size: var(--raw-font-size-intro-te-time-label-pc);
     }
   }
-  .typo-intro-compare-value-bold {
-    font-size: var(--raw-font-size-intro-compare-value);
+  .typo-intro-te-time-value-bold {
+    font-size: var(--raw-font-size-intro-te-time-value);
     font-weight: var(--raw-font-weight-bold);
-    line-height: var(--raw-line-height-relaxed);
+    line-height: var(--raw-line-height-normal);
     letter-spacing: var(--raw-letter-spacing-normal);
     @media (min-width: 768px) {
-      font-size: var(--raw-font-size-intro-compare-value-tablet);
+      font-size: var(--raw-font-size-intro-te-time-value-tablet);
     }
     @media (min-width: 1280px) {
-      font-size: var(--raw-font-size-intro-compare-value-pc);
+      font-size: var(--raw-font-size-intro-te-time-value-pc);
+    }
+  }
+  .typo-intro-te-time-value-on-bold {
+    font-size: var(--raw-font-size-intro-te-time-value-on);
+    font-weight: var(--raw-font-weight-bold);
+    line-height: var(--raw-line-height-normal);
+    letter-spacing: var(--raw-letter-spacing-normal);
+    @media (min-width: 768px) {
+      font-size: var(--raw-font-size-intro-te-time-value-on-tablet);
+    }
+    @media (min-width: 1280px) {
+      font-size: var(--raw-font-size-intro-te-time-value-on-pc);
     }
   }
   .typo-main-slogan-bold {
@@ -4115,6 +4119,18 @@
     }
     @media (min-width: 1280px) {
       font-size: var(--raw-font-size-body-xl-pc);
+    }
+  }
+  .typo-main-scroll-cue-bold {
+    font-size: var(--raw-font-size-main-scroll-cue);
+    font-weight: var(--raw-font-weight-bold);
+    line-height: var(--raw-line-height-none);
+    letter-spacing: var(--raw-letter-spacing-caps);
+    @media (min-width: 768px) {
+      font-size: var(--raw-font-size-main-scroll-cue-tablet);
+    }
+    @media (min-width: 1280px) {
+      font-size: var(--raw-font-size-main-scroll-cue-pc);
     }
   }
 }

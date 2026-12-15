@@ -56,7 +56,13 @@ const SECTION_ROWS = [
         key: 'hero',
         cells: [
             '① MainHomeHero (#hero)',
-            '고정 무대 스크롤 연출 — 서비스 영상 → 슬로건이 벌어지며 노트북이 열림 → 속 화면 서비스 선택(MainHomeServiceSelect · 카드 3장 · 가상 커서) → 서비스 3종 목록(#services).',
+            <span key="hero">
+                고정 무대 스크롤 연출 — 서비스 영상 → 슬로건이 벌어지며 노트북이 열림 → 속 화면 서비스
+                선택(MainHomeServiceSelect · 카드 3장 · 가상 커서) → 서비스 3종 목록(#services).
+                <br />
+                무대 높이는 h-lvh. 툴바가 가리는 띠(--main-bar-gap)만큼 슬로건 · 서비스 목록 · 첫 카드 아래 여백을
+                올린다.
+            </span>,
             'theme/main-home.variants · styles/main-home.css · styles/main-home-service-select.css',
         ],
     },
@@ -72,7 +78,12 @@ const SECTION_ROWS = [
         key: 'stats',
         cells: [
             '③ MainHomeStats',
-            '데이터 — 물결 선 그림(main-home-wave, WebGL2) 위 큰 값(main-home-counter)이 빅데이터 → 업력 → AI 모델을 번갈아 보이고, 유리 배지(useGlassRefraction)가 뜬다.',
+            <span key="stats">
+                데이터 — 물결 선 그림(main-home-wave, WebGL2) 위 큰 값(main-home-counter)이 빅데이터 → 업력 → AI 모델을
+                번갈아 보이고, 유리 배지(useGlassRefraction)가 뜬다.
+                <br />
+                모바일은 배지를 유리 대신 outline neutral 모양으로 그린다.
+            </span>,
             'theme/main-home-stats.variants',
         ],
     },
@@ -80,7 +91,12 @@ const SECTION_ROWS = [
         key: 'gallery',
         cells: [
             '④ MainHomeGallery',
-            '플랫폼 — 600vh 구획. 세로 카드 4장(main-home-gallery-art)이 격자로 모였다가 밤 무대로 어두워지고, 마지막 문구 아래 흰 세로선(MainHomeFutureLine)이 이어진다.',
+            <span key="gallery">
+                플랫폼 — 600vh 구획. 세로 카드 4장(main-home-gallery-art)이 격자로 모였다가 밤 무대로 어두워지고, 마지막
+                문구 아래 흰 세로선(MainHomeFutureLine)이 이어진다.
+                <br />
+                마지막 설명 줄은 좁은 모바일에서만 줄 안에서 고르게 나뉜다(mainGalleryFutureLineClassName).
+            </span>,
             'theme/main-home-gallery.variants · styles/main-home.css',
         ],
     },
@@ -131,6 +147,30 @@ const BEHAVIOR_ROWS = [
         ],
     },
     {
+        key: 'auto',
+        cells: [
+            'useHeroAutoScroll · main-home-hero-auto',
+            <span key="auto">
+                첫 화면에서 한 번 스크롤하면 서비스 화면 시작까지 이어서 재생, 위로는 첫 화면 · 노트북 직전까지
+                되감는다.
+                <br />
+                재생 중 휠 · 터치 · 스크롤 키는 무시하고, 무엇이든 누르면 멈춘다.
+            </span>,
+        ],
+    },
+    {
+        key: 'cue',
+        cells: [
+            'MainHomeScrollCue',
+            <span key="cue">
+                화면 아래 가운데 마우스 모양 + SCROLL. 누르면 다음 구획 맨 위로, 더 갈 곳이 없으면 숨는다.
+                <br />
+                처음과 스크롤을 멈추고 1초 뒤마다 3번 움직인다(data-nudge). 영상 위(data-video-under-cue) · 어두운
+                구간은 흰색.
+            </span>,
+        ],
+    },
+    {
         key: 'keys',
         cells: [
             'SectionKeyboardNav',
@@ -158,6 +198,20 @@ const BEHAVIOR_ROWS = [
         cells: [
             '터치 기기 메모리 절약',
             '노트북 속 화면은 흐림을 쓰지 않는다 — 서비스 선택(main-home-service-select.css) · 서비스 화면 전환(mainHeroPanelClassName) 모두 투명도 · 크기로만 바뀐다. 터치 기기(pointer: coarse)는 조각 will-change 도 끈다.',
+        ],
+    },
+    {
+        key: 'phone',
+        cells: [
+            '모바일 메모리 절약(767 이하)',
+            <span key="phone">
+                아이모바일 사파리 탭이 다시 열리는 것을 막는다. 기준은 MOBILE_MEDIA_QUERY(constants/media-query), 태블릿
+                · PC 는 그대로.
+                <br />· 히어로: 무대를 한 화면 넘게 지나면 영상을 내려놓고 그리기를 쉰다.
+                <br />· 물결: 멀어지면 그림판을 1 × 1 로 줄인다.
+                <br />· 갤러리: 확대 층 흐림을 빼고, 타일 구간에만 층을 올린다(data-tiling).
+                <br />· 데이터 배지 · 머리글 바탕: 흐림을 뺀다.
+            </span>,
         ],
     },
 ]
@@ -225,7 +279,7 @@ const VALUE_ROWS = [
         key: 'grain',
         cells: [
             'page-grain',
-            '화면 전체 고정 노이즈(180px 칸 · 라이트 5% · 다크 7%, 인쇄 제외). 서비스 소개 IntroMain 도 쓴다. 휴대폰(md 미만)은 이 노이즈와 카드 노이즈(main-grain)를 끈다 — 구형 아이폰 메모리 · 끊김 대응, PC · 태블릿은 그대로.',
+            '화면 전체 고정 노이즈(180px 칸 · 라이트 5% · 다크 7%, 인쇄 제외). 서비스 소개 IntroMain 도 쓴다. 휴대모바일(md 미만)은 이 노이즈와 카드 노이즈(main-grain)를 끈다 — 구형 아이모바일 메모리 · 끊김 대응, PC · 태블릿은 그대로.',
         ],
     },
     {key: 'header', cells: ['spacing-site-header', '머리글 높이(모바일 56 · xl 64) — 고정 무대가 멈추는 자리.']},

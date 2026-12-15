@@ -13,6 +13,8 @@ export const introSubheadingTextClassName = 'typo-intro-subheading-bold text-lab
 export const introLeadTextClassName = 'typo-intro-lead-regular text-foreground-subtle break-keep text-pretty'
 // 본문(body-xl) — 정보 목록 본문 · 글머리 목록 · 2단 왼쪽 설명
 export const introBodyTextClassName = 'typo-body-xl-regular text-foreground-subtle break-keep text-pretty'
+// 정해진 줄 한 줄(<br /> 로 나눈 줄) — 폭에 들어가면 정해진 줄 그대로, 넘치는 화면(좁은 모바일)에서만 그 줄 안에서 고르게 나눠 줄바꿈한다(한 단어만 다음 줄로 떨어지지 않게).
+export const introLineClassName = 'inline-block text-balance'
 // 주석(body-l · 옅은 색) — 구획 아래 '※ …' 안내
 export const introNoteTextClassName = 'typo-body-l-regular text-foreground-subtle'
 

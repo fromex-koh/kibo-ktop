@@ -81,17 +81,25 @@ const SCREENS: ScreenBlock[] = [
                 ],
             },
             {
+                key: 'ktrs-fm',
+                cells: [
+                    '02 신속표준모형',
+                    'KtrsFmCountFigure · KtrsFmTimeFigure',
+                    'IntroSplit 오른쪽 항목 그림 — 평가 항목수 막대(KTRS 31 · KTRS-SM 21 · KTRS-FM 10, 왼쪽부터 자람) · 예상 평가 시간 원(30분 → 5분, 두 원이 함께 채워지고 5분 원이 먼저 끝남).',
+                ],
+            },
+            {
                 key: 'index',
                 cells: [
-                    '02 혁신성장역량 점수',
-                    'DistributionFigure · PartsFigure · CompareFigure',
-                    'IntroSplit 오른쪽 항목 그림 — 0 ~ 100점 지수의 기업 점수 분포(우리 기업 점) · 4대 부문(인프라 · 투입 · 활동 · 성과) 점수 · 14개 세부지표의 중소기업 평균 대비 비교 선.',
+                    '03 혁신성장역량 점수',
+                    'DistributionFigure · PartsFigure',
+                    'IntroSplit 오른쪽 항목 그림 — 0 ~ 100점 지수의 기업 점수 분포(우리 기업 점) · 4대 부문(인프라 · 투입 · 활동 · 성과) 점수.',
                 ],
             },
             {
                 key: 'invest',
                 cells: [
-                    '투자용 평가등급',
+                    '04 투자용 평가등급',
                     'StrandsFigure · InvestmentRows · InvestmentFeatureIcon',
                     '전문가 · AI 두 갈래 띠가 모여 등급이 되는 그림 + 특징 아이콘 줄. 선 색은 성장 intro-te-strand-growth(청록) · 밸류업 intro-te-strand-value(보라)로 라이트 · 다크가 같다.',
                 ],

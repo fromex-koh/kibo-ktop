@@ -74,7 +74,7 @@ export const introTeInvRowIconClassName = 'text-foreground grid h-7 w-6 place-it
 export const introTeInvRowTitleClassName = 'typo-title-m-bold text-foreground block xl:typo-title-l-bold'
 export const introTeInvRowTextClassName = `${introLeadTextClassName} mt-1 block`
 
-// ── 02 점 분포 ──
+// ── 03 점 분포 ──
 // 지수 분포 — 모바일 · PC = [라벨 · 점수 / 점 분포] 세로. 태블릿만 넓은 판이라 [라벨 · 점수(왼쪽 위) | 점 분포] 가로로 나눈다.
 export const introTeScoreClassName =
     'w-full md:grid md:grid-cols-intro-te-figure-side md:items-start md:gap-x-10 xl:block'
@@ -97,7 +97,7 @@ export const introTeMeLabelClassName = 'fill-primary'
 export const introTeAxisClassName = 'stroke-intro-te-chart-idle'
 export const introTeAxisLabelClassName = 'fill-foreground-subtle data-on:fill-label-foreground'
 
-// ── 02 4대 부문 ──
+// ── 03 4대 부문 ──
 // 4대 부문 — 모든 폭에서 [점수 목록 | 원] 한 묶음을 판 가운데에 둔다(목록은 내용 폭, 원은 모바일 최대 200 · 태블릿부터 260, 좁으면 줄어든다).
 // 목록 줄은 subgrid 로 부문 이름 칸을 맞춘다 — 모바일은 가장 긴 이름 폭, 태블릿부터 72.
 export const introTePartsClassName = 'flex w-full items-center justify-center gap-6 md:gap-16 xl:gap-12'
@@ -115,34 +115,40 @@ export const introTeRingTrackClassName = 'stroke-muted fill-none'
 export const introTeRingClassName =
     'stroke-intro-te-chart-idle fill-none ease-roll transition-all duration-1200 data-on:stroke-primary group-data-[phase=armed]/te:transition-none'
 
-// ── 02 중소기업 평균과 비교 ──
-export const introTeCompareClassName = 'w-full'
-export const introTeCompareLeadClassName = 'typo-intro-compare-lead-regular text-foreground-subtle'
-export const introTeCompareStatementClassName = 'typo-intro-compare-statement-bold text-foreground mt-0.5 block'
-export const introTeCompareDiffClassName = 'text-primary tabular-nums'
-export const introTeCompareRowsClassName = 'mt-4.5 grid gap-3.5 md:mt-6 md:gap-4.5 xl:mt-7.5 xl:gap-5.5'
-// [부문 | 선 | 점수]
-export const introTeCompareRowClassName =
-    'group/cmp grid grid-cols-intro-te-compare-compact items-center gap-2.5 md:grid-cols-intro-te-compare'
-export const introTeCompareNameClassName =
-    'typo-intro-compare-name-semibold text-foreground-subtle transition-colors duration-350 group-data-on/cmp:text-label-foreground'
-export const introTeCompareValueClassName =
-    'typo-intro-compare-value-bold text-label-foreground text-right tabular-nums transition-colors duration-350 group-data-on/cmp:text-primary'
-// 선 — 바탕선(muted) · 평균 눈금(foreground-subtle) · 평균~우리 기업 구간(꺼짐 chart-idle) · 우리 기업 점(꺼짐 subtle-1). 켜진 줄은 구간 · 점이 primary.
-// 자리(left · width)는 스크립트가 % 로 넣는다.
-export const introTeCompareTrackClassName = 'relative h-3.5'
-export const introTeCompareBaseClassName = 'bg-muted absolute inset-x-0 top-1/2 h-0.5 -translate-y-1/2'
-export const introTeCompareAverageClassName = 'bg-foreground-subtle absolute inset-y-0 w-0.5 -translate-x-1/2'
-const COMPARE_MOVE = 'ease-roll transition-all duration-900'
-// 평균 → 우리 기업 막대 · 점 — 강조 줄은 primary, 나머지는 같은 회색(subtle-1)으로 막대와 점을 한 덩어리로 채운다.
-export const introTeCompareSegmentClassName = `bg-subtle-1 absolute top-1/2 h-1 -translate-y-1/2 rounded-full group-data-on/cmp:bg-primary ${COMPARE_MOVE}`
-export const introTeCompareDotClassName = `bg-subtle-1 absolute top-1/2 size-3 -translate-1/2 rounded-full group-data-on/cmp:bg-primary ${COMPARE_MOVE}`
-export const introTeCompareMoveOffClassName = 'transition-none'
-export const introTeCompareKeyClassName =
-    'typo-caption-regular text-foreground-subtle mt-4 flex flex-wrap gap-x-4 gap-y-1.5 *:inline-flex *:items-center *:gap-1.5'
-export const introTeCompareKeyAverageClassName = 'bg-foreground-subtle h-3 w-0.5'
-export const introTeCompareKeyMeClassName = 'bg-primary size-2.5 rounded-full'
-// ── 03 투자용 평가등급 ──
+// ── 02 신속표준모형 평가 항목수 — [모델 · 대상 | 막대 · 개수], 모바일은 두 줄 ──
+// 막대 길이(width)와 줄마다 늦게 시작(transition-delay)은 스크립트가 넣는다. 재생 준비(armed)에는 폭 0 에서 기다린다.
+export const introTeCountRowsClassName = 'mt-4.5 grid gap-3.5 md:mt-6 md:gap-5 xl:mt-7'
+export const introTeCountRowClassName = 'group/count grid gap-1.5 md:grid-cols-intro-te-count md:items-center md:gap-4'
+export const introTeCountNameClassName =
+    'typo-intro-te-count-name-bold text-label-foreground block group-data-on/count:text-primary'
+export const introTeCountTargetClassName =
+    'typo-caption-regular text-foreground-subtle mt-0.5 block break-keep group-data-on/count:text-label-foreground'
+export const introTeCountBarRowClassName = 'grid grid-cols-intro-te-count-bar items-center gap-2.5'
+export const introTeCountBarClassName =
+    'bg-intro-te-chart-idle block h-7.5 origin-left justify-self-start rounded-sm ease-roll transition-transform duration-1000 group-data-on/count:bg-primary group-data-[phase=armed]/te:scale-x-0 group-data-[phase=armed]/te:transition-none md:h-8.5 xl:h-9.5'
+export const introTeCountValueClassName =
+    'typo-intro-te-count-name-bold text-label-foreground whitespace-nowrap tabular-nums group-data-on/count:text-primary'
+
+// ── 02 신속표준모형 예상 평가 시간 — [30분 원] → [5분 원(강조 · 더 큼)] ──
+// 원은 svg 두 겹(바탕 · 채움), 숫자는 같은 칸에 겹쳐 가운데 둔다. 채우는 양(dasharray)은 스크립트가 넣는다.
+export const introTeTimeDialsClassName =
+    'mt-4.5 flex items-center justify-center gap-4 md:mt-6 md:gap-8 xl:mt-7 xl:gap-10'
+export const introTeTimeDialClassName = 'group/dial grid justify-items-center gap-2.5'
+export const introTeTimeFaceClassName =
+    'grid size-26 place-items-center *:col-start-1 *:row-start-1 group-data-on/dial:size-31 xl:size-33 xl:group-data-on/dial:size-40 [&_svg]:size-full'
+// 바탕 — 카드(intro-panel)보다 한 단계 어두운 muted(4대 부문 원 바탕과 같다).
+export const introTeTimeTrackClassName = 'stroke-muted fill-none'
+export const introTeTimeFillClassName = 'stroke-intro-te-chart-idle fill-none group-data-on/dial:stroke-primary'
+export const introTeTimeValueClassName =
+    'typo-intro-te-time-value-bold text-label-foreground group-data-on/dial:text-primary'
+export const introTeTimeValueOnClassName = 'typo-intro-te-time-value-on-bold text-primary'
+export const introTeTimeLabelClassName =
+    'typo-intro-te-time-label-semibold text-foreground-subtle group-data-on/dial:text-primary'
+export const introTeTimeArrowClassName = 'text-foreground-subtle size-7 shrink-0'
+// 5분 원이 다 차면 한 번 톡 커진다(재생 중에만).
+export const introTeTimePopClassName = 'motion-safe:animate-in motion-safe:zoom-in-90 motion-safe:duration-500'
+
+// ── 04 투자용 평가등급 ──
 // 그림 판 ↔ 특징 묶음 사이 — 모바일 48 · 태블릿 48 · PC 가로 80. 특징끼리 사이(모바일 40 · 태블릿 24 ~ 32)보다 넓게 두어 묶음을 나눈다.
 export const introTeInvestmentClassName =
     'mt-intro-rows-top grid items-start gap-12 xl:grid-cols-intro-te-invest xl:gap-x-20'

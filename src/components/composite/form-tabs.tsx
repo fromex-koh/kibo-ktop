@@ -17,6 +17,7 @@ import {
     formTabsTabletBarClassName,
 } from '@/components/theme/form-tabs.variants'
 import {cn} from '@/lib/utils'
+import {MOBILE_MEDIA_QUERY} from '@/constants/media-query'
 
 // 폼 탭(FormTabs) — 긴 입력 폼을 섹션 단위로 나눠 보여주는 카드형 탭(L2 composite). Figma "탭 타이틀" 반영.
 // 탭 한 칸의 생김새는 FormTabTitle 이 담당하고, 선택된 탭 아래에 그 섹션의 폼(FormCard 등)이 온다.
@@ -35,7 +36,7 @@ const FORM_TABS_PICKER_OFFSET_PX = 20
 const FORM_TABS_TABLET_PICKER_OFFSET_PX = 4
 
 export const FORM_TABS_QUERY = '(min-width: 1280px)'
-export const FORM_TABS_MOBILE_QUERY = '(max-width: 767px)'
+export const FORM_TABS_MOBILE_QUERY = MOBILE_MEDIA_QUERY
 
 const subscribeToQueries = (onStoreChange: () => void) => {
     const queries = [window.matchMedia(FORM_TABS_QUERY), window.matchMedia(FORM_TABS_MOBILE_QUERY)]

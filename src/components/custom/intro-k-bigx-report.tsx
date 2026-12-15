@@ -17,7 +17,11 @@ import {
 } from '@/components/custom/intro-k-bigx-report-visuals'
 import {ScrollReveal} from '@/components/custom/scroll-reveal'
 import {ScrubText} from '@/components/custom/scroll-text'
-import {introCenterTextClassName, introSectionTitleClassName} from '@/components/theme/intro-layout.variants'
+import {
+    introCenterTextClassName,
+    introSectionTitleClassName,
+    introLineClassName,
+} from '@/components/theme/intro-layout.variants'
 import {
     introBxFlowCardsClassName,
     introBxFlowClassName,
@@ -120,9 +124,9 @@ const IntroKBigxReport = ({userType = 'corp'}: {userType?: UserType}) => {
                             <figure>
                                 <IntroBxSearchFigure />
                                 <figcaption className={introBxStepCaptionClassName}>
-                                    {search.captionLines[0]}
+                                    <span className={introLineClassName}>{search.captionLines[0]}</span>
                                     <br />
-                                    {search.captionLines[1]}
+                                    <span className={introLineClassName}>{search.captionLines[1]}</span>
                                 </figcaption>
                             </figure>
                         </ScrollReveal>

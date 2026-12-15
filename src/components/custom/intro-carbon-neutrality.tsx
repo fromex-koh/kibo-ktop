@@ -39,6 +39,7 @@ import {
     introInfoListClassName,
     introInfoTextClassName,
     introSectionTitleClassName,
+    introLineClassName,
 } from '@/components/theme/intro-layout.variants'
 import {
     INTRO_CN_DIFF,
@@ -160,8 +161,8 @@ const IntroCarbonNeutrality = ({userType = 'corp'}: {userType?: UserType}) => {
                         className={introSectionTitleClassName}
                     />
                     <p className={introInfoTextClassName}>
-                        {leadingFirst}
-                        <br /> {leadingSecond}
+                        <span className={introLineClassName}>{leadingFirst}</span>
+                        <br /> <span className={introLineClassName}>{leadingSecond}</span>
                     </p>
                     <StartLink link={INTRO_CN_LEADING.action} />
                 </ScrollReveal>
@@ -181,8 +182,8 @@ const IntroCarbonNeutrality = ({userType = 'corp'}: {userType?: UserType}) => {
                             className={cn(introSectionTitleClassName, 'mt-2')}
                         />
                         <p className={introInfoTextClassName}>
-                            {checkFirst}
-                            <br /> {checkSecond}
+                            <span className={introLineClassName}>{checkFirst}</span>
+                            <br /> <span className={introLineClassName}>{checkSecond}</span>
                         </p>
                         <StartLink link={INTRO_CN_TAXONOMY.action} />
                     </ScrollReveal>
