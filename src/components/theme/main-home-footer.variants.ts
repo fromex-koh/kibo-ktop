@@ -11,7 +11,7 @@ import {wideGridClassName} from '@/components/theme/page-layout.variants'
 // 글자 크기(text-main-footer-base)는 뿌리에, 글자색은 dark 범위 안쪽 틀에 둔다 — 한 cn 에 같이 넣으면 twMerge 가 둘 다 text-* 색으로 보고 하나를 지운다.
 export const mainFooterClassName = 'bg-main-footer text-main-footer-base'
 // 안쪽 틀 — 메인 홈 머리글(fluid)과 같은 넓은 그리드(wideGridClassName: lg 부터 여백 40 · 최대 1200, 2xl 여백 160 · 최대 1600)라
-// 좌우 정렬선이 머리글 로고 · 유틸 버튼 끝과 맞는다. 위 64 · 아래 40(폰 위 40 · 아래 32).
+// 좌우 정렬선이 머리글 로고 · 유틸 버튼 끝과 맞는다. 위 64 · 아래 40(모바일 위 40 · 아래 32).
 export const mainFooterInnerClassName = cn(
     'dark text-main-intro-foreground/74 grid-layout pt-10 pb-8 md:pt-16 md:pb-10',
     wideGridClassName,
@@ -23,8 +23,8 @@ export const mainFooterBodyClassName = 'col-span-full grid grid-cols-1 gap-y-10 
 export const mainFooterSloganClassName = 'text-main-footer-slogan text-main-intro-foreground/89 break-keep'
 export const mainFooterSloganLineClassName = 'block'
 
-// 사이트맵 — 4칸 × 2줄(칸 사이 24 · 줄 사이 60), 폰은 2칸(20 · 36). 칸마다 이름(14 · 74%) → 16 → 항목(16 굵게 600 · 86%, 사이 4 · 폰 15).
-// 기업 메뉴의 아래 줄 첫 칸은 빈 칸(자리만 — 폰에서는 뺀다).
+// 사이트맵 — 4칸 × 2줄(칸 사이 24 · 줄 사이 60), 모바일은 2칸(20 · 36). 칸마다 이름(14 · 74%) → 16 → 항목(16 굵게 600 · 86%, 사이 4 · 모바일 15).
+// 기업 메뉴의 아래 줄 첫 칸은 빈 칸(자리만 — 모바일에서는 뺀다).
 export const mainFooterSitemapClassName =
     'grid grid-cols-2 gap-x-5 gap-y-9 pb-4 md:grid-cols-4 md:gap-x-6 md:gap-y-15 xl:pb-23'
 export const mainFooterColumnEmptyClassName = 'max-md:hidden'
@@ -34,7 +34,7 @@ export const mainFooterListClassName = 'flex flex-col gap-1'
 export const mainFooterLinkClassName =
     'text-main-footer-link text-main-intro-foreground/86 hover:text-main-intro-foreground outline-ring rounded-2xs inline-flex items-center break-keep transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid motion-reduce:transition-none'
 
-// 연락처 — 대표전화 | 운영 시간 / 주소. 폰은 대표전화 · 운영 시간도 줄을 나눈다(세로줄 없음). 세로줄은 꾸밈(60%).
+// 연락처 — 대표전화 | 운영 시간 / 주소. 모바일은 대표전화 · 운영 시간도 줄을 나눈다(세로줄 없음). 세로줄은 꾸밈(60%).
 export const mainFooterContactClassName = 'break-keep xl:col-start-2 xl:pb-10'
 export const mainFooterContactItemClassName = 'max-md:block'
 // 대표전화 링크 — 글자 모양은 문단을 따르고, 포커스 표시만 다른 푸터 링크와 같게 그린다.
