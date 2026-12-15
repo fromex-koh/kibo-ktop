@@ -1,7 +1,7 @@
 // 메인 홈 ④ 플랫폼(카드 격자) 스타일. 문구는 content/main/main-home.ts(MAIN_HOME_GALLERY),
 // 움직임은 custom/main-home-gallery.tsx(스크롤 진행에 맞춰 style 을 넣는다), 변수를 쓰는 모양은 styles/main-home.css '메인 홈 ⑤' 블록.
 // 구획 상태 — data-motion(고정 연출) · data-in(영역 위쪽이 화면 60% 를 지남: 세로 카드 · 문구 제목 등장) · data-drawn(도형 그리기, 한 번).
-// 모든 화면 폭에서 같은 연출이다 — 폰(767 이하)은 큰 카드 4장이 화면 폭에 들어오게 격자를 줄인다(--gfit) · 375 미만은 격자를 숨긴다.
+// 모든 화면 폭에서 같은 연출이다 — 모바일(767 이하)은 큰 카드 4장이 화면 폭에 들어오게 격자를 줄인다(--gfit) · 375 미만은 격자를 숨긴다.
 // 동작 줄이기면 문구 → 격자(다 펼친 모습) → 어두운 바탕 마지막 문구를 위아래로 그대로 보여 준다.
 
 export const mainGalleryClassName = 'group/gal main-gallery bg-main-night-stage relative h-main-gallery'
@@ -17,8 +17,9 @@ export const mainGalleryGridClassName =
 export const mainGalleryColClassName = 'main-gallery-col flex shrink-0 flex-col'
 export const mainGalleryCardClassName = 'main-gallery-card relative shrink-0 overflow-hidden'
 // 타일 — 처음엔 반 크기로 숨어 있다가 순서대로 커지며 나타난다(값은 스크립트). 정지 배치는 처음부터 보인다.
+// 모바일에서 타일이 나타나는 구간(data-tiling — 스크립트가 모바일에서만 붙인다)에만 따로 층으로 올린다(모양은 같다).
 export const mainGalleryTileClassName =
-    'group-data-motion/gal:-z-10 group-data-motion/gal:scale-50 group-data-motion/gal:opacity-0'
+    'group-data-motion/gal:-z-10 group-data-motion/gal:scale-50 group-data-motion/gal:opacity-0 group-data-tiling/gal:will-change-[scale,opacity]'
 // 빈 타일 — 반투명 회청색 평평한 면(bg-main-gallery-blank). 그중 두 장(content 의 isDotted)은 가운데가 진한 점무늬(main-gallery-dots).
 // 카드 격자의 모든 카드에 박스 노이즈(main-grain)를 덮는다.
 export const mainGalleryBlankClassName = 'bg-main-gallery-blank main-grain'
@@ -59,7 +60,7 @@ export const mainGalleryStatUnitClassName = 'text-main-gallery-unit ml-0.75'
 export const mainGalleryStatCaptionClassName = 'text-label-foreground text-sm leading-normal font-normal'
 
 // 처음 문구(왼쪽 위) · 마지막 문구(어두운 화면 가운데). 글자 크기 — 제목 --gal-title(64 · 52 · 48 · 36) · 이끄는 글 --gal-body(18 · 16),
-// 제목 → 이끄는 글 간격 --tgap(24 · 20 · 16 — 처음 문구) · 24(폰 16 — 마지막 문구). 값은 styles/main-home.css .main-gallery.
+// 제목 → 이끄는 글 간격 --tgap(24 · 20 · 16 — 처음 문구) · 24(모바일 16 — 마지막 문구). 값은 styles/main-home.css .main-gallery.
 // 정지 배치(동작 줄이기)는 문구 → 격자 → 마지막 문구를 위아래로 쌓는다(마지막 문구 위 96 · 위아래 안쪽 120).
 export const mainGalleryCopyClassName =
     'order-first mx-auto mb-14 flex flex-col items-center gap-(--tgap) px-4 text-center main-gallery-copy group-data-motion/gal:absolute group-data-motion/gal:mx-0 group-data-motion/gal:mb-0 group-data-motion/gal:items-start group-data-motion/gal:px-0 group-data-motion/gal:text-left'
@@ -70,6 +71,8 @@ export const mainGalleryCopyTextClassName = 'text-main-gallery-body text-foregro
 export const mainGalleryLineBreakClassName = 'hidden md:block'
 // 마지막 문구 설명 — 모든 화면에서 두 문장을 두 줄로 나눈다.
 export const mainGalleryFutureLineBreakClassName = 'block'
+// 설명 한 줄 — 폭에 들어가면 정해진 줄 그대로, 넘치는 화면(좁은 모바일)에서만 그 줄 안에서 고르게 나눠 줄바꿈한다(한 단어만 다음 줄로 떨어지지 않게).
+export const mainGalleryFutureLineClassName = 'inline-block text-balance'
 export const mainGalleryFutureClassName =
     'bg-main-night-stage mt-24 flex flex-col items-center justify-center gap-6 px-6 py-30 text-center max-md:gap-4 group-data-motion/gal:pointer-events-none group-data-motion/gal:absolute group-data-motion/gal:inset-0 group-data-motion/gal:z-10 group-data-motion/gal:mt-0 group-data-motion/gal:bg-transparent group-data-motion/gal:py-0 group-data-motion/gal:opacity-0'
 // 마지막 문구 제목 — 옅은 글자 위로 파란 띠가 스크롤만큼 지나간다(text-main-gallery-band-fill, --band 는 스크립트).
