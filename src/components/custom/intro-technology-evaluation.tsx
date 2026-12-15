@@ -19,10 +19,11 @@ import {ReportDevices} from '@/components/custom/intro-technology-evaluation-rep
 import {UsageTabs} from '@/components/custom/intro-technology-evaluation-usage'
 import {
     ChecklistFigure,
-    CompareFigure,
     DistributionFigure,
     InvestmentFeatureIcon,
     InvestmentRows,
+    KtrsFmCountFigure,
+    KtrsFmTimeFigure,
     PartsFigure,
     ScoreCardFigure,
     StrandsFigure,
@@ -33,6 +34,7 @@ import {
     introInfoListClassName,
     introItemDescriptionClassName,
     introSectionTitleClassName,
+    introLineClassName,
 } from '@/components/theme/intro-layout.variants'
 import {
     introTeFeatureIconClassName,
@@ -54,6 +56,9 @@ import {
     INTRO_TE_GUIDE,
     INTRO_TE_HERO,
     INTRO_TE_INVESTMENT,
+    INTRO_TE_KTRS_FM,
+    INTRO_TE_KTRS_FM_COUNT,
+    INTRO_TE_KTRS_FM_TIME,
     INTRO_TE_MODELS,
     INTRO_TE_PARTS,
     INTRO_TE_PROCESS,
@@ -68,8 +73,8 @@ import heroMobileImage from '@public/images/service-intro/technology-evaluation/
 
 // 서비스 소개 > 기술평가 화면 본문 — 기업 · 기관 platform/technology-evaluation/page.tsx 가 함께 쓴다(링크 · 기업 · 기관 탭의 처음 값만 userType 으로 바뀐다).
 // 짜임(위 → 아래): 히어로 → 01 세 가지 평가모형(행 3개 + 회색 판 그림) → 신청부터 결과 확인까지(단계 + 화면 슬라이드)
-//   → 보고서로 바로 확인(모형 탭 + 노트북 · 휴대폰) → 02 혁신성장역량 점수(고정 제목 2단 + 그림 3개)
-//   → 03 투자용 평가등급(두 갈래 선 그림 + 특징 3개) → 결과 안내(펼침) → 기업과 기관이 할 수 있는 일(탭 + 사진 카드) → 다른 서비스 소개 보기.
+//   → 보고서로 바로 확인(모형 탭 + 노트북 · 휴대폰) → 02 신속표준모형(고정 제목 2단 + 항목수 막대 · 시간 원)
+//   → 03 혁신성장역량 점수(고정 제목 2단 + 그림 2개) → 04 투자용 평가등급(두 갈래 선 그림 + 특징 3개) → 결과 안내(펼침) → 기업과 기관이 할 수 있는 일(탭 + 사진 카드) → 다른 서비스 소개 보기.
 // 공용 배치는 custom/intro-layout, 움직이는 그림은 custom/intro-technology-evaluation-visuals · -process · -report · -usage,
 // 문구 · 값은 content/service/intro-technology-evaluation, 이 화면 CSS 는 styles/intro-technology-evaluation.css(page.tsx 가 import)에서 고친다.
 
@@ -84,9 +89,9 @@ const IntroTechnologyEvaluation = ({userType = 'corp'}: {userType?: UserType}) =
             titleLines={INTRO_TE_HERO.titleLines}
             description={
                 <>
-                    {INTRO_TE_HERO.descriptionLines[0]}
+                    <span className={introLineClassName}>{INTRO_TE_HERO.descriptionLines[0]}</span>
                     <br />
-                    <strong>{INTRO_TE_HERO.descriptionLines[1]}</strong>
+                    <strong className={introLineClassName}>{INTRO_TE_HERO.descriptionLines[1]}</strong>
                 </>
             }
             image={heroImage}
@@ -159,7 +164,43 @@ const IntroTechnologyEvaluation = ({userType = 'corp'}: {userType?: UserType}) =
             </ScrollReveal>
         </IntroSection>
 
-        {/* 02 혁신성장역량을 점수로 확인합니다 — 그림은 회색 판 하나 위에 바로 */}
+        {/* 02 신속표준모형으로 빠르게 평가합니다 — 03 혁신성장역량과 같은 틀(왼쪽 고정 제목 · 오른쪽 항목 + 회색 판) */}
+        <IntroSection id="ktrs-fm" titleId={INTRO_TE_KTRS_FM.titleId}>
+            <IntroSplit
+                titleId={INTRO_TE_KTRS_FM.titleId}
+                titleLines={INTRO_TE_KTRS_FM.titleLines}
+                // 고객사 요청: PC 에서 한 줄 — 왼쪽 머리의 오른쪽 여백(pe-10)까지 써야 들어가 줄을 바꾸지 않는다.
+                texts={[
+                    <span key="text" className="xl:whitespace-nowrap">
+                        {INTRO_TE_KTRS_FM.text}
+                    </span>,
+                ]}
+                note={INTRO_TE_KTRS_FM.note}
+            >
+                <div className={introInfoListClassName}>
+                    <IntroItem
+                        title={INTRO_TE_KTRS_FM.count.title}
+                        description={INTRO_TE_KTRS_FM.count.description}
+                        media={
+                            <VisualCard ariaLabel={INTRO_TE_KTRS_FM_COUNT.ariaLabel} className={SPLIT_CARD_CLASS_NAME}>
+                                <KtrsFmCountFigure />
+                            </VisualCard>
+                        }
+                    />
+                    <IntroItem
+                        title={INTRO_TE_KTRS_FM.time.title}
+                        description={INTRO_TE_KTRS_FM.time.description}
+                        media={
+                            <VisualCard ariaLabel={INTRO_TE_KTRS_FM_TIME.ariaLabel} className={SPLIT_CARD_CLASS_NAME}>
+                                <KtrsFmTimeFigure />
+                            </VisualCard>
+                        }
+                    />
+                </div>
+            </IntroSplit>
+        </IntroSection>
+
+        {/* 03 혁신성장역량을 점수로 확인합니다 — 그림은 회색 판 하나 위에 바로 */}
         <IntroSection id="tech-index" titleId={INTRO_TE_TECH_INDEX.titleId}>
             <IntroSplit
                 titleId={INTRO_TE_TECH_INDEX.titleId}
@@ -185,20 +226,11 @@ const IntroTechnologyEvaluation = ({userType = 'corp'}: {userType?: UserType}) =
                             </VisualCard>
                         }
                     />
-                    <IntroItem
-                        title={INTRO_TE_TECH_INDEX.compare.title}
-                        description={INTRO_TE_TECH_INDEX.compare.description}
-                        media={
-                            <VisualCard className={SPLIT_CARD_CLASS_NAME}>
-                                <CompareFigure />
-                            </VisualCard>
-                        }
-                    />
                 </div>
             </IntroSplit>
         </IntroSection>
 
-        {/* 03 전문가와 AI가 함께 보는 투자용 평가등급 — 왼쪽 회색 판(그림) + 오른쪽 아이콘 칸 · 제목 · 설명 */}
+        {/* 04 전문가와 AI가 함께 분석한 투자용 평가등급 — 왼쪽 회색 판(그림) + 오른쪽 아이콘 칸 · 제목 · 설명 */}
         <IntroSection id="invest" titleId={INTRO_TE_INVESTMENT.titleId}>
             <IntroSectionHead titleId={INTRO_TE_INVESTMENT.titleId} titleLines={INTRO_TE_INVESTMENT.titleLines} />
             <div className={introTeInvestmentClassName}>
