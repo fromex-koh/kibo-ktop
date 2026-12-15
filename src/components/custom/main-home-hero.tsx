@@ -1,7 +1,7 @@
 'use client'
 
 import Image from 'next/image'
-import {useCallback, useEffect, useRef, useSyncExternalStore} from 'react'
+import {useCallback, useEffect, useRef, useState, useSyncExternalStore} from 'react'
 import {useTheme} from 'next-themes'
 import {HEADER_HIDE_QUERY} from '@/components/composite/header'
 import {clampUnit, useMotionPreferred, useScrollFrame} from '@/hooks/use-scroll-scene'
@@ -13,6 +13,8 @@ import {
     SERVICE_SCREENS,
     type ScreenTheme,
 } from '@/components/custom/main-home-service-parts'
+import useHeroAutoScroll from '@/components/custom/main-home-hero-auto'
+import {MOBILE_MEDIA_QUERY} from '@/constants/media-query'
 import MainHomeServiceSelect, {createServiceSelectDriver} from '@/components/custom/main-home-service-select'
 import {
     mainHeroClassName,
@@ -62,6 +64,10 @@ import heroPoster from '@public/images/main/hero-main-poster.webp'
 // 스크립트는 CSS 변수와 크기 · 위치만 넣는다(모양은 styles/main-home.css). 동작 줄이기면 실행하지 않고 일반 흐름 · 정지 화면이다.
 
 const {video: VIDEO_SOURCE, slogan, services} = MAIN_HOME_HERO
+// 영상 내려놓기 — 무대 아래 끝이 화면 위로 한 화면 넘게 지나가면 영상 자원을 놓고(메모리 절약), 반 화면 안으로 돌아오면 다시 받는다.
+// 두 자리 사이를 비워 경계에서 받았다 놓았다를 반복하지 않는다. 다시 받는 곳은 서비스 화면 구간이라 영상은 아직 가려져 있다.
+// 모바일(767 이하 — 모바일 영상을 받는 폭)에서만 한다. 태블릿 · PC 는 원래대로 영상을 계속 들고 있다.
+const VIDEO_RELEASE = {away: 1, back: 0.5, query: MOBILE_MEDIA_QUERY}
 
 // 모바일 배치(화면 카드 아래 목록 · 구간이 짧음) — 1023 이하(globals.css 의 lg 미만).
 const MOBILE_MAX_WIDTH = 1023
@@ -184,6 +190,11 @@ const LAPTOP_RADIUS = 9
 // 노트북 본체 판 위 모서리 반경(판 높이 비율).
 const BASE_EDGE = {top: 0.25} as const
 const COPY_DROP = 40
+// 스크롤 안내 가운데 줄(화면 아래에서 px) · 영상이 이만큼 보이면 어두운 바탕으로 본다.
+const CUE_LINE_FROM_BOTTOM = 56
+const CUE_VIDEO_OPACITY = 0.5
+// 작은 화면 높이(100svh)를 재는 보이지 않는 막대.
+const SVH_PROBE_CLASS_NAME = 'pointer-events-none invisible absolute top-0 left-0 h-svh w-px'
 
 const HALF = 0.5
 // 화면이 붙었는지(서버 렌더 · 첫 하이드레이션은 false, 그 뒤 true) — useSyncExternalStore 용 구독 · 값.
@@ -201,6 +212,7 @@ type StageGeometry = {
     isPortrait: boolean
     vw: number
     vh: number
+    barGap: number
     headerHeight: number
     step: number
     split: number
@@ -235,6 +247,15 @@ const measureServicesText = (box: HTMLElement) => {
 const measureStage = (sticky: HTMLElement, slot: HTMLElement, copy: HTMLElement | null): StageGeometry => {
     const vw = sticky.clientWidth
     const vh = sticky.clientHeight
+    // 툴바 띠 — 무대(큰 화면 높이)에서 툴바가 펴진 화면(작은 화면 높이 100svh)을 뺀 값. PC 0.
+    // 작은 화면 높이는 CSS 와 같은 값(100svh)을 직접 잰다 — 문서 뿌리 높이(clientHeight)는 아이패드 사파리에서 큰 화면 높이로 나온다.
+    const svhProbe = document.createElement('div')
+    svhProbe.className = SVH_PROBE_CLASS_NAME
+    sticky.append(svhProbe)
+    const barGap = Math.max(0, vh - svhProbe.offsetHeight)
+    svhProbe.remove()
+    // 배치 높이 — 노트북 자리 · 확대 끝 화면은 툴바가 펴진 화면(보이는 높이)에 맞춘다(영상 카드만 무대 끝까지 채운다).
+    const layoutHeight = vh - barGap
     const isMobile = window.innerWidth <= MOBILE_MAX_WIDTH
     const isPortrait = vh > vw * PORTRAIT_RATIO
     const headerHeight = document.querySelector('[data-site-header]')?.getBoundingClientRect().height ?? 0
@@ -253,14 +274,14 @@ const measureStage = (sticky: HTMLElement, slot: HTMLElement, copy: HTMLElement 
     // 세로 화면은 화면 64% 높이가 가운데 — 단 노트북(턱 · 받침 포함) 아래 끝이 슬로건 윗줄에 닿지 않게 올린다(태블릿 세로).
     const sloganTop = copy ? copy.offsetTop : vh
     const portraitY = Math.min(
-        vh * LAPTOP.portraitCenter - laptopHeight / 2,
+        layoutHeight * LAPTOP.portraitCenter - laptopHeight / 2,
         sloganTop - laptopHeight - laptopWidth * LAPTOP.stackBottom - LAPTOP.sloganGap,
     )
     const laptop = {
         x: (vw - laptopWidth) / 2,
         y: isPortrait
             ? Math.max(headerHeight, portraitY)
-            : headerHeight + (vh - headerHeight - laptopHeight) / 2 - laptopWidth * LAPTOP.lift,
+            : headerHeight + (layoutHeight - headerHeight - laptopHeight) / 2 - laptopWidth * LAPTOP.lift,
         w: laptopWidth,
         h: laptopHeight,
     }
@@ -270,9 +291,9 @@ const measureStage = (sticky: HTMLElement, slot: HTMLElement, copy: HTMLElement 
         : Math.max(
               0,
               headerHeight +
-                  (vh - headerHeight) / 2 -
+                  (layoutHeight - headerHeight) / 2 -
                   (headerHeight +
-                      (vh - headerHeight) * BACK_CARD.top +
+                      (layoutHeight - headerHeight) * BACK_CARD.top +
                       laptop.y +
                       laptop.h +
                       laptopWidth * LAPTOP.stackBottom) /
@@ -287,6 +308,7 @@ const measureStage = (sticky: HTMLElement, slot: HTMLElement, copy: HTMLElement 
         isPortrait,
         vw,
         vh,
+        barGap,
         headerHeight,
         step,
         split,
@@ -299,7 +321,7 @@ const measureStage = (sticky: HTMLElement, slot: HTMLElement, copy: HTMLElement 
         picks,
         offsets,
         laptop,
-        full: {x: 0, y: Math.max(0, (vh - fullHeight) / 2), w: vw, h: fullHeight},
+        full: {x: 0, y: Math.max(0, (layoutHeight - fullHeight) / 2), w: vw, h: fullHeight},
         slot: {
             x: slotRect.left - stickyRect.left,
             y: slotRect.top - stickyRect.top,
@@ -386,6 +408,11 @@ const MainHomeHero = ({userType}: {userType: UserType}) => {
     // 지금 서비스 · 영상 칸 · 맨 위 자동 재생 여부 · 구간 반복 프레임.
     const activeRef = useRef(-1)
     const videoStateRef = useRef({isTop: true, clip: -1, loopId: 0})
+    // 영상 내려놓음 — 켜지면 source 를 빼고 load() 해 재생기를 놓는다(아이모바일 사파리는 탭 메모리가 작아 연출이 많은 이 화면에서 탭이 다시 열린다).
+    const [isVideoReleased, setIsVideoReleased] = useState(false)
+    const isVideoReleasedRef = useRef(false)
+    // 모바일에서 무대를 지난 끝 모습을 이미 그렸는지(render 가 쉬는 조건).
+    const isPastDrawnRef = useRef(false)
     const setActiveService = useCallback((index: number) => {
         if (index === activeRef.current) return
         activeRef.current = index
@@ -497,7 +524,12 @@ const MainHomeHero = ({userType}: {userType: UserType}) => {
         const servicesBox = servicesRef.current
         const g = geometryRef.current ?? measure()
         if (!root || !sticky || !scene || !copy || !frame || !servicesBox || !g) return
-        const scrolled = Math.max(0, -root.getBoundingClientRect().top)
+        const rootRect = root.getBoundingClientRect()
+        // 모바일만 — 무대를 한 화면 넘게 지나 끝 모습을 한 번 그린 뒤에는 쉰다(같은 값을 매 프레임 다시 쓰지 않게). 돌아오면 다시 그린다.
+        const isPast = rootRect.bottom < -window.innerHeight && window.matchMedia(VIDEO_RELEASE.query).matches
+        if (isPast && isPastDrawnRef.current) return
+        isPastDrawnRef.current = isPast
+        const scrolled = Math.max(0, -rootRect.top)
         const afterIntro = Math.max(0, scrolled - g.intro)
         // ② 노트북 등장 진행(r) — 받침(gg) · 뚜껑(open) · 영상 다시 보임(vr) · 카드 축소(sc).
         const r = clampUnit(afterIntro / g.rise)
@@ -619,15 +651,29 @@ const MainHomeHero = ({userType}: {userType: UserType}) => {
         const card = backCard(g)
         scene.style.setProperty('--it', `${cardTop + sc * card.top}px`)
         scene.style.setProperty('--ix', `${lerp(pick(CARD_START.x, g.isMobile), 0, io) + sc * card.side}px`)
-        scene.style.setProperty('--ib', `${lerp(pick(CARD_START.bottom, g.isMobile), 0, io) + sc * card.bottom}px`)
+        // 첫 화면 카드 아래 여백은 툴바 띠 위에서 잰다(툴바가 펴진 첫 화면에서 카드 아래 끝이 툴바에 가리지 않게) — 펼쳐지면 화면 끝까지.
+        const cardBottom = lerp(pick(CARD_START.bottom, g.isMobile) + g.barGap, 0, io) + sc * card.bottom
+        scene.style.setProperty('--ib', `${cardBottom}px`)
         scene.style.setProperty('--ir', `${lerp(pick(CARD_START.radius, g.isMobile), 0, io) + sc * card.radius}px`)
-        scene.style.transform = cu > 0 ? `translate3d(0, ${(-cu * g.vh).toFixed(1)}px, 0)` : ''
+        // 확대가 시작되면 영상 카드가 위로 빠지며 같은 만큼 사라진다 — 카드 아래 경계선이 노트북 · 빈 바탕 위로 또렷이 드러나지 않게.
+        // 세로 화면(모바일)은 위로 올리지 않고 그 자리에서 사라진다 — 화면이 길어 올라가는 동안 아래 빈 면이 화면 절반까지 커진다.
+        const sceneShift = g.isPortrait ? 0 : cu * g.vh
+        scene.style.transform = sceneShift > 0 ? `translate3d(0, ${(-sceneShift).toFixed(1)}px, 0)` : ''
         scene.style.setProperty('--shade', String(1 - clampUnit(z / ZOOM.shadeOut)))
-        scene.style.opacity = String(
-            Math.min(
-                1 - clampUnit(d / DOCK.sceneOut),
-                Math.max(Math.min(1 - wv * SLOGAN.whiteOut, 1 - gg * SLOGAN.baseFade), vr, sc),
-            ),
+        const sceneOpacity = Math.min(
+            1 - clampUnit(d / DOCK.sceneOut),
+            1 - cu,
+            Math.max(Math.min(1 - wv * SLOGAN.whiteOut, 1 - gg * SLOGAN.baseFade), vr, sc),
+        )
+        scene.style.opacity = String(sceneOpacity)
+        // 화면 아래 스크롤 안내 자리에 영상이 깔려 있는지 — 스크롤 안내(main-home-scroll-cue)가 이 표시로 흰 글자로 바뀐다.
+        // 노트북 뒤로 영상이 다시 보이는 동안에도 같은 프레임에 알려 검은 글자가 영상에 묻히지 않게 한다.
+        const cueY = g.vh - g.barGap - CUE_LINE_FROM_BOTTOM
+        const cardTopY = cardTop + sc * card.top - sceneShift
+        const cardBottomY = g.vh - cardBottom - sceneShift
+        root.toggleAttribute(
+            'data-video-under-cue',
+            sceneOpacity >= CUE_VIDEO_OPACITY && cueY > cardTopY && cueY < cardBottomY,
         )
         // 슬로건 묶음 — 확대가 시작되면 아래로 내려가며 사라진다.
         const copyVisible = 1 - clampUnit(z / ZOOM.copyOut)
@@ -712,6 +758,20 @@ const MainHomeHero = ({userType}: {userType: UserType}) => {
     }, [measure, scrubVideo, setActiveService, showServiceScreen])
 
     useScrollFrame(render, isMotion)
+    // 무대를 한참 지나면 영상을 내려놓고, 돌아오면 다시 받는다(VIDEO_RELEASE).
+    useScrollFrame(() => {
+        const root = rootRef.current
+        if (!root) return
+        const bottom = root.getBoundingClientRect().bottom
+        const isPhone = window.matchMedia(VIDEO_RELEASE.query).matches
+        const isAway = isPhone && bottom < -window.innerHeight * VIDEO_RELEASE.away
+        const isBack = !isPhone || bottom > -window.innerHeight * VIDEO_RELEASE.back
+        if (isAway === isVideoReleasedRef.current || (!isAway && !isBack)) return
+        isVideoReleasedRef.current = isAway
+        setIsVideoReleased(isAway)
+    }, isMotion)
+    // 한 번 스크롤하면 첫 화면 → 서비스 화면 시작까지 자동 진행(custom/main-home-hero-auto).
+    useHeroAutoScroll(rootRef, geometryRef, isMotion)
 
     useEffect(() => {
         renderRef.current = render
@@ -733,6 +793,7 @@ const MainHomeHero = ({userType}: {userType: UserType}) => {
         if (!isMotion || !root || !sticky || !slot) {
             root?.removeAttribute('data-services-y')
             root?.removeAttribute('data-dark-until')
+            root?.removeAttribute('data-video-under-cue')
             // 동작 줄이기로 바뀌면 스크립트가 넣은 값을 지워 일반 흐름 · 정지 화면으로 돌아간다.
             root?.removeAttribute('data-ready')
             root?.removeAttribute('data-docked')
@@ -749,6 +810,7 @@ const MainHomeHero = ({userType}: {userType: UserType}) => {
         selectDriverRef.current = driver
         const observer = new ResizeObserver(() => {
             measure()
+            isPastDrawnRef.current = false
             render()
         })
         observer.observe(sticky)
@@ -764,6 +826,25 @@ const MainHomeHero = ({userType}: {userType: UserType}) => {
             document.querySelector('[data-site-header]')?.removeAttribute('data-hero-attached')
         }
     }, [isMotion, measure, render])
+
+    // source 를 빼거나 다시 넣은 뒤 load() — 빼면 재생기를 놓고, 넣으면 다시 받는다. 받고 나면 지금 스크롤 위치대로 맞춘다.
+    const appliedReleaseRef = useRef(false)
+    useEffect(() => {
+        const video = videoRef.current
+        if (!video || appliedReleaseRef.current === isVideoReleased) return undefined
+        appliedReleaseRef.current = isVideoReleased
+        const state = videoStateRef.current
+        window.cancelAnimationFrame(state.loopId)
+        state.loopId = 0
+        state.clip = -1
+        state.isTop = false
+        video.pause()
+        video.load()
+        if (isVideoReleased) return undefined
+        const sync = () => renderRef.current()
+        video.addEventListener('loadedmetadata', sync, {once: true})
+        return () => video.removeEventListener('loadedmetadata', sync)
+    }, [isVideoReleased])
 
     // 동작 줄이기면 영상을 멈춘다(첫 장면만).
     useEffect(() => {
@@ -850,9 +931,13 @@ const MainHomeHero = ({userType}: {userType: UserType}) => {
                         poster={heroPoster.src}
                         tabIndex={-1}
                     >
-                        <source src={VIDEO_SOURCE.mobileSrc} type="video/mp4" media="(max-width: 767px)" />
-                        {/* 마지막 source 의 error = 고를 수 있는 영상을 모두 못 불러옴 → 영상을 숨겨 대체 그림을 보인다. */}
-                        <source src={VIDEO_SOURCE.src} type="video/mp4" onError={handleVideoError} />
+                        {!isVideoReleased && (
+                            <>
+                                <source src={VIDEO_SOURCE.mobileSrc} type="video/mp4" media={MOBILE_MEDIA_QUERY} />
+                                {/* 마지막 source 의 error = 고를 수 있는 영상을 모두 못 불러옴 → 영상을 숨겨 대체 그림을 보인다. */}
+                                <source src={VIDEO_SOURCE.src} type="video/mp4" onError={handleVideoError} />
+                            </>
+                        )}
                     </video>
                     <span className={mainHeroShadeClassName} />
                 </div>
