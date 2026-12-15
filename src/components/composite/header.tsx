@@ -67,8 +67,15 @@ import {
     headerDrawerTriggerLabelClassName,
     headerIconButtonClassName,
     headerIconGroupClassName,
+    headerLogoBlockClassName,
     headerLogoImageClassName,
     headerLogoLinkClassName,
+    headerLogoNoticeClassName,
+    headerLogoNoticeDividerClassName,
+    headerLogoNoticeRepeatClassName,
+    headerLogoNoticeTextClassName,
+    headerLogoNoticeTrackClassName,
+    headerLogoStaticClassName,
     HEADER_NAV_FOCUS_RESET_CLASS_NAME,
     headerMainRowClassName,
     headerNavDropdownClassName,
@@ -597,21 +604,48 @@ const Logo = ({href}: {href?: string}) => {
 
     // 테마별 로고는 하나만 표시하고 브랜드명은 보조기기에 한 번만 제공한다.
     return (
-        <p className="shrink-0 justify-self-start">
+        <p className={headerLogoBlockClassName}>
             {href ? (
                 <Link href={href} className={headerLogoLinkClassName}>
                     <span className="sr-only">기술보증기금 홈</span>
                     {image}
+                    <LogoNotice />
                 </Link>
             ) : (
-                <span className="flex shrink-0 items-center">
+                <span className={headerLogoStaticClassName}>
                     <span className="sr-only">기술보증기금</span>
                     {image}
+                    <LogoNotice />
                 </span>
             )}
         </p>
     )
 }
+
+// 로고 아래 안내 문구 — 서비스 이름 변경(K-TOP → K-TechON)을 알린다. 문구를 바꾸면 이 값만 고친다.
+const LOGO_NOTICE_TEXT = 'K-TOP의 새로운 이름'
+// 흐르는 줄에 이어 붙이는 문구 개수 — 앞 절반(2개)이 로고 폭보다 길어야 -50% 이동 때 빈칸 없이 이어진다.
+const LOGO_NOTICE_REPEAT_COUNT = 4
+
+// 흐르는 띠는 꾸밈이라 보조기기에서 숨기고, 문구는 sr-only 로 한 번만 읽힌다 — 로고 링크 안이라 링크 이름이
+// '기술보증기금 홈 (K-TOP의 새로운 이름)' 이 된다.
+// 첫 문구 외 반복분은 움직임 줄이기에서 숨어 정지된 한 줄로 보인다.
+const LogoNotice = () => (
+    <span className={headerLogoNoticeClassName}>
+        <span className="sr-only">({LOGO_NOTICE_TEXT})</span>
+        <span aria-hidden="true" className={headerLogoNoticeTrackClassName}>
+            {Array.from({length: LOGO_NOTICE_REPEAT_COUNT}, (_, index) => (
+                <span
+                    key={index}
+                    className={cn(headerLogoNoticeTextClassName, index > 0 && headerLogoNoticeRepeatClassName)}
+                >
+                    {LOGO_NOTICE_TEXT}
+                    <span className={cn(headerLogoNoticeDividerClassName, headerLogoNoticeRepeatClassName)}>·</span>
+                </span>
+            ))}
+        </span>
+    </span>
+)
 
 // 마운트 전 placeholder를 표시해 테마 확인에 따른 hydration 불일치와 레이아웃 이동을 막는다.
 const HeaderThemeToggle = () => {
