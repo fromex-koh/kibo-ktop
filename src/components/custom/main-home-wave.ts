@@ -4,6 +4,8 @@
 //   const wave = createWave(감싸는 요소, 캔버스, {color: [r, g, b], ...})  →  wave.set({...}) · wave.destroy()
 // WebGL2 를 못 쓰면 null 을 돌려주고 그림 없이 지나간다(꾸밈이라 대체가 필요 없다).
 
+import {MOBILE_MEDIA_QUERY} from '@/constants/media-query'
+
 type Rgb = readonly [number, number, number]
 type WaveOptions = {
     color: Rgb
@@ -306,6 +308,8 @@ export const createWave = (
     let lastT = 0
     let isVisible = true
     let isAlive = true
+    // 잠듦 — 화면에서 한 화면 넘게 멀어지면 그림판 · 중간 그림을 1 × 1 로 줄여 메모리를 놓는다(아이모바일 사파리 탭 메모리).
+    let isAsleep = false
 
     const draw = () => {
         const col = o.color
@@ -364,20 +368,25 @@ export const createWave = (
         gl.bindVertexArray(null)
     }
 
+    const allocate = (width: number, height: number) => {
+        canvas.width = width
+        canvas.height = height
+        gl.bindTexture(gl.TEXTURE_2D, tex)
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null)
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fbo)
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0)
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null)
+    }
+
     const resize = () => {
+        if (isAsleep) return
         const w = Math.max(1, host.clientWidth)
         const h = Math.max(1, host.clientHeight)
         const dpr = Math.min(window.devicePixelRatio || 1, 2)
         const big = Math.max(w, h) * dpr
         const scale = big > MAX_CANVAS ? (MAX_CANVAS * dpr) / big : dpr
-        canvas.width = Math.max(1, Math.round(w * scale))
-        canvas.height = Math.max(1, Math.round(h * scale))
+        allocate(Math.max(1, Math.round(w * scale)), Math.max(1, Math.round(h * scale)))
         st.width = w
-        gl.bindTexture(gl.TEXTURE_2D, tex)
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, canvas.width, canvas.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null)
-        gl.bindFramebuffer(gl.FRAMEBUFFER, fbo)
-        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0)
-        gl.bindFramebuffer(gl.FRAMEBUFFER, null)
         const segments = clamp(Math.round(w / SEGMENTS.perPx), SEGMENTS.min, SEGMENTS.max)
         if (segments !== st.segments) {
             st.segments = segments
@@ -438,6 +447,20 @@ export const createWave = (
         }
     })
     viewObserver.observe(host)
+    // 위아래 한 화면 여유 — 보이기 전에 미리 깨워 다시 그린다(깨어나는 순간이 화면에 보이지 않게).
+    const sleepObserver = new IntersectionObserver(
+        (entries) => {
+            // 모바일(767 이하)에서만 잠든다 — 태블릿 · PC 는 원래대로.
+            const isNear =
+                !window.matchMedia(MOBILE_MEDIA_QUERY).matches || entries.some((entry) => entry.isIntersecting)
+            if (isNear === !isAsleep) return
+            isAsleep = !isNear
+            if (isAsleep) allocate(1, 1)
+            else resize()
+        },
+        {rootMargin: '100% 0px'},
+    )
+    sleepObserver.observe(host)
     window.addEventListener('pointermove', onMove, {passive: true})
     document.documentElement.addEventListener('pointerleave', onLeave)
     document.addEventListener('visibilitychange', onVisibility)
@@ -455,6 +478,7 @@ export const createWave = (
             window.cancelAnimationFrame(raf)
             resizeObserver.disconnect()
             viewObserver.disconnect()
+            sleepObserver.disconnect()
             window.removeEventListener('pointermove', onMove)
             document.documentElement.removeEventListener('pointerleave', onLeave)
             document.removeEventListener('visibilitychange', onVisibility)

@@ -28,6 +28,7 @@ import {
     mainStatsTagClassName,
     mainStatsTagsClassName,
     mainStatsGlassDefsClassName,
+    mainStatsTagBadgeClassName,
     mainStatsTextCharClassName,
     mainStatsTextCharWrapClassName,
     mainStatsTextClassName,
@@ -332,7 +333,7 @@ const MainHomeStats = () => {
                                 style={delayVar(DELAY.tagStart + tagIndex * DELAY.tagStep)}
                                 className={mainStatsTagClassName}
                             >
-                                <Badge variant="glass" size="glass-md">
+                                <Badge variant="glass" size="glass-md" className={mainStatsTagBadgeClassName}>
                                     {tag}
                                 </Badge>
                             </li>
