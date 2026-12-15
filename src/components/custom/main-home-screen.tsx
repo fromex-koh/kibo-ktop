@@ -11,6 +11,7 @@ import MainHomeGallery from '@/components/custom/main-home-gallery'
 import MainHomeHero from '@/components/custom/main-home-hero'
 import MainHomeStart from '@/components/custom/main-home-start'
 import MainHomeStats from '@/components/custom/main-home-stats'
+import MainHomeScrollCue from '@/components/custom/main-home-scroll-cue'
 import MainHomeScrollNav from '@/components/custom/main-home-scroll-nav'
 import MainHomeScrollReveal from '@/components/custom/main-home-scroll-reveal'
 import MainHomeSmoothScroll from '@/components/custom/main-home-smooth-scroll'
@@ -61,6 +62,8 @@ const MainHomeScreen = ({logoHref, userType}: {logoHref: string; userType: UserT
             <MainHomeFutureLine />
             {/* 왼쪽 스크롤 위치 표시 — 본문 · 푸터 뒤에 두어 쌓임 순서상 위에 그려진다(z-index 없이). */}
             <MainHomeScrollNav />
+            {/* 아래 가운데 스크롤 안내 — 누르면 다음 멈출 곳(서비스 화면 · 각 구획 맨 위)으로. */}
+            <MainHomeScrollCue />
             {/* 어두운 구간(플랫폼 후반 ~ 시작하기) 동안 머리글을 다크 토큰으로 */}
             <MainHomeDarkHeader />
             {/* 부드러운 휠 스크롤 — 스크롤에 맞춘 연출이 휠 한 칸씩 끊기지 않게. */}
