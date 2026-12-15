@@ -66,6 +66,13 @@ const ANIMATIONS = [
         preview: 'marquee',
     },
     {
+        name: 'animate-marquee-notice',
+        value: 'marquee 12s linear infinite',
+        usage: '로고 아래 안내 문구가 짧은 띠 안에서 흐름(marquee 와 같은 키프레임 · 빠른 속도) — 마우스를 올리면 멈춤 · 동작 줄이기면 정지',
+        source: 'theme/header.variants.ts',
+        preview: 'marquee',
+    },
+    {
         name: 'animate-chart-wipe-right',
         value: 'chart-wipe-right 600ms cubic-bezier(0.22, 1, 0.36, 1) both',
         usage: '가로 막대가 왼쪽 → 오른쪽으로 자람',
@@ -158,6 +165,10 @@ const SCREEN_MOTIONS = [
                 '평가 · 분석 카드 그림 — 도는 고리 · 차오르는 막대 · 뒤집히는 점수 카드(styles/main-home-features.css)',
             ],
             ['main-gallery-svg', '플랫폼 카드 그림(theme/main-home-gallery · styles/main-home.css)'],
+            [
+                'main-scroll-cue',
+                '스크롤 안내 — 처음 · 스크롤을 멈추고 1초 뒤마다 1.6초 × 3번 내려갔다 옴 · 휠 굴림 · 글자 흐려짐(styles/main-home.css)',
+            ],
             ['animate-scrub-flash', '차오르는 글자 앞머리가 키컬러로 잠깐 빛남(ScrubText hasFlash — 메인 홈만)'],
         ],
     },

@@ -229,7 +229,7 @@ const INDICATOR_ROWS = [
         key: 'gnb',
         cells: [
             'GNB · 메가 메뉴',
-            '왼쪽 점 + Bold. hover · 포커스 · 메가 메뉴가 열린 동안도 같은 모양(Bold 가 되어도 옆 메뉴는 밀리지 않음)',
+            '왼쪽 점 + Bold. hover · 포커스 · 메가 메뉴가 열린 동안은 Bold 만(점은 현재 위치에만 · Bold 가 되어도 옆 메뉴는 밀리지 않음)',
             '메가 메뉴에서 왼쪽 점 + Bold. hover · 포커스는 그 항목만 또렷하게(나머지 45%)',
             <span key="color">
                 점 <code>header-nav-indicator</code> blue.500 · blue.300 (글자는 기본 전경색)
@@ -240,7 +240,7 @@ const INDICATOR_ROWS = [
         key: 'menu',
         cells: [
             '전체 메뉴(☰)',
-            '왼쪽 점 + Bold(접혀 있어도 보임). 하위 없는 메뉴도 같음. hover · 포커스 때도 같은 모양(배경 면 없음)',
+            '왼쪽 점 + Bold(접혀 있어도 보임). 하위 없는 메뉴도 같음. hover · 포커스는 Bold 만(점은 현재 위치에만 · 배경 면 없음)',
             '왼쪽 점 + Bold. hover · 포커스는 파란 글자(primary-strong)',
             <span key="color">
                 점 <code>header-nav-indicator</code> blue.500 · blue.300 · 하위 항목 글자 <code>primary-strong</code>{' '}
@@ -553,10 +553,26 @@ const HEIGHT_ITEMS = [
     </>,
     '로그인 버튼 36 · 토글 38 · 계정 버튼 36 은 줄 가운데에 섭니다.',
     <>
-        로고는 높이 20 · md 24 이고 폭은 비율대로입니다.
+        로고는 모든 화면에서 높이 20 이고 폭은 비율대로입니다.
         <br />
         파일은 <code>public/images/logo-k-techon.svg</code>(라이트) · <code>logo-k-techon-white.svg</code>(다크), 원본
-        크기(269×34)는 <code>constants/site-logo.ts</code> 에 있습니다.
+        크기(222×36)는 <code>constants/site-logo.ts</code> 에 있습니다.
+    </>,
+    <>
+        로고 아래에는 안내 문구(&apos;K-TOP의 새로운 이름&apos;)가 왼쪽으로 흐릅니다(11 · <code>foreground-subtle</code>
+        ).
+        <br />
+        로고와 안내 문구는 링크 하나로 묶여 있습니다. 링크 이름은 &apos;기술보증기금 홈 (K-TOP의 새로운 이름)&apos;
+        이고, 흐르는 글자는 보조기기에서 숨깁니다.
+        <br />
+        문구 사이는 같은 색 점(·)으로 나누고, 양 끝은 그라데이션으로 흐립니다.
+        <br />
+        로고 묶음에 마우스를 올리거나 포커스가 가면 멈춥니다(<code>group/logo</code>).
+        <br />
+        태블릿 · 모바일(xl 미만)은 문구 칸을 14 로 줄여 묶음이 36(로고 20 + 2 + 14)입니다. PC 는 39(문구 칸 17)입니다.
+        <br />
+        스타일은 <code>theme/header.variants.ts</code> 의 <code>headerLogoNotice*</code>, 흐름은{' '}
+        <code>animate-marquee-notice</code>(12초)입니다.
     </>,
     <>
         헤더 바로 아래 sticky 요소는 <code>top-14</code> 같은 숫자 대신 <code>top-site-header</code> 를 씁니다.
@@ -643,10 +659,14 @@ const A11Y_ITEMS = [
         있습니다[5.1.1].
     </>,
     <>
+        로고 아래 흐르는 문구는 화면 낭독기에 한 번만 읽히고(반복분은 <code>aria-hidden</code>), 동작 줄이기 설정이면
+        흐르지 않고 한 번만 보입니다[6.3.1].
+    </>,
+    <>
         현재 위치 링크에는 <code>aria-current=&quot;page&quot;</code> 가 붙습니다[5.3.1].
     </>,
     <>전체 메뉴가 열리면 Tab 이 메뉴 안에서만 돌고, Esc 로 닫으면 메뉴 버튼으로 포커스가 돌아옵니다[8.2.1].</>,
-    <>hover · 키보드 포커스는 점 + Bold 로 보이고, 키보드 포커스는 윤곽선(2px)도 그립니다[6.1.2].</>,
+    <>hover · 키보드 포커스는 Bold 로 보이고(점은 현재 위치에만), 키보드 포커스는 윤곽선(2px)도 그립니다[6.1.2].</>,
     <>키보드 포커스가 헤더 안에 있으면 스크롤해도 숨지 않습니다.</>,
     <>
         본문 바로가기는 레이아웃의 <code>SkipNav</code> 가 넣습니다.

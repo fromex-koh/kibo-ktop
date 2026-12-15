@@ -79,7 +79,14 @@ const RULE_ROWS = [
         key: 'source',
         cells: [
             'PC · 모바일',
-            '<source media="(max-width: 767px)"> 를 먼저, PC 영상을 마지막에 — 브라우저가 한 개만 받습니다',
+            '모바일 source(media=MOBILE_MEDIA_QUERY, constants/media-query)를 먼저, PC 영상을 마지막에 — 브라우저가 한 개만 받습니다',
+        ],
+    },
+    {
+        key: 'release',
+        cells: [
+            '모바일 메모리',
+            '메인 홈 영상은 모바일에서 무대를 한 화면 넘게 지나면 source 를 빼 내려놓고, 돌아오면 다시 받습니다',
         ],
     },
     {key: 'poster', cells: ['대체 그림', 'poster 에 첫 장면 그림 · 영상을 못 불러오면 영상을 숨겨 그림이 보이게']},
@@ -105,6 +112,7 @@ const RULE_ROWS = [
 ] as const
 
 const USAGE_CODE = `import heroPoster from '@public/images/main/hero-main-poster.webp'
+import {MOBILE_MEDIA_QUERY} from '@/constants/media-query'
 
 <video
     className="size-full object-cover"
@@ -118,7 +126,7 @@ const USAGE_CODE = `import heroPoster from '@public/images/main/hero-main-poster
     tabIndex={-1}
 >
     {/* 모바일 영상을 먼저 — 브라우저는 media 가 맞는 첫 source 하나만 받는다. */}
-    <source src="/videos/main/hero-main-m.mp4" type="video/mp4" media="(max-width: 767px)" />
+    <source src="/videos/main/hero-main-m.mp4" type="video/mp4" media={MOBILE_MEDIA_QUERY} />
     {/* 마지막 source 의 error = 고를 수 있는 영상을 모두 못 불러옴 → 영상을 숨겨 대체 그림을 보인다. */}
     <source src="/videos/main/hero-main.mp4" type="video/mp4" onError={handleVideoError} />
 </video>`

@@ -275,6 +275,7 @@ const IntroLayoutGuidePage = () => (
                     '화면 고유 그림 · 연출은 화면 파일(custom/intro-<화면>*)이 media · children 자리에 끼웁니다.',
                     '스타일은 theme/intro-layout.variants.ts, 글자 크기는 typo-intro-*, 어두운 그림 카드 색은 intro-visual-dark* 토큰입니다.',
                     '제목 줄바꿈은 titleLines 배열 한 칸 = 한 줄입니다.',
+                    '<br /> 로 나눈 설명 줄은 introLineClassName 으로 감쌉니다 — 폭이 되면 그 줄 그대로, 좁은 모바일에서만 그 줄 안에서 고르게 나뉩니다.',
                 ]}
             />
         </GuideSection>
