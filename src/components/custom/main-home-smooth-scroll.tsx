@@ -22,6 +22,8 @@ const SETTLE_PX = 0.5
 // deltaMode 단위 — 1: 줄(약 16px), 2: 쪽(화면 높이).
 const LINE_PX = 16
 const SCROLLABLE = /(auto|scroll|overlay)/
+// 다른 스크립트가 스크롤을 직접 움직이기 시작할 때(히어로 자동 진행 — custom/main-home-hero-auto) 보내는 이벤트 — 따라가기를 멈춘다.
+export const SMOOTH_SCROLL_TAKEOVER_EVENT = 'main-home:scroll-takeover'
 
 // target 에서 위로 올라가며, 그 방향으로 더 스크롤할 수 있는 안쪽 영역이 있는지.
 const canScrollInside = (target: EventTarget | null, deltaY: number) => {
@@ -85,12 +87,14 @@ const MainHomeSmoothScroll = () => {
         window.addEventListener('scroll', handleScroll, {passive: true})
         window.addEventListener('keydown', handleKey)
         window.addEventListener('pointerdown', handleKey)
+        window.addEventListener(SMOOTH_SCROLL_TAKEOVER_EVENT, handleKey)
         return () => {
             window.cancelAnimationFrame(state.frame)
             window.removeEventListener('wheel', handleWheel)
             window.removeEventListener('scroll', handleScroll)
             window.removeEventListener('keydown', handleKey)
             window.removeEventListener('pointerdown', handleKey)
+            window.removeEventListener(SMOOTH_SCROLL_TAKEOVER_EVENT, handleKey)
         }
     }, [isMotion])
 

@@ -365,4 +365,19 @@ const MAIN_HOME_SCROLL_NAV = {
     ],
 } as const
 
-export {MAIN_HOME_FEATURES, MAIN_HOME_GALLERY, MAIN_HOME_HERO, MAIN_HOME_SCROLL_NAV, MAIN_HOME_START, MAIN_HOME_STATS}
+// 화면 아래 가운데 스크롤 안내(custom/main-home-scroll-cue) — 보이는 글자 · 버튼 이름(서비스 화면 전 · 그 뒤).
+const MAIN_HOME_SCROLL_CUE = {
+    text: 'SCROLL',
+    labelToServices: '아래로 스크롤해 서비스 화면 보기',
+    labelToNext: '아래로 스크롤해 다음 영역 보기',
+} as const
+
+export {
+    MAIN_HOME_FEATURES,
+    MAIN_HOME_GALLERY,
+    MAIN_HOME_HERO,
+    MAIN_HOME_SCROLL_CUE,
+    MAIN_HOME_SCROLL_NAV,
+    MAIN_HOME_START,
+    MAIN_HOME_STATS,
+}
