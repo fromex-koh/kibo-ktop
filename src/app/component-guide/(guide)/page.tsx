@@ -297,7 +297,7 @@ const ComponentGuidePage = () => (
     <div className="max-w-content mx-auto flex w-full gap-10 px-6 py-12 md:py-16">
         <div className="flex min-w-0 flex-1 flex-col gap-10">
             <header className="flex flex-col gap-3">
-                <h1 className="typo-display-s-bold text-foreground">컴포넌트 가이드</h1>
+                <h1 className="typo-display-s-bold text-foreground">컴포넌트 가이드 페이지</h1>
                 <p className="typo-body-xl-regular text-foreground-subtle">
                     디자인 토큰과 공통 컴포넌트의 구현 기준 문서입니다.
                     <br />

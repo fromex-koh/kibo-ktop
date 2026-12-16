@@ -1,6 +1,32 @@
 {
     "releases": [
         {
+            "version": "v3.6.3",
+            "releasedAt": "2026-12-16",
+            "changes": [
+                {"type": "group", "title": "컴포넌트 가이드 — 시작 화면 제목 문구 수정"},
+                "작업 성격: 문서 · 문구 수정 / 검토: 가볍게 — 가이드 시작 화면의 큰 제목 한 줄만 바뀜, 서비스 화면 영향 없음",
+                {
+                    "type": "handoff",
+                    "mode": "overwrite",
+                    "title": "[문서] 컴포넌트 가이드 시작 화면 — 제목을 '컴포넌트 가이드 페이지'로",
+                    "details": [
+                        {"label": "대상", "value": "src/app/component-guide/(guide)/page.tsx"},
+                        {"label": "적용", "value": "지정한 파일만 교체"},
+                        {
+                            "label": "내용",
+                            "value": "맨 위 큰 제목(h1) '컴포넌트 가이드' → '컴포넌트 가이드 페이지', 사이드바 · 상단 바 · 브라우저 탭 제목은 그대로"
+                        },
+                        {"label": "확인 화면", "value": "컴포넌트 가이드 시작 화면(/component-guide) 맨 위 제목"},
+                        {
+                            "label": "커밋",
+                            "value": "[변경사항 보기](https://github.com/fromex-koh/kibo-ktop/commit/b80fa07a6b563fd7dfb5d4735cc863c593e8b466)"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
             "version": "v3.6.2",
             "releasedAt": "2026-12-15",
             "changes": [
